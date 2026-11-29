@@ -14,12 +14,15 @@
       "crates/",
       "oplague/",
       "security/",
-      ".github/workflows/"
+      ".github/workflows/",
+      ".github/scripts/"
     ],
     "exact_paths": [
       "tools/pytyliki_ffi.py",
       "tools/federation.py",
-      "project-contract.json"
+      "project-contract.json",
+      "independent-review-policy.v1.json",
+      "schemas/independent-review-policy.v1.schema.json"
     ]
   }
 }
