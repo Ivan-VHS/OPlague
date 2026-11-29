@@ -1,16 +1,15 @@
 # OPlague — device and driver evidence workbench
 
 
-## 🧸 Детский отдел
+## 🧸 Kids’ Corner
 
-**Что это?** OPlague — аккуратный проверяющий инструмент для сведений об устройствах компьютера и пакетах драйверов. Он читает данные и помогает сравнивать обозначения, но не чинит устройства.
+**What is this?** OPlague is a careful inspector for information about computer devices and driver packages. It reads details and helps compare labels; it is not a repair tool.
 
-**Как начать?** Начни с раздела **«Требования и быстрый старт»** выше. Выбирай только те файлы, которые сам знаешь, и попроси взрослого или сопровождающего помочь с командами.
+**How do I use it?** Start with **Requirements and quick start** above. Use only files you chose yourself, and ask a grown-up or maintainer before running a command.
 
-**Важно помнить:** Описанная проверка работает только на чтение: она не устанавливает, не загружает, не распаковывает и не запускает драйверы. Совпадение hardware ID — лишь возможный кандидат, а не знак безопасности.
+**Remember:** The documented inspection is read-only: it does not install, load, extract or run a driver. A matching hardware ID is only a possible candidate, not a safety stamp.
 
-**Маленький словарик:** драйвер — инструкции для общения компьютера с устройством; hardware ID — бирка устройства; read-only — смотреть, но не менять.
-
+**Little dictionary:** driver = instructions that help the computer talk to a device; hardware ID = the device’s name tag; read-only = look, do not change.
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
