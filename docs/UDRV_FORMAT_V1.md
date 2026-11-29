@@ -54,6 +54,10 @@ the only file outside payload/.
 Encrypted ZIP entries are not accepted. The inspector streams payload content
 through SHA-256 and does not extract archive members to disk.
 
+## Reaper admission policy
+
+`integrations/reaper/udrv_inspection_policy.rpr` is a pure, deterministic admission check for a declared package-inspection budget. It mirrors the resource limits below, rejects encrypted entries and produces stable reason codes. It does not open files, inspect archive metadata, compute hashes, extract payloads or perform driver actions; those responsibilities remain with the bounded native/package-inspector implementation.
+
 ## Security and trust boundary
 
 A matching hash proves that the inspected bytes match the manifest, not who
