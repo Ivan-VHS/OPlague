@@ -25,3 +25,7 @@ Describe evidence sources, resource limits, privacy handling and the exact scope
 ## Shared report format
 
 To wrap an existing JSON result in the common report metadata contract, run python tools/report_envelope.py --tool oplague --version VERSION < result.json. Keep the tool-specific payload unchanged. The optional input-file flag records a SHA-256 digest without disclosing the local path. Tests live in tests/test_report_envelope.py.
+
+## Independent approval
+
+All non-trivial changes follow the [PNO independent approval protocol](docs/INDEPENDENT_APPROVAL_PROTOCOL.md). Automated CI success is not independent approval. Reviews count only when they attest the exact current head SHA, declare conflicts and identify concrete evidence. OPlague changes affecting driver manifests, device inspection, native FFI, security boundaries or integration contracts use the high-assurance path. A simulated result is not evidence of physical-device behavior.
