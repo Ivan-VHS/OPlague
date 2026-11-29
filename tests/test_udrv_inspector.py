@@ -7,7 +7,7 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from tools.udrv_inspector import PackageError, inspect_package
+from tools.udrv_inspector import PackageError, _safe_relative_path, _zip_entry_path, inspect_package
 
 
 def make_manifest(payload: bytes, path: str = "payload/sample.inf") -> bytes:
@@ -114,6 +114,28 @@ class UdrvInspectorTests(unittest.TestCase):
 
             with self.assertRaisesRegex(PackageError, "unsafe payload path"):
                 inspect_package(root)
+
+    def test_windows_ambiguous_manifest_components_are_rejected(self) -> None:
+        for value in (
+            "payload/nested/C:/driver.sys",
+            "payload/nested/name?.sys",
+            "payload/trailing./driver.sys",
+            "payload/nested/CON.txt",
+            "payload/nested/trailing /driver.sys",
+        ):
+            with self.subTest(path=value):
+                with self.assertRaisesRegex(PackageError, "unsafe payload path"):
+                    _safe_relative_path(value)
+
+    def test_windows_ambiguous_zip_components_are_rejected(self) -> None:
+        for value in (
+            "payload/nested/C:/",
+            "payload/nested/name?.sys",
+            "payload/nested/AUX.txt",
+        ):
+            with self.subTest(path=value):
+                with self.assertRaisesRegex(PackageError, "unsafe archive entry path"):
+                    _zip_entry_path(value, value.endswith("/"))
 
     def test_duplicate_json_keys_are_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
