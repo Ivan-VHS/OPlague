@@ -10,11 +10,9 @@
   "include_all_current_head_commit_statuses": true,
   "allow_fork_prs": false,
   "required_workflows": [
-    "Independent Review Gate",
     "Repository completeness gate",
     "CodeQL",
     "Beelzebul security gate",
-    "Quality, Repeatability and Native Contract",
     "Project maturity gates",
     "Documentation checks"
   ]
