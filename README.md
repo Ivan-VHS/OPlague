@@ -1,1 +1,54 @@
-![OPlague device evidence and inspection visual atlas](assets/readme/visual-atlas.svg)
+# OPlague
+
+**Know what is connected. Understand what the evidence says. Change nothing by accident.**
+
+OPlague is a local device-and-driver evidence workbench for people who want a clearer view of the hardware beneath their system. It brings read-only device inventory, bounded driver-package inspection, hardware-ID matching and source-attributed telemetry into one focused workspace.
+
+Instead of treating a filename or a matching identifier as a verdict, OPlague builds an inspectable trail: selected input, normalized metadata, candidate relationships and a local report you can evaluate on its own merits.
+
+[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+
+## Evidence before action
+
+- **Device inventory.** Read Windows Plug-and-Play information without changing device configuration.
+- **Package inspection.** Examine INF, ZIP and UDRV metadata under explicit limits for entries, paths, sizes and compression.
+- **Hardware-ID analysis.** Normalize identifiers and create exact-match candidate links without pretending that a match certifies compatibility.
+- **Local evidence reports.** Produce ordered inspection records, versioned JSON snapshots and deterministic report digests.
+- **Telemetry with provenance.** Preserve source information for supported GPU telemetry; unavailable measurements remain unknown instead of being invented.
+- **Cross-platform offline workflows.** Inspect supported files and reports on Windows, Linux and macOS; live Plug-and-Play inventory is Windows-only.
+- **Native extensions.** Use optional integration components only through explicit, trusted library selection.
+
+## A safer way to investigate drivers
+
+OPlague is an inspection workbench—not a driver updater, installer or compatibility oracle. It does not install, remove, enable, unload or modify drivers. It does not execute package payloads, extract imported driver archives or turn a metadata match into a safety certification.
+
+Imported files are untrusted. Parsers enforce resource limits; hashes help identify content changes but are not publisher signatures. Every candidate remains evidence to review, not an instruction to apply.
+
+## Get started
+
+**Requirements:** Python 3.10+ for the current tools. Windows is required for live device inventory; supported offline file and report workflows can run on other platforms.
+
+~~~sh
+python -m venv .venv
+python oplague_app.py
+~~~
+
+Inspect a selected UDRV package:
+
+~~~sh
+python tools/udrv_inspector.py path/to/package.udrv --json
+~~~
+
+The inspector validates the manifest, declared file inventory, sizes, hashes and path/resource constraints. It does not install, load, extract or execute package contents.
+
+## Explore the workbench
+
+[Feature matrix](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [Information architecture](docs/INFORMATION_ARCHITECTURE.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Device compatibility graph](docs/DEVICE_COMPATIBILITY_GRAPH.md) · [GPU telemetry bridge](docs/GPU_TELEMETRY_BRIDGE_V1.md) · [Documentation index](docs/README.md)
+
+For integration boundaries and release handling, see [federated integration](docs/FEDERATED_INTEGRATION.md), [release distribution](docs/RELEASE.md) and [SECURITY.md](SECURITY.md).
+
+## The OPlague principle
+
+Inspect locally. Preserve provenance. Bound every parser. Separate candidates from conclusions. Keep every device-changing action outside the inspection path.
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing parsers, schemas, matching or telemetry. OPlague is distributed under the [Apache-2.0 License](LICENSE); retain third-party notices and attribution.
