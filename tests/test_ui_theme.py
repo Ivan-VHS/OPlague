@@ -20,13 +20,13 @@ class OPlagueThemeTests(unittest.TestCase):
     def test_only_the_dak_palette_is_available(self):
         self.assertEqual(set(PALETTES), {"dak"})
         palette = palette_for("dak")
-        self.assertEqual(palette["bg"], "#050505")
-        self.assertEqual(palette["surface"], "#101010")
-        self.assertEqual(palette["elevated"], "#181818")
+        self.assertEqual(palette["bg"], "#070707")
+        self.assertEqual(palette["surface"], "#151515")
+        self.assertEqual(palette["elevated"], "#242424")
         self.assertEqual(palette["fg"], "#FFFFFF")
         self.assertEqual(palette["secondary"], "#E5E5E5")
         self.assertEqual(palette["muted"], "#A6A6A6")
-        self.assertEqual(palette["brand"], "#FFD700")
+        self.assertEqual(palette["brand"], "#FFD400")
         self.assertEqual(palette["brand_hover"], "#FFE45C")
         self.assertEqual(palette["border"], "#3A3A3A")
         self.assertEqual(palette["selection"], "#3A3100")
@@ -52,17 +52,17 @@ class OPlagueThemeTests(unittest.TestCase):
         palette = palette_for()
         expected = {
             "success": "#2EAD68",
-            "warning": "#FFD700",
+            "warning": "#FFD400",
             "error": "#FF6B72",
             "info": "#6CA8FF",
-            "brand": "#FFD700",
-            "blue": "#FFD700",
+            "brand": "#FFD400",
+            "blue": "#FFD400",
             "red": "#C43A45",
         }
         for token, color in expected.items():
             with self.subTest(token=token):
                 self.assertEqual(palette[token], color)
-        self.assertEqual(palette["on_blue"], "#080808")
+        self.assertEqual(palette["on_blue"], "#070707")
         self.assertEqual(palette["on_red"], "#FFFFFF")
 
     def test_legacy_user_settings_are_normalized_to_dak(self):
