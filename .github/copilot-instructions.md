@@ -18,3 +18,11 @@ Read `AGENTS.md`, `CONTRIBUTING.md` and the relevant security/evidence policies 
 - Keep findings explainable and scoped to the evidence actually observed. Structural heuristics are not malware verdicts.
 - Prevent serial numbers, private inventory, secrets, local user paths and proprietary driver payloads from leaking into fixtures, logs or reports.
 - Check Windows-specific behavior and platform fallbacks explicitly. Tests should include malformed, stale, mutated, boundary and unsupported inputs.
+
+## Approval and merge policy
+
+- Never merge a pull request manually. GitHub Auto-Merge owns the merge operation after the repository's configured requirements are satisfied.
+- When repository-level Copilot auto-approval is explicitly enabled and Copilot approvals are configured to count toward merge requirements, submit an `APPROVE` review only when this review finds no unresolved P1/P2 defects, the diff respects this repository's contracts, and every applicable required CI/status check has completed successfully.
+- If a P1/P2 defect exists, request changes and explain the exact trigger and impact. If CI is pending/failed, required evidence is missing, or review confidence is insufficient, do not approve; leave a clear comment describing the blocker.
+- Never treat an approval assessment, a green unrelated workflow, or an absence of findings as a substitute for required test evidence.
+- Do not dismiss human review requirements, branch protection, required status checks, merge queues, or code-owner controls to make auto-merge succeed.
