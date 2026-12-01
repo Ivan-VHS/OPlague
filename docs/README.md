@@ -16,6 +16,8 @@
 
 Start with the [root README](../README.md) for platform scope, supported workflows and security boundaries. The [Information Architecture](INFORMATION_ARCHITECTURE.md) page catalogs the maintained documentation library.
 
+- [Brand positioning and market communication](BRAND_POSITIONING_V1.md) — read-only product identity, trust cues and promotion limits.
+
 ## Implementation status
 
 The source-backed feature contract currently marks read-only device inventory, bounded INF/ZIP/UDRV inspection, deterministic reports, normalized profile comparison, exact-ID candidate graphs, versioned snapshots and NVIDIA telemetry export as implemented. The optional Rust/Pytyliki diagnostics consumer remains partial. No document in this index turns candidate matching into compatibility certification or inspection into driver installation.
