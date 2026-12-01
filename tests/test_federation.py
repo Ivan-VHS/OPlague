@@ -10,8 +10,9 @@ from unittest.mock import patch
 from tools.federation import (
     SNAPSHOT_SCHEMA, InventoryError, build_device_snapshot,
     capture_pnp_devices, compare_device_snapshots, export_device_snapshot,
-    load_identity_key, main,
+    load_identity_key, main, _package_reports,
 )
+from tools.udrv_inspector import InspectionReport
 
 
 def reseal_snapshot(snapshot: dict) -> dict:
@@ -87,6 +88,42 @@ class FederationSnapshotTests(unittest.TestCase):
         snapshot = build_device_snapshot([], packages=[{"file_name": "bad.udrv", "valid": False}])
         self.assertEqual(snapshot["metrics"]["package_integrity_ratio"], 0.0)
         self.assertEqual(snapshot["metrics"]["package_audit_coverage_ratio"], 1.0)
+
+    def test_zip_package_snapshot_records_full_archive_digest(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / "sample.udrv"
+            raw = b"validated UDRV archive bytes"
+            archive.write_bytes(raw)
+            inspection = InspectionReport(
+                source=archive.name,
+                container="zip",
+                package_id="sample-driver",
+                version="1.0",
+                files_verified=1,
+                total_bytes=12,
+                manifest_sha256="a" * 64,
+            )
+            with patch("tools.federation.inspect_package", return_value=inspection):
+                packages = _package_reports([str(archive)])
+            self.assertEqual(packages[0]["package_sha256"], hashlib.sha256(raw).hexdigest())
+            self.assertTrue(packages[0]["valid"])
+
+    def test_directory_package_has_no_single_archive_digest(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            package = Path(directory) / "sample"
+            package.mkdir()
+            inspection = InspectionReport(
+                source=package.name,
+                container="directory",
+                package_id="sample-driver",
+                version="1.0",
+                files_verified=1,
+                total_bytes=12,
+                manifest_sha256="b" * 64,
+            )
+            with patch("tools.federation.inspect_package", return_value=inspection):
+                packages = _package_reports([str(package)])
+            self.assertIsNone(packages[0]["package_sha256"])
 
     def test_duplicate_device_identity_is_rejected(self) -> None:
         with self.assertRaisesRegex(ValueError, "duplicate PnP identity"):
