@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 ALLOWED = {
-    "#080808",
+    "#070707",
     "#151515",
     "#242424",
     "#3A3A3A",
@@ -19,16 +19,21 @@ ALLOWED = {
     "#FFFFFF",
     "#FFD400",
     "#FFE45C",
+    "#2EAD68",
+    "#C43A45",
+    "#D64C57",
+    "#FF6B72",
+    "#6CA8FF",
 }
 HEX = re.compile(r"#[0-9A-Fa-f]{6}\b")
 RGB = re.compile(r"\bRGB\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)", re.IGNORECASE)
 
 AAA_TEXT_PAIRS = (
-    ("#FFFFFF", "#080808"),
+    ("#FFFFFF", "#070707"),
     ("#FFFFFF", "#151515"),
-    ("#A6A6A6", "#080808"),
-    ("#080808", "#FFD400"),
-    ("#080808", "#FFE45C"),
+    ("#A6A6A6", "#070707"),
+    ("#070707", "#FFD400"),
+    ("#070707", "#FFE45C"),
     ("#FFFFFF", "#3A3100"),
 )
 
