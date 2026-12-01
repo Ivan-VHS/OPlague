@@ -57,7 +57,7 @@ python tools/udrv_inspector.py path/to/package.udrv --json
 Проверить наличие точных версий ранее сохранённых пакетов:
 
 ~~~sh
-python -m tools.rollback_evidence --snapshot path/to/before-change.snapshot.json --package archive/previous-driver.inf
+python -m tools.rollback_evidence --snapshot path/to/before-change.snapshot.json --package archive/previous-driver.udrv
 ~~~
 
 Это только read-only проверка хешей, а не откат. Код 0 означает, что все хеши найдены; 3 — данные неполны; 2 — некорректный ввод.
