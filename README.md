@@ -56,7 +56,7 @@ The inspector validates the manifest, declared file inventory, sizes, hashes and
 Check whether previously captured driver packages are still present in an archive:
 
 ~~~sh
-python -m tools.rollback_evidence --snapshot path/to/before-change.snapshot.json --package archive/previous-driver.inf
+python -m tools.rollback_evidence --snapshot path/to/before-change.snapshot.json --package archive/previous-driver.udrv
 ~~~
 
 This is read-only hash evidence, not an executed rollback. Exit code 0 means all baseline package hashes were found; 3 means evidence is incomplete; 2 means invalid input.
