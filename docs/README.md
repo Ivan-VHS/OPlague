@@ -30,6 +30,8 @@ Start with the [root README](../README.md) for platform scope, supported workflo
 - [Release](RELEASE.md) — draft publication workflow and checksum limits.
 - [Security](../SECURITY.md) — static repository assurance and disclosure.
 
+- [Reaper + Pytyliki migration inventory](REAPER_PYTYLIKI_MIGRATION.md) — component ownership, source baseline, safety rules and acceptance gates.
+
 ## Browse by topic
 
 - [Device, driver and package inspection](clusters/device-driver-inspection.md)
