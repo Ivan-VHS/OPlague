@@ -5,6 +5,7 @@ never installs, loads, extracts, modifies, or sends the inspected file anywhere.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 import platform
@@ -15,6 +16,7 @@ SCHEMA = "oplague.authenticode-report.v1"
 SUPPORTED_SUFFIXES = {".cat", ".sys", ".dll", ".exe"}
 MAX_FILES = 100
 MAX_PATH_LENGTH = 4096
+MAX_FINGERPRINT_BYTES = 2 * 1024 * 1024 * 1024
 
 # Paths are supplied as JSON on stdin. They are never interpolated into script
 # source or shell arguments, which avoids quoting and command-injection issues.
@@ -92,6 +94,22 @@ def _validated_paths(paths: Iterable[str | Path]) -> list[str]:
     return validated
 
 
+def _fingerprint_file(path: str) -> dict[str, int | str]:
+    """Return a bounded SHA-256 fingerprint for one already-validated local file."""
+    digest = hashlib.sha256()
+    size = 0
+    try:
+        with Path(path).open("rb") as stream:
+            while chunk := stream.read(1024 * 1024):
+                size += len(chunk)
+                if size > MAX_FINGERPRINT_BYTES:
+                    raise AuthenticodeError("file exceeds the 2 GiB fingerprint limit")
+                digest.update(chunk)
+    except OSError as error:
+        raise AuthenticodeError(f"could not fingerprint {Path(path).name}: {error}") from error
+    return {"size_bytes": size, "sha256": digest.hexdigest()}
+
+
 def inspect_signatures(paths: Iterable[str | Path], timeout_seconds: int = 45) -> dict[str, Any]:
     """Return local Authenticode signature metadata for selected Windows files."""
     validated = _validated_paths(paths)
@@ -137,8 +155,12 @@ def inspect_signatures(paths: Iterable[str | Path], timeout_seconds: int = 45) -
     normalized = []
     for item in records:
         status = str(item.get("status") or "Unknown")
+        file_path = str(item.get("path") or "")
+        fingerprint = _fingerprint_file(file_path)
         normalized.append({
-            "path": str(item.get("path") or ""),
+            "path": file_path,
+            "size_bytes": fingerprint["size_bytes"],
+            "sha256": fingerprint["sha256"],
             "status": status,
             "status_message": str(item.get("status_message") or ""),
             "signer_subject": item.get("signer_subject"),
