@@ -16,3 +16,12 @@ Write code that reads like careful, idiomatic work maintained by a person.
 - Format changed files with the repository's formatter; apply repository-wide formatting only in reviewed batches with a clean baseline and test coverage.
 
 See `docs/HUMAN_CODE_STYLE.md` for the repository's full style and safety rules.
+
+## Reaper + Pytyliki-only target
+
+- Reaper owns driver-evidence policy, candidate interpretation, approval, dry-run presentation and transaction orchestration.
+- Pytyliki owns native device/package mechanisms and any separately qualified privileged broker. OPlague must not gain ambient administrator rights.
+- New executable product logic and canonical tests use Reaper or Pytyliki only. Do not add new Python, Rust, C/C++, JavaScript/TypeScript, Lua, Java, Go, PowerShell or shell-program runtimes.
+- Current Python inspection/PnP code, Rust ABI consumer and PowerShell bridge are migration/bootstrap sources. Retire each only after Reaper/Pytyliki parity and security tests.
+- Keep the current read-only path as the default. Driver writes, removal, firmware updates and other privileged changes require a distinct reviewed capability and recovery contract.
+- Preserve package provenance, source attribution, bounded parsing and the distinction between byte integrity, publisher authenticity and device compatibility.
