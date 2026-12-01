@@ -139,4 +139,9 @@ A naming change is accepted only when:
 
 **Decision rule:** if the Infernal alternative is less precise than the minimalist or domain alternative, do not select it. If renaming adds no meaningful clarity, retain the existing name.
 
-%%PROJECT_GUARDRAILS%%
+## OPlague-specific boundaries
+
+- Names must preserve the distinction between observed evidence, candidate matches, heuristic assessments and confirmed conclusions.
+- Do not use names that imply a malware verdict, driver compatibility guarantee, installation, removal, privileged mutation or remediation when the implementation only inspects, scores, previews or simulates.
+- Keep read-only and dry-run semantics visible at public boundaries. Use terms such as `candidate`, `evidence`, `assessment`, `plan` and `verified` only when their actual state contracts justify them.
+- Preserve manifest fields, hardware identifiers, package formats, report envelopes and CLI/API contracts.
