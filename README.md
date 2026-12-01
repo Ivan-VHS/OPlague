@@ -53,6 +53,14 @@ python tools/udrv_inspector.py path/to/package.udrv --json
 
 The inspector validates the manifest, declared file inventory, sizes, hashes and path/resource constraints. It does not install, load, extract or execute package contents.
 
+Check whether previously captured driver packages are still present in an archive:
+
+~~~sh
+python -m tools.rollback_evidence --snapshot path/to/before-change.snapshot.json --package archive/previous-driver.inf
+~~~
+
+This is read-only hash evidence, not an executed rollback. Exit code 0 means all baseline package hashes were found; 3 means evidence is incomplete; 2 means invalid input.
+
 ## Explore the workbench
 
 [Feature matrix](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [Information architecture](docs/INFORMATION_ARCHITECTURE.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Device compatibility graph](docs/DEVICE_COMPATIBILITY_GRAPH.md) · [GPU telemetry bridge](docs/GPU_TELEMETRY_BRIDGE_V1.md) · [Documentation index](docs/README.md)
