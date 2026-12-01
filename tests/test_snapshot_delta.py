@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import unittest
 
-from tools.federation import build_device_snapshot
+from tools.federation import build_device_snapshot, compare_device_snapshots
 from tools.snapshot_delta import build_snapshot_delta
 
 
