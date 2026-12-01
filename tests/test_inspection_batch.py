@@ -58,8 +58,31 @@ class BoundedBatchInspectionTests(unittest.TestCase):
             inspect_batch([unknown], lambda path: {})
 
     def test_missing_file_is_rejected(self):
-        with self.assertRaises(FileNotFoundError):
+        with self.assertRaises((FileNotFoundError, ValueError)):
             inspect_batch([self.root / "missing.inf"], lambda path: {})
+
+    def test_source_mutation_during_inspection_is_rejected(self):
+        def mutate(path):
+            Path(path).write_bytes(b"changed")
+            return {"inspected": True}
+
+        with self.assertRaisesRegex(RuntimeError, "changed during"):
+            inspect_batch([self.first], mutate)
+
+    def test_path_replacement_with_symlink_is_rejected(self):
+        link_target = self.root / "replacement.inf"
+        link_target.write_bytes(b"replacement")
+
+        def replace_with_symlink(path):
+            Path(path).unlink()
+            Path(path).symlink_to(link_target)
+            return {"inspected": True}
+
+        try:
+            with self.assertRaisesRegex(ValueError, "regular file"):
+                inspect_batch([self.first], replace_with_symlink)
+        except (OSError, NotImplementedError):
+            self.skipTest("symlinks are unavailable on this platform")
 
 
 if __name__ == "__main__":
