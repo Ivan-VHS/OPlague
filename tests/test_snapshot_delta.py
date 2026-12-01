@@ -66,7 +66,7 @@ class SnapshotDeltaTests(unittest.TestCase):
             json.dumps(canonical, ensure_ascii=False, sort_keys=True,
                        separators=(",", ":"), allow_nan=False).encode("utf-8")
         ).hexdigest()
-        with self.assertRaisesRegex(ValueError, "metrics must contain"):
+        with self.assertRaisesRegex(ValueError, "metric dimensions must match"):
             compare_device_snapshots(before, after)
 
 
