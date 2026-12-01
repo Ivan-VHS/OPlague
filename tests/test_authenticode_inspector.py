@@ -35,6 +35,9 @@ class AuthenticodeInspectorTests(unittest.TestCase):
             "path": str(self.file.resolve()),
             "status": "Valid",
             "status_message": "Signature verified.",
+            "sha256_before": "a" * 64,
+            "sha256_after": "a" * 64,
+            "file_stable": True,
             "signer_subject": "CN=Example Publisher",
             "signer_issuer": "CN=Example Root",
             "signer_thumbprint": "0123456789ABCDEF",
@@ -53,10 +56,39 @@ class AuthenticodeInspectorTests(unittest.TestCase):
         self.assertIn("[Console]::OutputEncoding", args[0][-1])
         self.assertEqual(report["schema"], inspector.SCHEMA)
         self.assertEqual(report["results"][0]["status"], "Valid")
+        self.assertEqual(report["results"][0]["sha256_before"], "a" * 64)
+        self.assertEqual(report["results"][0]["sha256_after"], "a" * 64)
+        self.assertTrue(report["results"][0]["file_stable"])
         self.assertTrue(report["read_only"])
 
     @patch.object(inspector.platform, "system", return_value="Windows")
     @patch.object(inspector.subprocess, "run")
+    @patch.object(inspector.platform, "system", return_value="Windows")
+    @patch.object(inspector.subprocess, "run")
+    def test_changed_file_is_not_reported_as_a_valid_signature(self, run, *_):
+        result = {
+            "path": str(self.file.resolve()),
+            "status": "ChangedDuringInspection",
+            "status_message": "File content changed while its signature was being inspected.",
+            "sha256_before": "a" * 64,
+            "sha256_after": "b" * 64,
+            "file_stable": False,
+            "signer_subject": "CN=Example Publisher",
+            "signer_issuer": "CN=Example Root",
+            "signer_thumbprint": "0123456789ABCDEF",
+            "signer_not_before": None,
+            "signer_not_after": None,
+            "timestamp_subject": None,
+        }
+        run.return_value = subprocess.CompletedProcess(
+            args=[], returncode=0, stdout=json.dumps([result]), stderr=""
+        )
+        report = inspector.inspect_signatures([self.file])
+        item = report["results"][0]
+        self.assertEqual(item["status"], "ChangedDuringInspection")
+        self.assertNotEqual(item["sha256_before"], item["sha256_after"])
+        self.assertFalse(item["file_stable"])
+
     def test_timeout_is_reported_without_retry(self, run, *_):
         run.side_effect = subprocess.TimeoutExpired("powershell.exe", 45)
         with self.assertRaises(inspector.AuthenticodeError):
