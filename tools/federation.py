@@ -10,6 +10,7 @@ import math
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 from dataclasses import asdict
@@ -419,6 +420,51 @@ def compare_device_snapshots(
     return result
 
 
+def _package_archive_digest(source: Path) -> str | None:
+    """Hash a regular package archive without following symlinks or reading it all at once."""
+    if source.is_dir():
+        return None
+    if source.is_symlink():
+        raise ValueError("package archive cannot be a symbolic link")
+
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        descriptor = os.open(source, flags)
+    except OSError as error:
+        raise ValueError(f"cannot open package archive {source.name}: {error}") from error
+
+    try:
+        before = os.fstat(descriptor)
+        if not stat.S_ISREG(before.st_mode):
+            raise ValueError("package archive must be a regular file")
+        if before.st_size <= 0 or before.st_size > 2 * 1024 * 1024 * 1024:
+            raise ValueError("package archive size is outside the supported range")
+
+        digest = hashlib.sha256()
+        total = 0
+        with os.fdopen(descriptor, "rb", closefd=False) as stream:
+            while chunk := stream.read(1024 * 1024):
+                total += len(chunk)
+                if total > 2 * 1024 * 1024 * 1024:
+                    raise ValueError("package archive exceeds the 2 GiB limit")
+                digest.update(chunk)
+
+        after = os.fstat(descriptor)
+        before_state = (
+            before.st_dev, before.st_ino, before.st_size,
+            before.st_mtime_ns, before.st_ctime_ns,
+        )
+        after_state = (
+            after.st_dev, after.st_ino, after.st_size,
+            after.st_mtime_ns, after.st_ctime_ns,
+        )
+        if before_state != after_state or total != before.st_size:
+            raise ValueError("package archive changed while it was being inspected")
+        return digest.hexdigest()
+    finally:
+        os.close(descriptor)
+
+
 def _package_reports(paths: Sequence[str]) -> list[dict[str, Any]]:
     reports: list[dict[str, Any]] = []
     for package_path in paths:
@@ -428,7 +474,13 @@ def _package_reports(paths: Sequence[str]) -> list[dict[str, Any]]:
         except (PackageError, OSError, ValueError):
             reports.append({"file_name": source.name, "format": "UDRV", "valid": False})
         else:
-            reports.append({"file_name": report.source, "format": "UDRV", "valid": True, **asdict(report)})
+            reports.append({
+                "file_name": report.source,
+                "format": "UDRV",
+                "valid": True,
+                **asdict(report),
+                "package_sha256": _package_archive_digest(source),
+            })
     return reports
 
 
