@@ -33,16 +33,18 @@ $results = @(
             $fileStable = [string]::Equals(
                 $hashBefore, $hashAfter, [System.StringComparison]::OrdinalIgnoreCase
             )
+            $status = [string]$signature.Status
+            $statusMessage = [string]$signature.StatusMessage
+            if (-not $fileStable) {
+                $status = 'ChangedDuringInspection'
+                $statusMessage = 'File content changed while its signature was being inspected.'
+            }
             $signer = $signature.SignerCertificate
             $timestamp = $signature.TimeStamperCertificate
             [pscustomobject]@{
                 path = [string]$path
-                status = if ($fileStable) { [string]$signature.Status } else { 'ChangedDuringInspection' }
-                status_message = if ($fileStable) {
-                    [string]$signature.StatusMessage
-                } else {
-                    'File content changed while its signature was being inspected.'
-                }
+                status = $status
+                status_message = $statusMessage
                 sha256_before = ([string]$hashBefore).ToLowerInvariant()
                 sha256_after = ([string]$hashAfter).ToLowerInvariant()
                 file_stable = [bool]$fileStable
