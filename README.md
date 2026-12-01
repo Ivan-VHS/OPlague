@@ -25,6 +25,7 @@ Instead of treating a filename or a matching identifier as a verdict, OPlague bu
 - **Package inspection.** Examine INF, ZIP and UDRV metadata under explicit limits for entries, paths, sizes and compression.
 - **Hardware-ID analysis.** Normalize identifiers and create exact-match candidate links without pretending that a match certifies compatibility.
 - **Local evidence reports.** Produce ordered inspection records, versioned JSON snapshots and deterministic report digests.
+- **Rollback readiness evidence.** Compare archived package bytes with a baseline snapshot; report missing or changed hashes without installing or restoring drivers.
 - **Telemetry with provenance.** Preserve source information for supported GPU telemetry; unavailable measurements remain unknown instead of being invented.
 - **Cross-platform offline workflows.** Inspect supported files and reports on Windows, Linux and macOS; live Plug-and-Play inventory is Windows-only.
 - **Native extensions.** Use optional integration components only through explicit, trusted library selection.
