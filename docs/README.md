@@ -16,6 +16,11 @@
 
 Start with the [root README](../README.md) for platform scope, supported workflows and security boundaries. The [Information Architecture](INFORMATION_ARCHITECTURE.md) page catalogs the maintained documentation library.
 
+## Repository OS integration
+
+- [Repository OS adapter v1](REPOSITORY_OS_ADAPTER_V1.md) — UDRV/INF/ZIP/PE evidence mapping, integrity versus authenticity, exact-ID candidate boundaries and no-install invariants.
+- [Repository OS evidence schema](../schemas/oplage.repository-os-evidence.v1.schema.json) — versioned read-only driver-package evidence envelope.
+
 ## Core references
 
 - [Early math pack security contract](EARLY_MATH_PACK_SECURITY.md) — read-only limits for declarative activity packs.
