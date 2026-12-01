@@ -4,7 +4,7 @@ import json
 import unittest
 
 from tools.federation import build_device_snapshot
-from tools.snapshot_delta import compare_device_snapshots
+from tools.snapshot_delta import build_snapshot_delta
 
 
 class SnapshotDeltaTests(unittest.TestCase):
@@ -26,7 +26,7 @@ class SnapshotDeltaTests(unittest.TestCase):
         before = self._snapshot("2026-11-21T00:00:00Z")
         after = self._snapshot("2026-11-21T00:00:10Z", problem=True)
 
-        report = compare_device_snapshots(before, after)
+        report = build_snapshot_delta(before, after)
 
         self.assertEqual(report["schema"], "oplage.snapshot-delta.v1")
         self.assertEqual(report["mode"], "read_only")

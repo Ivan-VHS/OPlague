@@ -23,7 +23,7 @@ def _capture_time(snapshot: Mapping[str, Any], label: str) -> datetime:
     return captured
 
 
-def compare_device_snapshots(
+def build_snapshot_delta(
     before: Mapping[str, Any],
     after: Mapping[str, Any],
 ) -> dict[str, Any]:
