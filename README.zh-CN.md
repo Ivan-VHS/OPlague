@@ -20,6 +20,20 @@ OPlague 不会把文件名或标识符匹配当成最终结论，而是建立一
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
+## 实现状态与证据
+
+当前项目契约将以下能力标记为已实现：只读 Windows Plug-and-Play 设备清单、受限 INF/ZIP/UDRV 检查、确定性检查报告、归一化指标比较、基于精确硬件 ID 的候选关系图、版本化设备快照，以及只读 NVIDIA 遥测导出。Windows、Linux 和 macOS 均支持离线文件/报告工作流；实时 Plug-and-Play 清单仅支持 Windows。
+
+Rust/Pytyliki 原生诊断消费者为 `PARTIAL`：它是需要显式选择的集成组件，并不代表已经完整迁移到 Rust/Slint。安装、删除、修改驱动或执行驱动包内容都不属于 OPlague 的功能。精确 ID 匹配只是候选关系，不是兼容性认证；SHA-256 摘要用于识别内容，并不等同于发布者签名。
+
+| 领域 | 状态 |
+|---|---|
+| 只读设备清单、受限软件包检查、报告、候选图和遥测快照 | `DONE` |
+| 可选 Rust 诊断 ABI 消费者 | `PARTIAL` |
+| 驱动安装/修复与兼容性认证 | 不在项目范围内 |
+
+`DONE` 要求已有交付代码及相关验证。`PARTIAL` 表示仅交付了明确限定的部分。`STUB` 表示占位实现，`MISSING` 表示仓库中不存在，`DEPRECATED` 表示已被替代。详见[功能矩阵](docs/FEATURES.md)和[安全策略](SECURITY.md)。
+
 ## 先看证据，再做决定
 
 - **设备盘点。** 只读获取 Windows Plug-and-Play 信息，不更改设备配置。

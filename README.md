@@ -19,6 +19,20 @@ Instead of treating a filename or a matching identifier as a verdict, OPlague bu
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
+## Implementation status and evidence
+
+The current project contract marks read-only Windows Plug-and-Play inventory, bounded INF/ZIP/UDRV inspection, deterministic inspection reports, normalized metric comparison, exact-hardware-ID candidate graphs, versioned device snapshots and read-only NVIDIA telemetry export as implemented. Offline package/report workflows are supported across Windows, Linux and macOS; live Plug-and-Play inventory remains Windows-only.
+
+The Rust/Pytyliki native diagnostics consumer is `PARTIAL`: it is an opt-in integration component, not a full Rust/Slint migration. Driver installation, removal, modification or payload execution are not OPlague capabilities. An exact ID match is a candidate, not a compatibility certification; a SHA-256 digest identifies content but is not a publisher signature.
+
+| Area | Status |
+|---|---|
+| Read-only inventory, bounded package inspection, reports, candidate graph and telemetry snapshots | `DONE` |
+| Optional Rust diagnostics ABI consumer | `PARTIAL` |
+| Driver installation/remediation and compatibility certification | Out of scope |
+
+`DONE` requires shipped code and relevant verification. `PARTIAL` means only the stated slice is delivered. `STUB` means placeholder behavior, `MISSING` means absent, and `DEPRECATED` means superseded. See the [feature matrix](docs/FEATURES.md) and [security policy](SECURITY.md).
+
 ## Evidence before action
 
 - **Device inventory.** Read Windows Plug-and-Play information without changing device configuration.

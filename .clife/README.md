@@ -14,6 +14,8 @@
 
 CLife — переносимый механизм восстановления репозитория. Он работает поверх Git, не заменяет Git-историю, CI, резервное копирование или review и не запускает восстановленный код.
 
+> Component review: 2026-12-02 · CLife is separate from OPlague's device/package inspection workflow. It restores only explicitly selected repository paths after `--apply`; it does not install or execute driver payloads. SHA-256 validates snapshot content, not publisher identity.
+
 ## Три операции
 
 1. **Точка сохранения (savepoint).** Явно перечисленные файлы сохраняются в .clife/state/savepoints/. Каждый объект адресуется SHA-256; манифест фиксирует путь, размер и режим файла. В снимок не попадает содержимое Git-истории или неуказанные файлы.
