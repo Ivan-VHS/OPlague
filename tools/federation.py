@@ -420,12 +420,14 @@ def compare_device_snapshots(
     return result
 
 
-def _package_archive_digest(source: Path) -> str | None:
+def _package_archive_digest(
+    source: Path,
+) -> tuple[str, tuple[int, int, int, int, int]] | None:
     """Hash a regular package archive without following symlinks or reading it all at once."""
-    if source.is_dir():
-        return None
     if source.is_symlink():
         raise ValueError("package archive cannot be a symbolic link")
+    if source.is_dir():
+        return None
 
     flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
     try:
@@ -460,7 +462,7 @@ def _package_archive_digest(source: Path) -> str | None:
         )
         if before_state != after_state or total != before.st_size:
             raise ValueError("package archive changed while it was being inspected")
-        return digest.hexdigest()
+        return digest.hexdigest(), after_state
     finally:
         os.close(descriptor)
 
@@ -474,12 +476,27 @@ def _package_reports(paths: Sequence[str]) -> list[dict[str, Any]]:
         except (PackageError, OSError, ValueError):
             reports.append({"file_name": source.name, "format": "UDRV", "valid": False})
         else:
+            digest_state = _package_archive_digest(source)
+            package_sha256 = None
+            if digest_state is not None:
+                package_sha256, file_state = digest_state
+                # Revalidate after hashing and ensure the path still names the
+                # exact regular file whose bytes were hashed.
+                if inspect_package(source) != report or source.is_symlink():
+                    raise ValueError("package changed between validation and hashing")
+                current = source.stat()
+                current_state = (
+                    current.st_dev, current.st_ino, current.st_size,
+                    current.st_mtime_ns, current.st_ctime_ns,
+                )
+                if current_state != file_state:
+                    raise ValueError("package archive changed after hashing")
             reports.append({
                 "file_name": report.source,
                 "format": "UDRV",
                 "valid": True,
                 **asdict(report),
-                "package_sha256": _package_archive_digest(source),
+                "package_sha256": package_sha256,
             })
     return reports
 
