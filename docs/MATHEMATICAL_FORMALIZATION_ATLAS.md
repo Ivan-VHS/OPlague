@@ -111,3 +111,8 @@ Q=(integrity,authenticity,architecture,deviceMatch,OSCompatibility,safety,author
 [Машиночитаемая карта](MATHEMATICAL_FORMALIZATION_COVERAGE.v1.json) покрывает **все 372 tracked files**. Для исходников задаётся bounded transition model; для схем — predicates; для тестов — конечные evidence sets; для CI — gates; для security, telemetry и driver packages — отдельные provenance/trust модели.
 
 Покрытие всех путей — это инвентаризационный уровень. Оно не утверждает, что каждая реализация независимо доказана или сертифицирована как безопасная.
+
+
+## Центральная интеграция Kaskad
+
+Канонический межрепозиторный математический атлас, формульный каталог и реестр утверждений находятся в [Ivan-VHS/Kaskad](https://github.com/Ivan-VHS/Kaskad/blob/main/docs/ECOSYSTEM_FULL_FORMALIZATION_ATLAS.md). Каждая локальная формула должна иметь ссылку на исходный commit, реализацию, контракт и применимые тесты. Математическая запись не меняет права доступа, полномочия, runtime и статус реализации.
