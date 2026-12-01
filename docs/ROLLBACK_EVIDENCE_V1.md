@@ -2,7 +2,7 @@
 
 **Status:** implemented read-only package-archive verification; no driver installation, removal or rollback operation is included.
 
-OPlague can compare package bytes supplied by the operator with package digests recorded in a previously captured device snapshot. This answers one narrow question: are the exact package bytes named by that snapshot present in the selected archive files?
+OPlague's snapshot command records a full SHA-256 for each inspected UDRV ZIP archive. The rollback evidence command compares those exact archive bytes with files supplied by the operator. It answers one narrow question: are the exact package archives named by that snapshot still present?
 
 It does not prove the package is authentic, compatible with the current OS/device, correctly signed, or sufficient to restore a machine. It does not create a Windows restore point or perform a rollback.
 
@@ -16,7 +16,7 @@ The report uses the versioned schema `oplage.rollback-evidence.v1`.
 - `rollback_ready`: true only when the snapshot contains at least one package and every package has a matching archive file.
 - `rollback_executed`, `install_attempted` and `system_modified` are always false.
 
-Input package files are opened read-only, required to be regular files and bounded to 2 GiB each. The tool hashes streams in 1 MiB chunks and checks file identity/size/timestamps before and after hashing to detect ordinary concurrent modifications. Symlinks are rejected. Snapshot JSON is read through the existing bounded, strict snapshot reader and its canonical digest and derived metrics are validated before use.
+Input package files are opened read-only, required to be regular files and bounded to 2 GiB each. Snapshot export records a complete archive hash for regular UDRV ZIP files. Directory-form UDRV packages can still be inspected, but they do not have a single archive byte stream; their package hash is null and rollback readiness remains unknown until a ZIP archive is captured in a new snapshot. The tool hashes streams in 1 MiB chunks and checks file identity/size/timestamps before and after hashing to detect ordinary concurrent modifications. Symlinks are rejected. Snapshot JSON is read through the existing bounded, strict snapshot reader and its canonical digest and derived metrics are validated before use.
 
 SHA-256 proves byte equality with the supplied baseline digest; it is not a publisher signature or a cryptographic attestation of the source snapshot. Protect baseline snapshots and archives accordingly.
 
@@ -25,8 +25,8 @@ SHA-256 proves byte equality with the supplied baseline digest; it is not a publ
 ```sh
 python -m tools.rollback_evidence \
   --snapshot path/to/before-change.snapshot.json \
-  --package archive/previous-driver.inf \
-  --package archive/previous-driver.cat
+  --package archive/previous-driver.udrv \
+  --package archive/second-driver.udrv
 ```
 
 Output is stable, indented JSON on stdout.
@@ -45,7 +45,7 @@ from tools.federation import _read_json
 from tools.rollback_evidence import build_rollback_evidence
 
 snapshot = _read_json("before-change.snapshot.json")
-report = build_rollback_evidence(snapshot, ["archive/previous-driver.inf"])
+report = build_rollback_evidence(snapshot, ["archive/previous-driver.udrv"])
 print(report["rollback_ready"])
 ```
 
