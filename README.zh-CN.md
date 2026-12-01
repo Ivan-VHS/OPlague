@@ -57,7 +57,7 @@ python tools/udrv_inspector.py path/to/package.udrv --json
 检查之前保存的软件包是否仍以完全相同的字节存在：
 
 ~~~sh
-python -m tools.rollback_evidence --snapshot path/to/before-change.snapshot.json --package archive/previous-driver.inf
+python -m tools.rollback_evidence --snapshot path/to/before-change.snapshot.json --package archive/previous-driver.udrv
 ~~~
 
 这只是只读哈希证据，并不执行回滚。退出码 0 表示所有基线哈希均已找到；3 表示证据不完整；2 表示输入无效。
