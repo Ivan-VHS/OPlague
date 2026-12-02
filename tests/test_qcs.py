@@ -54,9 +54,9 @@ end
 
     def test_rejects_unknown_domain_and_bad_invariant(self) -> None:
         with self.assertRaisesRegex(QCSSyntaxError, "unknown domain"):
-            parse_source("frame domain = quantumCPU, invariant = bang\\nx\\nend")
+            parse_source("frame domain = quantumCPU, invariant = bang\nx\nend")
         with self.assertRaisesRegex(QCSSyntaxError, "invariant must"):
-            parse_source("frame domain = mmio, invariant = yes\\nx\\nend")
+            parse_source("frame domain = mmio, invariant = yes\nx\nend")
 
     def test_rejects_duplicate_missing_and_invalid_attributes(self) -> None:
         for header, message in (
@@ -65,16 +65,16 @@ end
             ("domain = mmio, invariant = bang, budget = soon", "budget must"),
         ):
             with self.subTest(header=header), self.assertRaisesRegex(QCSSyntaxError, message):
-                parse_source(f"frame {header}\\nx\\nend")
+                parse_source(f"frame {header}\nx\nend")
 
     def test_rejects_malformed_frame_boundaries(self) -> None:
         invalid = (
             "end",
-            "frame domain = mmio, invariant = bang\\nx",
-            "frame domain = mmio, invariant = bang\\nframe domain = heap, invariant = question\\nx\\nend",
-            "outside text\\nframe domain = mmio, invariant = bang\\nx\\nend",
-            "frame domain = mmio, invariant = bang\\nend",
-            "|~ domain:mmio, invariant:! ~|\\nx\\n|~ end ~|",
+            "frame domain = mmio, invariant = bang\nx",
+            "frame domain = mmio, invariant = bang\nframe domain = heap, invariant = question\nx\nend",
+            "outside text\nframe domain = mmio, invariant = bang\nx\nend",
+            "frame domain = mmio, invariant = bang\nend",
+            "|~ domain:mmio, invariant:! ~|\nx\n|~ end ~|",
         )
         for source in invalid:
             with self.subTest(source=source), self.assertRaises(QCSSyntaxError):
@@ -82,7 +82,7 @@ end
 
     def test_rejects_non_ascii_syntax_but_allows_utf8_text(self) -> None:
         with self.assertRaisesRegex(QCSSyntaxError, "non-ASCII source syntax"):
-            parse_source("frame domain = café, invariant = bang\\nx\\nend")
+            parse_source("frame domain = café, invariant = bang\nx\nend")
         result = parse_source('''frame domain = mmio, invariant = bang
 let label = "Привіт λ"
  // comment λ
@@ -91,7 +91,7 @@ end
         self.assertEqual(result["summary"]["contour_count"], 1)
 
     def test_report_is_compact_and_explicit_about_scope(self) -> None:
-        result = parse_source("frame domain = trng, invariant = tilde\\nlet sample = read()\\nend")
+        result = parse_source("frame domain = trng, invariant = tilde\nlet sample = read()\nend")
         report = render_report(result)
         self.assertIn("QCS validation: PASS", report)
         self.assertIn("RandSwift", report)
