@@ -1,46 +1,40 @@
 # OPlague documentation
 
+> **Documentation review:** 2026-11-27 UTC · **Status:** development · **Primary target:** Windows
+
+[English README](../README.md) · [Українська](../README.uk.md) · [Русский](../README.ru.md) · [简体中文](../README.zh-CN.md)
+
+OPlague has two separate operator workflows: read-only device/driver/package evidence and a user-confirmed, reversible Windows gaming-session power-plan transition. This index links implementation boundaries, evidence handling, integration contracts and operator guidance.
+
+## Start here
+
+- [Root README](../README.md) — project scope, safety boundaries, quick start and current limitations.
+- [Architecture](ARCHITECTURE.md) — inventory, bounded inspection, evidence and reporting flow.
+- [Feature matrix](FEATURES.md) — implemented modules and explicit exclusions.
+- [Information architecture](INFORMATION_ARCHITECTURE.md) — document catalogue.
+- [Documentation control](DOCUMENTATION_CONTROL.md) — evidence and publication acceptance.
+- [Unified documentation standard](UNIFIED_DOCUMENTATION_STANDARD.md) — shared maturity and evidence terminology.
+
 > **Psychoporter 666 documentation profile v1.0** · Reviewed 2026-11-25 (UTC)
 
-[Project overview](../README.md) · [Source](https://github.com/Ivan-VHS/OPlague) · [Issues](https://github.com/Ivan-VHS/OPlague/issues) · [Contributing](../CONTRIBUTING.md) · [Security](../SECURITY.md)
+- [Device, driver and package inspection](clusters/device-driver-inspection.md)
+- [Security, safety and evidence](clusters/security-evidence.md)
+- [Architecture and system contracts](clusters/architecture-systems.md)
+- [UI and workbench visuals](clusters/ui-workbench.md)
+- [Integration and federation](clusters/integration-federation.md)
+- [Governance and planning](clusters/governance-planning.md)
 
-- [Features and limits](FEATURES.md)
-- [Architecture](ARCHITECTURE.md)
-- [Authenticode inspection](AUTHENTICODE.md)
-- [Gaming performance workbench](GAMING_PERFORMANCE_WORKBENCH.md)
-- [Read-only GPU telemetry bridge v1](GPU_TELEMETRY_BRIDGE_V1.md)
-- [Reaper runtime integration](REAPER_RUNTIME_INTEGRATION.md) — optional scalar ABI and policy-only source integration.
-- [Driver target architecture](DRIVER_TARGET_ARCHITECTURE.md)
-- [UDRV package format](UDRV_FORMAT_V1.md)
+## Operational references
 
-The Reaper policy example [reaper_device_evidence_policy.rpr](../examples/reaper_device_evidence_policy.rpr) validates snapshot provenance, freshness, bounded payload metadata and read-only review actions. It does not install or execute drivers.
+- [UDRV format v1](UDRV_FORMAT_V1.md) — bounded manifest and payload-integrity inspection.
+- [Device compatibility graph](DEVICE_COMPATIBILITY_GRAPH.md) — exact-ID candidate relationships, not certification.
+- [Reaper runtime integration](REAPER_RUNTIME_INTEGRATION.md) — versioned snapshot and telemetry policy boundaries.
+- [Drive Lens evidence ledger](DRIVE_LENS_EVIDENCE_LEDGER.md)
+- [Hardware ID lint](HARDWARE_ID_LINT.md)
+- [Quality remediation standard](QUALITY_REMEDIATION_STANDARD.md) · [Quality repeatability native](QUALITY_REPEATABILITY_NATIVE.md)
 
-## Browse by topic
+## Contribution and security
 
-- [Features and limits](FEATURES.md) — inspection-only capabilities and non-goals.
-- [Architecture](ARCHITECTURE.md) — data flow and evidence ownership.
-- [Authenticode inspection](AUTHENTICODE.md) — signature metadata without installation verdicts.
-- [UDRV package format](UDRV_FORMAT_V1.md) — bounded manifest and payload validation.
-- [GPU telemetry bridge v1](GPU_TELEMETRY_BRIDGE_V1.md) — read-only source-attributed export.
-- [NEXUS device profile](NEXUS_DEVICE_PROFILE_V1.md) — provenance and integration boundaries.
+See [CONTRIBUTING.md](../CONTRIBUTING.md) for local verification and review expectations, and [SECURITY.md](../SECURITY.md) for the repository security policy.
 
-## Key references
-
-- [device driver inspection](clusters/device-driver-inspection.md)
-- [security evidence](clusters/security-evidence.md)
-- [architecture systems](clusters/architecture-systems.md)
-- [ui workbench](clusters/ui-workbench.md)
-- [integration federation](clusters/integration-federation.md)
-- [governance planning](clusters/governance-planning.md)
-
-## Shared engineering rules
-
-- [Unified documentation standard](UNIFIED_DOCUMENTATION_STANDARD.md)
-- [Engineering evolution framework](ENGINEERING_EVOLUTION_FRAMEWORK.md)
-- [Repository evolution directives](REPOSITORY_EVOLUTION_DIRECTIVES.md)
-
-## Evidence and maturity
-
-Describe behavior from source, build configuration, schemas, tests and CI evidence. Mark proposals and roadmap items as planned. Do not invent benchmarks, security certifications, platform support, API surfaces or release status.
-
-**The index is navigation, not proof of implementation.**
+Hashes, exact IDs and heuristic metrics are evidence inputs; none independently proves compatibility, safety or publisher authenticity. The gaming-session power-plan operation is a separate, explicitly confirmed Windows state change and must not be described as read-only inspection.

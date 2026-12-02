@@ -1,132 +1,93 @@
-# OPlague — робоча станція пристроїв, драйверів та ігор
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-banner-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/readme/hero-banner-light.svg"><img src="assets/readme/hero-banner-light.svg" alt="Робоча станція OPlague для пристроїв, драйверів та ігор" width="880"></picture></p>
+
+# OPlague — робоча станція пристроїв, драйверів та ігрової продуктивності
 
 <p align="center">[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)</p>
 
-[![Windows build](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/desktop-build.yml?branch=main&label=Windows%20build)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml) [![Docs checks](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/docs.yml?branch=main&label=Docs%20checks)](https://github.com/Ivan-VHS/OPlague/actions/workflows/docs.yml) [![Apache-2.0](https://img.shields.io/github/license/Ivan-VHS/OPlague)](LICENSE)
+[![Quality](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/completeness-check.yml?branch=main&style=flat-square&label=Quality)](https://github.com/Ivan-VHS/OPlague/actions/workflows/completeness-check.yml) [![Windows build](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/desktop-build.yml?branch=main&style=flat-square&label=Windows%20build)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml) [![Apache-2.0](https://img.shields.io/github/license/Ivan-VHS/OPlague?style=flat-square)](LICENSE)
 
-> **Перевіряй пристрої та пакунки. Не змінюй систему. Публікуй докази, а не дії з драйверами.**
+> Локальна Windows-first робоча станція для обмеженої перевірки пристроїв і драйверів, телеметрії з указаним джерелом та явного оборотного power-plan workflow для ігрового сеансу.
 
-**Стан:** Розробка · інструменти перевірки з пріоритетом Windows · **Версія:** версію не оголошено в контракті проєкту · **License:** [Apache-2.0](LICENSE) · **Стандарт README:** Psychoporter 666 v1.0 · **Дата перевірки:** 2026-11-25 · UTC · **Source:** [Ivan-VHS/OPlague](https://github.com/Ivan-VHS/OPlague)
-
-<p align="center"><img src="assets/oplague-workbench-preview.svg" alt="OPlague — робоча станція пристроїв, драйверів та ігор — project overview" width="100%"></p>
-<p align="center"><a href="assets/screenshots/oplague-workbench.png"><img src="assets/screenshots/oplague-workbench.png" alt="OPlague — робоча станція пристроїв, драйверів та ігор — application screenshot" width="100%"></a></p>
-
-## Швидка навігація
-
-[🚀 Demo: workbench screenshot](assets/screenshots/oplague-workbench.png) · [Documentation](docs/README.md) · [Source repository](https://github.com/Ivan-VHS/OPlague) · [Issues](https://github.com/Ivan-VHS/OPlague/issues)
+**Відомості про проєкт:** розробка · єдину версію продукту не оголошено · Python 3.10+ · JSON Schema · частковий Rust 2021 diagnostics consumer · Windows desktop і live-інвентаризація · Apache-2.0 · **Документацію перевірено:** 2026-11-27 UTC
 
 ## Призначення та межі
 
-Локальна робоча станція для виявлення пристроїв лише на читання, обмеженої перевірки пакетів INF/ZIP/UDRV, аналізу сумісності та ігрової телеметрії. Поточне виявлення Windows Plug-and-Play доступне лише у Windows; аналіз збережених файлів і звітів переносний. Застосунок не встановлює, не вмикає, не вивантажує й не змінює драйвери.
+OPlague поєднує два навмисно відокремлені сценарії:
 
-## Швидка навігація
+1. **Докази про пристрої та пакети.** Read-only-інвентаризація Windows Plug-and-Play, обмежена перевірка метаданих INF/ZIP/UDRV, зіставлення нормалізованих hardware ID, локальні звіти та GPU-телеметрія з указаним джерелом.
+2. **Ігровий сеанс.** Явний Windows-workflow, який зберігає локальний знімок і може тимчасово вибрати вбудований план живлення Windows. Попередній план відновлюється лише тоді, коли активним залишається план, застосований самим OPlague.
 
-- Інвентаризація Windows Plug-and-Play через запити лише на читання.
-- Обмежений аналіз INF/ZIP, метадані PE та Authenticode, SHA-256 і SPDX-інвентаризація.
-- Перевірка маніфесту UDRV v1, розмірів файлів, хешів і шляхів; payload не встановлюється й не запускається.
-- Кандидати зв’язків за точним нормалізованим hardware ID; це не сертифікація сумісності.
-- Локальний аналіз ігрової продуктивності/frametime та read-only телеметрія NVIDIA через nvidia-smi, якщо доступна.
-- Версіоновані JSON-знімки пристроїв і необов’язкова перевірка через довірений C ABI Pytyliki.
+Інспекція драйверів і пакетів не встановлює, не видаляє, не вмикає, не вивантажує, не розпаковує та не виконує драйвери чи payload. Ігровий workflow — окрема системна зміна, яка потребує підтвердження користувача: він не змінює драйвери, реєстр, прошивку, частоти, напруги, служби або мережеві налаштування.
 
-## Архітектура та потік даних
+## Можливості
 
-~~~mermaid
-flowchart TB
-  U["User-selected device or file"] --> I["Bounded inspector"]
-  I --> N["Normalize IDs / metadata / hashes"]
-  N --> E["Evidence and candidate graph"]
-  E --> R["Local report / JSON snapshot"]
-  G["nvidia-smi — read only"] --> T["GPU telemetry snapshot"]
-  T --> R
-  R -.-> X["No driver install, load or certification"]
-~~~
+- **Live-інвентаризація пристроїв:** поточні записи Windows Plug-and-Play через фіксований read-only-запит. Live-інвентаризація доступна лише у Windows.
+- **Обмежена перевірка пакетів:** метадані INF і структура ZIP з лімітами шляхів, кількості записів, розміру та стиснення.
+- **UDRV v1:** перевірка manifest, оголошеного складу payload, розмірів файлів, SHA-256 та обмежень ресурсів/шляхів без розпакування й виконання payload.
+- **Звіти доказів:** детерміновані batch-зведення, digest вмісту та версіоновані JSON-знімки з псевдонімним відбитком пристрою.
+- **Граф кандидатів сумісності:** точний збіг нормалізованих hardware ID створює лише ребро-кандидат. Він не ранжує, не сертифікує та не доводить безпечність або сумісність драйвера.
+- **Метрики й телеметрія:** порівняння нормалізованих профілів і необов’язкові показники NVIDIA через `nvidia-smi`. Відсутні значення датчиків залишаються unknown; телеметрія доступна лише для читання.
+- **Ігровий сеанс:** після явного підтвердження зберігається знімок пристроїв, драйверів і плану живлення, після чого можна тимчасово ввімкнути штатний план High Performance. Відновлення захищене: якщо активний план змінили поза сеансом, OPlague не перезаписує новий вибір.
+- **Інтеграція:** версіоновані знімки пристроїв та звіти Reaper; необов’язкові виклики C ABI Pytyliki через довірену бібліотеку, явно вибрану стороною-викликом.
+- **Міст Rust diagnostics:** обмежений споживач Pytyliki diagnostics ABI на Rust 2021 реалізований частково; це не повна міграція на Rust/Slint.
 
-Вихідний код, схеми, конфігурація збирання, тести та CI підтверджують реалізовану поведінку. Дорожня карта й каталоги описують плани та переліки, а не готові функції.
+Offline-аналіз пакетів і звітів доступний у підтримуваних Python-оточеннях поза Windows, якщо конкретний сценарій не потребує live Plug-and-Play.
 
-## Вимоги
+## Швидкий запуск
 
-Python 3.10–3.12 для поточних desktop-інструментів і перевірок. Для поточної інвентаризації Plug-and-Play потрібна Windows; offline-аналіз файлів і звітів не потребує доступу до пристроїв. Доступність Tk-інтерфейсу залежить від локальної інсталяції Python.
+Потрібен Python 3.10+; Windows необхідна для desktop-застосунку, live-інвентаризації Plug-and-Play і керування планом живлення. Для телеметрії NVIDIA додатково потрібен підтримуваний локальний провайдер `nvidia-smi`.
 
-## Збирання
+Запуск Windows workstation:
 
 ~~~sh
-python -m venv .venv
-. .venv/bin/activate
-python -m pip install --upgrade pip
 python oplague_app.py
 ~~~
 
-
-## Перші перевірки
+Запуск тестів і перевірка вибраного UDRV-пакета:
 
 ~~~sh
 python -m unittest discover -s tests -v
 python tools/udrv_inspector.py path/to/package.udrv --json
 ~~~
 
-Запускайте desktop-точку входу після перевірки тестів і виводу інспектора. Інспектор не розпаковує та не запускає вміст пакунка.
+Інспектор UDRV перевіряє метадані й digest файлів у визначених межах. Він ніколи не розпаковує, не встановлює, не завантажує та не виконує вміст пакета.
 
-## Запуск
+## Контракти даних
 
-Поточна точка входу графічного застосунку — `oplague_app.py`. Інспектор приймає вибраний користувачем локальний файл і не виконує вміст пакунка.
-
-## Інтерфейси
-
-| Surface | Contract / entry point | Boundary |
+| Інтерфейс | Контракт | Межа |
 |---|---|---|
-| Device snapshot | `oplage.device-snapshot.v1` | Versioned JSON; pseudonymous device fingerprint. |
-| GPU telemetry | `oplage.gpu-telemetry.v1` | Read-only NVIDIA sensor export; unavailable values remain unknown. |
-| UDRV inspector | `tools/udrv_inspector.py` | Manifest, size, hash and path checks; no install/load. |
-| Native metrics | `Optional pytyliki.c-abi.v1` | Only through an explicitly selected trusted library. |
+| Device snapshot | `oplage.device-snapshot.v1` | Версіонований JSON; псевдонімний fingerprint |
+| GPU telemetry | `oplage.gpu-telemetry.v1` | Read-only-метадані джерела; невідомі значення залишаються unknown |
+| Batch evidence | `oplage.inspection-bundle.v1` | Упорядкований звіт і детермінований digest |
+| Пакет драйвера | UDRV v1 | Лише обмежена перевірка manifest і цілісності |
+| Reaper comparison | `reaper.oplage-comparison.v1` | Offline-перевірка звіту без зміни пристрою |
+| Метрики Pytyliki | `pytyliki.c-abi.v1` | Необов’язковий native-виклик через явно довірену бібліотеку |
+| Ігровий сеанс | `oplague.gaming.v1` | Локальний знімок і захищений перехід Windows power plan |
 
-REST/GraphQL, WebSocket, OAuth, хмарний deployment і cookie-механізми не описуються як можливості, якщо в репозиторії немає версіонованої реалізації та тестів.
+SHA-256 виявляє зміну байтів відносно збереженого digest; це не цифровий підпис, не автентифікація видавця й не доказ безпечності. Метадані Authenticode є свідченням про підтримуваний файл, а не сертифікацією сумісності пристрою.
 
-## Безпека та межі довіри
+## Безпека та обмеження
 
-Імпортовані файли та пакунки вважаються недовіреними. Кількість записів архіву, шляхи, розміри й ступінь стиснення обмежені; payload не розпаковується та не виконується. Збіги hardware ID — лише кандидати, а не висновки щодо підпису, безпеки чи підтримки ОС. Виявлення пристроїв працює на читання; драйвери, прошивки й стан пристроїв не змінюються.
+Вважайте INF, ZIP, UDRV, експорт телеметрії та імпортовані звіти недовіреними даними. Парсери дотримуються ресурсних лімітів; payload пакетів не розпаковується й не виконується. Збіг hardware ID створює відношення кандидатів, а не висновок про безпечність.
 
-Політика безпеки: [SECURITY.md](SECURITY.md). Не публікуйте секрети, ідентифікатори пристроїв і приватні журнали у відкритих задачах.
+Перемикання power plan — явна окрема операція, а не частина інспекції. Наразі вона підтримується лише у Windows, зберігає початковий знімок і не перезаписує пізніший зовнішній вибір плану. Вибір плану живлення та порівняння frametime не гарантують підвищення продуктивності.
 
-## Перевірка якості
+Сканер репозиторію Beelzebul — локальний/static-інструмент перевірки вихідного коду. Це не endpoint-антивірус, не сканування пам’яті процесів і не карантин.
 
-~~~sh
-python -m unittest discover -s tests -v
-~~~
+## Документація
 
-Склад тестів визначається зареєстрованими CTest/unittest цілями та workflow. Відсоток покриття, fuzz-результат і звіт навантаження не заявляються без опублікованого артефакту.
+- [Індекс документації](docs/README.md) · [Інформаційна архітектура](docs/INFORMATION_ARCHITECTURE.md)
+- [Матриця функцій](docs/FEATURES.md) · [Архітектура](docs/ARCHITECTURE.md)
+- [Формат UDRV v1](docs/UDRV_FORMAT_V1.md) · [Граф сумісності пристроїв](docs/DEVICE_COMPATIBILITY_GRAPH.md)
+- [Міст GPU telemetry v1](docs/FEATURES.md) · [Інспекція пристроїв і драйверів](docs/clusters/device-driver-inspection.md)
+- [Федеративна інтеграція](docs/FEDERATED_INTEGRATION.md) · [Реліз Windows](.github/workflows/desktop-build.yml)
+- [Reaper runtime integration](docs/REAPER_RUNTIME_INTEGRATION.md) · [Політика безпеки](SECURITY.md)
+- [Візуальний стандарт публікації](docs/README_VISUAL_STANDARD.md)
 
-## Докази продуктивності
+Workflow релізу Windows створює чернетку GitHub Release для перевірки супроводжувачем. Публікація виконується окремо; SHA-256 sidecar не є цифровим підписом.
 
-Ігрові та GPU-метрики — локальні спостереження, а не універсальні бенчмарки. Телеметрія NVIDIA працює лише на читання й містить джерело даних; відсутні вимірювання залишаються unknown. Фіксовані значення затримки та споживання пам’яті не заявляються.
+## Участь і ліцензія
 
-## Сумісність
+Перед зміною парсерів, схем, телеметрії або системних інтеграцій прочитайте [CONTRIBUTING.md](CONTRIBUTING.md). Зберігайте обмеженість вхідних даних, явність дозволів і походження доказів. Не додавайте приватні payload драйверів або персональні hardware exports.
 
-Поточна інвентаризація Windows Plug-and-Play доступна лише у Windows. Offline-перевірка пакунків, хешів, схем і звітів переносна з урахуванням локального середовища Python та необов’язкових платформних джерел даних.
-
-## Документація та екосистема
-
-- [Можливості та обмеження](docs/FEATURES.md)
-- [Архітектура](docs/ARCHITECTURE.md)
-- [Перевірка Authenticode](docs/AUTHENTICODE.md)
-- [Формат UDRV v1](docs/UDRV_FORMAT_V1.md)
-- [Міст телеметрії GPU](docs/GPU_TELEMETRY_BRIDGE_V1.md)
-- [Ігрова робоча станція](docs/GAMING_PERFORMANCE_WORKBENCH.md)
-- [Індекс документації](docs/README.md)
-
-Основні технічні джерела — межі можливостей, формат UDRV, перевірка Authenticode та міст телеметрії GPU в режимі читання.
-
-Інтеграції між проєктами використовують документовані версіоновані інтерфейси та явні адаптери. Необов’язковий адаптер не надає іншому проєкту привілеїв середовища виконання чи доступу до обладнання.
-
-## Участь у розробці
-
-Ознайомтеся з [CONTRIBUTING.md](CONTRIBUTING.md) перед зміною коду або контрактів. Робіть зміни невеликими й перевірними, додавайте детерміновані тести та використовуйте Conventional Commits, якщо цього вимагає посібник.
-
-## Ліцензія та правові умови
-
-Поширюється за ліцензією [Apache-2.0](LICENSE). Програмне забезпечення надається «ЯК Є» в межах умов ліцензії. Назви сторонніх проєктів і торговельні марки належать їхнім правовласникам.
-
-Репозиторій описує локальні програмні інтерфейси. Умови хмарного сервісу, згода на cookies, OAuth і CORS не стосуються зазначених компонентів, доки окремо не буде впроваджено й задокументовано мережевий сервіс.
-
----
-
-<p align="center"><sub>Psychoporter 666 README Standard v1.0 · Ivan-VHS · 2026-11-25 · UTC</sub></p>
+Ліцензія — [Apache-2.0](LICENSE). Зберігайте повідомлення та атрибуцію сторонніх компонентів.

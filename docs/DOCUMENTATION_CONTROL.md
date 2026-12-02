@@ -1,45 +1,32 @@
 # Documentation control
 
-This file is the maintenance contract for the repository's human-readable and machine-readable documentation.
+**Scope:** OPlague README family, operator guidance, schemas, screenshots, diagrams and system-integration documentation.
 
-| # | Gate | Acceptance |
-|---:|---|---|
-| 1 | Evidence | Every implemented claim links to source, tests or a reproducible workflow. |
-| 2 | Status | Separate implemented, partial, planned and unsupported behavior. |
-| 3 | Privacy | Never publish secrets, private uploads, device identifiers, local paths or personal data. |
-| 4 | Contract | State accepted formats, versions, limits, error behavior and exclusions. |
-| 5 | Compatibility | Version breaking API, schema, manifest, CLI and runtime changes; include migration notes. |
-| 6 | Visual evidence | Screenshots are genuine application captures, dated where useful, with alt text and no sensitive data. |
-| 7 | Localization | Keep language variants aligned on capabilities, warnings, commands and versioned contracts. |
-| 8 | Links | Verify relative links, anchors, commands and generated asset paths. |
-| 9 | Security | Describe trust boundaries and safe failure; never infer enforcement from a catalog entry. |
-| 10 | Release review | Re-run documented build/tests and review docs index plus root README before release. |
+## Acceptance gates
 
-## Source-of-truth order
+| Gate | Requirement | Evidence |
+|---|---|---|
+| Evidence | Claims link to source, tests, schemas or CI | Code/test/CI references |
+| Maturity | Separate implemented, partial, simulated and planned features | Feature matrix |
+| Safety | Read-only inspection remains distinct from explicitly reversible system actions | Source and tests |
+| Data bounds | Document file/archive sizes, parser limits and supported formats | Parser code and schemas |
+| Trust | Hashes and hardware IDs are not described as authenticity or safety proof | Wording review |
+| Privacy | No private identifiers, serials or user-local paths in examples | Fixture/diff review |
+| Visual provenance | Screenshot means real application capture; diagram means illustration | Asset review and captions |
+| Adaptive rendering | Light/dark hero pair shares dimensions and fallback text is meaningful | SVG assets and picture block |
+| Commands | Launch, test and CLI examples match the current tree | Python modules and tests |
+| Localization | All four languages retain equivalent safety scope and commands | README comparison |
+| Navigation | Important documents appear in the index and information map | Documentation map |
+| Review | Links, Mermaid, images and git diff --check are checked | CI/local validation |
 
-1. Executable source and automated tests define behavior.
-2. Schemas and versioned machine-readable manifests define accepted data contracts.
-3. CI workflows define repeatable validation commands.
-4. Architecture and feature documents explain verified behavior and limitations.
-5. README files summarize the project and link to detailed documentation.
+## Maturity vocabulary
 
-If sources disagree, correct the documentation or code and tests together. Do not silently choose the more optimistic claim.
+- **Implemented:** behavior exists in source.
+- **Partial:** only a subset is implemented.
+- **Simulated / advisory:** a model or recommendation, not a system action or certification.
+- **Planned:** design intent without an available implementation.
+- **Verified:** a named check passed on a stated revision/environment.
 
-## Required status labels
+## Publication checklist
 
-- **Implemented:** code exists and focused tests exercise it.
-- **Partial:** only the explicitly named subset exists.
-- **Planned:** design or registry entry only.
-- **Unsupported:** intentionally unavailable or outside the current product boundary.
-
-A documentation page, screenshot, registry count or passing catalog validator is not implementation evidence by itself.
-
-## Review checklist
-
-- [ ] Claims match the current source branch.
-- [ ] Numeric limits match code, schemas and tests.
-- [ ] Build and test commands were executed or clearly labelled unverified.
-- [ ] Security boundaries and failure modes are explicit.
-- [ ] Links and image paths resolve.
-- [ ] No private or sensitive data is included.
-- [ ] AppGuard states are evidence-backed; no catalog-only control is marked active.
+Update the feature matrix and owning technical contract when behavior changes. Do not convert a candidate match, hash, heuristic or passing test into a broad safety claim. Preserve the distinction between package inspection and the separate gaming power-plan session.
