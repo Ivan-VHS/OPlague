@@ -4,27 +4,62 @@
   "title": "OPLAG Static Platform Manifest v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "language", "project", "resources", "requirements", "policy", "execution"],
+  "required": [
+    "schema",
+    "language",
+    "project",
+    "resources",
+    "requirements",
+    "policy",
+    "execution"
+  ],
   "properties": {
-    "schema": { "const": "oplag.manifest.v1" },
+    "schema": {
+      "const": "oplag.manifest.v1"
+    },
     "language": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "version", "source_sha256"],
+      "required": [
+        "id",
+        "version",
+        "source_sha256"
+      ],
       "properties": {
-        "id": { "const": "oplag" },
-        "version": { "const": "1.0.0" },
-        "source_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        "id": {
+          "const": "oplag"
+        },
+        "version": {
+          "const": "1.0.0"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
       }
     },
     "project": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "version", "target"],
+      "required": [
+        "id",
+        "version",
+        "target"
+      ],
       "properties": {
-        "id": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$" },
-        "version": { "type": "string", "minLength": 1, "maxLength": 64 },
-        "target": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]{0,127}$" }
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "target": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]{0,127}$"
+        }
       }
     },
     "resources": {
@@ -34,38 +69,113 @@
           {
             "type": "object",
             "additionalProperties": false,
-            "required": ["id", "kind", "path", "format"],
+            "required": [
+              "id",
+              "kind",
+              "path",
+              "format"
+            ],
             "properties": {
-              "id": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$" },
-              "kind": { "const": "config" },
-              "path": { "$ref": "#/$defs/path" },
-              "format": { "enum": ["json", "toml", "yaml", "ini"] },
-              "schema": { "$ref": "#/$defs/path" }
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+              },
+              "kind": {
+                "const": "config"
+              },
+              "path": {
+                "$ref": "#/$defs/path"
+              },
+              "format": {
+                "enum": [
+                  "json",
+                  "toml",
+                  "yaml",
+                  "ini"
+                ]
+              },
+              "schema": {
+                "$ref": "#/$defs/path"
+              }
             }
           },
           {
             "type": "object",
             "additionalProperties": false,
-            "required": ["id", "kind", "path", "architecture"],
+            "required": [
+              "id",
+              "kind",
+              "path",
+              "architecture"
+            ],
             "properties": {
-              "id": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$" },
-              "kind": { "const": "driver" },
-              "path": { "$ref": "#/$defs/path" },
-              "architecture": { "enum": ["x86", "x64", "arm64", "any"] },
-              "hardware_id": { "type": "string", "minLength": 1, "maxLength": 256 }
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+              },
+              "kind": {
+                "const": "driver"
+              },
+              "path": {
+                "$ref": "#/$defs/path"
+              },
+              "architecture": {
+                "enum": [
+                  "x86",
+                  "x64",
+                  "arm64",
+                  "any"
+                ]
+              },
+              "hardware_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
             }
           },
           {
             "type": "object",
             "additionalProperties": false,
-            "required": ["id", "kind", "path", "architecture", "abi"],
+            "required": [
+              "id",
+              "kind",
+              "path",
+              "architecture",
+              "abi"
+            ],
             "properties": {
-              "id": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$" },
-              "kind": { "const": "library" },
-              "path": { "$ref": "#/$defs/path" },
-              "architecture": { "enum": ["x86", "x64", "arm64", "any"] },
-              "abi": { "enum": ["cdecl", "stdcall", "win64", "system"] },
-              "version": { "type": "integer", "minimum": 1, "maximum": 65535 }
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+              },
+              "kind": {
+                "const": "library"
+              },
+              "path": {
+                "$ref": "#/$defs/path"
+              },
+              "architecture": {
+                "enum": [
+                  "x86",
+                  "x64",
+                  "arm64",
+                  "any"
+                ]
+              },
+              "abi": {
+                "enum": [
+                  "cdecl",
+                  "stdcall",
+                  "win64",
+                  "system"
+                ]
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              }
             }
           }
         ]
@@ -74,30 +184,67 @@
     "requirements": {
       "type": "array",
       "uniqueItems": true,
-      "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$" }
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+      }
     },
     "policy": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["allow_driver_install", "allow_dll_load", "allow_network", "static_inspection_only", "max_file_bytes"],
+      "required": [
+        "allow_driver_install",
+        "allow_dll_load",
+        "allow_network",
+        "static_inspection_only",
+        "max_file_bytes"
+      ],
       "properties": {
-        "allow_driver_install": { "const": false },
-        "allow_dll_load": { "const": false },
-        "allow_network": { "const": false },
-        "static_inspection_only": { "const": true },
-        "max_file_bytes": { "type": "integer", "minimum": 1, "maximum": 536870912 }
+        "allow_driver_install": {
+          "const": false
+        },
+        "allow_dll_load": {
+          "const": false
+        },
+        "allow_network": {
+          "const": false
+        },
+        "static_inspection_only": {
+          "const": true
+        },
+        "max_file_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 536870912
+        }
       }
     },
     "execution": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["mode", "driver_install_attempted", "native_library_loaded", "payload_executed", "network_accessed"],
+      "required": [
+        "mode",
+        "driver_install_attempted",
+        "native_library_loaded",
+        "payload_executed",
+        "network_accessed"
+      ],
       "properties": {
-        "mode": { "const": "static_inspection_only" },
-        "driver_install_attempted": { "const": false },
-        "native_library_loaded": { "const": false },
-        "payload_executed": { "const": false },
-        "network_accessed": { "const": false }
+        "mode": {
+          "const": "static_inspection_only"
+        },
+        "driver_install_attempted": {
+          "const": false
+        },
+        "native_library_loaded": {
+          "const": false
+        },
+        "payload_executed": {
+          "const": false
+        },
+        "network_accessed": {
+          "const": false
+        }
       }
     }
   },
@@ -106,7 +253,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 1024,
-      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?/)(?!.*\\\\)(?!.*:)[A-Za-z0-9_.@+-]+(?:/[A-Za-z0-9_.@+-]+)*$"
+      "pattern": "^(?!/)(?!.*(?:^|/)(?:\\.{1,2})(?:/|$))(?!.*\\.$)(?!.*(?:^|/)(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\\.[^/]+)?(?:/|$))(?!.*\\\\)(?!.*:)[A-Za-z0-9_.@+-]+(?:/[A-Za-z0-9_.@+-]+)*$"
     }
   }
 }
