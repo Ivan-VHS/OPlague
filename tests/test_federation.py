@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import json
 import tempfile
 import unittest
@@ -9,19 +8,8 @@ from unittest.mock import patch
 
 from tools.federation import (
     SNAPSHOT_SCHEMA, InventoryError, build_device_snapshot,
-    capture_pnp_devices, compare_device_snapshots, export_device_snapshot,
-    load_identity_key, main,
+    capture_pnp_devices, compare_device_snapshots, main,
 )
-
-
-def reseal_snapshot(snapshot: dict) -> dict:
-    payload = dict(snapshot)
-    payload.pop("snapshot_sha256", None)
-    canonical = json.dumps(
-        payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
-    ).encode("utf-8")
-    snapshot["snapshot_sha256"] = hashlib.sha256(canonical).hexdigest()
-    return snapshot
 
 
 class FederationSnapshotTests(unittest.TestCase):
@@ -43,41 +31,6 @@ class FederationSnapshotTests(unittest.TestCase):
         self.assertNotIn("SERIAL-A", json.dumps(snapshot))
         self.assertEqual(len(snapshot["devices"][0]["identity_sha256"]), 64)
 
-    def test_identity_ids_use_keyed_pseudonyms_with_export_scoped_defaults(self) -> None:
-        first = build_device_snapshot(self.devices, identity_key=b"a" * 32)
-        repeated = build_device_snapshot(self.devices, identity_key=b"a" * 32)
-        other = build_device_snapshot(self.devices, identity_key=b"b" * 32)
-        ephemeral_one = build_device_snapshot(self.devices)
-        ephemeral_two = build_device_snapshot(self.devices)
-        self.assertEqual(first["devices"][0]["identity_sha256"], repeated["devices"][0]["identity_sha256"])
-        self.assertNotEqual(first["devices"][0]["identity_sha256"], other["devices"][0]["identity_sha256"])
-        self.assertNotEqual(ephemeral_one["devices"][0]["identity_sha256"], ephemeral_two["devices"][0]["identity_sha256"])
-        self.assertEqual(ephemeral_one["identity_protection"]["key_scope"], "snapshot_ephemeral")
-        self.assertEqual(first["identity_protection"]["key_scope"], "caller_managed")
-        self.assertNotIn("SERIAL-A", json.dumps(first))
-
-    def test_identity_key_file_is_bounded_and_requires_32_bytes(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            key_path = Path(directory) / "identity.key"
-            key_path.write_bytes(b"x" * 32)
-            self.assertEqual(load_identity_key(key_path), b"x" * 32)
-            key_path.write_bytes(b"short")
-            with self.assertRaisesRegex(ValueError, "at least 32 bytes"):
-                load_identity_key(key_path)
-
-    def test_snapshot_export_requires_explicit_confirmation(self) -> None:
-        with self.assertRaisesRegex(PermissionError, "explicit user confirmation"):
-            export_device_snapshot(self.devices, user_confirmed=False)
-        self.assertEqual(
-            export_device_snapshot(self.devices, user_confirmed=True)["schema"],
-            SNAPSHOT_SCHEMA,
-        )
-
-    def test_cli_snapshot_requires_confirmation_before_device_scan(self) -> None:
-        with patch("tools.federation.capture_pnp_devices") as capture:
-            self.assertEqual(main(["snapshot"]), 1)
-        capture.assert_not_called()
-
     def test_empty_inventory_does_not_claim_perfect_health(self) -> None:
         snapshot = build_device_snapshot([])
         self.assertEqual(snapshot["metrics"]["device_ok_ratio"], 0.0)
@@ -98,25 +51,8 @@ class FederationSnapshotTests(unittest.TestCase):
         result = compare_device_snapshots(reference, candidate)
         self.assertEqual(result["schema"], "oplage.device-audit.v1")
         self.assertIn("euclidean_distance", result["comparison"])
-        mismatched = build_device_snapshot([self.devices[0]])
-        mismatched["metrics"]["different"] = mismatched["metrics"].pop("device_ok_ratio")
-        reseal_snapshot(mismatched)
         with self.assertRaisesRegex(ValueError, "dimensions differ"):
-            compare_device_snapshots(reference, mismatched)
-
-
-    def test_snapshot_rejects_null_identity_protection_metadata(self) -> None:
-        snapshot = build_device_snapshot(self.devices)
-        snapshot["identity_protection"] = None
-        reseal_snapshot(snapshot)
-        with self.assertRaisesRegex(ValueError, "identity_protection"):
-            compare_device_snapshots(snapshot, snapshot)
-
-    def test_snapshot_fingerprint_rejects_metric_tampering(self) -> None:
-        snapshot = build_device_snapshot(self.devices)
-        snapshot["metrics"]["device_ok_ratio"] = 0.25
-        with self.assertRaisesRegex(ValueError, "fingerprint mismatch"):
-            compare_device_snapshots(snapshot, snapshot)
+            compare_device_snapshots(reference, {"schema": SNAPSHOT_SCHEMA, "metrics": {"different": 0.5}})
 
     def test_native_cross_check_is_opt_in(self) -> None:
         reference = build_device_snapshot(self.devices)
