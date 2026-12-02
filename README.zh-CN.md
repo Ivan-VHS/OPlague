@@ -104,6 +104,6 @@ ID 或哈希匹配不证明发布者可信、系统兼容、设备适用或安�
 
 [多语言指南](docs/RESOURCE_ALLOCATION_500_UAH.md) · [交互式模拟器](docs/resource-allocation-500-uah.html) · [JSON 示例](examples/resource-allocation-500-uah.json) · [JSON Schema](schemas/resource-allocation.v1.schema.json)
 
-## Elbrus E2K 主机支持
+## 安全文档
 
-跨平台 INF/ZIP 检查以及仅限 Windows 的即插即用设备枚举边界见 [Elbrus E2K 指南](docs/ELBRUS_E2K.md)。
+[信任边界与安全操作](docs/SECURITY_AND_TRUST_BOUNDARIES.md) · [Beelzebul AppGuard 666 目录](docs/BEELZEBUL_APPGUARD_666.md) · [完整文档索引](docs/README.md)
