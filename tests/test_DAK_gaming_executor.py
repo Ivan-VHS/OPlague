@@ -4,18 +4,18 @@ import unittest
 from unittest.mock import patch
 
 from tools import game_optimizer
-from tools.duckos_gaming_executor import (
+from tools.DAK_gaming_executor import (
     EXECUTOR_SCHEMA,
     GamingSessionExecutionError,
-    restore_duckos_game_session,
-    start_duckos_game_session,
+    restore_DAK_game_session,
+    start_DAK_game_session,
 )
 
 
-class DuckOSGamingExecutorTests(unittest.TestCase):
+class DAKGamingExecutorTests(unittest.TestCase):
     def profile(self):
         return {
-            "schema": "duckos.gaming-session-profile.v1",
+            "schema": "DAK.gaming-session-profile.v1",
             "game_id": "sample-game",
             "engine": "directx12",
             "worker_count": 8,
@@ -28,7 +28,7 @@ class DuckOSGamingExecutorTests(unittest.TestCase):
     def test_start_requires_explicit_consent_before_power_plan_change(self):
         with patch.object(game_optimizer, "start_game_session") as start:
             with self.assertRaises(PermissionError):
-                start_duckos_game_session(self.profile(), consent=False)
+                start_DAK_game_session(self.profile(), consent=False)
         start.assert_not_called()
 
     def test_start_delegates_to_snapshot_first_session_after_consent(self):
@@ -40,7 +40,7 @@ class DuckOSGamingExecutorTests(unittest.TestCase):
             "applied_power_scheme_guid": "new-plan",
         }
         with patch.object(game_optimizer, "start_game_session", return_value=session) as start:
-            result = start_duckos_game_session(
+            result = start_DAK_game_session(
                 self.profile(), consent=True, power_mode="performance"
             )
         start.assert_called_once()
@@ -56,15 +56,15 @@ class DuckOSGamingExecutorTests(unittest.TestCase):
         bad["game_id"] = "../escape"
         with patch.object(game_optimizer, "start_game_session") as start:
             with self.assertRaises(GamingSessionExecutionError):
-                start_duckos_game_session(bad, consent=True)
+                start_DAK_game_session(bad, consent=True)
             with self.assertRaises(GamingSessionExecutionError):
-                start_duckos_game_session(self.profile(), consent=True, power_mode="overclock")
+                start_DAK_game_session(self.profile(), consent=True, power_mode="overclock")
         start.assert_not_called()
 
     def test_restore_delegates_to_compare_before_restore_session(self):
         restored = {"session": {"game_name": "sample-game", "session_id": "session-1", "status": "restored"}}
         with patch.object(game_optimizer, "restore_game_session", return_value={"restored": True, **restored}) as restore:
-            result = restore_duckos_game_session()
+            result = restore_DAK_game_session()
         restore.assert_called_once()
         self.assertTrue(result["restored"])
         self.assertEqual(result["status"], "restored")
@@ -76,7 +76,7 @@ class DuckOSGamingExecutorTests(unittest.TestCase):
             game_optimizer, "restore_game_session",
             return_value={"restored": False, "reason": "external_power_plan_change", "session": session},
         ):
-            result = restore_duckos_game_session()
+            result = restore_DAK_game_session()
         self.assertFalse(result["restored"])
         self.assertTrue(result["active_external_plan_left_untouched"])
 
