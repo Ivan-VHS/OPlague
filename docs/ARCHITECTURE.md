@@ -1,5 +1,13 @@
 # Architecture
 
+## Engineering entry points
+
+- [Engineering governance](ENGINEERING_GOVERNANCE_V1.md)
+- [Architecture Decision Records](adr/README.md)
+- [Mathematical evidence contracts](../math/README.md)
+- [Architectural restructuring program](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md)
+
+
 | Stage | Responsibility |
 |---|---|
 | Inventory | read Windows Plug and Play identity/status |

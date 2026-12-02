@@ -13,6 +13,8 @@
     "Repository completeness gate",
     "CodeQL",
     "Beelzebul security gate",
-    "Project maturity gates"
+    "Project maturity gates",
+    "Repository quality",
+    "Secret history scan"
   ]
 }

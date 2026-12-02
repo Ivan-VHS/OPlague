@@ -21,6 +21,13 @@ Start with the [root README](../README.md) for platform scope, supported workflo
 
 - [Source decomposition v1](SOURCE_DECOMPOSITION_V1.md) — Rust diagnostics ABI module split and read-only workbench ownership boundaries.
 
+## Engineering governance
+
+- [Engineering governance v1](ENGINEERING_GOVERNANCE_V1.md) — source-of-truth, offline tests and file/security policy.
+- [Architecture Decision Records](adr/README.md) — read-only evidence and launcher boundaries.
+- [Mathematical evidence contracts](../math/README.md) — matching and metric relations.
+- [Architectural restructuring](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — component boundaries and migration gates.
+
 ## Implementation status
 
 The source-backed feature contract currently marks read-only device inventory, bounded INF/ZIP/UDRV inspection, deterministic reports, normalized profile comparison, exact-ID candidate graphs, versioned snapshots and NVIDIA telemetry export as implemented. The optional Rust/Pytyliki diagnostics consumer remains partial. No document in this index turns candidate matching into compatibility certification or inspection into driver installation.

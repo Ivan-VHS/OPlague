@@ -2,6 +2,20 @@
 
 OPlague is a local, read-only Windows device and driver evidence workbench. Keep observations separate from conclusions, and keep dry-run planning separate from system changes.
 
+## Source of truth
+
+- Product scope and supported commands: README.md.
+- Python lint configuration: pyproject.toml (tooling only, not runtime dependencies).
+- Rust ABI crate: crates/pytyliki-diagnostics-abi/Cargo.toml.
+- Data contracts: schemas/ and project-contract.json.
+- Architecture decisions: docs/adr/; matching/metrics: math/README.md.
+
+See [engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md); update the owning manifest/contract first, then keep docs and CI aligned.
+
+## Architecture decisions and mathematical traceability
+
+Record changes to read-only guarantees, parser boundaries, platform ownership, launchers or federation in ADRs. Use `@math-ref MATH-OPLAGUE-<DOMAIN>-<NNN>` only for non-trivial matching/metric logic, with normalization semantics, resource limits, source and tests. Candidate edges never certify compatibility.
+
 ## Before opening a pull request
 
 1. Provide a minimal INF, ZIP metadata or synthetic hardware-ID fixture. Remove serial numbers and other personal identifiers.
