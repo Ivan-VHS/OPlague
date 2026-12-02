@@ -2,20 +2,51 @@
 
 OPlague is a local workbench for Windows device inventory, read-only driver-package inspection and evidence-based compatibility review for support engineers, hardware reviewers and QA teams.
 
+**A local desktop workbench for device and driver inspection, compatibility evidence, package analysis and gaming-performance diagnostics.**
+
+<p align="center">
+  <img src="assets/readme/dashboard.svg" alt="OPlague device inspection and evidence workflow" width="100%">
+</p>
+
+<p align="center">
+  <a href="assets/screenshots/oplague-workbench.png">
+    <img src="assets/screenshots/oplague-workbench.png" alt="OPlague Windows workbench" width="100%">
+  </a>
+</p>
+
+  [![Windows build](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/desktop-build.yml?branch=main&label=Windows%20build)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml)
+  [![Docs checks](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/docs.yml?branch=main&label=Docs%20checks)](https://github.com/Ivan-VHS/OPlague/actions/workflows/docs.yml)
+  [![Apache-2.0](https://img.shields.io/github/license/Ivan-VHS/OPlague)](LICENSE)
+
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dashboard.svg"><img src="assets/readme/dashboard-light.svg" alt="OPlague overview: Windows device inputs, bounded package inspection and candidate evidence reports" width="100%"></picture>
+**Default boundary:** inspection is read-only. Device discovery and user-selected file analysis do not install, enable, unload or modify drivers. Compatibility candidates and telemetry are evidence for review, not certification.
 
-[![Windows build](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/desktop-build.yml?branch=main&style=flat-square&label=Windows%20build)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml) [![Last commit](https://img.shields.io/github/last-commit/Ivan-VHS/OPlague?style=flat-square)](https://github.com/Ivan-VHS/OPlague/commits/main) [![Apache-2.0](https://img.shields.io/github/license/Ivan-VHS/OPlague?style=flat-square)](LICENSE)
+## Inspection and evidence flow
 
-[Quick Start](#quick-start) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Roadmap](#roadmap) · [Docs](docs/README.md) · [Commits](https://github.com/Ivan-VHS/OPlague/commits/main)
+```mermaid
+flowchart TD
+  PNP["Windows Plug-and-Play inventory"] --> ID["Normalized device and hardware IDs"]
+  FILE["User-selected package or executable"] --> PARSE["Bounded INF / ZIP / PE inspection"]
+  PARSE --> AUTH["Hash and Authenticode evidence"]
+  ID --> MATCH["Compatibility evidence review"]
+  AUTH --> MATCH
+  MATCH --> REPORT["Structured local report"]
+  TELE["Gaming telemetry"] --> FRAME["Frametime analysis"]
+  FRAME --> PROFILE["Reversible per-user performance session"]
+```
 
-> **Status:** Active development. Tkinter desktop workbench, local package inspectors, CLI tools, tests and Windows packaging workflow are present. Live Plug and Play inventory is Windows-only.
-> **Requirements:** Python 3.10+, Tkinter for desktop UI and Git. Live PnP collection additionally requires Windows and PowerShell/CIM.
+The diagram shows separate evidence and telemetry paths. It does not imply automatic driver installation, package execution or hardware certification.
 
-## Plugin runtime policy
+## Capabilities
 
-The local plugin host now has bounded input/output, per-plugin concurrency admission, observed deadlines and Actuator-style readiness/metrics. See [Plugin execution policy](docs/PLUGIN_EXECUTION_POLICY.md). These are in-process controls; they do not turn OPlague into a remote service or guarantee hard cancellation of synchronous Python handlers.
+| Work area | What it provides |
+|---|---|
+| Device inventory | Windows Plug-and-Play inventory and normalized hardware identifiers |
+| Package review | Bounded INF/ZIP inspection and UDRV package validation |
+| Binary evidence | PE inspection, Authenticode metadata, hashes and SPDX inventory |
+| Compatibility | Device/package evidence and structured reports |
+| Gaming diagnostics | Local telemetry, frametime analysis and reversible per-user performance sessions |
 
 ## Quick Start
 
@@ -121,35 +152,15 @@ python -m pip install --upgrade pyinstaller
 python -m PyInstaller --noconfirm --clean --onefile --windowed --name OPlague oplague_app.py
 ~~~
 
-The executable is written under dist/OPlague.exe.
+## Safety and integration
 
-## Revival highlights
+- The workbench does not flash firmware or install drivers.
+- Package inspection is bounded and does not execute inspected payloads.
+- Compatibility candidates are evidence for human review, not an automatic certification result.
+- [Reaper runtime integration](docs/REAPER_RUNTIME_INTEGRATION.md)
+- [DuckOS and Mora integration](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/GAMING_PERFORMANCE_INTEGRATION.md)
+- [Shared ecosystem standards](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/SHARED_STANDARDS.md)
 
-- The read-only boundary and Windows-only live inventory are visible before setup.
-- The application capture and architecture illustration are separate local assets.
-- Light/dark artwork uses equal-size, repository-local SVG variants.
-- File bounds, safety limits and test commands are easy to scan.
+Source, schemas and tests define current behavior. No automatic driver install, firmware update or hardware compatibility certification is claimed.
 
-| Previous reading flow | Updated reading flow |
-|---|---|
-| Long scope section before launch | Desktop start and test commands first |
-| Broad driver-analysis claims | Explicit read-only and evidence boundaries |
-| Fixed-theme visual | Adaptive SVG artwork |
-| Limits dispersed through prose | Compact input-limit table |
-
-## Roadmap
-
-- [x] Read-only PnP inventory and bounded INF/ZIP inspection.
-- [x] PE/COFF header inspection, SPDX file inventory and UDRV v1 validation.
-- [x] Candidate compatibility graph with manual-review boundary.
-- [x] Reversible Windows power sessions and local performance analysis.
-- [ ] Extend trust verification only with independent evidence, tests and explicit operator review.
-
-## Ecosystem
-
-- [DuckOS](https://github.com/Ivan-VHS/DuckOS) — operating-system project and Mora workspace; OPlague remains independently scoped.
-- [Reaper](https://github.com/Ivan-VHS/Reaper) — systems language and developer workbench.
-- [Pytyliki](https://github.com/Ivan-VHS/Pytyliki) — processor inspection and bounded systems utilities.
-- [VentuSample](https://github.com/Ivan-VHS/VentuSample) — procedural sample generation and offline DSP.
-
-See [documentation](docs/README.md), [architecture](docs/ARCHITECTURE.md), [contributing](CONTRIBUTING.md) and [issues](https://github.com/Ivan-VHS/OPlague/issues). License: [Apache-2.0](LICENSE).
+[Documentation index](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [Apache-2.0](LICENSE)
