@@ -75,6 +75,8 @@ OPlague is an inspection workbench—not a driver updater, installer or compatib
 
 Start with the [feature matrix](docs/FEATURES.md), [UDRV format](docs/UDRV_FORMAT_V1.md), [device compatibility graph](docs/DEVICE_COMPATIBILITY_GRAPH.md), [GPU telemetry bridge](docs/GPU_TELEMETRY_BRIDGE_V1.md) and [documentation index](docs/README.md).
 
+The proposed declarative OPQ inspection-plan language and workbench are described in [INSPECTION_LANGUAGE_AND_WORKBENCH.md](docs/INSPECTION_LANGUAGE_AND_WORKBENCH.md). OPQ is a design proposal, not an implemented feature.
+
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing parsers, schemas, matching or telemetry. Report vulnerabilities through [SECURITY.md](SECURITY.md). OPlague is distributed under the [Apache-2.0 License](LICENSE).
 
 **Operating principle:** inspect locally, preserve provenance, bound every parser, separate candidates from conclusions.
