@@ -121,3 +121,57 @@ The machine-readable `invariants` array is normative. In particular:
 This v1 contract defines structural types and resolution rules. It does not rename files, rewrite imports, claim symbol-level coverage, or change runtime behavior. Future inventory expansion must add exact paths and identities from inspected source, preserve ownership, and update the schema/manifest together.
 
 A schema or identifier-format change requires a new contract version or a compatibility-preserving migration. Consumers must reject unknown major versions rather than guessing their meaning.
+
+
+## 9. OPlague inspection and evidence topology
+
+OPlague is a defensive, local-first inspection system. Its tree follows the lifecycle of evidence from an untrusted input to a bounded conclusion.
+
+~~~text
+assets/ + examples/         redacted and licensed presentation/test material
+          │
+          ▼
+oplague/ + crates/          domain and native inspection components
+          │
+          ▼
+bounded intake              file identity, size/count/depth and format admission
+          │
+          ▼
+format readers              INF / ZIP / UDRV / metadata; no package execution
+          │
+          ▼
+normalized evidence         hardware IDs, package metadata, hashes and signatures
+          │
+          ▼
+candidate/provenance graph  relations and conflicts, not a compatibility verdict
+          │
+          ▼
+security/ + schemas/        policy, evidence shape and versioned report contracts
+          │
+          ▼
+tools/ + tests/             offline inspection, negative fixtures and audit evidence
+          │
+          ▼
+integrations/ + federation/ bounded exchange with the rest of the ecosystem
+~~~
+
+Inspection stages must remain separable: input acquisition is not trust; parsing is not verification; a digest is not publisher authenticity; an INF hardware-ID match is a candidate relation, not proof of compatibility; a successful parser is not proof of safety. Preserve the offline/read-only boundary. No install, load, unload, firmware write, package execution or remediation action belongs in this inspection topology.
+
+### OPlague evidence invariants
+
+Every reportable fact must retain its source object, parser/validator version, exact byte range or metadata origin where available, digest and assessment status. Distinguish observed, derived, inferred, unsupported and not-assessed. Redact serial numbers, secrets and personal identifiers from ordinary fixtures and exported reports. Archive readers must enforce entry-count, expanded-size, compression-ratio and path-containment limits before exposing entries.
+
+## 10. OPlague pull-request anatomy
+
+An OPlague PR is an evidence-case packet:
+
+| PR class | Required review packet |
+|---|---|
+| Parser/format support | input specification, bounded parser limits, malformed/truncated fixtures, unsupported-feature policy |
+| Device inventory | source API, permission model, identifier normalization, privacy/redaction and non-invasive test evidence |
+| Trust/signature | trust store/source, signature algorithm/result, signer identity and integrity evidence reported separately |
+| Candidate matching | exact matching fields, provenance path, collision/false-positive analysis and explicit non-verdict wording |
+| Snapshot/report | schema/version, stable ordering, digest binding, delta semantics and redaction proof |
+| UI/workflow | inspect-only action model, clear evidence status, no implied remediation, accessible report navigation |
+
+A PR must show what new evidence is observed and what conclusions remain unavailable. It must never convert a candidate, hash or parser result into a safety or compatibility certificate. Use [.github/pull_request_template.md](../.github/pull_request_template.md).
