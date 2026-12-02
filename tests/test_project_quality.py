@@ -98,6 +98,22 @@ class ProjectQualityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "tolerance"):
             invalid.validate()
 
+        binary32 = FormulaContract("f32", "ratio", "binary32", RoundingMode.NEAREST_EVEN, 0.0, 0.0)
+        self.assertTrue(binary32.matches(0.5, 0.5))
+        self.assertFalse(binary32.matches(0.1, 0.1))
+
+        decimal128 = FormulaContract("decimal", "ratio", "decimal128", RoundingMode.NEAREST_EVEN, 0.0, 0.0)
+        self.assertFalse(decimal128.matches(1.0, 1.0))
+
+        exact_integer = FormulaContract("integer", "count", "exact_integer", RoundingMode.NEAREST_EVEN, 0.0, 0.0)
+        self.assertTrue(exact_integer.matches(17, 17))
+        self.assertFalse(exact_integer.matches(17.5, 17))
+        self.assertFalse(exact_integer.matches(1 << 54, 1 << 54))
+        invalid_exact = FormulaContract("invalid-integer", "count", "exact_integer",
+                                        RoundingMode.NEAREST_EVEN, 1e-9, 0.0)
+        with self.assertRaisesRegex(ValueError, "zero tolerances"):
+            invalid_exact.validate()
+
     def test_slug_is_canonical(self) -> None:
         self.assertTrue(validate_slug("oplague-device-lab"))
         for value in ("", "-oplague", "oplague-", "OPlague", "two--words", "two words"):
