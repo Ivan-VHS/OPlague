@@ -57,7 +57,7 @@ Common to every inspection: path, kind, size_bytes, sha256.
 - inf: provider, class, class_guid, driver_version, catalog_file, hardware_ids, architectures.
 - udrv: package_id, version, files_verified, total_bytes, container, manifest_sha256.
 - pe, driver, dll: machine, architecture, subsystem, pe_format, section_count, is_dll, is_executable_image, driver_candidate, warnings, import_libraries, imports and exports. These symbol names are read from PE metadata; no DLL is loaded.
-- config: format, keys, section_count, value_count.
+- config: format, flattened dotted key paths, section_count, value_count.
 
 machine, architecture and compatibility evidence are observations, not driver support guarantees. driver_candidate is a static heuristic, not a verdict.
 

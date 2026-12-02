@@ -126,26 +126,29 @@ def _reject_json_constant(value: str) -> None:
 def _json_shape(value: object) -> tuple[list[str], int, int]:
     if not isinstance(value, dict):
         raise OplDiagnostic("OPL-E241", "JSON configuration root must be an object")
-    keys = sorted(str(key) for key in value)
-    stack: list[tuple[object, int]] = [(value, 0)]
+    keys: set[str] = set()
+    stack: list[tuple[object, str, int]] = [(value, "", 0)]
     value_count = 0
     section_count = 0
     visited = 0
     while stack:
-        current, depth = stack.pop()
+        current, prefix, depth = stack.pop()
         visited += 1
         if visited > 100_000 or depth > 128:
             raise OplDiagnostic("OPL-E242", "configuration structure exceeds its node or nesting limit")
         if isinstance(current, dict):
-            for child in current.values():
+            for key, child in current.items():
+                name = str(key)
+                full_name = f"{prefix}.{name}" if prefix else name
+                keys.add(full_name)
                 if isinstance(child, dict):
                     section_count += 1
-                stack.append((child, depth + 1))
+                stack.append((child, full_name, depth + 1))
         elif isinstance(current, list):
-            stack.extend((child, depth + 1) for child in current)
+            stack.extend((child, prefix, depth + 1) for child in current)
         else:
             value_count += 1
-    return keys, section_count, value_count
+    return sorted(keys), section_count, value_count
 
 
 def _inspect_config(path: Path) -> dict[str, Any]:

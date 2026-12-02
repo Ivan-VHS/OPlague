@@ -8,6 +8,7 @@
 | Architecture | x86/amd64/arm/arm64/ia64 mapping | target evidence |
 | Compatibility | exact normalized hardware-ID edges | candidate only |
 | UDRV v1 | manifest, file sizes, SHA-256 | no install/load |
+| OPL v1 | typed inspection programs for INF/UDRV/PE/SYS/DLL and JSON/INI; static PE imports/exports | workspace-confined, bounded, read-only; no binary loading or device mutation |
 | Batch reports | ordered summaries and fingerprint | local only |
 | DRIVE-LENS | HMAC pseudonyms and provenance | no verdict |
 | Snapshots | versioned device JSON | offline compare |

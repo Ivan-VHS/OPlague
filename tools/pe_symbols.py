@@ -61,6 +61,8 @@ def _inspect(stream: BinaryIO, file_size: int) -> dict[str, object]:
         pointer_size, directory_count_offset, directory_offset = 8, 108, 112
     else:
         raise PESymbolError("unsupported PE optional-header format")
+    if len(optional) < directory_count_offset + 4:
+        raise PESymbolError("PE optional header does not contain the directory count")
     if len(optional) < directory_offset:
         raise PESymbolError("PE optional header does not contain standard directories")
 
@@ -84,8 +86,8 @@ def _inspect(stream: BinaryIO, file_size: int) -> dict[str, object]:
         sections.append((virtual_address, virtual_size, raw_size, raw_pointer))
 
     def locate_rva(rva: int) -> tuple[int, int]:
-        if rva < 0 or rva >= file_size:
-            raise PESymbolError("PE RVA is outside the file")
+        if rva < 0:
+            raise PESymbolError("PE RVA is negative")
         if rva < size_of_headers:
             return rva, min(size_of_headers - rva, file_size - rva)
         for virtual_address, virtual_size, raw_size, raw_pointer in sections:
@@ -126,6 +128,7 @@ def _inspect(stream: BinaryIO, file_size: int) -> dict[str, object]:
         libraries: set[str] = set()
         imports: set[str] = set()
         terminated = False
+        symbol_count = 0
         for descriptor_index in range(descriptor_limit):
             descriptor = read_rva(address + descriptor_index * 20, 20)
             original_thunk, _stamp, _forwarder, name_rva, first_thunk = struct.unpack("<IIIII", descriptor)
@@ -151,6 +154,9 @@ def _inspect(stream: BinaryIO, file_size: int) -> dict[str, object]:
                 if thunk == 0:
                     thunk_terminated = True
                     break
+                symbol_count += 1
+                if symbol_count > MAX_SYMBOLS:
+                    raise PESymbolError("PE total import symbol count exceeds the limit")
                 if thunk & ordinal_mask:
                     symbol = f"#{thunk & 0xFFFF}"
                 else:
@@ -161,8 +167,6 @@ def _inspect(stream: BinaryIO, file_size: int) -> dict[str, object]:
                 if not symbol:
                     raise PESymbolError("PE import contains an empty symbol name")
                 imports.add(f"{library}!{symbol}")
-                if len(imports) > MAX_SYMBOLS:
-                    raise PESymbolError("PE import symbol count exceeds the limit")
             if not thunk_terminated:
                 raise PESymbolError("PE import thunk table is not terminated within the symbol limit")
         if not terminated:

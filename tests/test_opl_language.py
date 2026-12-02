@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 import json
 import tempfile
@@ -13,6 +14,7 @@ from oplague.lang.diagnostics import OplDiagnostic
 from oplague.lang.lexer import tokenize
 from oplague.lang.parser import parse
 from oplague.lang.runtime import run_file
+from test_opl_pe_symbols import make_pe_with_symbols
 
 
 def write_program(root: Path, source: str) -> Path:
@@ -167,6 +169,110 @@ class OplRuntimeTests(unittest.TestCase):
                     run_file(program)
             finally:
                 outside.unlink()
+
+    def test_inspects_inf_metadata_through_existing_adapter(self) -> None:
+        inf_text = '[Version]\\nSignature="$Windows NT$"\\nClass=Display\\nClassGuid={4D36E968-E325-11CE-BFC1-08002BE10318}\\nDriverVer=01/01/2026,1.0.0.0\\nCatalogFile=display.cat\\n'
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "display.inf").write_text(inf_text, encoding="utf-8")
+            program = write_program(
+                root,
+                'oplague 1; inspect inf "display.inf" as install; require install.class == "Display";',
+            )
+            report = run_file(program)
+        self.assertEqual(report["artifacts"][0]["class"], "Display")
+        self.assertEqual(report["artifacts"][0]["catalog_file"], "display.cat")
+
+    def test_inspects_udrv_directory_and_verifies_manifest_evidence(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            package = root / "display-package"
+            payload_dir = package / "payload"
+            payload_dir.mkdir(parents=True)
+            payload = b"synthetic-driver-evidence"
+            (payload_dir / "driver.sys").write_bytes(payload)
+            manifest = {
+                "format": "udrv",
+                "format_version": 1,
+                "id": "display-driver",
+                "version": "1.0.0",
+                "payload": [{
+                    "path": "payload/driver.sys",
+                    "size": len(payload),
+                    "sha256": hashlib.sha256(payload).hexdigest(),
+                }],
+            }
+            (package / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            program = write_program(
+                root,
+                'oplague 1; inspect udrv "display-package" as package; require package.files_verified > 0;',
+            )
+            report = run_file(program)
+        self.assertEqual(report["artifacts"][0]["files_verified"], 1)
+        self.assertEqual(report["artifacts"][0]["package_id"], "display-driver")
+
+    def test_inspects_dll_imports_and_exports_without_loading_image(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "helper.dll").write_bytes(make_pe_with_symbols())
+            program = write_program(
+                root,
+                'oplague 1; inspect dll "helper.dll" as helper; '
+                'require helper.is_dll == true; '
+                'require "kernel32.dll!CreateFileW" in helper.imports; '
+                'require "OplEntry" in helper.exports;',
+            )
+            report = run_file(program)
+        self.assertEqual(report["artifacts"][0]["import_libraries"], ["kernel32.dll"])
+        self.assertEqual(report["artifacts"][0]["exports"], ["OplEntry"])
+        self.assertEqual(report["trust_boundary"]["binary_loading"], "not_performed")
+
+    def test_architecture_policy_fails_closed_on_mismatch(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "helper.dll").write_bytes(make_pe_with_symbols())
+            source = (
+                'oplague 1; policy "arm-only" { mode read_only; allowed_architectures ["arm64"]; } '
+                'inspect dll "helper.dll" as helper;'
+            )
+            program = write_program(root, source)
+            with self.assertRaisesRegex(OplDiagnostic, "architecture policy does not match"):
+                run_file(program)
+
+    def test_signature_policy_fails_closed_when_authenticode_is_unavailable(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "helper.dll").write_bytes(make_pe_with_symbols())
+            source = (
+                'oplague 1; policy "signed-only" { mode read_only; require_signature true; } '
+                'inspect dll "helper.dll" as helper;'
+            )
+            program = write_program(root, source)
+            with self.assertRaisesRegex(OplDiagnostic, "Authenticode inspection is unavailable"):
+                run_file(program)
+
+    def test_max_files_is_checked_before_opening_artifacts(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = (
+                'oplague 1; workspace "bounded" { root "."; max_files 1; max_file_bytes 1024; } '
+                'inspect config "missing-a.json" as first; inspect config "missing-b.json" as second;'
+            )
+            program = write_program(root, source)
+            with self.assertRaisesRegex(OplDiagnostic, "exceeds max_files"):
+                run_file(program)
+
+    def test_ini_interpolation_is_disabled(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "settings.ini").write_text("[paths]\\nroot=%SYSTEMROOT%\\n", encoding="utf-8")
+            program = write_program(
+                root,
+                'oplague 1; inspect config "settings.ini" as settings; '
+                'require "paths.root" in settings.keys;',
+            )
+            report = run_file(program)
+        self.assertEqual(report["artifacts"][0]["format"], "ini")
 
     def test_cli_check_does_not_open_artifacts(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
