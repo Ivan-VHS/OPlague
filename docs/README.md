@@ -29,14 +29,9 @@ OPlague has two separate operator workflows: read-only device/driver/package evi
 - [Release](RELEASE.md) — draft publication workflow and checksum limits.
 - [Security](../SECURITY.md) — static repository assurance and disclosure.
 
-- [Root README](../README.md) — project scope, safety boundaries, quick start and current limitations.
-- [Architecture](ARCHITECTURE.md) — inventory, bounded inspection, evidence and reporting flow.
-- [Feature matrix](FEATURES.md) — implemented modules and explicit exclusions.
-- [Information architecture](INFORMATION_ARCHITECTURE.md) — document catalogue.
-- [Documentation control](DOCUMENTATION_CONTROL.md) — evidence and publication acceptance.
-- [Unified documentation standard](UNIFIED_DOCUMENTATION_STANDARD.md) — shared maturity and evidence terminology.
+- [Reaper + Pytyliki migration inventory](REAPER_PYTYLIKI_MIGRATION.md) — component ownership, source baseline, safety rules and acceptance gates.
 
-> **Psychoporter 666 documentation profile v1.0** · Reviewed 2026-11-25 (UTC)
+## Browse by topic
 
 - [Device, driver and package inspection](clusters/device-driver-inspection.md)
 - [Security, safety and evidence](clusters/security-evidence.md)
