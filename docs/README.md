@@ -26,6 +26,7 @@ OPlague has two separate operator workflows: read-only device/driver/package evi
 - [Architecture](ARCHITECTURE.md) — bounded evidence flow and trust boundaries.
 - [UDRV format v1](UDRV_FORMAT_V1.md) — package manifest and resource constraints.
 - [Device compatibility graph](DEVICE_COMPATIBILITY_GRAPH.md) — exact-ID candidate semantics.
+- [Rollback evidence v1](ROLLBACK_EVIDENCE_V1.md) — verify archived driver bytes against a baseline snapshot without modifying the system.
 - [Authenticode](AUTHENTICODE.md) — selected-file signature metadata boundary.
 - [GPU telemetry bridge v1](GPU_TELEMETRY_BRIDGE_V1.md) — read-only snapshot contract.
 - [Federated integration](FEDERATED_INTEGRATION.md) — Reaper and Pytyliki interfaces.

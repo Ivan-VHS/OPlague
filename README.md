@@ -24,6 +24,7 @@ Instead of treating a filename or a matching identifier as a verdict, OPlague bu
 - **Package inspection.** Examine INF, ZIP and UDRV metadata under explicit limits for entries, paths, sizes and compression.
 - **Hardware-ID analysis.** Normalize identifiers and create exact-match candidate links without pretending that a match certifies compatibility.
 - **Local evidence reports.** Produce ordered inspection records, versioned JSON snapshots and deterministic report digests.
+- **Rollback readiness evidence.** Compare archived package bytes with a baseline snapshot; report missing or changed hashes without installing or restoring drivers.
 - **Telemetry with provenance.** Preserve source information for supported GPU telemetry; unavailable measurements remain unknown instead of being invented.
 - **Cross-platform offline workflows.** Inspect supported files and reports on Windows, Linux and macOS; live Plug-and-Play inventory is Windows-only.
 - **Native extensions.** Use optional integration components only through explicit, trusted library selection.
@@ -49,6 +50,14 @@ python tools/udrv_inspector.py path/to/package.udrv --json
 ~~~
 
 The inspector validates the manifest, declared file inventory, sizes, hashes and path/resource constraints. It does not install, load, extract or execute package contents.
+
+Check whether previously captured driver packages are still present in an archive:
+
+~~~sh
+python -m tools.rollback_evidence --snapshot path/to/before-change.snapshot.json --package archive/previous-driver.udrv
+~~~
+
+This is read-only hash evidence, not an executed rollback. Exit code 0 means all baseline package hashes were found; 3 means evidence is incomplete; 2 means invalid input.
 
 ## Explore the workbench
 
