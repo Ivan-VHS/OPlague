@@ -1,47 +1,68 @@
-# OPlague — native driver management workstation
+# OPlague
 
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+**Native desktop driver management, package engineering, and hardware diagnostics.**
 
-**OPlague is the project name for a planned native desktop application focused on driver inventory, package unification and controlled device maintenance.**
+[English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md)
 
-## Repository status
+OPlague is the home of **DuckDriver OmniCore (DDO)**, a desktop-first project for safer hardware discovery, driver-package inspection, and portable driver bundles.
 
-This repository is currently a project bootstrap: it contains the license and README, but no application source, build system, installer, automated tests or runnable desktop binary. The product description below defines the intended direction; it must not be read as a claim that these features are already implemented.
+> **Status:** early active development. The default branch is not yet a release-ready application. This README describes product goals and planned architecture; it does not claim that every workflow is implemented.
 
-## Product direction
+## Product vision
 
-- **Device inventory:** enumerate hardware and collect identifiers, current driver/provider/version and device status.
-- **Driver package workspace:** inspect package metadata, compare versions and maintain a local, traceable package catalogue.
-- **Unified package concept:** investigate a normalized `.udrv` container with manifests, payload references, compatibility metadata, hashes and signatures. A universal package must not bypass vendor installation requirements or Windows driver signing.
-- **Compatibility analysis:** match hardware IDs, OS build, architecture and package constraints before proposing an installation.
-- **Controlled operations:** preview changes, create restore/recovery points where supported, require explicit confirmation for privileged changes, and record operation logs.
-- **Native desktop UX:** a clear device-centric workspace with search, filters, package details, diagnostics and operation history.
+- **Hardware inventory:** discover devices and present hardware identifiers, relationships, and driver state.
+- **Driver workspace:** import, inspect, validate, catalogue, and compare packages before installation.
+- **Universal Driver Container (.udrv):** a proposed portable format for driver payloads, manifests, metadata, compatibility information, and integrity data.
+- **DuckDriver OmniCore:** coordinate discovery, analysis, package validation, packaging, and deployment preparation.
+- **Profiles and recovery:** preserve known-good configurations and make rollback workflows explicit.
+- **Diagnostics:** expose device state and supported system signals, with DPC/ISR latency analysis planned where platform APIs permit.
+- **Native UX:** a focused desktop application with a consistent white, blue, and red visual identity.
+
+## Safety principles
+
+1. Inspect packages before trusting them; validate manifests, structure, metadata, and hashes where available.
+2. Treat imported packages, scripts, and binaries as untrusted input.
+3. Never execute foreign kernel code merely to identify or inspect hardware.
+4. Separate read-only discovery and package analysis from privileged installation.
+5. Make elevated actions explicit, reviewable, and reversible where the platform allows.
+6. Report missing evidence and validation failures rather than guessing compatibility.
+
+The `.udrv` format is a packaging concept, not a guarantee that arbitrary drivers are universally compatible or safe. Installation depends on the operating system, hardware, signing policy, and vendor requirements.
+
+## Architecture map
+
+| Layer | Responsibility |
+| --- | --- |
+| Native desktop shell | Lifecycle, navigation, settings, and user workflows |
+| Hardware discovery | Device enumeration and stable hardware identifiers |
+| Driver catalog | Package, version, provider, and compatibility indexing |
+| Package validator | Manifest, content, hash, and consistency checks |
+| UDRV container | Portable package structure and metadata contract |
+| OmniCore orchestrator | Coordinate discovery, analysis, packaging, and deployment stages |
+| Diagnostics | Device state and supported performance signals |
+| Recovery manager | Profiles, snapshots, and rollback plans |
+
+These are intended architectural boundaries, not a claim that every module is already present on `main`.
+
+## Roadmap
+
+- [ ] Native desktop shell and design system
+- [ ] Hardware discovery and searchable device inventory
+- [ ] Versioned `.udrv` container specification
+- [ ] Package import, inspection, and validation
+- [ ] Driver catalogue and compatibility evidence
+- [ ] Profile snapshots and guarded recovery
+- [ ] Diagnostics, including DPC/ISR analysis where supported
+- [ ] Automated tests, signed releases, and platform packaging
 
 ## Screenshots
 
-No runnable OPlague application or genuine application screenshots are present in this repository yet. No mockups are presented as product screenshots. Add captures only after a real desktop build can be launched.
+Real application screenshots will be added when a runnable interface is available. Mockups and concept art will not be presented as screenshots of implemented software.
 
-## Planned engineering gates
+## Contributing
 
-1. Establish the native application shell, build pipeline and automated tests.
-2. Implement read-only device discovery and exportable inventory.
-3. Add driver package parsing and metadata validation.
-4. Implement compatibility checks and a dry-run installation plan.
-5. Add privileged install/rollback workflows with signing checks, audit logs and recovery handling.
-6. Capture real screenshots from tested application builds and update this README.
-
-## Safety and platform boundaries
-
-Driver installation and removal can make a system unbootable or disable hardware. OPlague must never silently replace drivers, disable signature enforcement, install unsigned packages, or modify kernel-level components without an explicit user-approved operation. Package metadata, hashes and signatures must be verified before installation. Unsupported devices and OS combinations must fail closed.
-
-These are design requirements, not existing guarantees: the current repository does not yet implement driver operations.
-
-## Development
-
-There is no build or run command yet because application source and build configuration have not been added. The next implementation milestone is a reproducible native desktop skeleton with CI and tests.
+Keep changes focused and reproducible. Include tests or validation notes where practical, document OS/hardware assumptions, and do not commit proprietary driver binaries, credentials, private device data, or unlicensed vendor materials. Privileged operations must remain isolated and reviewable.
 
 ## License
 
-[Apache License 2.0](LICENSE).
-
-> 千里之行，始于足下。 — A journey of a thousand miles begins with a single step.
+See [LICENSE](LICENSE) for the terms that apply to this repository.
