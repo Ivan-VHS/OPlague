@@ -10,7 +10,8 @@
   "implementation": {
     "languages": [
       "Python 3.10+",
-      "JSON Schema"
+      "JSON Schema",
+      "Rust 2021 (Pytyliki native diagnostics ABI consumer)"
     ],
     "runtime_platforms": [
       "Windows",
@@ -131,6 +132,16 @@
         "security/red_sparrow.v1.json",
         "docs/RED_SPARROW_GUARD.md"
       ]
+    },
+    {
+      "id": "interop.pytyliki-diagnostics-rust",
+      "status": "partial",
+      "summary": "A Rust 2021 native consumer checks and calls the caller-owned Pytyliki diagnostics ABI v1 record through an explicit shared-library path; this is a bounded integration component, not a full OPlague Rust/Slint migration.",
+      "evidence": [
+        "crates/pytyliki-diagnostics-abi/Cargo.toml",
+        "crates/pytyliki-diagnostics-abi/src/lib.rs",
+        "docs/PYTYLIKI_DIAGNOSTICS_ABI.md"
+      ]
     }
   ],
   "interfaces": [
@@ -195,6 +206,27 @@
         "tests/test_reaper_report.py",
         "docs/FEDERATED_INTEGRATION.md"
       ]
+    },
+    {
+      "id": "oplage.gpu-telemetry.v1",
+      "format": "Versioned read-only GPU telemetry JSON snapshot",
+      "direction": "provides",
+      "status": "implemented",
+      "evidence": [
+        "tools/game_optimizer.py",
+        "schemas/oplage.gpu-telemetry.v1.schema.json",
+        "docs/GPU_TELEMETRY_BRIDGE_V1.md"
+      ]
+    },
+    {
+      "id": "pytyliki.diagnostics-abi.v1",
+      "format": "C ABI v1 diagnostics record; 144-byte, 8-byte-aligned, caller-owned buffer",
+      "direction": "consumes",
+      "status": "partial",
+      "evidence": [
+        "crates/pytyliki-diagnostics-abi/src/lib.rs",
+        "docs/PYTYLIKI_DIAGNOSTICS_ABI.md"
+      ]
     }
   ],
   "integrations": [
@@ -243,8 +275,16 @@
       "interface": "octa.pyramid.peer-mesh.v1",
       "mode": "shared-contract",
       "status": "implemented",
-      "opt_in": false,
-      "summary": "Records the fourth repository in the shared OCTA-8 topology; no driver/audio runtime interface is defined."
+      "opt_in": true,
+      "summary": "Exports a caller-selected read-only GPU sensor snapshot for offline Reaper/DAK ingestion; no control or driver action is performed."
+    },
+    {
+      "project": "pytyliki",
+      "interface": "pytyliki.diagnostics-abi.v1",
+      "mode": "native-ffi",
+      "status": "planned",
+      "opt_in": true,
+      "summary": "A Rust consumer is under review and pins the exact Pytyliki ABI proposal commit; the integration remains unproven until C11 and Rust checks pass on the pinned SHA."
     }
   ],
   "safety_boundaries": [
