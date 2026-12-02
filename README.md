@@ -89,6 +89,7 @@ python -m oplague --profile 5
 python -m oplague --rank reach
 python tools/udrv_inspector.py path/to/package.udrv --json
 python tools/clinical_systems.py --catalog --pretty
+python tools/hardware_id_lint.py "PCI\VEN_8086&DEV_15F3&SUBSYS_00008086&REV_03" --json
 ```
 
 For a format-only Hardware ID check, use the local linter. It explains supported PCI and USB fields without querying the machine:
