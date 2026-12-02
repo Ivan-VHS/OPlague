@@ -6,6 +6,7 @@ This parser reads static PE metadata only. It never maps, loads or executes an i
 from __future__ import annotations
 
 import os
+import stat
 import struct
 from pathlib import Path
 from typing import BinaryIO
@@ -114,7 +115,10 @@ def _inspect(stream: BinaryIO, file_size: int) -> dict[str, object]:
         terminator = raw.find(b"\0")
         if terminator < 0:
             raise PESymbolError("PE metadata string is not terminated within 256 bytes")
-        return raw[:terminator].decode("ascii", errors="replace")
+        try:
+            return raw[:terminator].decode("ascii")
+        except UnicodeDecodeError as error:
+            raise PESymbolError("PE metadata string is not valid ASCII") from error
 
     def inspect_imports() -> tuple[list[str], list[str]]:
         if len(directories) <= 1:
@@ -233,14 +237,21 @@ def _inspect(stream: BinaryIO, file_size: int) -> dict[str, object]:
 def inspect_pe_symbols(path: str | os.PathLike[str]) -> dict[str, object]:
     """Read bounded import/export metadata from a regular PE file."""
     source = Path(path)
-    if source.is_symlink() or not source.is_file():
-        raise PESymbolError("input must be a regular, non-symlink file")
-    file_size = source.stat().st_size
-    if file_size < 0x40 or file_size > MAX_FILE_BYTES:
-        raise PESymbolError("PE file size is outside the supported range")
     try:
-        with source.open("rb") as stream:
+        if source.is_symlink():
+            raise PESymbolError("input must be a regular, non-symlink file")
+        flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+        descriptor = os.open(source, flags)
+        with os.fdopen(descriptor, "rb") as stream:
+            metadata = os.fstat(stream.fileno())
+            if not stat.S_ISREG(metadata.st_mode):
+                raise PESymbolError("input must be a regular, non-symlink file")
+            file_size = metadata.st_size
+            if file_size < 0x40 or file_size > MAX_FILE_BYTES:
+                raise PESymbolError("PE file size is outside the supported range")
             return _inspect(stream, file_size)
+    except PESymbolError:
+        raise
     except OSError as error:
         raise PESymbolError(f"cannot read PE metadata: {type(error).__name__}") from error
 

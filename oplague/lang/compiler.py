@@ -88,6 +88,7 @@ def _error(message: str, span) -> OplDiagnostic:
 def _validate_relative_path(value: str, label: str, span) -> None:
     if (
         not value
+        or "\x00" in value
         or "\\" in value
         or value.startswith("/")
         or (len(value) >= 2 and value[1] == ":")
@@ -129,6 +130,14 @@ def _expression_type(expression: Expr, aliases: dict[str, str]) -> IRExpression:
             raise _error(f"unknown artifact alias {expression.alias!r}", expression.span)
         if kind != "config":
             raise _error("typed value accessors are available only on config artifacts", expression.span)
+        key_parts = expression.key.split(".")
+        if (
+            not expression.key
+            or "\\" in expression.key
+            or "\x00" in expression.key
+            or any(not part for part in key_parts)
+        ):
+            raise _error("config key must be a non-empty dotted path without empty segments", expression.span)
         value_type = {"string": "string", "integer": "int", "boolean": "bool"}[expression.accessor]
         return IRExpression(
             "config_value", value_type, expression.span,

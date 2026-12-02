@@ -52,7 +52,7 @@ def resolve_workspace_root(program: ProgramIR, source_path: Path) -> Path:
     """Resolve a relative workspace root beneath the directory containing the source."""
     raw = program.workspace.root
     parsed = PurePosixPath(raw)
-    if not raw or "\\" in raw or parsed.is_absolute() or _WINDOWS_DRIVE.match(raw):
+    if not raw or "\x00" in raw or "\\" in raw or parsed.is_absolute() or _WINDOWS_DRIVE.match(raw):
         raise OplDiagnostic("OPL-E302", "workspace root must be a relative POSIX path")
     if any(part in {"..", ""} for part in parsed.parts):
         raise OplDiagnostic("OPL-E302", "workspace root cannot contain parent traversal")
@@ -83,6 +83,7 @@ def resolve_artifact_path(root: Path, value: str, kind: str) -> Path:
     parsed = PurePosixPath(value)
     if (
         not value
+        or "\x00" in value
         or "\\" in value
         or parsed.is_absolute()
         or _WINDOWS_DRIVE.match(value)
@@ -334,6 +335,16 @@ def _inspect_artifact(kind: str, path: Path) -> dict[str, Any]:
 
 
 def _canonical_architecture(value: str) -> str:
+    normalized = value.strip().casefold()
+    # INF target decorations commonly include NT prefixes and optional OS-version suffixes.
+    for prefix, architecture in (
+        ("ntamd64", "amd64"),
+        ("ntarm64", "arm64"),
+        ("ntx86", "x86"),
+        ("ntia64", "ia64"),
+    ):
+        if normalized == prefix or normalized.startswith(prefix + "."):
+            return architecture
     aliases = {
         "x86_64": "amd64",
         "x64": "amd64",
@@ -345,7 +356,7 @@ def _canonical_architecture(value: str) -> str:
         "arm": "arm",
         "ia64": "ia64",
     }
-    return aliases.get(value.strip().casefold(), value.strip().casefold())
+    return aliases.get(normalized, normalized)
 
 
 def _enforce_policy(program: ProgramIR, records: dict[str, dict[str, Any]], paths: dict[str, Path]) -> None:
@@ -568,7 +579,11 @@ def write_report_file(
             resolved_output == directory or resolved_output.is_relative_to(directory)
             for directory in protected_directories
         )
-        if resolved_output in protected or inside_inspected_directory:
+        same_file_as_input = destination.exists() and any(
+            protected_path.exists() and os.path.samefile(destination, protected_path)
+            for protected_path in protected
+        )
+        if resolved_output in protected or inside_inspected_directory or same_file_as_input:
             raise OplDiagnostic("OPL-E321", "report output cannot overwrite or modify the program or an inspected artifact")
         serialized = json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
         handle = tempfile.NamedTemporaryFile(

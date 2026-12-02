@@ -4,6 +4,7 @@ import contextlib
 import hashlib
 import io
 import json
+import os
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -15,7 +16,7 @@ from oplague.lang.ir import RequireInstruction
 from oplague.lang.diagnostics import OplDiagnostic
 from oplague.lang.lexer import tokenize
 from oplague.lang.parser import parse
-from oplague.lang.runtime import run_file
+from oplague.lang.runtime import _canonical_architecture, run_file
 from test_opl_pe_symbols import make_pe_with_symbols
 
 
@@ -152,6 +153,11 @@ class OplCompilerTests(unittest.TestCase):
             [item.expression.value_type for item in ir.instructions if isinstance(item, RequireInstruction)],
             ["bool", "bool", "bool"],
         )
+
+    def test_rejects_ambiguous_typed_config_key_paths(self) -> None:
+        source = 'oplague 1; inspect config "x.json" as settings; require settings.string("graphics..quality") == "high";'
+        with self.assertRaisesRegex(OplDiagnostic, "without empty segments"):
+            compile_source(source)
 
     def test_rejects_typed_config_accessors_on_non_config_artifacts(self) -> None:
         source = 'oplague 1; inspect dll "x.dll" as image; require image.string("name") == "x";'
@@ -394,6 +400,12 @@ class OplRuntimeTests(unittest.TestCase):
         self.assertEqual(report["artifacts"][0]["exports"], ["OplEntry"])
         self.assertEqual(report["trust_boundary"]["binary_loading"], "not_performed")
 
+    def test_normalizes_windows_inf_architecture_decorations(self) -> None:
+        self.assertEqual(_canonical_architecture("NTamd64"), "amd64")
+        self.assertEqual(_canonical_architecture("NTamd64.10.0"), "amd64")
+        self.assertEqual(_canonical_architecture("NTarm64"), "arm64")
+        self.assertEqual(_canonical_architecture("NTx86"), "x86")
+
     def test_architecture_policy_fails_closed_on_mismatch(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -461,6 +473,23 @@ class OplRuntimeTests(unittest.TestCase):
             program = write_program(root, config_program())
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                 status = main(["run", str(program), "--output", str(settings)])
+            self.assertEqual(status, 2)
+            self.assertEqual(settings.read_text(encoding="utf-8"), original)
+
+    def test_cli_refuses_to_overwrite_a_hardlink_to_inspected_config(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            settings = root / "settings.json"
+            alias = root / "same-inode.json"
+            original = '{"enabled":true}'
+            settings.write_text(original, encoding="utf-8")
+            try:
+                os.link(settings, alias)
+            except OSError:
+                self.skipTest("hard links are unavailable")
+            program = write_program(root, config_program())
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                status = main(["run", str(program), "--output", str(alias)])
             self.assertEqual(status, 2)
             self.assertEqual(settings.read_text(encoding="utf-8"), original)
 
