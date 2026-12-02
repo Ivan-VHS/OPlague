@@ -25,6 +25,13 @@ class ArrayExpr:
     items: tuple[Expr, ...]
     span: SourceSpan
 
+@dataclass(frozen=True, slots=True)
+class ConfigValueExpr:
+    alias: str
+    accessor: str
+    key: str
+    span: SourceSpan
+
 
 @dataclass(frozen=True, slots=True)
 class UnaryExpr:
@@ -41,7 +48,7 @@ class BinaryExpr:
     span: SourceSpan
 
 
-Expr: TypeAlias = LiteralExpr | FieldExpr | ArrayExpr | UnaryExpr | BinaryExpr
+Expr: TypeAlias = LiteralExpr | FieldExpr | ConfigValueExpr | ArrayExpr | UnaryExpr | BinaryExpr
 
 
 @dataclass(frozen=True, slots=True)

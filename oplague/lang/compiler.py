@@ -11,7 +11,7 @@ from .ir import (
     RequireInstruction,
     WorkspaceIR,
 )
-from .syntax import ArrayExpr, BinaryExpr, Expr, FieldExpr, InspectStmt, LiteralExpr, Program, RequireStmt, UnaryExpr
+from .syntax import ArrayExpr, BinaryExpr, ConfigValueExpr, Expr, FieldExpr, InspectStmt, LiteralExpr, Program, RequireStmt, UnaryExpr
 
 COMMON_FIELDS = {
     "path": "string",
@@ -94,6 +94,18 @@ def _expression_type(expression: Expr, aliases: dict[str, str]) -> IRExpression:
         if field_type is None:
             raise _error(f"unknown field {expression.field!r} for artifact kind {kind}", expression.span)
         return IRExpression("field", field_type, expression.span, alias=expression.alias, field=expression.field)
+
+    if isinstance(expression, ConfigValueExpr):
+        kind = aliases.get(expression.alias)
+        if kind is None:
+            raise _error(f"unknown artifact alias {expression.alias!r}", expression.span)
+        if kind != "config":
+            raise _error("typed value accessors are available only on config artifacts", expression.span)
+        value_type = {"string": "string", "integer": "int", "boolean": "bool"}[expression.accessor]
+        return IRExpression(
+            "config_value", value_type, expression.span,
+            value=expression.key, alias=expression.alias, field=expression.accessor,
+        )
 
     if isinstance(expression, ArrayExpr):
         if not expression.items:

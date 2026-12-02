@@ -123,16 +123,17 @@ def _reject_json_constant(value: str) -> None:
     raise ValueError(f"non-finite JSON number is not allowed: {value}")
 
 
-def _json_shape(value: object) -> tuple[list[str], int, int]:
+def _json_shape(value: object) -> tuple[list[str], int, int, dict[str, object]]:
     if not isinstance(value, dict):
         raise OplDiagnostic("OPL-E241", "JSON configuration root must be an object")
     keys: set[str] = set()
-    stack: list[tuple[object, str, int]] = [(value, "", 0)]
+    scalar_values: dict[str, object] = {}
+    stack: list[tuple[object, str, int, bool]] = [(value, "", 0, True)]
     value_count = 0
     section_count = 0
     visited = 0
     while stack:
-        current, prefix, depth = stack.pop()
+        current, prefix, depth, scalar_accessible = stack.pop()
         visited += 1
         if visited > 100_000 or depth > 128:
             raise OplDiagnostic("OPL-E242", "configuration structure exceeds its node or nesting limit")
@@ -143,12 +144,15 @@ def _json_shape(value: object) -> tuple[list[str], int, int]:
                 keys.add(full_name)
                 if isinstance(child, dict):
                     section_count += 1
-                stack.append((child, full_name, depth + 1))
+                child_is_scalar = scalar_accessible and not isinstance(child, list)
+                stack.append((child, full_name, depth + 1, child_is_scalar))
         elif isinstance(current, list):
-            stack.extend((child, prefix, depth + 1) for child in current)
+            stack.extend((child, prefix, depth + 1, False) for child in current)
         else:
             value_count += 1
-    return sorted(keys), section_count, value_count
+            if prefix and scalar_accessible:
+                scalar_values[prefix] = current
+    return sorted(keys), section_count, value_count, scalar_values
 
 
 def _inspect_config(path: Path) -> dict[str, Any]:
@@ -173,7 +177,7 @@ def _inspect_config(path: Path) -> dict[str, Any]:
             detail = str(error)
             code = "OPL-E245" if "duplicate JSON key" in detail else "OPL-E246"
             raise OplDiagnostic(code, f"invalid JSON configuration: {detail[:180]}") from error
-        keys, sections, values = _json_shape(value)
+        keys, sections, values, config_values = _json_shape(value)
         config_format = "json"
     elif suffix == ".ini":
         parser = configparser.ConfigParser(interpolation=None, strict=True)
@@ -188,6 +192,13 @@ def _inspect_config(path: Path) -> dict[str, Any]:
             + [f"{section}.{key}" for section in sections for key in parser[section] if key not in parser.defaults()]
         )
         values = len(keys)
+        config_values = {}
+        for key, value in parser.defaults().items():
+            config_values[f"DEFAULT.{key}"] = value
+        for section in sections:
+            for key, value in parser.items(section, raw=True):
+                if key not in parser.defaults():
+                    config_values[f"{section}.{key}"] = value
         config_format = "ini"
     else:
         raise OplDiagnostic("OPL-E248", "configuration kind supports only .json and .ini in OPL v1")
@@ -197,6 +208,7 @@ def _inspect_config(path: Path) -> dict[str, Any]:
         "keys": keys,
         "section_count": len(sections) if isinstance(sections, list) else sections,
         "value_count": values,
+        "_config_values": config_values,
         "size_bytes": size,
         "sha256": hashlib.sha256(raw).hexdigest(),
     }
@@ -350,6 +362,33 @@ def _evaluate(expression: IRExpression, records: dict[str, dict[str, Any]]) -> o
             return records[str(expression.alias)][str(expression.field)]
         except KeyError as error:
             raise OplDiagnostic("OPL-E261", "typed artifact field is unavailable at runtime", expression.span) from error
+    if expression.op == "config_value":
+        record = records.get(str(expression.alias), {})
+        values = record.get("_config_values", {})
+        key = str(expression.value)
+        if key not in values:
+            raise OplDiagnostic("OPL-E264", f"configuration key {key!r} is missing", expression.span)
+        value = values[key]
+        accessor = str(expression.field)
+        config_format = record.get("format")
+        if accessor == "string":
+            valid = isinstance(value, str)
+        elif accessor == "integer":
+            valid = type(value) is int
+            if not valid and config_format == "ini" and isinstance(value, str) and re.fullmatch(r"[+-]?(?:0|[1-9][0-9]*)", value):
+                value = int(value)
+                valid = True
+        elif accessor == "boolean":
+            valid = type(value) is bool
+            if not valid and config_format == "ini" and isinstance(value, str) and value.casefold() in {"true", "false"}:
+                value = value.casefold() == "true"
+                valid = True
+        else:
+            valid = False
+        if not valid:
+            expected = {"string": "string", "integer": "integer", "boolean": "boolean"}.get(accessor, "known")
+            raise OplDiagnostic("OPL-E265", f"configuration key {key!r} is not a {expected}", expression.span)
+        return value
     if expression.op == "array":
         return [_evaluate(item, records) for item in expression.items]
     if expression.op == "unary":
@@ -412,6 +451,7 @@ def execute(program: ProgramIR, source_path: Path) -> dict[str, object]:
             raise OplDiagnostic("OPL-E312", "program exceeds the 2 GiB aggregate inspection limit")
 
         relative = path.relative_to(root).as_posix()
+        config_values = details.pop("_config_values", {})
         record: dict[str, Any] = {
             "alias": instruction.alias,
             "kind": instruction.kind,
@@ -420,9 +460,11 @@ def execute(program: ProgramIR, source_path: Path) -> dict[str, object]:
             "sha256": str(details.pop("sha256", "")),
             **details,
         }
+        if instruction.kind == "config":
+            record["_config_values"] = config_values
         records[instruction.alias] = record
         paths[instruction.alias] = path
-        artifacts.append(record)
+        artifacts.append({key: value for key, value in record.items() if key != "_config_values"})
 
     _enforce_policy(program, records, paths)
     checks = []

@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from .diagnostics import OplDiagnostic
-from .runtime import compile_file, execute, run_file, write_report_file
+from .runtime import compile_file, execute, write_report_file
 
 
 def build_parser() -> argparse.ArgumentParser:

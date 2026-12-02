@@ -71,7 +71,7 @@ Example:
     require profile.format == "json";
     report json;
 
-The initial grammar supports string and integer literals, booleans, arrays, field references, parentheses, not, and, or, equality/order comparisons and in. There are no function calls, loops, imports, user-defined functions, interpolation or arbitrary property traversal.
+The initial grammar supports string and integer literals, booleans, arrays, field references, parentheses, not, and, or, equality/order comparisons and in. The only call-like syntax is the closed config accessor set alias.string("key"), alias.integer("key") and alias.boolean("key"); there are no arbitrary function calls, loops, imports, user-defined functions, interpolation or arbitrary property traversal.
 
 ## Execution model
 
@@ -92,7 +92,7 @@ OPL v1 has bool, int, string, string[] and null values. Comparisons are type-che
 - inf: provider, class, class GUID, driver version, catalog file, hardware IDs and declared architectures.
 - udrv: package ID, version, verified file count, total payload bytes, container kind and manifest digest.
 - pe, driver, dll: machine/architecture, subsystem, PE format, section count, image flags, driver-candidate evidence and warnings.
-- config: format, top-level keys, section count and value count.
+- config: format, flattened dotted key paths, section count and value count. Typed scalar accessors read JSON scalar values without exporting them to reports; INI values remain strings except strict integer/boolean conversion through their matching accessor.
 
 The compiler rejects unknown aliases, unknown fields, duplicate aliases, unsupported artifact kinds and non-boolean require expressions.
 

@@ -6,6 +6,7 @@ from .lexer import Token, tokenize
 from .syntax import (
     ArrayExpr,
     BinaryExpr,
+    ConfigValueExpr,
     Expr,
     FieldExpr,
     InspectStmt,
@@ -280,7 +281,15 @@ class Parser:
         if token.kind == "IDENT":
             alias = self._advance()
             self._expect("DOT", "artifact field access must use alias.field")
-            field = self._name("artifact field")
+            field = self._name("artifact field or typed config accessor")
+            if self._accept("LPAREN") is not None:
+                accessor = str(field.value)
+                if accessor not in {"string", "integer", "boolean"}:
+                    raise OplDiagnostic("OPL-E121", "config accessor must be string, integer or boolean", field.span)
+                key = self._expect("STRING", "typed config accessor requires a quoted key path")
+                end = self._expect("RPAREN", "typed config accessor requires a closing parenthesis")
+                span = SourceSpan(alias.span.offset, end.span.offset + end.span.length - alias.span.offset, alias.span.line, alias.span.column)
+                return ConfigValueExpr(str(alias.value), accessor, str(key.value), span)
             span = SourceSpan(alias.span.offset, field.span.offset + field.span.length - alias.span.offset, alias.span.line, alias.span.column)
             return FieldExpr(str(alias.value), str(field.value), span)
         raise OplDiagnostic("OPL-E120", "expected a literal, field reference, array or parenthesized expression", token.span)

@@ -112,6 +112,26 @@ class OplCompilerTests(unittest.TestCase):
         ir = compile_source(source)
         self.assertEqual(ir.instructions[1].expression.value_type, "bool")
 
+    def test_compiles_closed_typed_config_accessors(self) -> None:
+        source = (
+            'oplague 1; inspect config "x.json" as settings; '
+            'require settings.string("graphics.quality") == "high"; '
+            'require settings.integer("graphics.refresh_hz") >= 120; '
+            'require settings.boolean("features.hdr") == true;'
+        )
+        ir = compile_source(source)
+        self.assertEqual([item.expression.value_type for item in ir.instructions[1:]], ["bool", "bool", "bool"])
+
+    def test_rejects_typed_config_accessors_on_non_config_artifacts(self) -> None:
+        source = 'oplague 1; inspect dll "x.dll" as image; require image.string("name") == "x";'
+        with self.assertRaisesRegex(OplDiagnostic, "only on config artifacts"):
+            compile_source(source)
+
+    def test_rejects_unknown_typed_config_accessor(self) -> None:
+        source = 'oplague 1; inspect config "x.json" as settings; require settings.number("x") > 0;'
+        with self.assertRaisesRegex(OplDiagnostic, "must be string, integer or boolean"):
+            compile_source(source)
+
 
 class OplRuntimeTests(unittest.TestCase):
     def test_runs_json_config_and_emits_workspace_relative_report(self) -> None:
@@ -125,6 +145,64 @@ class OplRuntimeTests(unittest.TestCase):
         self.assertEqual(report["artifacts"][0]["path"], "settings.json")
         self.assertEqual(report["artifacts"][0]["format"], "json")
         self.assertEqual(report["summary"]["checks_passed"], 1)
+
+    def test_reads_typed_json_config_values_without_exporting_values(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "settings.json").write_text(
+                '{"graphics":{"quality":"high","refresh_hz":144},"features":{"hdr":true}}',
+                encoding="utf-8",
+            )
+            source = (
+                'oplague 1; inspect config "settings.json" as settings; '
+                'require settings.string("graphics.quality") == "high"; '
+                'require settings.integer("graphics.refresh_hz") >= 120; '
+                'require settings.boolean("features.hdr") == true;'
+            )
+            report = run_file(write_program(root, source))
+        self.assertEqual(report["summary"]["checks_passed"], 3)
+        self.assertNotIn("_config_values", report["artifacts"][0])
+        self.assertNotIn("high", json.dumps(report))
+
+    def test_typed_config_accessor_rejects_wrong_runtime_type(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "settings.json").write_text('{"graphics":{"refresh_hz":"144"}}', encoding="utf-8")
+            source = (
+                'oplague 1; inspect config "settings.json" as settings; '
+                'require settings.integer("graphics.refresh_hz") > 120;'
+            )
+            program = write_program(root, source)
+            with self.assertRaisesRegex(OplDiagnostic, "is not a integer"):
+                run_file(program)
+
+    def test_typed_config_accessor_rejects_missing_key(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "settings.json").write_text('{"graphics":{}}', encoding="utf-8")
+            source = (
+                'oplague 1; inspect config "settings.json" as settings; '
+                'require settings.string("graphics.quality") == "high";'
+            )
+            program = write_program(root, source)
+            with self.assertRaisesRegex(OplDiagnostic, "is missing"):
+                run_file(program)
+
+    def test_typed_config_accessors_parse_ini_scalars_without_interpolation(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "settings.ini").write_text(
+                "[graphics]\\nquality=high\\nrefresh_hz=144\\n[features]\\nhdr=true\\n",
+                encoding="utf-8",
+            )
+            source = (
+                'oplague 1; inspect config "settings.ini" as settings; '
+                'require settings.string("graphics.quality") == "high"; '
+                'require settings.integer("graphics.refresh_hz") == 144; '
+                'require settings.boolean("features.hdr") == true;'
+            )
+            report = run_file(write_program(root, source))
+        self.assertEqual(report["summary"]["checks_passed"], 3)
 
     def test_fails_when_requirement_is_false(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
