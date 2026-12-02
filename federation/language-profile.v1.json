@@ -1,0 +1,83 @@
+{
+  "schema": "ivan-vhs.language-profile.v1",
+  "contract_version": "1.0.0",
+  "project_id": "oplague",
+  "languages": [
+    {
+      "id": "oplag",
+      "display_name": "OPLAG",
+      "source_extensions": [
+        ".oplag"
+      ],
+      "domain": "declarative platform configuration, driver package and native-library metadata language",
+      "maturity": "bootstrap",
+      "frontend": {
+        "lexer": "implemented",
+        "parser": "implemented",
+        "diagnostics": "implemented"
+      },
+      "semantic": {
+        "types": "partial",
+        "effects": "partial",
+        "modules": "partial"
+      },
+      "ir": {
+        "name": "oplag.manifest.v1",
+        "status": "implemented",
+        "source_spans": "utf8-byte-half-open"
+      },
+      "backends": [
+        {
+          "id": "oplag-static-json-manifest",
+          "kind": "static-manifest",
+          "status": "implemented"
+        }
+      ],
+      "tooling": {
+        "cli": "implemented",
+        "ide": "missing",
+        "debugger": "not_applicable"
+      },
+      "execution": {
+        "mode": "declarative_build",
+        "deterministic": true,
+        "default_network": "denied",
+        "default_file_access": "declared_only",
+        "default_native_loading": "denied",
+        "default_hardware_access": "denied"
+      },
+      "ownership": [
+        "OPLAG grammar, static parser and declaration validation",
+        "configuration/driver/library resource declarations and requirement references",
+        "deterministic static JSON manifest generation; no native or device execution"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "oplag-export-manifest-reaper",
+      "peer_project": "reaper",
+      "direction": "export",
+      "transport": "json",
+      "status": "bootstrap",
+      "contract": "oplag.manifest.v1",
+      "evidence": "schemas/oplag.manifest.v1.schema.json"
+    },
+    {
+      "id": "oplague-import-udrv-inspector",
+      "peer_project": "pytyliki",
+      "direction": "import",
+      "transport": "file",
+      "status": "not_applicable",
+      "contract": "udrv.v1",
+      "evidence": "docs/UDRV_FORMAT_V1.md"
+    }
+  ],
+  "safety": {
+    "dynamic_loading_denied_by_default": true,
+    "driver_mutation_denied_by_default": true,
+    "hardware_writes_denied_by_default": true,
+    "network_denied_by_default": true,
+    "untrusted_input_bounded": true
+  }
+}
