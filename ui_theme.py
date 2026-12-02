@@ -33,17 +33,17 @@ def spacing_px(index: int) -> int:
     return VISUAL_SPACING_SCALE_PX[min(index, len(VISUAL_SPACING_SCALE_PX) - 1)]
 
 PALETTES: dict[str, dict[str, str]] = {
-    "duck": {
+    "dak": {
         "bg": "#050505", "surface": "#101010", "elevated": "#181818",
-        "fg": "#FFFFFF", "secondary": "#D8D8D8", "muted": "#A3A3A3",
-        "heading": "#FFFFFF", "blue": "#79B8FF", "blue_hover": "#9ACBFF", "on_blue": "#070707",
-        "red": "#FF7777", "red_hover": "#FF9A9A", "on_red": "#070707",
-        "border": "#343434", "focus": "#FFD700", "selection": "#3B3000",
-        "selection_fg": "#FFFFFF", "disabled": "#858585", "log": "#070707",
-        "log_text": "#FFFFFF", "mode": "duck",
-        "success": "#6EDAA3", "warning": "#FFD700", "error": "#FF7777", "info": "#79B8FF",
-        "brand": "#FFD700", "brand_hover": "#FFE36E", "on_brand": "#070707",
-        "brand_secondary": "#79B8FF", "on_brand_secondary": "#070707",
+        "fg": "#FFFFFF", "secondary": "#E5E5E5", "muted": "#A6A6A6",
+        "heading": "#FFFFFF", "blue": "#FFD700", "blue_hover": "#FFE45C", "on_blue": "#080808",
+        "red": "#C43A45", "red_hover": "#D64C57", "on_red": "#FFFFFF",
+        "border": "#3A3A3A", "focus": "#FFE45C", "selection": "#3A3100",
+        "selection_fg": "#FFFFFF", "disabled": "#A6A6A6", "log": "#050505",
+        "log_text": "#FFFFFF", "mode": "dak",
+        "success": "#2EAD68", "warning": "#FFD700", "error": "#FF6B72", "info": "#6CA8FF",
+        "brand": "#FFD700", "brand_hover": "#FFE45C", "on_brand": "#080808",
+        "brand_secondary": "#FFD700", "on_brand_secondary": "#080808",
         "page": "#050505", "surface_alt": "#181818", "text": "#FFFFFF",
         "accent": "#FFD700", "accent_hover": "#FFE36E", "danger": "#FF7777",
         "editor": "#101010", "editor_text": "#FFFFFF",
@@ -160,22 +160,13 @@ def _settings_path() -> Path:
 
 
 def load_preferred_theme() -> str:
-    """Return Mora's startup theme when inherited, otherwise the saved choice."""
-    inherited = os.environ.get("MORA_THEME_MODE", "").strip().casefold()
-    if inherited in {"dark", "light"}:
-        return inherited
-    try:
-        payload = json.loads(_settings_path().read_text(encoding="utf-8"))
-        mode = payload.get("mode") if isinstance(payload, dict) else None
-        return mode if mode in {"system", "light", "dark", "mora"} else "mora"
-    except (OSError, ValueError, TypeError):
-        return "mora"
-
+    """Return the fixed Dak palette; legacy preferences are normalized on apply."""
+    return "dak"
 
 def _save_preferred_theme(mode: str) -> None:
-    """Persist a supported theme choice with same-directory atomic replacement."""
-    if mode not in {"system", "light", "dark", "mora"}:
-        raise ValueError("Theme must be 'system', 'light', 'dark' or 'mora'")
+    """Persist the fixed Dak palette with same-directory atomic replacement."""
+    if str(mode or "").casefold() not in {"system", "light", "dark", "amber", "dak"}:
+        raise ValueError("Theme must be one of the legacy modes or 'dak'")
 
     temporary: Path | None = None
     try:
@@ -230,22 +221,13 @@ def _system_dark() -> bool:
     return gtk_theme.endswith(":dark") or "-dark" in gtk_theme
 
 
-def palette_for(mode: str = "system", *, system_dark: bool | None = None) -> dict[str, str]:
-    """Resolve Mora Amber, System, Light or Dark semantic theme tokens."""
-    requested = str(mode or "system").casefold()
-    override = os.environ.get(THEME_ENV, "").casefold()
-    if requested == "system" and override in PALETTES:
-        requested = override
-    if requested == "system":
-        requested = "dark" if (_system_dark() if system_dark is None else system_dark) else "light"
-    if requested not in PALETTES:
-        raise ValueError("Theme must be 'system', 'light', 'dark' or 'mora'")
+def palette_for(mode: str = "dak", *, system_dark: bool | None = None) -> dict[str, str]:
+    """Return the same Dak palette for current and legacy theme identifiers."""
+    requested = str(mode or "dak").casefold()
+    if requested not in {"dak", "system", "light", "dark", "amber"}:
+        raise ValueError("Theme must be one of 'dak', 'system', 'light', 'dark' or 'amber'")
 
-    result = dict(PALETTES[requested])
-    issues = palette_contrast_issues(result)
-    if issues:
-        raise ValueError("Theme palette fails UI/UX 40026 contrast contract: " + "; ".join(issues))
-    # Compatibility aliases retained for the existing OPlague theme API.
+    result = dict(PALETTES["dak"])
     result.update({
         "page": result["bg"],
         "surface_alt": result["elevated"],
@@ -260,7 +242,7 @@ def palette_for(mode: str = "system", *, system_dark: bool | None = None) -> dic
     })
     issues = palette_contrast_issues(result)
     if issues:
-        raise ValueError("Theme palette fails UI/UX 40026: " + "; ".join(issues))
+        raise ValueError("Dak palette fails UI/UX 40026: " + "; ".join(issues))
     return result
 
 def _walk(widget: tk.Misc) -> Iterator[tk.Misc]:
@@ -429,7 +411,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
             continue
 
     root._oplague_native_backdrop = apply_native_backdrop(root)  # type: ignore[attr-defined]
-    _save_preferred_theme("duck")
+    _save_preferred_theme("dak")
     return colors
 
 

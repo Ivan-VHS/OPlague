@@ -13,9 +13,9 @@ from ui_theme import (
 
 
 class OPlagueThemeTests(unittest.TestCase):
-    def test_only_the_duck_palette_is_available(self):
-        self.assertEqual(set(PALETTES), {"duck"})
-        palette = palette_for("duck")
+    def test_only_the_dak_palette_is_available(self):
+        self.assertEqual(set(PALETTES), {"dak"})
+        palette = palette_for("dak")
         self.assertEqual(palette["bg"], "#050505")
         self.assertEqual(palette["surface"], "#101010")
         self.assertEqual(palette["elevated"], "#181818")
@@ -27,11 +27,13 @@ class OPlagueThemeTests(unittest.TestCase):
         self.assertEqual(palette["border"], "#343434")
         self.assertEqual(palette["selection"], "#3B3000")
 
-    def test_primary_text_and_actions_have_readable_contrast(self) -> None:
-        for palette in PALETTES.values():
-            self.assertGreaterEqual(contrast_ratio(palette["fg"], palette["bg"]), 7.0)
-            self.assertGreaterEqual(contrast_ratio(palette["on_blue"], palette["blue"]), 4.5)
-            self.assertGreaterEqual(contrast_ratio(palette["on_red"], palette["red"]), 4.5)
+    def test_legacy_modes_all_resolve_to_the_same_dak_palette(self):
+        expected = palette_for("dak")
+        for mode in ("system", "light", "dark", "amber"):
+            with self.subTest(mode=mode):
+                self.assertEqual(palette_for(mode), expected)
+        self.assertEqual(palette_for("system", system_dark=True), expected)
+        self.assertEqual(palette_for("system", system_dark=False), expected)
 
     def test_every_palette_meets_ui_ux_40026_text_contrast(self):
         for name, palette in PALETTES.items():
@@ -53,16 +55,17 @@ class OPlagueThemeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "system"):
             palette_for("neon")
 
-
-    def test_theme_settings_are_atomically_replaced(self):
-        with tempfile.TemporaryDirectory() as directory:
-            target = Path(directory) / "ui-settings.json"
-            target.write_text('{"version": 1, "mode": "light"}\\n', encoding="utf-8")
-            with patch("ui_theme._settings_path", return_value=target):
-                _save_preferred_theme("dark")
-            self.assertEqual(json.loads(target.read_text(encoding="utf-8"))["mode"], "dark")
-            self.assertEqual(sorted(path.name for path in Path(directory).iterdir()),
-                             ["ui-settings.json"])
+    def test_legacy_user_settings_are_normalized_to_dak(self):
+        for old_mode in ("system", "light", "dark", "amber", "dak"):
+            with tempfile.TemporaryDirectory() as directory:
+                target = Path(directory) / "ui-settings.json"
+                target.write_text(json.dumps({"version": 1, "mode": old_mode}), encoding="utf-8")
+                with patch("ui_theme._settings_path", return_value=target):
+                    _save_preferred_theme(old_mode)
+                self.assertEqual(json.loads(target.read_text(encoding="utf-8"))["mode"], "dak")
+                self.assertEqual(load_preferred_theme(), "dak")
+                self.assertEqual(sorted(path.name for path in Path(directory).iterdir()),
+                                 ["ui-settings.json"])
 
     def test_failed_atomic_replace_preserves_previous_settings(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -120,6 +123,9 @@ class OPlagueThemeTests(unittest.TestCase):
             self.assertGreaterEqual(contrast_ratio(palette["muted"], palette["bg"]), 4.5)
             self.assertNotEqual(palette["blue"], palette["red"])
 
+    def test_unknown_theme_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "dak"):
+            palette_for("neon")
 
 
 
