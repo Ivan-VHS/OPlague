@@ -90,6 +90,6 @@ OPlague validates Reaper's `reaper.oplage-comparison.v1` output through `tools.r
 python -m tools.reaper_report comparison.json --json
 ```
 
-## OCTA-8 horizontal mesh
+## OCTA-8 four-project mesh
 
-The shared [four-project OCTA-8 topology](OCTA_PYRAMID_FEDERATION.md) defines twelve directed peer links, four local self-loops and eight protocol facets. Reaper↔OPlague exchanges bounded read-only snapshots and comparison reports; Reaper↔Pytyliki and OPlague↔Pytyliki use synchronous request/response via explicit Pytyliki ABI v1 calls. VentuSample exports pack v1 manifests for Reaper's read-only metric audit. OPlague↔VentuSample is explicitly not applicable: device/driver diagnostics are not part of audio generation. The apex is metadata-only, not an executable gateway.
+The shared [OCTA-8 topology](OCTA_PYRAMID_FEDERATION.md) defines twelve status-labelled directed links and four independent self-loops. Reaper↔OPlague exchanges bounded device snapshots and comparison reports. Reaper and OPlague may call Pytyliki only through explicit ABI v1 library selection. VentuSample exports a WAV + manifest pack; its Reaper consumer and Pytyliki adapter remain partial/planned respectively. There is no direct OPlague/VentuSample driver-audio interface. The apex is non-executable metadata, not a privileged runtime gateway.
