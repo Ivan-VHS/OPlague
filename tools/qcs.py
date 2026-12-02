@@ -151,7 +151,7 @@ def _reject_non_ascii_source_syntax(source: str) -> None:
         next_pair = source[index:index + 2]
 
         if line_comment:
-            if char == "\\n":
+            if char == "\n":
                 line_comment = False
         elif block_comment:
             if next_pair == "*/":
@@ -161,7 +161,7 @@ def _reject_non_ascii_source_syntax(source: str) -> None:
         elif quote is not None:
             if escaped:
                 escaped = False
-            elif char == "\\\\":
+            elif char == "\\":
                 escaped = True
             elif char == quote:
                 quote = None
@@ -173,7 +173,7 @@ def _reject_non_ascii_source_syntax(source: str) -> None:
             block_comment = True
             index += 1
             column += 1
-        elif char in ("\\\\"'", '"'):
+        elif char in ("'", '"'):
             quote = char
         elif ord(char) >= 0x80:
             raise QCSSyntaxError(
@@ -182,13 +182,12 @@ def _reject_non_ascii_source_syntax(source: str) -> None:
                 column,
             )
 
-        if char == "\\n":
+        if char == "\n":
             line += 1
             column = 1
         else:
             column += 1
         index += 1
-
 
 def parse_source(source: str) -> dict[str, Any]:
     """Parse frame metadata into a JSON-serializable contract AST."""
