@@ -1,89 +1,24 @@
-![Ivan-VHS / OPlague](assets/ivan-vhs-brand.svg)
-
 # OPlague
 
-**Inspect the driver. Keep the decision yours.**
+**OPlague — проект нативного настольного приложения на стадии архитектурного формирования.**
 
-OPlague is a local hardware-and-driver inspection workbench. It combines read-only Windows device inventory with bounded INF, ZIP and UDRV package inspection, hardware-ID matching, GPU telemetry snapshots and source-attributed reports.
+## Текущий статус репозитория
 
-**For:** system administrators, IT support, repair services and driver QA teams that need evidence before a maintenance decision.
+На текущей ветке присутствуют README, лицензия и архитектурный справочник. Исходники приложения, выбранный UI framework, основной язык, система сборки, runtime и тестовая инфраструктура ещё не представлены. Поэтому этот репозиторий не заявляет готовую реализацию или поддержку конкретной платформы.
 
-**Core loop:** `Inventory → Inspect → Record`
+## Архитектурная документация
 
-[Quick start](#quick-start) · [Feature matrix](docs/FEATURES.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [OPLAG language](docs/OPLAG_LANGUAGE_V1.md) · [Security](SECURITY.md)
+- [Энциклопедия 66 низкоуровневых языков и системных технологий](docs/LOW_LEVEL_LANGUAGES.ru.md) — системные языки, ассемблеры, FFI, генерация C/C++, WASM, eBPF, GPU/FPGA, JIT и формальная верификация.
+- Профиль OPlague в энциклопедии задаёт критерии выбора одного основного стека и допуска дополнительных backend только после PoC, CI, проверки лицензий и явного контракта интеграции.
 
-[English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md)
+## Принципы выбора технологического стека
 
----
+1. Сначала зафиксировать целевые ОС, архитектуры, UI framework и системные API.
+2. Выбрать один основной язык и воспроизводимую toolchain.
+3. Добавлять второй язык только ради измеримой функции, а не ради количества технологий.
+4. Использовать узкие API-границы, явное владение памятью, обработку ошибок и минимальные системные права.
+5. Не считать документированную архитектуру реализованной функцией: статус меняется только после исходников, тестов и CI.
 
-## What OPlague does
+## License
 
-- **Inventory devices.** Read Windows Plug-and-Play identifiers, status and manufacturer metadata without changing device configuration.
-- **Inspect packages offline.** Analyze INF, ZIP and UDRV metadata with explicit limits on paths, entries, sizes and compression.
-- **Compare hardware IDs.** Build exact-match candidate relationships. A match is a lead for review—not a compatibility certificate.
-- **Preserve evidence.** Produce ordered reports, versioned device snapshots and deterministic content fingerprints.
-- **Keep telemetry attributable.** Retain source information for supported GPU readings; unavailable values remain unknown.
-- **Work across platforms.** Offline file and report workflows run on Windows, Linux and macOS. Live Plug-and-Play inventory is Windows-only.
-
-## Implementation status
-
-| Area | Status | Boundary |
-|---|---|---|
-| Read-only device inventory, bounded package inspection, reports, candidate graph and telemetry snapshots | `DONE` | Inspection and evidence collection only |
-| Optional native diagnostics integration | `PARTIAL` | Opt-in integration component; not a complete application-stack migration |
-| Driver installation, removal, modification or payload execution | Out of scope | OPlague does not perform these actions |
-| Compatibility certification | Not provided | Exact ID matches are candidates, not approval |
-
-A SHA-256 digest identifies content; it does not prove publisher identity or signature trust. Authenticode status is reported only for selected files and is not a safety verdict. See the [feature matrix](docs/FEATURES.md) and [security policy](SECURITY.md).
-
-## Quick start
-
-Requirements: Python 3.10+. Windows is required for live device inventory; supported offline inspection works on Windows, Linux and macOS.
-
-~~~sh
-python -m venv .venv
-python oplague_app.py
-~~~
-
-Inspect a UDRV package and emit JSON:
-
-~~~sh
-python tools/udrv_inspector.py path/to/package.udrv --json
-~~~
-
-The inspector checks the manifest, declared file inventory, sizes, hashes and path/resource constraints. It does not install, load, extract or execute package contents.
-
-Describe a platform package as data and compile its static manifest:
-
-~~~sh
-python -m oplag check examples/platform.oplag
-python -m oplag build examples/platform.oplag --output build/platform.manifest.json
-~~~
-
-OPLAG v1 is a static bootstrap language. It does not parse configuration-file contents, load DLLs, install drivers or execute payloads.
-
-## Safety model
-
-OPlague is an inspection workbench—not a driver updater, installer or compatibility oracle.
-
-- Imported files are untrusted and are processed under parser/resource limits.
-- Package payloads are not installed, loaded, extracted or executed.
-- Device inventory is read-only; OPlague does not enable, disable, remove or reconfigure devices.
-- Candidate matches and telemetry are evidence to review, not instructions to apply.
-- Hashes identify bytes; publisher signatures require their own verification and trust policy.
-
-## FAQ
-
-**Can OPlague install or repair a driver?** No. It inspects metadata and records evidence; device-changing actions stay outside the tool.
-
-**Does a hardware-ID match prove that a driver is compatible?** No. It creates an exact-match candidate relationship, not a compatibility or safety certification.
-
-**Which platforms are supported?** Live Windows Plug-and-Play inventory is Windows-only. Offline package and report workflows are supported on Windows, Linux and macOS.
-
-## Explore and contribute
-
-Start with the [feature matrix](docs/FEATURES.md), [UDRV format](docs/UDRV_FORMAT_V1.md), [device compatibility graph](docs/DEVICE_COMPATIBILITY_GRAPH.md), [GPU telemetry bridge](docs/GPU_TELEMETRY_BRIDGE_V1.md) and [documentation index](docs/README.md).
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing parsers, schemas, matching or telemetry. Report vulnerabilities through [SECURITY.md](SECURITY.md). OPlague is distributed under the [Apache-2.0 License](LICENSE).
-
-**Operating principle:** inspect locally, preserve provenance, bound every parser, separate candidates from conclusions.
+See [LICENSE](LICENSE).
