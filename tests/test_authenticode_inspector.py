@@ -1,5 +1,6 @@
 """Tests for the read-only Authenticode inspection helper."""
 
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -56,9 +57,11 @@ class AuthenticodeInspectorTests(unittest.TestCase):
         self.assertIn("[Console]::OutputEncoding", args[0][-1])
         self.assertEqual(report["schema"], inspector.SCHEMA)
         self.assertEqual(report["results"][0]["status"], "Valid")
-        self.assertEqual(report["results"][0]["sha256_before"], "a" * 64)
-        self.assertEqual(report["results"][0]["sha256_after"], "a" * 64)
-        self.assertTrue(report["results"][0]["file_stable"])
+        self.assertEqual(report["results"][0]["size_bytes"], len(b"local test fixture"))
+        self.assertEqual(
+            report["results"][0]["sha256"],
+            hashlib.sha256(b"local test fixture").hexdigest(),
+        )
         self.assertTrue(report["read_only"])
 
     @patch.object(inspector.platform, "system", return_value="Windows")
