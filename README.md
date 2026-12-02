@@ -114,6 +114,6 @@ An illustrative 500 UAH budget model with a versioned JSON contract and an offli
 
 [Multilingual guide](docs/RESOURCE_ALLOCATION_500_UAH.md) · [Interactive simulator](docs/resource-allocation-500-uah.html) · [JSON example](examples/resource-allocation-500-uah.json) · [JSON Schema](schemas/resource-allocation.v1.schema.json)
 
-## Elbrus E2K host support
+## Cross-repository plugin federation
 
-The OS-neutral INF/ZIP inspection path and Windows-only Plug-and-Play boundary are documented in the [Elbrus E2K guide](docs/ELBRUS_E2K.md).
+This repository's host adapter, shared 18-plugin catalog and compatibility rules are documented in [Plugin Federation](docs/PLUGIN_FEDERATION.md). The machine-readable host declaration is `federation/plugins/host.v1.json`.
