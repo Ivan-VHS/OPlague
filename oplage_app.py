@@ -261,14 +261,7 @@ class OPlagueApp(tk.Tk):
         self.geometry("1120x720")
         self.minsize(820, 540)
         self._theme_mode = load_preferred_theme()
-        self._theme_cycle = ("system", "light", "dark")
-        brand_strip = tk.Frame(self, height=5, bd=0, highlightthickness=0)
-        brand_strip.pack(fill="x")
-        brand_strip.pack_propagate(False)
-        for color in ("#0039A6", "#FFFFFF", "#D52B1E"):
-            tk.Frame(brand_strip, background=color, bd=0, highlightthickness=0).pack(
-                side="left", fill="both", expand=True
-            )
+        self._theme_cycle = ("mora", "light", "dark", "system")
         header = ttk.Frame(self, padding=(16, 12)); header.pack(fill="x")
         ttk.Label(header, text="OPLAGUE", style="Title.TLabel").pack(side="left")
         ttk.Label(header, text="Инвентаризация оборудования  /  Проверка пакетов драйверов", style="Muted.TLabel").pack(side="left", padx=16)
@@ -428,14 +421,8 @@ class OPlagueApp(tk.Tk):
 
     def apply_visual_theme(self) -> None:
         """Apply the selected appearance to tabs, tables and report editors."""
-        colors = apply_ui_theme(self, self._theme_mode)
-        if hasattr(self, "devices"):
-            self.devices.tag_configure(
-                "alternate",
-                background=colors["elevated"],
-                foreground=colors["fg"],
-            )
-        theme_title = {"system": "системная", "light": "светлая", "dark": "тёмная"}.get(self._theme_mode, "системная")
+        apply_ui_theme(self, self._theme_mode)
+        theme_title = {"system": "системная", "light": "светлая", "dark": "тёмная", "mora": "Mora · янтарная"}.get(self._theme_mode, "Mora · янтарная")
         self.theme_button.configure(text=f"Тема: {theme_title}")
 
     def cycle_theme(self) -> None:
