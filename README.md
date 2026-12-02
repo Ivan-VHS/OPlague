@@ -25,7 +25,7 @@ It is an inspection and evidence tool—not a driver installer, repair utility, 
 | Optional native diagnostics integration | **PARTIAL** | Opt-in integration component; not a complete application-stack migration |
 | OPQ declarative inspection-plan language | **PROPOSAL** | Design material only; not an implemented feature |
 
-Offline package and report workflows are designed to run on Windows, Linux and macOS. Platform-specific live device inventory is clearly separated from portable file inspection. The [feature matrix](docs/FEATURES.md) and [implementation status](docs/DEVELOPMENT_STATUS.md) are the source of truth for detailed maturity.
+Offline package and report workflows are designed to run on Windows, Linux and macOS. Platform-specific live device inventory is clearly separated from portable file inspection. The [feature matrix](docs/FEATURES.md) and [implementation status](docs/FEATURES.md) are the source of truth for detailed maturity.
 
 ## Safety and trust model
 
@@ -51,7 +51,7 @@ Review [CONTRIBUTING.md](CONTRIBUTING.md) before changing parsers, schemas, matc
 
 | Topic | Canonical reference |
 |---|---|
-| Delivered capability and maturity | [Feature matrix](docs/FEATURES.md) · [Development status](docs/DEVELOPMENT_STATUS.md) |
+| Delivered capability and maturity | [Feature matrix](docs/FEATURES.md) · [Development status](docs/FEATURES.md) |
 | System boundaries and module ownership | [Architecture](docs/ARCHITECTURE.md) |
 | Driver-package interchange | [UDRV format v1](docs/UDRV_FORMAT_V1.md) |
 | OPL syntax and semantics | [OPL language v1](docs/OPL_LANGUAGE_V1.md) |

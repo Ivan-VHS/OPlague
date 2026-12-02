@@ -25,7 +25,7 @@ OPlague 是一个本地设备与驱动证据工作台。它以只读方式收集
 | 可选原生诊断集成 | **PARTIAL** | 选择启用的集成组件；并非完整应用栈迁移 |
 | OPQ 声明式检查计划语言 | **PROPOSAL** | 仅有设计提案，尚未实现 |
 
-离线软件包和报告工作流面向 Windows、Linux 和 macOS。平台相关的实时设备清单与可移植文件检查明确分离。详细成熟度以[功能矩阵](docs/FEATURES.md)和[开发状态](docs/DEVELOPMENT_STATUS.md)为准。
+离线软件包和报告工作流面向 Windows、Linux 和 macOS。平台相关的实时设备清单与可移植文件检查明确分离。详细成熟度以[功能矩阵](docs/FEATURES.md)和[开发状态](docs/FEATURES.md)为准。
 
 ## 安全与信任模型
 
@@ -51,7 +51,7 @@ python -m unittest discover -s tests -v
 
 | 主题 | 规范入口 |
 |---|---|
-| 已交付功能与成熟度 | [功能矩阵](docs/FEATURES.md) · [开发状态](docs/DEVELOPMENT_STATUS.md) |
+| 已交付功能与成熟度 | [功能矩阵](docs/FEATURES.md) · [开发状态](docs/FEATURES.md) |
 | 系统边界与模块职责 | [架构](docs/ARCHITECTURE.md) |
 | 驱动包交换格式 | [UDRV v1](docs/UDRV_FORMAT_V1.md) |
 | OPL 语法与语义 | [OPL v1 语言规范](docs/OPL_LANGUAGE_V1.md) |
