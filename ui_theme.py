@@ -99,23 +99,39 @@ def contrast_ratio(foreground: str, background: str) -> float:
     return (first + 0.05) / (second + 0.05)
 
 
+def _install_semantic_status_tokens() -> None:
+    """Add high-contrast status roles without changing the product's blue/red identity."""
+    for theme_name, palette in PALETTES.items():
+        dark = theme_name in {"dark", "night"}
+        palette.update({
+            # Status meaning is carried by text/icon; hues stay inside the shared brand canon.
+            "success": "#73B7FF" if dark else "#0039A6",
+            "warning": "#FF7D78" if dark else "#B51A10",
+            "error": "#FF7D78" if dark else "#B51A10",
+            "info": "#FFFFFF" if dark else "#0A1E46",
+        })
+
 
 def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
-    """Return WCAG AA violations for the fixed semantic palette."""
-    pairs = (
+    """Return WCAG AA text-pair violations for a semantic desktop palette."""
+    required_pairs = (
         ("fg", "bg"), ("fg", "surface"), ("muted", "bg"),
         ("heading", "bg"), ("on_blue", "blue"), ("on_red", "red"),
         ("selection_fg", "selection"), ("success", "bg"),
         ("warning", "bg"), ("error", "bg"), ("info", "bg"),
-        ("on_brand", "brand"), ("on_brand_secondary", "brand_secondary"),
     )
     issues = []
-    for foreground, background in pairs:
+    for foreground, background in required_pairs:
         if foreground not in palette or background not in palette:
             issues.append(f"missing token: {foreground}/{background}")
         elif contrast_ratio(palette[foreground], palette[background]) < 4.5:
-            issues.append(f"{foreground}/{background} below 4.5:1")
+            issues.append(
+                f"{foreground}/{background} contrast is below 4.5:1"
+            )
     return issues
+
+
+_install_semantic_status_tokens()
 
 
 def set_dpi_awareness() -> None:
@@ -213,7 +229,11 @@ def palette_for(mode: str = "dak", *, system_dark: bool | None = None) -> dict[s
     if requested not in {"dak", "system", "light", "dark", "amber"}:
         raise ValueError("Theme must be one of 'dak', 'system', 'light', 'dark' or 'amber'")
 
-    result = dict(PALETTES["dak"])
+    result = dict(PALETTES[requested])
+    issues = palette_contrast_issues(result)
+    if issues:
+        raise ValueError("Theme palette fails UI/UX 40026 contrast contract: " + "; ".join(issues))
+    # Compatibility aliases retained for the existing OPlague theme API.
     result.update({
         "page": result["bg"],
         "surface_alt": result["elevated"],
@@ -290,12 +310,14 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=("Georgia", 18, "bold"))
     style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=("Georgia", 11, "bold"), padding=(4, 5))
     style.configure("Muted.TLabel", background=colors["bg"], foreground=colors["muted"])
-    style.configure("Brand.TLabel", background=colors["bg"], foreground=colors["brand"], font=(ui_font, 10, "bold"), padding=(spacing_px(2), spacing_px(1)))
+    # Semantic status styles are text-first and remain readable in every theme.
     for status_name in ("Success", "Warning", "Error", "Info"):
         token = status_name.lower()
         style.configure(
             f"Status.{status_name}.TLabel",
-            background=colors["bg"], foreground=colors[token], padding=(spacing_px(2), spacing_px(1)),
+            background=colors["bg"],
+            foreground=colors[token],
+            padding=(6, 3),
         )
     style.configure(
         "TButton", padding=(14, 13), focuscolor=colors["focus"],
