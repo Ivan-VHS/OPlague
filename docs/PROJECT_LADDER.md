@@ -1,29 +1,23 @@
-# Project Evolution Ladder — OPlague
+# OPlague project maturity
 
-**Current rung:** 04 — **Ascension**  
-**Assessment:** Provisional documentation review · 25 November 2026  
-**Next rung:** 05 — **Vanguard**
+**Current stage:** 04 — Ascension  
+**Assessment:** provisional  
+**Next stage:** 05 — Vanguard  
+**Canonical ladder:** [DAK Engineering Maturity Ladder](https://github.com/Ivan-VHS/DAK/blob/main/docs/PROJECT_EVOLUTION_LADDER.md)  
+**Machine record:** [`.github/project-ladder.v1.json`](../.github/project-ladder.v1.json)
 
-This is a project-level maturity snapshot under the [canonical Ivan-VHS Project Evolution Ladder](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/PROJECT_EVOLUTION_LADDER.md). It does not replace capability statuses, release versioning or domain-specific stage names. SemVer remains unchanged.
+The recorded stage is the highest cumulative gate currently supported by repository evidence. It is not a release-quality score and does not imply that native parity, broad platform coverage or release readiness has been achieved.
 
-## Evidence considered
+## Next gate — Vanguard
 
-- [`docs/FEATURES.md`](https://github.com/Ivan-VHS/OPlague/blob/main/docs/FEATURES.md) — The feature matrix documents read-only inventory, bounded INF/ZIP inspection, Authenticode metadata, compatibility evidence, UDRV validation and local reports.
-- [`docs/ARCHITECTURE.md`](https://github.com/Ivan-VHS/OPlague/blob/main/docs/ARCHITECTURE.md) — The workflow is described as local input, bounded parser, evidence record, dry-run report and explicit export.
+- Exercise the end-to-end read-only inventory, package inspection and reporting path on the supported Windows target.
+- Add adversarial, fuzz and fault-injection evidence for PE, INF, ZIP and UDRV inputs.
+- Record executable provenance, compatibility coverage and recovery behavior for the supported release path.
 
-The initial rung is **provisional**: it was assigned from documented implementation boundaries. No source-level deep audit, test run or CI rerun was performed as part of ladder adoption. It is not a new certification and must not upgrade individual capability statuses.
+## Assessment limits
 
-## Known limits
+This record is provisional because the full target build, test matrix and relevant integration workflow were not re-run during ladder adoption. Existing documentation and CI definitions are evidence references, not a new certification. Stage 05 remains pending until the primary delivery path and measurable target budgets are demonstrated on the declared runtime.
 
-- Package inspection does not certify drivers or install, load or mutate device state.
-- No test or CI workflow was re-run during ladder adoption.
+## Promotion procedure
 
-## Next promotion gate — 05 Vanguard
-
-- Exercise the end-to-end inspection/report workflow in the declared Windows CI target.
-- Add adversarial and fuzz coverage for untrusted PE, INF, ZIP and UDRV inputs.
-- Keep read-only guarantees explicit and regression-tested across integrations.
-
-## Machine-readable record
-
-The [`.github/project-ladder.v1.json`](https://github.com/Ivan-VHS/OPlague/blob/main/.github/project-ladder.v1.json) file is the repository-owned record. Update it in the same PR as a material change to project scope, runtime, integration boundaries or acceptance evidence. Promote only when the full cumulative gate is supported by source and reproducible verification.
+Update this record in the same pull request as implementation. A stage may be marked `met` only when every required evidence category is linked to an existing repository artifact. `verified` additionally requires a pinned commit, workflow, environment, CI run URL, passing test evidence and passing CI evidence. Higher stages remain pending until all lower cumulative gates remain satisfied.
