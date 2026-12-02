@@ -2,7 +2,8 @@ param(
   [Parameter(Mandatory=$true)][string]$FilePath,
   [string[]]$Arguments = @(),
   [Parameter(Mandatory=$true)][string]$OutputPath,
-  [int]$StartupSeconds = 12
+  [string]$ActionKey = "",
+  [int]$StartupSeconds = 15
 )
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.Windows.Forms
@@ -15,14 +16,84 @@ public static class OPlagueCaptureNative {
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
 }
 "@
-try { Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction Stop } catch { Write-Warning "Desktop resolution unchanged; PNG output is normalized." }
-$target=Join-Path (Get-Location) $OutputPath
+
+try {
+  Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction Stop
+} catch {
+  Write-Warning "Runner resolution could not be changed; the captured desktop will be normalized."
+}
+
+$resolvedPath = (Resolve-Path -LiteralPath $FilePath).Path
+$processName = [System.IO.Path]::GetFileNameWithoutExtension($resolvedPath)
+$startedAt = Get-Date
+$launcher = Start-Process -FilePath $resolvedPath -ArgumentList $Arguments -PassThru -WindowStyle Normal
+$windowProcess = $null
+
+# PyInstaller --onefile starts a short-lived bootloader and then a second
+# process that owns the Tk window. Start-Process may return the bootloader,
+# whose MainWindowHandle remains zero. Find the visible process created by
+# this launch instead of assuming the launcher PID owns the application UI.
+for ($i = 0; $i -lt ($StartupSeconds * 4); $i++) {
+  $candidates = @(
+    Get-Process -Name $processName -ErrorAction SilentlyContinue |
+      Where-Object {
+        try {
+          $_.StartTime -ge $startedAt.AddSeconds(-3) -and
+          $_.MainWindowHandle -ne [IntPtr]::Zero
+        } catch {
+          $false
+        }
+      }
+  )
+  if ($candidates.Count -gt 0) {
+    $windowProcess = $candidates | Sort-Object StartTime | Select-Object -First 1
+    break
+  }
+  Start-Sleep -Milliseconds 250
+}
+
+if ($null -eq $windowProcess) {
+  $observed = Get-Process -Name $processName -ErrorAction SilentlyContinue |
+    Select-Object Id, MainWindowTitle, MainWindowHandle
+  throw "No visible application window was created by $resolvedPath. Processes observed: $($observed | ConvertTo-Json -Compress)"
+}
+
+[void][OPlagueCaptureNative]::ShowWindowAsync($windowProcess.MainWindowHandle, 3)
+[void][OPlagueCaptureNative]::SetForegroundWindow($windowProcess.MainWindowHandle)
+Start-Sleep -Seconds 2
+if ($ActionKey) {
+  [System.Windows.Forms.SendKeys]::SendWait($ActionKey)
+  Start-Sleep -Seconds 2
+}
+
+$target = Join-Path (Get-Location) $OutputPath
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
-$p=Start-Process -FilePath $FilePath -ArgumentList $Arguments -PassThru -WindowStyle Normal
-$h=[IntPtr]::Zero
-for($i=0;$i -lt ($StartupSeconds*4);$i++){Start-Sleep -Milliseconds 250;$p.Refresh();if($p.HasExited){throw "OPlague exited before capture (code $($p.ExitCode))."};if($p.MainWindowHandle -ne [IntPtr]::Zero){$h=$p.MainWindowHandle;break}}
-if($h -eq [IntPtr]::Zero){throw "No visible OPlague desktop window was created."}
-[void][OPlagueCaptureNative]::ShowWindowAsync($h,3);[void][OPlagueCaptureNative]::SetForegroundWindow($h);Start-Sleep -Seconds 2
-$b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds;$s=New-Object System.Drawing.Bitmap($b.Width,$b.Height);$g=[System.Drawing.Graphics]::FromImage($s);$g.CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size)
-$o=New-Object System.Drawing.Bitmap(1920,1080);$og=[System.Drawing.Graphics]::FromImage($o);$og.InterpolationMode=[System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic;$og.DrawImage($s,0,0,1920,1080);$o.Save($target,[System.Drawing.Imaging.ImageFormat]::Png)
-$og.Dispose();$o.Dispose();$g.Dispose();$s.Dispose();Write-Host "Captured live OPlague workbench to $OutputPath.";try{Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue}catch{}
+$bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+$source = New-Object System.Drawing.Bitmap($bounds.Width, $bounds.Height)
+$sourceGraphics = [System.Drawing.Graphics]::FromImage($source)
+$sourceGraphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+
+$bitmap = New-Object System.Drawing.Bitmap(1920, 1080)
+$canvas = [System.Drawing.Graphics]::FromImage($bitmap)
+$canvas.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+$canvas.DrawImage($source, 0, 0, 1920, 1080)
+$bitmap.Save($target, [System.Drawing.Imaging.ImageFormat]::Png)
+
+$canvas.Dispose()
+$bitmap.Dispose()
+$sourceGraphics.Dispose()
+$source.Dispose()
+Write-Host "Saved live Windows application capture: $OutputPath (source: $($bounds.Width)x$($bounds.Height))."
+
+# The runner is disposable; stop only processes of this application started
+# during this capture, including the PyInstaller one-file child process.
+$ownedProcesses = @(
+  Get-Process -Name $processName -ErrorAction SilentlyContinue |
+    Where-Object {
+      try { $_.StartTime -ge $startedAt.AddSeconds(-3) } catch { $false }
+    }
+)
+foreach ($owned in $ownedProcesses) {
+  try { Stop-Process -Id $owned.Id -Force -ErrorAction SilentlyContinue } catch {}
+}
+try { Stop-Process -Id $launcher.Id -Force -ErrorAction SilentlyContinue } catch {}
