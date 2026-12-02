@@ -64,13 +64,40 @@
       "evidence": "schemas/oplag.manifest.v1.schema.json"
     },
     {
-      "id": "oplague-import-udrv-inspector",
+      "id": "oplague-export-device-snapshot-reaper",
+      "peer_project": "reaper",
+      "direction": "export",
+      "transport": "json",
+      "status": "implemented",
+      "contract": "oplage.device-snapshot.v1",
+      "evidence": "docs/FEDERATED_INTEGRATION.md"
+    },
+    {
+      "id": "oplague-import-reaper-expression",
+      "peer_project": "reaper",
+      "direction": "import",
+      "transport": "c-abi",
+      "status": "implemented",
+      "contract": "reaper.native-expression.abi.v1",
+      "evidence": "docs/REAPER_RUNTIME_INTEGRATION.md"
+    },
+    {
+      "id": "oplague-import-pytyliki-iron-diagnostics",
       "peer_project": "pytyliki",
       "direction": "import",
+      "transport": "source-metadata",
+      "status": "implemented",
+      "contract": "pytyliki.iron-syntax-ast.v1",
+      "evidence": "docs/PYTYLIKI_IRON_DIAGNOSTICS_V1.md"
+    },
+    {
+      "id": "oplague-import-ventu-pack-metadata",
+      "peer_project": "ventusample",
+      "direction": "import",
       "transport": "file",
-      "status": "not_applicable",
-      "contract": "udrv.v1",
-      "evidence": "docs/UDRV_FORMAT_V1.md"
+      "status": "specified_only",
+      "contract": "ventusample.pack.v2",
+      "evidence": "docs/FEDERATED_INTEGRATION.md"
     }
   ],
   "safety": {
