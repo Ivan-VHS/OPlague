@@ -260,18 +260,23 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
         installed = {family.casefold(): family for family in tkfont.families(root)}
     except tk.TclError:
         installed = {}
+    try:
+        default_ui_font = tkfont.nametofont("TkDefaultFont", root).cget("family")
+        default_mono_font = tkfont.nametofont("TkFixedFont", root).cget("family")
+    except tk.TclError:
+        default_ui_font, default_mono_font = "Arial", "Courier New"
     ui_font = next(
         (installed[name.casefold()] for name in (
             "Segoe UI Variable", "Segoe UI Semibold", "Segoe UI",
             "Inter", "Noto Sans", "DejaVu Sans", "Arial",
         ) if name.casefold() in installed),
-        "TkDefaultFont",
+        default_ui_font,
     )
     mono_font = next(
         (installed[name.casefold()] for name in (
             "Cascadia Mono", "Consolas", "DejaVu Sans Mono", "Liberation Mono",
         ) if name.casefold() in installed),
-        "TkFixedFont",
+        default_mono_font,
     )
     display_font = ui_font
     section_font = ui_font
@@ -297,8 +302,8 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     style.configure("Panel.TFrame", background=colors["surface"])
     style.configure("Card.TFrame", background=colors["elevated"])
     style.configure("TLabel", background=colors["bg"], foreground=colors["fg"])
-    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, 18))
-    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, 12, "bold"), padding=(4, 5))
+    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, 18, "bold"))
+    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(script_font, 12), padding=(4, 5))
     style.configure("Muted.TLabel", background=colors["bg"], foreground=colors["muted"])
     for status_name in ("Success", "Warning", "Error", "Info"):
         token = status_name.lower()
