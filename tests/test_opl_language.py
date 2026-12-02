@@ -424,8 +424,8 @@ class OplRuntimeTests(unittest.TestCase):
             program = write_program(root, config_program())
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                 status = main(["run", str(program), "--output", str(settings)])
-        self.assertEqual(status, 2)
-        self.assertEqual(settings.read_text(encoding="utf-8"), original)
+            self.assertEqual(status, 2)
+            self.assertEqual(settings.read_text(encoding="utf-8"), original)
 
     def test_cli_refuses_to_write_report_inside_udrv_package(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
