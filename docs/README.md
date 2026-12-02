@@ -1,6 +1,8 @@
 # OPlague documentation
 
 
+- [Architectural restructuring program v1](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — repository-specific module boundaries, dependency direction, migration gates and acceptance criteria.
+
 ## 🧸 Kids’ Corner
 
 **What is this?** This page is a map of OPlague’s guides. It points to pages about features, architecture, file formats and safety.
