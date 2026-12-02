@@ -9,6 +9,7 @@
 | Compatibility | exact normalized hardware-ID edges | candidate only |
 | UDRV v1 | manifest, file sizes, SHA-256 | no install/load |
 | Batch reports | ordered summaries and fingerprint | local only |
+| Evidence Case v1 | bounded local JSON case file, per-entry SHA-256 and append-only hash chain | CLI/library; hash chain is not a signature; desktop integration pending |
 | DRIVE-LENS | HMAC pseudonyms and provenance | no verdict |
 | Snapshots | versioned device JSON | offline compare |
 | Metrics | weighted distance, cosine, variance | supplied values |

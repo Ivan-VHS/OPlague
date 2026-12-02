@@ -7,7 +7,7 @@
 
 **How do I use it?** Start with **Requirements and quick start** above. Use only files you chose yourself, and ask a grown-up or maintainer before running a command.
 
-**Remember:** The documented inspection is read-only: it does not install, load, extract or run a driver. A matching hardware ID is only a possible candidate, not a safety stamp.
+[Quick start](#quick-start) · [Feature matrix](docs/FEATURES.md) · [Evidence cases](docs/OPLAGUE_EVIDENCE_CASE_V1.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md)
 
 [Feature overview](docs/FEATURES.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md) · [Security policy](SECURITY.md)
 
@@ -15,7 +15,13 @@
 
 OPlague is a local device-and-driver evidence workbench for people who want a clearer view of the hardware beneath their system. It brings read-only device inventory, bounded driver-package inspection, hardware-ID matching and source-attributed telemetry into one focused workspace.
 
-Instead of treating a filename or a matching identifier as a verdict, OPlague builds an inspectable trail: selected input, normalized metadata, candidate relationships and a local report you can evaluate on its own merits.
+- **Inventory devices.** Read Windows Plug-and-Play identifiers, status and manufacturer metadata without changing device configuration.
+- **Inspect packages offline.** Analyze INF, ZIP and UDRV metadata with explicit limits on paths, entries, sizes and compression.
+- **Compare hardware IDs.** Build exact-match candidate relationships. A match is a lead for review—not a compatibility certificate.
+- **Preserve evidence.** Produce ordered reports, versioned device snapshots and deterministic content fingerprints.
+- **Build an evidence case.** The local CLI appends source-attributed JSON records to a sequence/hash-linked case file; this is tamper-evident, not a digital signature.
+- **Keep telemetry attributable.** Retain source information for supported GPU readings; unavailable values remain unknown.
+- **Work across platforms.** Offline file and report workflows run on Windows, Linux and macOS. Live Plug-and-Play inventory is Windows-only.
 
 
 ## Project quality and identity
@@ -55,7 +61,9 @@ python tools/udrv_inspector.py path/to/package.udrv --json
 
 The inspector validates the manifest, declared file inventory, sizes, hashes and path/resource constraints. It does not install, load, extract or execute package contents.
 
-Check whether previously captured driver packages are still present in an archive:
+Create and verify local case ledgers with `python tools/evidence_case.py create|append|verify`; see the [Evidence Case v1 guide](docs/OPLAGUE_EVIDENCE_CASE_V1.md).
+
+## Safety model
 
 ~~~sh
 python -m tools.rollback_evidence --snapshot path/to/before-change.snapshot.json --package archive/previous-driver.udrv
