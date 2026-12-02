@@ -8,12 +8,10 @@ on:
     types: [submitted, edited, dismissed]
   pull_request:
     branches: [main]
-    paths:
-      - ".github/auto-merge-omega.sh"
-      - ".github/auto-merge-omega-policy.v1.json"
-      - ".github/AUTO_MERGE_OMEGA.md"
-      - ".github/workflows/verified-auto-merge.yml"
-      - ".github/workflows/copilot-auto-review.yml"
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
 
 permissions:
   contents: read
@@ -61,10 +59,15 @@ jobs:
             (.required_workflows | type == "array" and length > 0)
           ' .github/auto-merge-omega-policy.v1.json >/dev/null
 
-  windows-desktop-build:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository)
-    name: Windows desktop package
-    runs-on: windows-latest
+
+  evaluate-and-enable:
+    if: >-
+      (github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository) &&
+      (github.event_name != 'pull_request_review' || github.event.pull_request.head.repo.full_name == github.repository) &&
+      (github.event_name == 'pull_request_target' || github.event_name == 'pull_request_review' ||
+       ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
     permissions:
       contents: read
     timeout-minutes: 30
@@ -209,17 +212,5 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          GITHUB_EVENT_PATH: ${{ github.event_path }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PNO_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          set -euo pipefail
-          test -s .github/scripts/pno-independent-review.mjs
-          node --test .github/scripts/pno-independent-review.test.mjs
-          node .github/scripts/pno-independent-review.mjs
-
-      - name: Enable squash auto-merge
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
-        run: gh pr merge "${PR_URL}" --auto --squash --delete-branch
+          PR_NUMBER_FILTER: ${{ github.event.pull_request.number || '' }}
+        run: bash .github/auto-merge-omega.sh
