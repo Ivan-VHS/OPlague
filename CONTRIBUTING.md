@@ -2,6 +2,16 @@
 
 OPlague is a local, read-only Windows device and driver evidence workbench. Keep observations separate from conclusions, and keep dry-run planning separate from system changes.
 
+## Source of truth
+
+- Product scope and supported commands: root `README.md`.
+- Python formatting/lint configuration: root `pyproject.toml` (it does not define runtime dependencies).
+- Rust ABI crate: `crates/pytyliki-diagnostics-abi/Cargo.toml`.
+- Data formats and capability boundaries: `schemas/`, `project-contract.json` and `docs/`.
+- Architecture decisions: [docs/adr/](docs/adr/README.md); mathematical matching/metrics: [math/](math/README.md).
+
+Use [engineering governance v1](docs/ENGINEERING_GOVERNANCE_V1.md) for the full map and test requirements. Update the source manifest/contract first and keep docs and CI aligned.
+
 ## Before opening a pull request
 
 1. Provide a minimal INF, ZIP metadata or synthetic hardware-ID fixture. Remove serial numbers and other personal identifiers.
@@ -17,6 +27,10 @@ python -m unittest discover -s tests -v
 python tools/hardware_id_lint.py "PCI\VEN_8086&DEV_15F3" --json
 python tools/validate_project_contract.py
 ```
+
+## Architecture decisions and mathematical traceability
+
+Record changes to read-only guarantees, parser boundaries, platform ownership, application launchers or federation in an ADR. Use `@math-ref MATH-OPLAGUE-<DOMAIN>-<NNN>` only for non-trivial exact matching or metric logic. References must point to input semantics, normalization, edge cases, source and tests. A candidate edge is never a compatibility certification.
 
 ## Pull request expectations
 
