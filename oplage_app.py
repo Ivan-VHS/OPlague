@@ -1,15 +1,8 @@
 """OPlague read-only Windows desktop workbench."""
 from __future__ import annotations
-import hashlib
 import json
-import os
-import platform
-import re
 import subprocess
-import stat
 import tkinter as tk
-import zipfile
-from pathlib import Path, PurePosixPath
 from tkinter import filedialog, messagebox, ttk
 from tkinter.scrolledtext import ScrolledText
 from tools.authenticode_inspector import inspect_signatures
@@ -22,8 +15,6 @@ from typing import Any
 from tools.report_composer import compose_inspection_reports
 from tools.inspection_batch import inspect_batch
 from tools.metric_analysis import analyze_device_profiles
-from tools.architecture_profiles import current_host_architecture, detect_inf_target_architectures, evaluate_driver_targets
-from tools.device_graph import extract_inf_compatibility, build_dry_run_plan
 from tools.report_export import render_report
 from tools.game_optimizer_ui import open_game_optimizer
 
