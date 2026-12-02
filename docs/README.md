@@ -6,7 +6,16 @@
 
 OPlague has two separate operator workflows: read-only device/driver/package evidence and a user-confirmed, reversible Windows gaming-session power-plan transition. This index links implementation boundaries, evidence handling, integration contracts and operator guidance.
 
-## Start here
+- [Feature matrix](FEATURES.md) — implemented inspection and reporting capabilities.
+- [Architecture](ARCHITECTURE.md) — bounded evidence flow and trust boundaries.
+- [UDRV format v1](UDRV_FORMAT_V1.md) — package manifest and resource constraints.
+- [Device compatibility graph](DEVICE_COMPATIBILITY_GRAPH.md) — exact-ID candidate semantics.
+- [Authenticode](AUTHENTICODE.md) — selected-file signature metadata boundary.
+- [GPU telemetry bridge v1](GPU_TELEMETRY_BRIDGE_V1.md) — read-only snapshot contract.
+- [Federated integration](FEDERATED_INTEGRATION.md) — Reaper and Pytyliki interfaces.
+- [Reaper neural device evidence v1](REAPER_NEURAL_DEVICE_EVIDENCE_V1.md) — local read-only evidence triage and manual-review policy.
+- [Release](RELEASE.md) — draft publication workflow and checksum limits.
+- [Security](../SECURITY.md) — static repository assurance and disclosure.
 
 - [Root README](../README.md) — project scope, safety boundaries, quick start and current limitations.
 - [Architecture](ARCHITECTURE.md) — inventory, bounded inspection, evidence and reporting flow.
