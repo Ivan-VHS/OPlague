@@ -13,7 +13,7 @@ OPlague has two separate operator workflows: read-only device/driver/package evi
 - [Authenticode](AUTHENTICODE.md) — selected-file signature metadata boundary.
 - [GPU telemetry bridge v1](GPU_TELEMETRY_BRIDGE_V1.md) — read-only snapshot contract.
 - [Federated integration](FEDERATED_INTEGRATION.md) — Reaper and Pytyliki interfaces.
-- [Reaper neural device evidence v1](REAPER_NEURAL_DEVICE_EVIDENCE_V1.md) — local read-only evidence triage and manual-review policy.
+- [Pytyliki Iron Core evidence](PYTYLIKI_IRON_CORE_EVIDENCE.md) — bounded, read-only AST intake and trust boundary.
 - [Release](RELEASE.md) — draft publication workflow and checksum limits.
 - [Security](../SECURITY.md) — static repository assurance and disclosure.
 

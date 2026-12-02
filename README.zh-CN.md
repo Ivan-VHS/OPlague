@@ -56,13 +56,13 @@ UDRV 检查器会在固定限制内验证元数据和文件 digest。它不会�
 
 | 接口 | 契约 | 边界 |
 |---|---|---|
-| Device snapshot | `oplage.device-snapshot.v1` | 版本化 JSON；伪匿名指纹 |
-| GPU telemetry | `oplage.gpu-telemetry.v1` | 只读来源元数据；未知值保持未知 |
-| Batch evidence | `oplage.inspection-bundle.v1` | 有序报告与确定性 digest |
-| 驱动软件包 | UDRV v1 | 仅有界 manifest/完整性验证 |
-| Reaper comparison | `reaper.oplage-comparison.v1` | 离线报告验证，不修改设备 |
-| Pytyliki metrics | `pytyliki.c-abi.v1` | 通过显式信任的库进行可选原生调用 |
-| 游戏会话 | `oplague.gaming.v1` | 本地快照与受保护的 Windows 电源计划切换 |
+| Device snapshot | `oplage.device-snapshot.v1` | 版本化 JSON；设备指纹采用假名化处理 |
+| GPU telemetry | `oplage.gpu-telemetry.v1` | 只读来源元数据；缺失数据保留为 unknown |
+| UDRV | UDRV v1 manifest | 仅执行受限验证 |
+| Batch report | `oplage.inspection-bundle.v1` | 有序本地摘要和确定性 digest |
+| Pytyliki | `pytyliki.c-abi.v1` | 通过显式可信库的可选原生调用 |
+| Pytyliki Iron Core | `pytyliki.iron-core-ast.v1` | 只读结构证据；源代码声明不会被视为 CI 证明 |
+| Reaper | 版本化 JSON 比较 | 离线比较，不修改设备 |
 
 SHA-256 用于发现相对于已记录摘要的字节变化；它不是数字签名、发布者认证或安全证明。Authenticode 元数据是有关受支持文件的证据，不是设备兼容性认证。
 

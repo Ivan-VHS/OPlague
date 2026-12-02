@@ -56,13 +56,13 @@ The UDRV inspector validates metadata and file digests within fixed limits. It n
 
 | Interface | Contract | Boundary |
 |---|---|---|
-| Device snapshot | `oplage.device-snapshot.v1` | Versioned JSON; pseudonymous fingerprint |
-| GPU telemetry | `oplage.gpu-telemetry.v1` | Read-only provider metadata; unknown values stay unknown |
-| Batch evidence | `oplage.inspection-bundle.v1` | Ordered report and deterministic digest |
-| Driver package | UDRV v1 | Bounded manifest/integrity validation only |
-| Reaper comparison | `reaper.oplage-comparison.v1` | Offline report validation; no device mutation |
-| Pytyliki metrics | `pytyliki.c-abi.v1` | Optional native call through an explicitly trusted library |
-| Gaming session | `oplague.gaming.v1` | Local snapshot and guarded Windows power-plan transition |
+| Device snapshot | `oplage.device-snapshot.v1` | Versioned JSON; pseudonymous device fingerprint |
+| GPU telemetry | `oplage.gpu-telemetry.v1` | Read-only source metadata; unavailable values remain unknown |
+| UDRV | UDRV v1 manifest | Bounded validation only |
+| Batch report | `oplage.inspection-bundle.v1` | Ordered local summary and deterministic digest |
+| Pytyliki | `pytyliki.c-abi.v1` | Optional native call through an explicitly trusted library |
+| Pytyliki Iron Core | `pytyliki.iron-core-ast.v1` | Read-only structural evidence; source claims are never CI proof |
+| Reaper | Versioned JSON comparison | Offline comparison; no device mutation |
 
 SHA-256 detects byte changes relative to a recorded digest; it is not a digital signature, publisher authentication or proof of safety. Authenticode metadata is evidence about supported files, not device-compatibility certification.
 

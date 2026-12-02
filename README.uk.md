@@ -56,13 +56,13 @@ python tools/udrv_inspector.py path/to/package.udrv --json
 
 | Інтерфейс | Контракт | Межа |
 |---|---|---|
-| Device snapshot | `oplage.device-snapshot.v1` | Версіонований JSON; псевдонімний fingerprint |
-| GPU telemetry | `oplage.gpu-telemetry.v1` | Read-only-метадані джерела; невідомі значення залишаються unknown |
-| Batch evidence | `oplage.inspection-bundle.v1` | Упорядкований звіт і детермінований digest |
-| Пакет драйвера | UDRV v1 | Лише обмежена перевірка manifest і цілісності |
-| Reaper comparison | `reaper.oplage-comparison.v1` | Offline-перевірка звіту без зміни пристрою |
-| Метрики Pytyliki | `pytyliki.c-abi.v1` | Необов’язковий native-виклик через явно довірену бібліотеку |
-| Ігровий сеанс | `oplague.gaming.v1` | Локальний знімок і захищений перехід Windows power plan |
+| Device snapshot | `oplage.device-snapshot.v1` | Версіонований JSON; псевдонімний відбиток пристрою |
+| GPU telemetry | `oplage.gpu-telemetry.v1` | Метадані read-only джерела; відсутні значення лишаються unknown |
+| UDRV | Manifest UDRV v1 | Лише обмежена перевірка |
+| Batch report | `oplage.inspection-bundle.v1` | Упорядкований локальний підсумок і детермінований digest |
+| Pytyliki | `pytyliki.c-abi.v1` | Необов’язковий native-виклик через явно довірену бібліотеку |
+| Pytyliki Iron Core | `pytyliki.iron-core-ast.v1` | Структурне свідчення лише для читання; мітка джерела не є підтвердженням CI |
+| Reaper | Версіоноване JSON-порівняння | Offline-порівняння без зміни пристрою |
 
 SHA-256 виявляє зміну байтів відносно збереженого digest; це не цифровий підпис, не автентифікація видавця й не доказ безпечності. Метадані Authenticode є свідченням про підтримуваний файл, а не сертифікацією сумісності пристрою.
 
