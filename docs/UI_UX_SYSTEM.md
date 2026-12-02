@@ -13,5 +13,4 @@ Themes: System / Light / Dark. Keep tables resizable, data surfaces opaque, keyb
 
 ## 40026 Codex
 
-The normative six-cycle / 666-rule contract is maintained in [UI/UX Codex 40026](UI_UX_CODEX_40026.md). Light/Dark themes now expose semantic Success/Warning/Error/Info text roles; all required text pairs are validated against 4.5:1 WCAG AA. Driver inventory and inspection remain read-only by default; no visual treatment implies that a driver has been changed. Full keyboard walkthrough and 200% scaling remain release-level manual checks.
-
+The normative six-cycle / 666-rule contract is maintained in [UI/UX Codex 40026](UI_UX_CODEX_40026.md). Light/Dark themes expose brand-compliant Success/Warning/Error/Info text roles and validate all semantic text pairs against 4.5:1 WCAG AA. Inventory and inspection remain read-only by default; no status style implies that a driver has been changed. Keyboard-only and 200% scaling remain release-level manual checks.

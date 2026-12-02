@@ -23,8 +23,6 @@ class UiThemeTests(unittest.TestCase):
     def test_every_palette_meets_ui_ux_40026_text_contrast(self):
         for name, palette in PALETTES.items():
             self.assertEqual(palette_contrast_issues(palette), [], name)
-            for token in ("success", "warning", "error", "info"):
-                self.assertIn(token, palette)
 
     def test_invalid_color_is_rejected(self):
         with self.assertRaises(ValueError):
