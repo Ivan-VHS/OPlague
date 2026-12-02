@@ -14,6 +14,24 @@ from tkinter import ttk
 from typing import Iterator
 
 THEME_ENV = "OPLAGUE_UI_THEME"
+
+# Shared 2026 visual-system geometry in logical Tk points.
+VISUAL_SPACING_SCALE_PX: tuple[int, ...] = (4, 8, 12, 16, 24, 32, 48)
+MINIMUM_INTERACTIVE_TARGET_PX = 44
+FOCUS_RING_WIDTH_PX = 2
+MATERIAL_BLUR_DEFAULT_PX = 18
+MOTION_FEEDBACK_MS = (80, 140)
+MOTION_PANEL_MS = (160, 240)
+MOTION_CONTEXT_MS = (260, 380)
+ECO_VISUALS_MAX_MS = 80
+
+
+def spacing_px(index: int) -> int:
+    """Return one bounded spacing token by zero-based scale index."""
+    if isinstance(index, bool) or not isinstance(index, int) or index < 0:
+        raise ValueError("spacing index must be a non-negative integer")
+    return VISUAL_SPACING_SCALE_PX[min(index, len(VISUAL_SPACING_SCALE_PX) - 1)]
+
 PALETTES: dict[str, dict[str, str]] = {
     "dak": {
         "bg": "#050505", "surface": "#101010", "elevated": "#181818",
@@ -233,16 +251,16 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     style.configure("Card.TFrame", background=colors["elevated"])
     style.configure("TLabel", background=colors["bg"], foreground=colors["fg"])
     style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, 18, "bold"))
-    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, 12, "bold"), padding=(4, 5))
+    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, 12, "bold"), padding=(spacing_px(1), spacing_px(2)))
     style.configure("Muted.TLabel", background=colors["bg"], foreground=colors["muted"])
     for status_name in ("Success", "Warning", "Error", "Info"):
         token = status_name.lower()
         style.configure(
             f"Status.{status_name}.TLabel",
-            background=colors["bg"], foreground=colors[token], padding=(6, 3),
+            background=colors["bg"], foreground=colors[token], padding=(spacing_px(2), spacing_px(1)),
         )
     style.configure(
-        "TButton", padding=(14, 13), focuscolor=colors["focus"],
+        "TButton", padding=(spacing_px(4), spacing_px(3)), focuscolor=colors["focus"],
         foreground=colors["fg"], background=colors["surface"],
         bordercolor=colors["border"], lightcolor=colors["surface"],
         darkcolor=colors["border"], borderwidth=1, relief="flat", focusthickness=2,
@@ -253,7 +271,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
         background=[("disabled", colors["elevated"]), ("pressed", colors["selection"]), ("active", colors["elevated"])],
     )
     style.configure(
-        "Primary.TButton", padding=(15, 13), foreground=colors["on_brand"],
+        "Primary.TButton", padding=(spacing_px(4), spacing_px(3)), foreground=colors["on_brand"],
         background=colors["brand"], bordercolor=colors["brand"],
         lightcolor=colors["brand"], darkcolor=colors["brand"],
     )
@@ -275,10 +293,10 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     style.configure(
         "TEntry", fieldbackground=colors["surface"], foreground=colors["fg"],
         bordercolor=colors["border"], lightcolor=colors["border"],
-        darkcolor=colors["border"], padding=(8, 8),
+        darkcolor=colors["border"], padding=(spacing_px(2), spacing_px(2)),
     )
     style.map("TEntry", fieldbackground=[("focus", colors["surface"])], bordercolor=[("focus", colors["focus"])])
-    style.configure("TNotebook", background=colors["bg"], borderwidth=0, tabmargins=(0, 3, 0, 0))
+    style.configure("TNotebook", background=colors["bg"], borderwidth=0, tabmargins=(0, spacing_px(1), 0, 0))
     style.configure(
         "TNotebook.Tab", padding=(16, 13), background=colors["elevated"],
         foreground=colors["secondary"], borderwidth=0,
@@ -291,7 +309,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     style.configure("TLabelframe", background=colors["surface"], bordercolor=colors["border"])
     style.configure("TLabelframe.Label", background=colors["surface"], foreground=colors["heading"], font=(section_font, 11, "bold"))
     style.configure(
-        "Treeview", rowheight=42, background=colors["surface"],
+        "Treeview", rowheight=MINIMUM_INTERACTIVE_TARGET_PX, background=colors["surface"],
         fieldbackground=colors["surface"], foreground=colors["fg"],
         bordercolor=colors["border"], relief="flat",
     )
