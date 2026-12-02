@@ -2,7 +2,8 @@
 
 The root [README](../README.md) is the product entry point for setup, live device inventory, package inspection, input limits and safety boundaries. This index routes contributors to the underlying contracts.
 
-## Topic hubs
+## Key pages
+- [NEXUS system-service boundaries](NEXUS_SYSTEM_SERVICE_BOUNDARIES_V1.md) — service ownership and integration limits.
 
 - [Device, driver and package inspection](clusters/device-driver-inspection.md) — Read-only Windows device discovery, driver metadata, compatibility and package inspection contracts.
 - [Security, safety and evidence](clusters/security-evidence.md) — Trust boundaries, provenance, validation, evidence handling and quality gates.
