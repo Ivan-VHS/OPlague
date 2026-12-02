@@ -1,5 +1,9 @@
-/target
-/dist
-*.tmp
+/target/
+/.DS_Store
 *.log
-.DS_Store
+*.tmp
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+.idea/
+.vscode/
