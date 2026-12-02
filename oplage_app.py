@@ -15,15 +15,11 @@ from ui_motion import MotionController, MotionPreferences, fade_in_window
 from budget_planner import open_budget_planner
 from typing import Any
 
-from oplague.inspection import (
-    MAX_ARCHIVE_ENTRIES,
-    MAX_COMPRESSION_RATIO,
-    MAX_EXPANDED_BYTES,
-    MAX_INF_BYTES,
-    MAX_PACKAGE_BYTES,
-    inspect_package,
-    parse_inf_text,
-)
+import oplague.inspection as package_inspection
+
+MAX_INF_BYTES = package_inspection.MAX_INF_BYTES
+inspect_package = package_inspection.inspect_package
+parse_inf_text = package_inspection.parse_inf_text
 
 from tools.report_composer import compose_inspection_reports
 from tools.inspection_batch import inspect_batch
