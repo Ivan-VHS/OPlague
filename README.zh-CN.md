@@ -1,73 +1,71 @@
 # OPlague
 
+**本地检查。保留来源。限制每一个解析器。让检查流程与设备变更保持分离。**
 
-## 🧸 儿童小课堂
+OPlague 是一个本地设备与驱动证据工作台。它以只读方式收集设备信息，在明确的资源限制内检查用户选定的驱动包和配置文件，并生成保留来源及不确定性的报告。
 
-**这是什么？** OPlague 是一个谨慎的检查工具，用来读取电脑设备和驱动包的信息并比较标识；它不是维修工具。
+它是检查与证据收集工具，不是驱动安装器、维修工具、绝对兼容性判定器或终端防护产品。
 
-**怎样开始？** 先阅读上面的 **Requirements and quick start**。只检查你自己选择的文件，运行命令前请让成年人或维护者帮忙。
+[功能矩阵](docs/FEATURES.md) · [UDRV 格式](docs/UDRV_FORMAT_V1.md) · [OPL 语言](docs/OPL_LANGUAGE_V1.md) · [架构](docs/ARCHITECTURE.md) · [安全策略](SECURITY.md) · [文档索引](docs/README.md)
 
-**请记住：** 文档中的检查方式是只读的：不会安装、加载、解压或运行驱动。硬件 ID 匹配只表示一个候选项，不代表安全或兼容。
+## 核心流程
 
-**小词典：** driver = 帮助电脑与设备沟通的说明；hardware ID = 设备标签；只读 = 只看，不改。
+1. **选择输入。** 明确指定要检查的本地设备来源、软件包或文件。
+2. **在边界内检查。** 解析器限制路径、归档条目数、解压后大小和输入长度。
+3. **规范化并比较。** 硬件标识符的精确匹配只能形成待复核候选，不代表兼容性证明。
+4. **保留来源。** 报告记录来源、观测顺序、内容指纹和明确的未知值。
+5. **行动前先复核。** OPlague 不会把检查结果转化为驱动安装或设备配置操作。
 
+## 功能与成熟度
 
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+| 领域 | 当前状态 | 范围 |
+|---|---|---|
+| 只读设备清单、有界软件包检查、报告、候选图和遥测快照 | **DONE** | 仅检查与证据收集；实时 Plug-and-Play 清单仅支持 Windows |
+| OPL v1 工作流语言 | **PARTIAL** | Lexer、parser、typed IR、PE 符号静态检查及有界只读主机运行时 |
+| 可选原生诊断集成 | **PARTIAL** | 选择启用的集成组件；并非完整应用栈迁移 |
+| OPQ 声明式检查计划语言 | **PROPOSAL** | 仅有设计提案，尚未实现 |
 
-OPlague 是一款本地设备与驱动证据分析工作台，帮助你更清楚地了解系统底层硬件。它将只读设备盘点、受限驱动包检查、硬件 ID 匹配和带来源信息的遥测整合到一个专注的工作环境中。
+离线软件包和报告工作流面向 Windows、Linux 和 macOS。平台相关的实时设备清单与可移植文件检查明确分离。详细成熟度以[功能矩阵](docs/FEATURES.md)和[开发状态](docs/FEATURES.md)为准。
 
-OPlague 不会把文件名或标识符匹配当成最终结论，而是建立一条可检查的证据链：输入、规范化元数据、候选关系，以及可以独立审阅的本地报告。
+## 安全与信任模型
 
+- **不执行驱动。** OPlague 不加载、安装、更新或执行驱动包和 DLL。
+- **不修改设备。** 清单与检查不会更改设备配置、固件或驱动状态。
+- **有界解析。** 在执行高成本处理前限制归档遍历、路径、文件大小和输入数量。
+- **候选不等于结论。** 硬件 ID 匹配不是兼容性或安全认证。
+- **明确来源。** Digest 用于识别内容，并不验证发布者身份。哈希链 case file 可显露篡改，但不是数字签名。
+- **未知值保持未知。** 不可用的遥测不会被虚构值或猜测值替代。
+- **默认本地运行。** 可选集成需要明确配置；检查流程不会暗中上传本地清单。
 
-## 先看证据，再做决定
+## 开始使用与验证
 
-- **设备盘点。** 只读获取 Windows Plug-and-Play 信息，不更改设备配置。
-- **驱动包检查。** 在明确的条目数量、路径、大小和压缩限制下检查 INF、ZIP 与 UDRV 元数据。
-- **硬件 ID 分析。** 规范化标识符并建立精确匹配的候选关系，不把匹配结果包装成兼容性认证。
-- **本地证据报告。** 生成有序检查记录、版本化 JSON 快照和确定性的报告摘要。
-- **回滚就绪证据。** 将归档的软件包字节与基线快照进行哈希比对，不安装、删除或恢复驱动。
-- **带来源的遥测。** 保留受支持 GPU 遥测的数据来源；不可用的测量保持未知，不会被臆造。
-- **跨平台离线工作流。** 可在 Windows、Linux 和 macOS 上检查受支持的文件与报告；实时 Plug-and-Play 盘点仅适用于 Windows。
-- **原生扩展。** 可选集成只有在显式选择可信库时才会启用。
+根据[功能矩阵](docs/FEATURES.md)和[架构](docs/ARCHITECTURE.md)选择当前平台支持的工作流。运行当前离线单元测试与解析器测试：
 
-## 更安全的驱动研究方式
+```sh
+python -m unittest discover -s tests -v
+```
 
-OPlague 是检查工具，不是驱动更新器、安装器或兼容性裁判。它不会安装、删除、启用、卸载或修改驱动；不会执行驱动包内容或解压导入的驱动归档，也不会把元数据匹配变成安全认证。
+修改解析器、模式、匹配或遥测之前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。漏洞报告请遵循 [SECURITY.md](SECURITY.md)。
 
-导入文件均视为不可信输入。解析器会执行资源限制；哈希用于识别内容变化，但不是发行者签名。每个候选项都只是待审阅的证据，而不是自动执行的指令。
+## OPlague 检查工作台界面
 
-## 开始使用
+下图是仓库中保存的工作台界面截图。SVG 是补充界面预览，不替代实际应用截图。
 
-**环境要求：** 当前工具需要 Python 3.10+。实时设备盘点需要 Windows；受支持的离线文件与报告工作流也可在其他平台运行。
+![OPlague 工作台 UI 截图](assets/screenshots/oplague-workbench.png)
 
-~~~sh
-python oplague_app.py
-~~~
+![OPlague 工作台界面预览](assets/oplague-workbench-preview.svg)
 
-检查选定的 UDRV 软件包：
+## 文档导航
 
-~~~sh
-python tools/udrv_inspector.py path/to/package.udrv --json
-~~~
+| 主题 | 规范入口 |
+|---|---|
+| 已交付功能与成熟度 | [功能矩阵](docs/FEATURES.md) · [开发状态](docs/FEATURES.md) |
+| 系统边界与模块职责 | [架构](docs/ARCHITECTURE.md) |
+| 驱动包交换格式 | [UDRV v1](docs/UDRV_FORMAT_V1.md) |
+| OPL 语法与语义 | [OPL v1 语言规范](docs/OPL_LANGUAGE_V1.md) |
+| 数学与证据契约 | [数学索引](math/README.md) |
+| 已记录的工程决策 | [ADR](docs/adr/README.md) |
 
-检查器会验证清单、声明的文件目录、大小、哈希以及路径/资源约束。它不会安装、加载、解压或执行软件包内容。
+OPlague 采用 [Apache-2.0 License](LICENSE)。分发依赖项时必须保留第三方声明和署名。
 
-检查之前保存的软件包是否仍以完全相同的字节存在：
-
-~~~sh
-python -m tools.rollback_evidence --snapshot path/to/before-change.snapshot.json --package archive/previous-driver.udrv
-~~~
-
-这只是只读哈希证据，并不执行回滚。退出码 0 表示所有基线哈希均已找到；3 表示证据不完整；2 表示输入无效。
-
-## 探索工作台
-
-[功能矩阵](docs/FEATURES.md) · [架构](docs/ARCHITECTURE.md) · [信息架构](docs/INFORMATION_ARCHITECTURE.md) · [UDRV 格式](docs/UDRV_FORMAT_V1.md) · [设备兼容图](docs/DEVICE_COMPATIBILITY_GRAPH.md) · [GPU 遥测桥接](docs/GPU_TELEMETRY_BRIDGE_V1.md) · [文档索引](docs/README.md)
-
-集成与发行边界请参阅[联邦集成](docs/FEDERATED_INTEGRATION.md)、[发行分发](docs/RELEASE.md)和[安全政策](SECURITY.md)。
-
-## OPlague 的原则
-
-本地检查。保留来源。限制每一个解析器。区分候选项与结论。让检查路径远离设备修改。
-
-修改解析器、数据模式、匹配或遥测前，请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。OPlague 采用 [Apache-2.0 License](LICENSE)；请保留第三方声明与署名。
+**先有证据，再做行动。候选不是结论。**
