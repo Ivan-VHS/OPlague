@@ -15,5 +15,5 @@
     "Beelzebul security gate",
     "Project maturity gates"
   ],
-  "require_copilot_approval": true
+  "require_copilot_review": true
 }
