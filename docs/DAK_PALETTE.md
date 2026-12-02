@@ -4,18 +4,18 @@ OPlague shares the DAK black/white/gold foundation for window chrome and navigat
 
 | Role | Value | Use |
 |---|---|---|
-| Canvas | `#050505` | Main workspace |
-| Surface | `#101010` | Inspector and report panels |
-| Elevated | `#181818` | Secondary cards and popovers |
+| Canvas | `#070707` | Main workspace |
+| Surface | `#151515` | Inspector and report panels |
+| Elevated | `#242424` | Secondary cards and popovers |
 | Text | `#FFFFFF` | Primary content |
 | Secondary | `#E5E5E5` | Supporting copy |
 | Muted | `#A6A6A6` | Metadata and hints |
-| Action | `#FFD700` | Primary action and selection |
+| Action | `#FFD400` | Primary action and selection |
 | Hover / focus | `#FFE45C` | Pointer and keyboard focus |
 | Border | `#3A3A3A` | Structural boundaries |
 | Selection | `#3A3100` | Selected row background |
 | Success | `#2EAD68` | Confirmed read-only result |
-| Warning | `#FFD700` | Caution requiring review |
+| Warning | `#FFD400` | Caution requiring review |
 | Error | `#FF6B72` | Failed or unsafe inspection |
 | Information | `#6CA8FF` | Neutral technical information |
 
