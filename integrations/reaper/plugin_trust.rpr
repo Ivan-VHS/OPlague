@@ -62,6 +62,8 @@ craft allows_permission(plugin, permission) {
 }
 
 make trusted_plugin := ["inventory-summary", true, true, ["inventory.read", "report.emit"]]
+# Descriptive naming is metadata only; the explicit permission list remains authoritative.
+make descriptive_label_plugin := ["Luxury Mogul Persona", true, true, ["inventory.read"]]
 make unsigned_plugin := ["unknown-plugin", false, true, ["inventory.read"]]
 make writer_plugin := ["driver-helper", true, true, ["device.read", "firmware.write"]]
 make unknown_permission := ["extra-plugin", true, true, ["network.connect"]]
@@ -72,6 +74,10 @@ make duplicate_permission := ["duplicate-plugin", true, true, ["inventory.read",
 make malformed_container := "not-a-plugin"
 
 assert(plugin_disposition(trusted_plugin) == "APPROVED_READ_ONLY_POLICY", "trusted read-only plugin policy must pass")
+assert(plugin_disposition(descriptive_label_plugin) == "APPROVED_READ_ONLY_POLICY", "descriptive display label must not change the explicit trust decision")
+assert(allows_permission(descriptive_label_plugin, "inventory.read"), "explicit read permission must remain available")
+assert(not allows_permission(descriptive_label_plugin, "firmware.write"), "descriptive display label must not grant firmware write")
+assert(not allows_permission(descriptive_label_plugin, "network.connect"), "descriptive display label must not grant network access")
 assert(plugin_disposition(unsigned_plugin) == "QUARANTINE", "unsigned plugin must be quarantined")
 assert(plugin_disposition(writer_plugin) == "BLOCKED_PERMISSION", "firmware write must be blocked")
 assert(plugin_disposition(unknown_permission) == "BLOCKED_PERMISSION", "unknown permission must be denied")
