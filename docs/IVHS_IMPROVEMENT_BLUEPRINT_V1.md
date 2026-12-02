@@ -64,3 +64,33 @@ Pytyliki metric cross-checks identify the trusted library and ABI version, prese
 ## 7. Acceptance criteria
 
 The improvement is implemented only when fixtures cover malformed archives, duplicate/traversal paths, invalid signatures, absent certificates, mismatched manifests, ambiguous hardware IDs and unknown telemetry. Reports must be deterministic for identical declared inputs and must never claim package trust or compatibility beyond the selected evidence.
+
+## 8. Multi-level inspection and trust evolution
+
+OPlague is improved as a Windows-first inspection workbench. Its central promise is explainable evidence, not an automated decision to trust, install or modify a driver.
+
+| Level | Responsibility | Advancement gate |
+|---|---|---|
+| L0 — observation source | Windows device inventory, PnP identity and declared telemetry source | source, timestamp and permission are recorded |
+| L1 — input quarantine | selected files, archives, INF/UDRV manifests and size limits | traversal, symlink, duplicate and decompression-bomb fixtures |
+| L2 — parsers | bounded INF, ZIP, PE and metadata readers | malformed, truncated, oversized and ambiguous-input tests |
+| L3 — normalized domain | device, package, file, signature and platform records | canonical identity and explicit unknown/unsupported values |
+| L4 — provenance and trust | hashes, certificate/signature evidence and chain status | identity, publisher and trust are never conflated |
+| L5 — compatibility analysis | exact hardware-ID matching and candidate relationships | every candidate cites evidence and unresolved constraints |
+| L6 — reporting and history | canonical inspection envelope, diffs and provenance graph | deterministic output and digest-bound inputs |
+| L7 — user workflows | review, compare, filter, export and transaction preview | safe defaults, clear state, keyboard access and no implicit mutation |
+| L8 — integrations and release | read-only Reaper/Pytyliki exchange and signed application delivery | versioned adapter contracts and explicit capability limits |
+
+The parser layer never executes imported payloads. Device acquisition is isolated from pure package analysis. Descriptive labels, heuristic scores and exact-ID matches never grant capabilities or become a compatibility certification.
+
+### Implementation waves
+
+1. Trace and normalize the two existing application entry points before selecting any consolidation.
+2. Quarantine inputs and harden bounded parsers.
+3. Normalize evidence records and distinguish content identity from publisher trust.
+4. Make matching and report generation pure, deterministic consumers of supplied evidence.
+5. Complete safe review/export workflows and explicit read-only integrations.
+
+### OPlague pull-request taxonomy
+
+Use focused families: inventory, quarantine, parser, INF, archive, PE, signature, identity, matching, evidence, reporting, workflow, Win32/UI or federation. A security PR includes adversarial fixtures and confirms the absence of installation, execution, registry mutation and device writes. UI PRs must not change trust policy.
