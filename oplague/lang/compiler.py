@@ -74,6 +74,23 @@ def _error(message: str, span) -> OplDiagnostic:
     return OplDiagnostic("OPL-E201", message, span)
 
 
+def _validate_relative_path(value: str, label: str, span) -> None:
+    if (
+        not value
+        or "\\" in value
+        or value.startswith("/")
+        or (len(value) >= 2 and value[1] == ":")
+    ):
+        raise _error(f"{label} must be a relative POSIX path", span)
+    parts = value.split("/")
+    if any(part in {"", ".."} for part in parts):
+        raise _error(f"{label} cannot contain empty or parent path components", span)
+    if label == "artifact path" and any(part == "." for part in parts):
+        raise _error("artifact path cannot contain current-directory components", span)
+    if label == "workspace root" and value != "." and any(part == "." for part in parts):
+        raise _error("workspace root cannot contain current-directory components", span)
+
+
 def _expression_type(expression: Expr, aliases: dict[str, str]) -> IRExpression:
     if isinstance(expression, LiteralExpr):
         if isinstance(expression.value, bool):
@@ -155,6 +172,7 @@ def compile_program(program: Program) -> ProgramIR:
     aliases: dict[str, str] = {}
     inspect_statements = [item for item in program.statements if isinstance(item, InspectStmt)]
     for statement in inspect_statements:
+        _validate_relative_path(statement.path, "artifact path", statement.span)
         if statement.alias in aliases:
             raise _error(f"duplicate artifact alias {statement.alias!r}", statement.span)
         aliases[statement.alias] = statement.kind
@@ -168,6 +186,8 @@ def compile_program(program: Program) -> ProgramIR:
         raise _error("allowed_architectures needs at least one PE, driver, DLL or INF artifact", policy_decl.span if policy_decl else program.span)
 
     workspace_decl = program.workspace
+    if workspace_decl is not None:
+        _validate_relative_path(workspace_decl.root, "workspace root", workspace_decl.span)
     workspace = WorkspaceIR(
         name=workspace_decl.name if workspace_decl else "default",
         root=workspace_decl.root if workspace_decl else ".",

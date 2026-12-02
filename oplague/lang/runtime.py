@@ -29,9 +29,18 @@ def read_source_file(source_path: str | Path) -> tuple[Path, str]:
     try:
         if path.is_symlink() or not path.is_file():
             raise OplDiagnostic("OPL-E301", "program source must be a regular, non-symlink file")
-        if path.stat().st_size > MAX_SOURCE_CHARS:
+        flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+        descriptor = os.open(path, flags)
+        with os.fdopen(descriptor, "rb") as stream:
+            metadata = os.fstat(stream.fileno())
+            if not stat.S_ISREG(metadata.st_mode):
+                raise OplDiagnostic("OPL-E301", "program source must be a regular file")
+            if metadata.st_size > MAX_SOURCE_CHARS:
+                raise OplDiagnostic("OPL-E301", f"program source exceeds {MAX_SOURCE_CHARS} bytes")
+            raw = stream.read(MAX_SOURCE_CHARS + 1)
+        if len(raw) > MAX_SOURCE_CHARS:
             raise OplDiagnostic("OPL-E301", f"program source exceeds {MAX_SOURCE_CHARS} bytes")
-        source = path.read_text(encoding="utf-8")
+        source = raw.decode("utf-8")
         return path.resolve(strict=True), source
     except OplDiagnostic:
         raise
@@ -159,7 +168,10 @@ def _inspect_config(path: Path) -> dict[str, Any]:
     size = path.stat().st_size
     if size > MAX_CONFIG_BYTES:
         raise OplDiagnostic("OPL-E243", "configuration file exceeds the 1 MiB limit")
-    raw = path.read_bytes()
+    with path.open("rb") as stream:
+        raw = stream.read(MAX_CONFIG_BYTES + 1)
+    if len(raw) > MAX_CONFIG_BYTES:
+        raise OplDiagnostic("OPL-E243", "configuration file exceeds the 1 MiB limit")
     try:
         source = raw.decode("utf-8-sig")
     except UnicodeDecodeError as error:
@@ -467,6 +479,10 @@ def execute(program: ProgramIR, source_path: Path) -> dict[str, object]:
         artifacts.append({key: value for key, value in record.items() if key != "_config_values"})
 
     _enforce_policy(program, records, paths)
+    artifacts = [
+        {key: value for key, value in record.items() if key != "_config_values"}
+        for record in records.values()
+    ]
     checks = []
     for requirement in requirements:
         passed = bool(_evaluate(requirement.expression, records))

@@ -122,6 +122,7 @@
 - Supported config formats: JSON and INI. Report format: JSON.
 
 - [ ] Add end-to-end config tests and synthetic INF/PE/UDRV adapter tests where safe fixtures exist.
+- [ ] Add typed scalar accessor tests for string, integer and boolean values in JSON/INI; reject absent keys and wrong types; confirm scalar values never appear in reports.
 - [ ] Add path traversal, absolute path, nested symlink, non-regular file, file-count, per-file byte and aggregate-byte tests.
 - [ ] Add duplicate JSON key, malformed encoding, non-Valid signature and unsupported-platform policy tests.
 - [ ] Add tests for failed require, allowed architecture and workspace-relative path reporting.

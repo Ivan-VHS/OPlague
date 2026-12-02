@@ -77,6 +77,15 @@ class OplParserTests(unittest.TestCase):
         with self.assertRaisesRegex(OplDiagnostic, "duplicate workspace key"):
             parse(source)
 
+    def test_not_binds_after_comparison_and_before_and(self) -> None:
+        expression = parse(
+            'oplague 1; inspect config "x.json" as settings; '
+            'require not settings.format == "json" and true;'
+        ).statements[1].expression
+        self.assertEqual(expression.operator, "and")
+        self.assertEqual(expression.left.operator, "not")
+        self.assertEqual(expression.left.operand.operator, "==")
+
     def test_rejects_unknown_declaration(self) -> None:
         with self.assertRaises(OplDiagnostic):
             parse("oplague 1; execute 'something';")
@@ -88,6 +97,15 @@ class OplCompilerTests(unittest.TestCase):
         self.assertEqual(ir.version, 1)
         self.assertEqual(ir.instructions[0].kind, "config")
         self.assertEqual(ir.instructions[1].expression.value_type, "bool")
+
+    def test_rejects_artifact_path_traversal_during_check(self) -> None:
+        with self.assertRaisesRegex(OplDiagnostic, "parent path components"):
+            compile_source('oplague 1; inspect config "../outside.json" as settings;')
+
+    def test_rejects_absolute_workspace_root_during_check(self) -> None:
+        source = 'oplague 1; workspace "x" { root "/etc"; }'
+        with self.assertRaisesRegex(OplDiagnostic, "relative POSIX path"):
+            compile_source(source)
 
     def test_rejects_unknown_alias(self) -> None:
         with self.assertRaisesRegex(OplDiagnostic, "unknown artifact alias"):
@@ -218,9 +236,31 @@ class OplRuntimeTests(unittest.TestCase):
             outside = root.parent / "outside.json"
             outside.write_text("{}", encoding="utf-8")
             program = write_program(root, config_program(path="../outside.json"))
-            with self.assertRaisesRegex(OplDiagnostic, "unsafe artifact path"):
+            with self.assertRaisesRegex(OplDiagnostic, "parent path components"):
                 run_file(program)
             outside.unlink()
+
+    def test_rejects_ambiguous_dotted_json_keys(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "settings.json").write_text(
+                '{"graphics.quality":"low","graphics":{"quality":"high"}}',
+                encoding="utf-8",
+            )
+            program = write_program(root, config_program())
+            with self.assertRaisesRegex(OplDiagnostic, "cannot be empty or contain dot"):
+                run_file(program)
+
+    def test_typed_accessor_does_not_flatten_array_values_into_scalars(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "settings.json").write_text('{"labels":["alpha","beta"]}', encoding="utf-8")
+            source = (
+                'oplague 1; inspect config "settings.json" as settings; '
+                'require settings.string("labels") == "alpha";'
+            )
+            with self.assertRaisesRegex(OplDiagnostic, "is missing"):
+                run_file(write_program(root, source))
 
     def test_rejects_duplicate_json_keys(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
