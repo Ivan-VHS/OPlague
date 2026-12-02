@@ -16,7 +16,9 @@
 
 [English README](../README.md) · [Українська](../README.uk.md) · [Русский](../README.ru.md) · [简体中文](../README.zh-CN.md)
 
-## Repository OS integration
+- [Brand positioning and market communication](BRAND_POSITIONING_V1.md) — read-only product identity, trust cues and promotion limits.
+
+## Implementation status
 
 - [Repository OS adapter v1](REPOSITORY_OS_ADAPTER_V1.md) — UDRV/INF/ZIP/PE evidence mapping, integrity versus authenticity, exact-ID candidate boundaries and no-install invariants.
 - [Repository OS evidence schema](../schemas/oplage.repository-os-evidence.v1.schema.json) — versioned read-only driver-package evidence envelope.
