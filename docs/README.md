@@ -20,21 +20,11 @@
 
 [English README](../README.md) · [Українська](../README.uk.md) · [Русский](../README.ru.md) · [简体中文](../README.zh-CN.md)
 
-- [Brand positioning and market communication](BRAND_POSITIONING_V1.md) — read-only product identity, trust cues and promotion limits.
-
-## Engineering governance
-
-- [Engineering governance v1](ENGINEERING_GOVERNANCE_V1.md) — source-of-truth map, local tests and file policy.
-- [Architecture Decision Records](adr/README.md) — accepted read-only, application and platform decisions.
-- [Mathematical evidence contracts](../math/README.md) — formula-to-code records for candidate matching and metrics.
-- [Architectural restructuring program](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — module isolation and migration order.
-
-## Engineering governance
-
-- [Engineering governance v1](ENGINEERING_GOVERNANCE_V1.md) — source-of-truth, offline tests and file/security policy.
-- [Architecture Decision Records](adr/README.md) — read-only evidence and launcher boundaries.
-- [Mathematical evidence contracts](../math/README.md) — matching and metric relations.
-- [Architectural restructuring](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — component boundaries and migration gates.
+- [Source decomposition v1](SOURCE_DECOMPOSITION_V1.md) — Rust diagnostics ABI module split and read-only workbench ownership boundaries.
+- [OPL Language v1](OPL_LANGUAGE_V1.md) — grammar, types, typed IR, CLI, artifact fields and execution boundaries.
+- [OPL Language roadmap](OPL_LANGUAGE_ROADMAP.md) — staged PE, driver-package, configuration, tooling and native-backend evolution.
+- [OPL v1 design](superpowers/specs/2026-12-02-opl-language-design.md) — architecture decisions and acceptance criteria.
+- [OPL v1 implementation plan](superpowers/plans/2026-12-02-opl-language-v1.md) — task/file map, interfaces and verification gates.
 
 ## Implementation status
 

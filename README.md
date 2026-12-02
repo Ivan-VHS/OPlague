@@ -7,7 +7,7 @@
 
 **How do I use it?** Start with **Requirements and quick start** above. Use only files you chose yourself, and ask a grown-up or maintainer before running a command.
 
-[Quick start](#quick-start) · [Feature matrix](docs/FEATURES.md) · [Evidence cases](docs/OPLAGUE_EVIDENCE_CASE_V1.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md)
+[Quick start](#quick-start) · [Feature matrix](docs/FEATURES.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [OPL language](docs/OPL_LANGUAGE_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md)
 
 [Feature overview](docs/FEATURES.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md) · [Security policy](SECURITY.md)
 
@@ -21,10 +21,17 @@ OPlague is a local device-and-driver evidence workbench for people who want a cl
 - **Preserve evidence.** Produce ordered reports, versioned device snapshots and deterministic content fingerprints.
 - **Build an evidence case.** The local CLI appends source-attributed JSON records to a sequence/hash-linked case file; this is tamper-evident, not a digital signature.
 - **Keep telemetry attributable.** Retain source information for supported GPU readings; unavailable values remain unknown.
+- **Automate repeatable audits.** OPL, the OPlague Language, expresses typed inspection workflows for INF, UDRV, PE, SYS drivers, DLLs and JSON/INI configurations.
 - **Work across platforms.** Offline file and report workflows run on Windows, Linux and macOS. Live Plug-and-Play inventory is Windows-only.
 
 
-## Project quality and identity
+| Area | Status | Boundary |
+|---|---|---|
+| Read-only device inventory, bounded package inspection, reports, candidate graph and telemetry snapshots | `DONE` | Inspection and evidence collection only |
+| OPL v1 language | `PARTIAL` | Lexer, parser, typed IR, static PE symbol inspection and bounded read-only host runtime; no driver/DLL loading or mutation |
+| Optional native diagnostics integration | `PARTIAL` | Opt-in integration component; not a complete application-stack migration |
+| Driver installation, removal, modification or payload execution | Out of scope | OPlague does not perform these actions |
+| Compatibility certification | Not provided | Exact ID matches are candidates, not approval |
 
 The workbench exposes a typed, read-only [project quality profile](docs/PROJECT_QUALITY_V1.md) covering specialization, interaction policy, numerical contracts, canonical naming, evidence-backed claims and explicitly unmeasured recognition.
 
@@ -63,13 +70,27 @@ The inspector validates the manifest, declared file inventory, sizes, hashes and
 
 Create and verify local case ledgers with `python tools/evidence_case.py create|append|verify`; see the [Evidence Case v1 guide](docs/OPLAGUE_EVIDENCE_CASE_V1.md).
 
+Validate and run the OPL configuration example:
+
+~~~sh
+python -m oplague.lang check examples/config-audit.opl
+python -m oplague.lang run examples/config-audit.opl
+~~~
+
+OPL also statically inspects PE/DLL imports and exports. It never loads or executes the inspected binary. See the [OPL v1 language reference](docs/OPL_LANGUAGE_V1.md).
+
 ## Safety model
 
 ~~~sh
 python -m tools.rollback_evidence --snapshot path/to/before-change.snapshot.json --package archive/previous-driver.udrv
 ~~~
 
-This is read-only hash evidence, not an executed rollback. Exit code 0 means all baseline package hashes were found; 3 means evidence is incomplete; 2 means invalid input.
+- Imported files are untrusted and are processed under parser/resource limits.
+- OPL programs are declarative; their only built-in capabilities are bounded local inspection, typed requirements and report generation.
+- Package payloads are not installed, loaded, extracted or executed.
+- Device inventory is read-only; OPlague does not enable, disable, remove or reconfigure devices.
+- Candidate matches and telemetry are evidence to review, not instructions to apply.
+- Hashes identify bytes; publisher signatures require their own verification and trust policy.
 
 ## Explore the workbench
 
