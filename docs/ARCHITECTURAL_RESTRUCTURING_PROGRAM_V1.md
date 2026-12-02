@@ -20,6 +20,17 @@ Separate OPlague's user workflows, inspection domain, platform adapters, reporti
 
 The repository has an `oplague/` package for local-first behavior, plugins, transactions and impact; a broad `tools/` collection for inspection, device graphs, metrics, reports, telemetry and federation; `crates/pytyliki-diagnostics-abi/`; tests; and multiple root-level application/UI entry files. Both `oplage_app.py` and `oplague_app.py` exist. Their actual entry-point, packaging and import relationships must be traced before selecting a canonical launcher or consolidating them.
 
+## First source-level decomposition — staged in PR
+
+Two responsibilities have been extracted from the root desktop module into the existing `oplague/` package:
+
+- `oplague/package_inspector.py` now owns bounded INF/ZIP metadata inspection, INF decoding, archive path/type checks, size/entry/compression limits and package hashing.
+- `oplague/device_inventory.py` now owns the fixed, read-only Windows PnP query and conversion of inspection reports into candidate driver records.
+
+`oplage_app.py` remains the desktop composition root and imports these functions from the package. The existing `oplague_app.py` compatibility launcher and public import names remain in place. Existing inspector tests continue to exercise the established import surface.
+
+The GUI class is still a large module and the full platform/application/reporting graph remains to be extracted. No launcher is removed, no package is executed, and no driver/device mutation is introduced. CI is pending for this branch.
+
 ## Target component boundaries
 
 | Component | Owns | Does not own |
