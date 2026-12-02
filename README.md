@@ -34,6 +34,10 @@ The Rust/Pytyliki native diagnostics consumer is `PARTIAL`: it is an opt-in inte
 
 `DONE` requires shipped code and relevant verification. `PARTIAL` means only the stated slice is delivered. `STUB` means placeholder behavior, `MISSING` means absent, and `DEPRECATED` means superseded. See the [feature matrix](docs/FEATURES.md) and [security policy](SECURITY.md).
 
+## Project quality and identity
+
+The workbench exposes a typed, read-only [project quality profile](docs/PROJECT_QUALITY_V1.md) covering specialization, interaction policy, numerical contracts, canonical naming, evidence-backed claims and explicitly unmeasured recognition.
+
 ## Evidence before action
 
 - **Device inventory.** Read Windows Plug-and-Play information without changing device configuration.
