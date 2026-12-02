@@ -20,7 +20,8 @@ Start with the [root README](../README.md) for platform scope, supported workflo
 
 The source-backed feature contract currently marks read-only device inventory, bounded INF/ZIP/UDRV inspection, deterministic reports, normalized profile comparison, exact-ID candidate graphs, versioned snapshots and NVIDIA telemetry export as implemented. The optional Rust/Pytyliki diagnostics consumer remains partial. No document in this index turns candidate matching into compatibility certification or inspection into driver installation.
 
-## Core references
+- [Pulse inspection policy v1](PULSE_INSPECTION_POLICY_V1.md) — exact read-only capability allowlists and UDRV-aligned budget limits.
+- [Core references
 
 - [Early math pack security contract](EARLY_MATH_PACK_SECURITY.md) — read-only limits for declarative activity packs.
 
