@@ -32,7 +32,11 @@ The composition root wires controllers to existing service modules. Do not creat
 
 ### Current structural pressure
 
-\`oplage_app.py\` is a 659-line mixed module: pure package and INF processing, bounded ZIP inspection, Windows PnP queries, report-to-candidate mapping, and the Tk application class coexist in one file.
+## Anatidae visual grammar
+
+The product uses the shared lexical/visual system in [ANATIDAE_DESKTOP_DESIGN_SYSTEM.md](ANATIDAE_DESKTOP_DESIGN_SYSTEM.md): calm surfaces, layered evidence, restrained plumage-like separators and fluid responsive layout. The metaphor never changes the read-only product boundary, turns candidate matches into recommendations, or replaces textual evidence with color.
+
+## Related repositories
 
 Move remaining domain-only operations behind the existing tools/service boundary in focused changes. Preserve the public import surface for \`inspect_package\`, \`parse_inf_text\` and \`list_pnp_devices\` while tests and callers migrate; the correctly spelled \`oplague_app.py\` entry point remains a compatibility shim until the import graph proves it can be retired safely.
 
