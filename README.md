@@ -32,6 +32,9 @@ flowchart TD
     F --> G
     G --> H[Batch comparison report]
     H --> I[Totals and report fingerprint]
+  classDef readmeNode fill:#EDF5FE,stroke:#0D5CB8,color:#173653,stroke-width:1.5px;
+  class A,B,C,D,E,F,G,H,I readmeNode;
+  linkStyle default stroke:#0D5CB8,stroke-width:1.8px;
 ```
 
 ## Package and metric processing
@@ -45,6 +48,9 @@ flowchart LR
     C --> D[Integrity evidence]
     E[Supplied metric vectors] --> F[Normalize and compare]
     F --> G[Weighted distance and variance report]
+  classDef readmeNode fill:#EDF5FE,stroke:#0D5CB8,color:#173653,stroke-width:1.5px;
+  class A,B,C,D,E,F,G readmeNode;
+  linkStyle default stroke:#0D5CB8,stroke-width:1.8px;
 ```
 
 ## Workbench modules
