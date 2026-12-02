@@ -27,10 +27,6 @@ MAX_TOTAL_BYTES = 2 * 1024 * 1024 * 1024
 READ_CHUNK_BYTES = 1024 * 1024
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$", re.IGNORECASE)
 _ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
-_WINDOWS_RESERVED_COMPONENT_RE = re.compile(
-    r"^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?$", re.IGNORECASE
-)
-_WINDOWS_INVALID_COMPONENT_CHARS = frozenset('<>:"|?*')
 
 
 class PackageError(ValueError):
@@ -57,17 +53,6 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
     return result
 
 
-def _validate_portable_components(parts: tuple[str, ...], value: str, label: str) -> None:
-    for component in parts:
-        if (
-            not component
-            or component.endswith((" ", "."))
-            or any(ord(char) < 32 or char in _WINDOWS_INVALID_COMPONENT_CHARS for char in component)
-            or _WINDOWS_RESERVED_COMPONENT_RE.fullmatch(component)
-        ):
-            raise PackageError(f"unsafe {label} path: {value!r}")
-
-
 def _safe_relative_path(value: object) -> str:
     if not isinstance(value, str) or not value or len(value) > 1024:
         raise PackageError("payload path must be a non-empty relative path")
@@ -78,8 +63,7 @@ def _safe_relative_path(value: object) -> str:
         raise PackageError(f"unsafe payload path: {value!r}")
     if path.parts[0] != "payload" or len(path.parts) < 2:
         raise PackageError("payload files must be stored below payload/")
-    _validate_portable_components(path.parts, value, "payload")
-    if str(path) != value:
+    if ":" in path.parts[0] or str(path) != value:
         raise PackageError(f"non-canonical payload path: {value!r}")
     return value
 
@@ -151,12 +135,7 @@ def _validate_directory(root: Path) -> tuple[bytes, dict[str, Path]]:
     manifest_path = root / "manifest.json"
     if manifest_path.is_symlink() or not manifest_path.is_file():
         raise PackageError("directory package must contain a regular manifest.json")
-    # Read at most the configured limit plus one byte. Checking only after
-    # read_bytes() would allow an oversized manifest to consume unbounded RAM.
-    with manifest_path.open("rb") as stream:
-        raw = stream.read(MAX_MANIFEST_BYTES + 1)
-    if len(raw) > MAX_MANIFEST_BYTES:
-        raise PackageError("manifest exceeds the 4 MiB limit")
+    raw = manifest_path.read_bytes()
     files: dict[str, Path] = {}
     for current, directories, filenames in os.walk(root, followlinks=False):
         base = Path(current)
@@ -188,7 +167,8 @@ def _zip_entry_path(name: str, is_directory: bool) -> str:
     path = PurePosixPath(value)
     if path.is_absolute() or any(part in ("", ".", "..") for part in path.parts):
         raise PackageError(f"unsafe archive entry path: {name!r}")
-    _validate_portable_components(path.parts, name, "archive entry")
+    if ":" in path.parts[0]:
+        raise PackageError(f"unsafe archive entry path: {name!r}")
     return value
 
 
