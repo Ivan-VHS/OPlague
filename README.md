@@ -43,10 +43,13 @@ The result is an evidence record and candidate comparison, not a final safety or
 | UDRV v1 | validates manifest, sizes and SHA-256 evidence | integrity check, not publisher authentication |
 | Authenticode | checks signatures on selected CAT/SYS/DLL/EXE/EFI files through Windows | read-only; trust status does not prove compatibility or driver safety |
 | Reports | produces structured evidence, totals and fingerprints | no system write and no driver installation |
+| Hardware & Game Performance Stack | fifteen read-only subsystems for UEFI/SMBIOS, CPU/RAM/GPU, PnP, drivers, thermal evidence and gaming benchmarks | inventory and recommendations only; no BIOS flashing, driver installation or overclocking |
 
-The application has five principal tabs: **Devices**, **Package Inspection**, **Metric Lab**, **Compatibility Review** and **Signature Audit**. The theme can cycle through system/light/dark modes; motion preferences include Reduce Motion and Eco Visuals. The disabled Sync-to-Transport option is intentionally unavailable because OPlague has no audio transport or master BPM.
+The application has five principal tabs: **Devices**, **Package Inspection**, **Metric Lab**, **Compatibility Review** and **Hardware / Games**. The last tab provides fifteen inventory and gaming-benchmark analysis subsystems; live collection depends on Windows and on the evidence exposed by each hardware interface. The theme can cycle through system/light/dark modes; motion preferences include Reduce Motion and Eco Visuals.
 
 The screenshot is a captured desktop application, not a browser preview. Signature Audit uses the local Windows trust provider and does not change the driver store.
+
+Details and CLI commands for the new hardware stack: [HARDWARE_GAME_STACK.md](docs/HARDWARE_GAME_STACK.md). Collection uses Windows CIM/PnP and SMBIOS/UEFI evidence read-only; optional Windows Update discovery is off by default and does not download or install drivers. Exact hardware identifiers are redacted by default.
 
 
 ## Related OS product: DuckOS

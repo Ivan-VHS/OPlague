@@ -1,3 +1,17 @@
+> **Navigation:** Start with the [information architecture map](INFORMATION_ARCHITECTURE.md), then select a [topic hub](clusters/device-driver-inspection.md). The map connects the repository's read-only device, driver, security and workbench documentation.
+
+## Topic hubs
+
+- [Device, driver and package inspection](clusters/device-driver-inspection.md) — Read-only Windows device discovery, driver metadata, compatibility and package inspection contracts.
+- [Hardware & game performance stack](HARDWARE_GAME_STACK.md) — Fifteen read-only subsystems for firmware/platform inventory, device health, driver candidates, thermal evidence and repeatable game benchmarks.
+- [Security, safety and evidence](clusters/security-evidence.md) — Trust boundaries, provenance, validation, evidence handling and quality gates.
+- [Architecture and system contracts](clusters/architecture-systems.md) — System structure, persistence, runtime boundaries and reusable engineering contracts.
+- [Workbench UI and visual system](clusters/ui-workbench.md) — Desktop workbench interaction, motion, accessibility and visual documentation.
+- [Integrations and project federation](clusters/integration-federation.md) — Runtime integration points, plugins, external tools and cross-project interfaces.
+- [Governance, planning and reference material](clusters/governance-planning.md) — Stewardship, roadmap, catalog and supporting project references.
+
+---
+
 # Documentation
 
 ## Related OS product
@@ -23,7 +37,7 @@
 | [UI_UX_SYSTEM.md](UI_UX_SYSTEM.md) | desktop interaction contract |
 | [Mora integration](../integrations/mora/README.md) | optional launch manifest for the Mora desktop shell |
 | [DEVICE_COMPATIBILITY_GRAPH.md](DEVICE_COMPATIBILITY_GRAPH.md) | exact-ID candidate graph; not an automatic verdict |
-| [HARDWARE_ID_LINTER.md](HARDWARE_ID_LINTER.md) | offline, format-only PCI/USB/ACPI Plug and Play identifier inspection |
+| [HARDWARE_GAME_STACK.md](HARDWARE_GAME_STACK.md) | 15-subsystem platform, driver-evidence and game-performance report |
 | [DRIVER_TARGET_ARCHITECTURE.md](DRIVER_TARGET_ARCHITECTURE.md) | INF and PE machine codes |
 | [UDRV_FORMAT_V1.md](UDRV_FORMAT_V1.md) | package manifest, hashing and size limits |
 | [ARCHIVE_RISK_TRIAGE.md](ARCHIVE_RISK_TRIAGE.md) | read-only ZIP structure and package-risk metadata |
