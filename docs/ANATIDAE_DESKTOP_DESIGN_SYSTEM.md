@@ -64,12 +64,19 @@ Capture both themes while the app is running; Device Inventory with selected row
 
 ## 8. Release checklist
 
-- [ ] Light/dark token and contrast tests pass.
-- [ ] Theme change updates ttk, Text and Listbox surfaces atomically.
-- [ ] Theme choice survives restart.
-- [ ] Metric Lab stacks at compact widths with no clipped editors.
-- [ ] Device tables retain readable columns and selectable full hardware IDs.
-- [ ] Focus, keyboard operation and reduced-motion baseline work.
-- [ ] Read-only/no-driver-install invariant remains intact.
-- [ ] Candidate matches remain explicitly non-verdicts.
-- [ ] Real-device 8K screenshots are completed before certification.
+- [ ] Existing System/Light/Dark theme behavior remains compatible.
+- [ ] Theme choice survives restart and the environment override works.
+- [ ] Semantic palette and WCAG contrast tests pass.
+- [ ] Metric Lab reflows without clipped or undersized editors.
+- [ ] Tables preserve full hardware IDs and report content.
+- [ ] Focus and keyboard navigation remain visible.
+- [ ] No driver installation, removal, enable/disable, signing or firmware action is added.
+- [ ] Real-device 8K and multi-monitor screenshots are captured before certification.
+
+## 9. Anatidae naming and companion layer
+
+The shared vocabulary and guardrails are defined in [the federation naming canon](../federation/ANATIDAE_NAMING_CANON.md). For OPlague, **Утёнок** or **Кряквёнок** may identify optional first-run guidance only. **Пёрышко** may be a secondary metadata-summary marker only when the full hardware ID, hash, source and evidence are still directly available. These names do not create new inspectors, verdicts or compatibility states.
+
+Keep Device Inventory, INF/ZIP Inspector, DRIVE-LENS, UDRV, Metric Lab and Compatibility Dry-run literal. Candidate matches remain candidate evidence, not a ranking or compatibility verdict. Package inspection stays metadata-oriented and bounded; no driver install/remove/enable/disable/sign/rollback or firmware action may be suggested or implied by a mascot, icon or helper phrase.
+
+Keep decorative identity out of errors, security prompts, exported snapshots and evidence records. Use only the current white-blue-red palette, readable status words and visible keyboard focus. Optional feather/wing artwork must never mask an identifier or warning.
