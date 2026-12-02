@@ -14,8 +14,10 @@ import zipfile
 from pathlib import Path, PurePosixPath
 from tkinter import filedialog, messagebox, ttk
 from tkinter.scrolledtext import ScrolledText
-from ui_theme import apply_ui_theme, load_preferred_theme, set_dpi_awareness
-from ui_motion import DraperyAccent, MotionController, MotionPreferences, fade_in_window
+from tools.authenticode_inspector import inspect_signatures
+from ui_theme import apply_ui_theme, set_dpi_awareness
+from tools.i18n import LocaleContext
+from ui_motion import MotionController, MotionPreferences, fade_in_window
 from budget_planner import open_budget_planner
 from typing import Any
 from tools.ui_theme import apply_theme, set_dpi_awareness, toggle_theme
@@ -263,17 +265,17 @@ class OPlagueApp(tk.Tk):
     def __init__(self) -> None:
         set_dpi_awareness()
         super().__init__()
-        self.title("OPlague — мастерская оборудования и драйверов · Ivan-VHS")
+        self.locale = LocaleContext.load()
+        self.title(self.locale.message("oplague.window.title") + " · Ivan-VHS")
         self.geometry("1120x720")
         self.minsize(820, 540)
         self._theme_mode = load_preferred_theme()
         self._theme_cycle = ("mora", "light", "dark", "system")
         header = ttk.Frame(self, padding=(16, 12)); header.pack(fill="x")
         ttk.Label(header, text="OPLAGUE", style="Title.TLabel").pack(side="left")
-        ttk.Label(header, text="Инвентаризация оборудования  /  Проверка пакетов драйверов", style="Muted.TLabel").pack(side="left", padx=16)
-        self.theme_button = ttk.Button(header, text="Тема: системная", command=self.cycle_theme)
-        self.theme_button.pack(side="right")
-        self.motion_button = ttk.Button(header, text="Движение", command=self.show_motion_settings)
+        ttk.Label(header, text=self.locale.message("oplague.header.subtitle"), style="Muted.TLabel").pack(side="left", padx=16)
+        ttk.Label(header, text="DUCK", style="Brand.TLabel").pack(side="right")
+        self.motion_button = ttk.Button(header, text="Движение · Ctrl+,", command=self.show_motion_settings)
         self.motion_button.pack(side="right", padx=(0, 8))
         self.budget_button = ttk.Button(header, text="Бюджет 500 грн", command=lambda: open_budget_planner(self))
         self.budget_button.pack(side="right", padx=(0, 8))
@@ -411,7 +413,7 @@ class OPlagueApp(tk.Tk):
         self.report = ScrolledText(packages, wrap="word", font=("Consolas", 10), state="disabled")
         self.report.pack(fill="both", expand=True)
         footer = ttk.Frame(self, padding=(14, 4, 14, 10)); footer.pack(fill="x")
-        self.status = tk.StringVar(value="Только локальная проверка — установка и развёртывание драйверов не выполняются")
+        self.status = tk.StringVar(value=self.locale.message("oplague.status.readOnly"))
         ttk.Label(footer, textvariable=self.status, style="Muted.TLabel").pack(side="left")
         ttk.Label(footer, text="Разработчик: Ivan-VHS", style="Muted.TLabel").pack(side="right")
         self.apply_visual_theme()
