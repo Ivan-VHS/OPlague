@@ -11,9 +11,11 @@
 
 Themes: System / Light / Dark. Keep tables resizable, data surfaces opaque, keyboard focus visible and status text explicit. Live PnP is Windows-only; saved-file analysis is portable.
 
-## Current UI/UX contract
+## Product profile — Stage 0.5
 
-The shared interaction contract is maintained in [Duck UI/UX Foundation — Stage 0.1](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/UI_UX_STAGE_0_1.md); the [OPlague UI/UX Profile — Stage 0.5](UI_UX_PROFILE_STAGE_0_5.md) records only this product's implementation notes and boundaries. Light/Dark themes expose brand-compliant Success/Warning/Error/Info text roles and validate all semantic text pairs against 4.5:1 WCAG AA. Inventory and inspection remain read-only by default; no status style implies that a driver has been changed. Keyboard-only and 200% scaling remain release-level manual checks.
+OPlague-specific workbench scope and implementation boundaries are maintained in [UI/UX Profile — Stage 0.5](UI_UX_PROFILE_STAGE_0_5.md). The shared palette, accessibility targets, responsive behavior and motion budgets are defined in [UI/UX 2026 Convergence](UI_UX_2026_CONVERGENCE.md).
+
+Light/Dark themes expose brand-compliant Success/Warning/Error/Info text roles and validate all semantic text pairs against 4.5:1 WCAG AA. Inventory and inspection remain read-only by default; no status style implies that a driver has been changed. Keyboard-only and 200% scaling remain release-level manual checks.
 
 ## UI/UX 2026 convergence
 
