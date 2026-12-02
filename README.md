@@ -1,92 +1,47 @@
-# OPlague — DuckDriver Core
+# OPlague — native driver management workstation
 
-**Native Desktop Hardware Orchestrator**  
-Единая нативная среда инвентаризации, диагностики и унифицированного управления оборудованием и драйверами.
+[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-> **Статус: ранний архитектурный preview.** Реализован безопасный read-only вертикальный срез. Linux PCI/USB обнаружение через sysfs работает; Windows SetupAPI, установка/удаление драйверов, UDB-адаптеры, ETW-профилирование и снимки пока специфицированы, но не реализованы. Приложение не выдаёт запланированные функции за работающие.
+**OPlague is the project name for a planned native desktop application focused on driver inventory, package unification and controlled device maintenance.**
 
-## Продукт
+## Repository status
 
-OPlague объединяет функции аппаратного диспетчера, менеджера драйверов, диагностической лаборатории, центра управления периферией и менеджера конфигураций. Функциональное ядро продукта — **DuckDriver Core (DDC)**; имя репозитория остаётся **OPlague**.
+This repository is currently a project bootstrap: it contains the license and README, but no application source, build system, installer, automated tests or runnable desktop binary. The product description below defines the intended direction; it must not be read as a claim that these features are already implemented.
 
-Это не попытка склеить несовместимые бинарные драйверы в один файл. OPlague строит общий слой аппаратных контрактов и адаптеров, через который поддерживаемые устройства и сервисы могут управляться единообразно.
+## Product direction
 
-## Функциональные области
+- **Device inventory:** enumerate hardware and collect identifiers, current driver/provider/version and device status.
+- **Driver package workspace:** inspect package metadata, compare versions and maintain a local, traceable package catalogue.
+- **Unified package concept:** investigate a normalized `.udrv` container with manifests, payload references, compatibility metadata, hashes and signatures. A universal package must not bypass vendor installation requirements or Windows driver signing.
+- **Compatibility analysis:** match hardware IDs, OS build, architecture and package constraints before proposing an installation.
+- **Controlled operations:** preview changes, create restore/recovery points where supported, require explicit confirmation for privileged changes, and record operation logs.
+- **Native desktop UX:** a clear device-centric workspace with search, filters, package details, diagnostics and operation history.
 
-| Область | Назначение |
-|---|---|
-| Duck Dashboard | Обзор оборудования, статусов, предупреждений и подтверждённых метрик |
-| Hardware Graph | Топология устройств, шин, контроллеров и зависимостей |
-| Unified Driver Bus (UDB) | Единый API для HID, аудио, RGB, охлаждения, датчиков и питания |
-| Driver Vault | Локальный каталог пакетов, версии, подписи, совместимость и история |
-| Clean-Extract | Безопасная распаковка и статический анализ пакетов без запуска установщиков |
-| Latency Lab | DPC/ISR и ETW-диагностика с трассировкой источников |
-| Time Duck | Снимки конфигурации, профили, транзакции и восстановление |
-| Duck Agent | Объяснение диагностики и сопровождение безопасных сценариев |
-| Platform adapters | Изолированная интеграция с API конкретной ОС |
+## Screenshots
 
-## Реализованный срез
+No runnable OPlague application or genuine application screenshots are present in this repository yet. No mockups are presented as product screenshots. Add captures only after a real desktop build can be launched.
 
-- Нативная desktop-оболочка Rust + Slint, без Electron/WebView.
-- Общая модель устройств, шины, драйверной привязки и снимка инвентаризации.
-- Read-only обнаружение PCI и USB устройств Linux через sysfs.
-- Явные предупреждения и состояние неподдерживаемого платформенного адаптера.
-- Health Index рассчитывается только при полном и достоверном покрытии.
-- Контракты риска операций: привилегированные и изменяющие операции требуют отдельной политики, подтверждения и плана восстановления.
-- Unit-тесты доменной модели и парсинга идентификаторов.
-- CI для форматирования, тестов, Clippy и сборки.
+## Planned engineering gates
 
-## Технологии
+1. Establish the native application shell, build pipeline and automated tests.
+2. Implement read-only device discovery and exportable inventory.
+3. Add driver package parsing and metadata validation.
+4. Implement compatibility checks and a dry-run installation plan.
+5. Add privileged install/rollback workflows with signing checks, audit logs and recovery handling.
+6. Capture real screenshots from tested application builds and update this README.
 
-- Rust Edition 2024, toolchain 1.100.0.
-- Slint 1.19.0 для нативного графического интерфейса.
-- SQLite + WAL — целевое локальное хранилище следующего этапа, пока не подключено.
-- IPC — типизированный версионируемый протокол между UI и системной службой; контракт описан в архитектуре, транспорт ещё не подключён.
-- Windows — основная целевая платформа продукта; SetupAPI/Configuration Manager адаптер является следующим платформенным milestone.
-- Linux — отдельный sysfs/udev/PipeWire путь, не эмуляция Windows API.
+## Safety and platform boundaries
 
-Slint 1.19.0: [официальный релиз](https://github.com/slint-ui/slint/releases/tag/v1.19.0). Rust 1.100.0: [официальное объявление](https://blog.rust-lang.org/releases/1.100.0/).
+Driver installation and removal can make a system unbootable or disable hardware. OPlague must never silently replace drivers, disable signature enforcement, install unsigned packages, or modify kernel-level components without an explicit user-approved operation. Package metadata, hashes and signatures must be verified before installation. Unsupported devices and OS combinations must fail closed.
 
-## Запуск
+These are design requirements, not existing guarantees: the current repository does not yet implement driver operations.
 
-Требуется Rust 1.100.0 через rustup и системные зависимости Slint для вашей ОС.
+## Development
 
-~~~bash
-cargo run -p oplague-desktop
-~~~
+There is no build or run command yet because application source and build configuration have not been added. The next implementation milestone is a reproducible native desktop skeleton with CI and tests.
 
-Проверки:
+## License
 
-~~~bash
-cargo fmt --all -- --check
-cargo test --workspace
-cargo clippy --workspace --all-targets -- -D warnings
-cargo build -p oplague-desktop
-~~~
+[Apache License 2.0](LICENSE).
 
-## Безопасность
-
-- Инвентаризация и анализ пакетов по умолчанию read-only.
-- Нет автоматической установки, удаления, блокировки PnP или изменения реестра в текущем срезе.
-- Не отключать Secure Boot и проверку подписей.
-- Оригинальный подписанный пакет сохраняется неизменным.
-- Модификация пакета не сохраняет исходную подпись WHQL.
-- Любая будущая привилегированная операция должна иметь allowlist, проверку совместимости, журнал, snapshot, явное подтверждение и механизм восстановления.
-- Неизвестное значение отображается как неизвестное, а не как «здоровье 100%».
-
-## Документация
-
-- [Полная исходная спецификация DuckDriver Core](docs/architecture/DUCKDRIVER_CORE_SPEC.md)
-- [Архитектура](docs/ARCHITECTURE.md)
-- [Функциональная спецификация](docs/PRODUCT_SPECIFICATION.md)
-- [Матрица функциональности и прослеживаемости](docs/FUNCTIONAL_MATRIX.md)
-- [Дизайн-система Tri-Color Duck UI](docs/DESIGN_SYSTEM.md)
-- [Управление драйверами и Clean-Extract](docs/DRIVER_MANAGEMENT.md)
-- [Unified Driver Bus](docs/UDB_SPECIFICATION.md)
-- [Модель безопасности](docs/SECURITY_MODEL.md)
-- [Дорожная карта и статус](docs/ROADMAP.md)
-- [Стратегия тестирования](docs/TESTING_STRATEGY.md)
-
-## Лицензия
-
-Apache-2.0. См. LICENSE.
+> 千里之行，始于足下。 — A journey of a thousand miles begins with a single step.
