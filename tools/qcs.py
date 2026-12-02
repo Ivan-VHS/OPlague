@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-SCHEMA = "oplage.qcs-contour.v1"
+SCHEMA = "oplage.qcs-contour.v2"
 MAX_SOURCE_BYTES = 1_048_576
 
 # One grammar, 66 named domain profiles; not 66 compiler implementations.
@@ -57,10 +57,10 @@ DIALECTS = tuple(
 )
 DOMAIN_TO_DIALECT = {item["domain"]: item for item in DIALECTS}
 
-_HEADER = re.compile(r"^\s*\|~\s*(.*?)\s*~\|\s*$")
+_HEADER = re.compile(r"^\s*frame(?:\s+(.*?))?\s*$")
 _DOMAIN = re.compile(r"^([A-Za-z][A-Za-z0-9_-]*)(?:\((.*)\))?$")
-_BUDGET = re.compile(r"^\d+(?:\.\d+)?(?:ns|us|µs|ms|s|cycles)?$", re.I)
-_TRANSFER = re.compile(r"->>|<-~")
+_BUDGET = re.compile(r"^\d+(?:\.\d+)?(?:ns|us|ms|s|cycles)?$", re.I)
+_TRANSFER = re.compile(r"\b(handoff|borrow_release)\b")
 
 
 class QCSSyntaxError(ValueError):
@@ -108,9 +108,9 @@ def _split_attributes(header: str, line: int) -> list[str]:
 def _parse_header(header: str, line: int) -> dict[str, str]:
     attrs: dict[str, str] = {}
     for part in _split_attributes(header, line):
-        if ":" not in part:
-            raise QCSSyntaxError(f"expected key:value, got {part!r}", line)
-        key, value = (item.strip() for item in part.split(":", 1))
+        if "=" not in part:
+            raise QCSSyntaxError(f"expected key = value, got {part!r}", line)
+        key, value = (item.strip() for item in part.split("=", 1))
         if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", key):
             raise QCSSyntaxError(f"invalid attribute name {key!r}", line)
         key = key.casefold()
@@ -123,12 +123,12 @@ def _parse_header(header: str, line: int) -> dict[str, str]:
     domain = attrs.get("domain", "")
     match = _DOMAIN.fullmatch(domain)
     if not match:
-        raise QCSSyntaxError("contour requires a valid domain:<name>", line)
+        raise QCSSyntaxError("frame requires a valid domain = <name>", line)
     name = match.group(1)
     if name not in DOMAIN_TO_DIALECT:
         raise QCSSyntaxError(f"unknown domain {name!r}; use one of the 66 QCS domains", line)
-    if attrs.get("invariant") not in {"?", "!", "~"}:
-        raise QCSSyntaxError("invariant must be one of ?, !, ~", line)
+    if attrs.get("invariant") not in {"question", "bang", "tilde"}:
+        raise QCSSyntaxError("invariant must be question, bang or tilde", line)
     if "budget" in attrs and not _BUDGET.fullmatch(attrs["budget"]):
         raise QCSSyntaxError("budget must be a duration such as 120ns, 2us, 1ms or 800cycles", line)
     if "arch" in attrs and not re.fullmatch(r"[A-Za-z0-9_.+-]+", attrs["arch"]):
@@ -136,24 +136,79 @@ def _parse_header(header: str, line: int) -> dict[str, str]:
     return attrs
 
 
+def _reject_non_ascii_source_syntax(source: str) -> None:
+    """Allow UTF-8 only inside quoted strings and comments in opaque bodies."""
+    line = 1
+    column = 1
+    index = 0
+    quote = None
+    escaped = False
+    line_comment = False
+    block_comment = False
+
+    while index < len(source):
+        char = source[index]
+        next_pair = source[index:index + 2]
+
+        if line_comment:
+            if char == "\n":
+                line_comment = False
+        elif block_comment:
+            if next_pair == "*/":
+                block_comment = False
+                index += 1
+                column += 1
+        elif quote is not None:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == quote:
+                quote = None
+        elif next_pair == "//":
+            line_comment = True
+            index += 1
+            column += 1
+        elif next_pair == "/*":
+            block_comment = True
+            index += 1
+            column += 1
+        elif char in ("'", '"'):
+            quote = char
+        elif ord(char) >= 0x80:
+            raise QCSSyntaxError(
+                "non-ASCII source syntax is not allowed; use ASCII tokens",
+                line,
+                column,
+            )
+
+        if char == "\n":
+            line += 1
+            column = 1
+        else:
+            column += 1
+        index += 1
+
 def parse_source(source: str) -> dict[str, Any]:
-    """Parse contour wrappers into a JSON-serializable contract AST."""
+    """Parse frame metadata into a JSON-serializable contract AST."""
     if not isinstance(source, str):
         raise TypeError("QCS source must be text")
     if len(source.encode("utf-8")) > MAX_SOURCE_BYTES:
         raise ValueError(f"QCS source exceeds the {MAX_SOURCE_BYTES}-byte limit")
+
+    _reject_non_ascii_source_syntax(source)
 
     contours, active, body = [], None, []
     transfer_count = 0
     for line_no, raw in enumerate(source.splitlines(), 1):
         line = raw.strip()
         if active is None:
-            if line == "|~ end ~|":
-                raise QCSSyntaxError("closing marker without an open contour", line_no)
+            if line == "end":
+                raise QCSSyntaxError("end without an open frame", line_no)
             match = _HEADER.fullmatch(raw)
             if match:
-                if match.group(1).strip().casefold() == "end":
-                    raise QCSSyntaxError("malformed closing marker", line_no)
+                if not match.group(1):
+                    raise QCSSyntaxError("frame requires header attributes", line_no)
                 active = {
                     "index": len(contours) + 1,
                     "line": line_no,
@@ -161,10 +216,10 @@ def parse_source(source: str) -> dict[str, Any]:
                 }
                 body = []
             elif line and not line.startswith("//"):
-                raise QCSSyntaxError("content must be inside a |~ ... ~| contour", line_no)
+                raise QCSSyntaxError("content must be inside a frame ... end block", line_no)
             continue
 
-        if line == "|~ end ~|":
+        if line == "end":
             text = "\n".join(body).rstrip()
             if not text:
                 raise QCSSyntaxError("contour body must not be empty", active["line"])
@@ -176,7 +231,7 @@ def parse_source(source: str) -> dict[str, Any]:
                         "operator": op,
                         "line": active["line"] + offset + 1,
                         "column": token.start() + 1,
-                        "kind": "handoff" if op == "->>" else "borrow-release",
+                        "kind": "handoff" if op == "handoff" else "borrow-release",
                     })
             attrs = active["attributes"]
             domain = attrs["domain"].split("(", 1)[0]
@@ -194,11 +249,11 @@ def parse_source(source: str) -> dict[str, Any]:
             continue
 
         if _HEADER.fullmatch(raw):
-            raise QCSSyntaxError("nested contours are not supported; close the current contour first", line_no)
+            raise QCSSyntaxError("nested frames are not supported; close the current frame first", line_no)
         body.append(raw)
 
     if active is not None:
-        raise QCSSyntaxError("contour is missing |~ end ~|", active["line"])
+        raise QCSSyntaxError("frame is missing end", active["line"])
     if not contours:
         raise QCSSyntaxError("no QCS contours found", 1)
 
