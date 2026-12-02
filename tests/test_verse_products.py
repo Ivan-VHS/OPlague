@@ -17,7 +17,9 @@ class VerseProductRegistryTests(unittest.TestCase):
     def test_repository_catalog_contains_all_44_lines(self) -> None:
         products = load_product_catalog()
         self.assertEqual(len(products), 44)
-        self.assertEqual([item.source_line_id for item in products], [f"L{i:02d}" for i in range(1, 45)])
+        source_line_ids = [item.source_line_id for item in products]
+        expected_source_line_ids = [f"L{i:02d}" for i in range(1, 45)]
+        self.assertEqual(source_line_ids, expected_source_line_ids)
         self.assertEqual(products[0].product_id, "OPlague-L01")
         self.assertEqual(products[-1].product_id, "OPlague-L44")
 
@@ -35,7 +37,11 @@ class VerseProductRegistryTests(unittest.TestCase):
         self.assertEqual(products[0].product_id, "OPlague-L21")
 
     def test_duplicate_source_line_is_rejected(self) -> None:
-        original_path = Path(__file__).resolve().parents[1] / "data" / "verse-product-registry.v1.json"
+        original_path = (
+            Path(__file__).resolve().parents[1]
+            / "data"
+            / "verse-product-registry.v1.json"
+        )
         document = json.loads(original_path.read_text(encoding="utf-8"))
         document["products"][1]["source_line_id"] = "L01"
         document["products"][1]["product_id"] = "OPlague-L01"
