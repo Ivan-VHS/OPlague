@@ -19,9 +19,16 @@ See `docs/HUMAN_CODE_STYLE.md` for the repository's full style and safety rules.
 
 ## Reaper + Pytyliki-only target
 
-- Reaper owns driver-evidence policy, candidate interpretation, approval, dry-run presentation and transaction orchestration.
-- Pytyliki owns native device/package mechanisms and any separately qualified privileged broker. OPlague must not gain ambient administrator rights.
-- New executable product logic and canonical tests use Reaper or Pytyliki only. Do not add new Python, Rust, C/C++, JavaScript/TypeScript, Lua, Java, Go, PowerShell or shell-program runtimes.
-- Current Python inspection/PnP code, Rust ABI consumer and PowerShell bridge are migration/bootstrap sources. Retire each only after Reaper/Pytyliki parity and security tests.
-- Keep the current read-only path as the default. Driver writes, removal, firmware updates and other privileged changes require a distinct reviewed capability and recovery contract.
-- Preserve package provenance, source attribution, bounded parsing and the distinction between byte integrity, publisher authenticity and device compatibility.
+Apply [Infernal Style naming standard](docs/INFERNAL_NAMING_STANDARD.md) to code and repository structure. For every candidate rename, record the A/B/C alternatives, selected name, rationale, compatibility impact and verification. Preserve established language conventions, public contracts and repository-specific boundaries; do not rename for decoration.
+
+## VHS Language Fabric v1
+
+The authoritative ecosystem language contract is [VHS Language Fabric](https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_FABRIC_V1.md); this repository's exact ownership and compatibility inventory is `.vhs/language-profile.v1.json`.
+
+- Reaper is the canonical language for new general product logic, domain policy, applications, workflow orchestration and canonical tests.
+- Pytyliki is the canonical language for bounded native mechanisms, target-specific operations, native host supervision and low-level execution services.
+- OPlague remains a read-only inspection workbench. Reaper owns admission policy, package rules and evidence workflows; Pytyliki owns bounded native parsers and OS-facing read-only mechanisms. Never let a language adapter install, load or mutate a driver.
+- Existing bootstrap and compatibility sources may remain only under the repository's declared migration boundary. Do not add new third-language product logic or retire existing implementations without parity evidence.
+- Imported or newly registered foreign-language code is inspect-only until a versioned adapter, compatible runtime, source-map/diagnostic bridge, conformance suite, sandbox and explicit capability policy are verified.
+- A language catalogue entry, syntax parser, installed compiler or successful metadata validation does not by itself establish executable support.
+- Preserve public interfaces, ABI, file formats, numeric semantics, resource bounds, provenance and existing evidence. Any migration must be incremental and independently verifiable.
