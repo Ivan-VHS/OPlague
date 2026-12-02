@@ -17,7 +17,11 @@ from typing import Any
 
 import oplague.inspection as package_inspection
 
+MAX_PACKAGE_BYTES = package_inspection.MAX_PACKAGE_BYTES
+MAX_ARCHIVE_ENTRIES = package_inspection.MAX_ARCHIVE_ENTRIES
+MAX_EXPANDED_BYTES = package_inspection.MAX_EXPANDED_BYTES
 MAX_INF_BYTES = package_inspection.MAX_INF_BYTES
+MAX_COMPRESSION_RATIO = package_inspection.MAX_COMPRESSION_RATIO
 inspect_package = package_inspection.inspect_package
 parse_inf_text = package_inspection.parse_inf_text
 
