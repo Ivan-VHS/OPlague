@@ -77,7 +77,9 @@ Run the same offline unit and parser suite used by CI:
 python -m unittest discover -s tests -v
 ```
 
-The authoritative local commands and platform limitations are listed in [CONTRIBUTING.md](CONTRIBUTING.md). The [engineering governance standard](docs/ENGINEERING_GOVERNANCE_V1.md), [ADRs](docs/adr/README.md) and [mathematical evidence index](math/README.md) define ownership and traceability.
+The proposed declarative OPQ inspection-plan language and workbench are described in [INSPECTION_LANGUAGE_AND_WORKBENCH.md](docs/INSPECTION_LANGUAGE_AND_WORKBENCH.md). OPQ is a design proposal, not an implemented feature.
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing parsers, schemas, matching or telemetry. Report vulnerabilities through [SECURITY.md](SECURITY.md). OPlague is distributed under the [Apache-2.0 License](LICENSE).
 
 ## The OPlague principle
 

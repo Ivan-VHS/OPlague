@@ -70,4 +70,10 @@ python -m tools.rollback_evidence --snapshot path/to/before-change.snapshot.json
 
 Исследовать локально. Сохранять происхождение данных. Ограничивать каждый парсер. Отличать кандидатов от выводов. Не смешивать инспекцию с изменением устройств.
 
-Перед изменением парсеров, схем, сопоставления или телеметрии прочитайте [CONTRIBUTING.md](CONTRIBUTING.md). Лицензия OPlague — [Apache-2.0](LICENSE); сохраняйте уведомления и атрибуцию сторонних материалов.
+Начните с [матрицы возможностей](docs/FEATURES.md), [формата UDRV](docs/UDRV_FORMAT_V1.md), [графа совместимости устройств](docs/DEVICE_COMPATIBILITY_GRAPH.md), [моста GPU-телеметрии](docs/GPU_TELEMETRY_BRIDGE_V1.md) и [индекса документации](docs/README.md).
+
+Целевая архитектура декларативного языка планов исследования OPQ и рабочей среды описана в [INSPECTION_LANGUAGE_AND_WORKBENCH.md](docs/INSPECTION_LANGUAGE_AND_WORKBENCH.md). OPQ пока является проектом, а не реализованной функцией.
+
+Перед изменением parser, схем, matching или telemetry прочитайте [CONTRIBUTING.md](CONTRIBUTING.md). Уязвимости направляйте через [SECURITY.md](SECURITY.md). OPlague распространяется по [Apache-2.0](LICENSE).
+
+**Принцип работы:** исследовать локально, сохранять происхождение, ограничивать каждый parser, отделять кандидатов от выводов.

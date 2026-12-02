@@ -1,6 +1,10 @@
 # OPlague documentation
 
 
+- [Architectural restructuring program v1](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — repository-specific module boundaries, dependency direction, migration gates and acceptance criteria.
+- [Module-boundary registry](../.architecture/module-boundaries.v1.json) — separated inspection/inventory modules and remaining desktop/tooling hotspots.
+- [Inspection language and workbench architecture](INSPECTION_LANGUAGE_AND_WORKBENCH.md) — proposed OPQ plan language, typed effects, OPIR and the existing desktop workbench integration; not yet implemented.
+
 ## 🧸 Kids’ Corner
 
 **What is this?** This page is a map of OPlague’s guides. It points to pages about features, architecture, file formats and safety.
