@@ -2,6 +2,7 @@
 
 
 - [Architectural restructuring program v1](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — repository-specific module boundaries, dependency direction, migration gates and acceptance criteria.
+- [Module-boundary registry](../.architecture/module-boundaries.v1.json) — separated inspection/inventory modules and remaining desktop/tooling hotspots.
 
 ## 🧸 Kids’ Corner
 

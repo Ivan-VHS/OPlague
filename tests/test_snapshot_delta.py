@@ -37,7 +37,7 @@ class SnapshotDeltaTests(unittest.TestCase):
     def test_report_does_not_export_device_identifiers(self) -> None:
         before = self._snapshot("2026-11-21T00:00:00Z")
         after = self._snapshot("2026-11-21T00:00:10Z")
-        rendered = json.dumps(compare_device_snapshots(before, after))
+        rendered = json.dumps(build_snapshot_delta(before, after))
 
         self.assertNotIn("SERIAL-A", rendered)
         self.assertNotIn("VEN_1234", rendered)
@@ -47,12 +47,12 @@ class SnapshotDeltaTests(unittest.TestCase):
         before = self._snapshot("2026-11-21T00:00:10Z")
         earlier = self._snapshot("2026-11-21T00:00:00Z")
         with self.assertRaisesRegex(ValueError, "captured later"):
-            compare_device_snapshots(before, earlier)
+            build_snapshot_delta(before, earlier)
 
         tampered = self._snapshot("2026-11-21T00:00:20Z")
         tampered["metrics"]["device_ok_ratio"] = 0.25
         with self.assertRaisesRegex(ValueError, "fingerprint"):
-            compare_device_snapshots(before, tampered)
+            build_snapshot_delta(before, tampered)
 
     def test_metric_dimensions_must_match(self) -> None:
         before = self._snapshot("2026-11-21T00:00:00Z")
@@ -67,7 +67,7 @@ class SnapshotDeltaTests(unittest.TestCase):
                        separators=(",", ":"), allow_nan=False).encode("utf-8")
         ).hexdigest()
         with self.assertRaisesRegex(ValueError, "metric dimensions must match"):
-            compare_device_snapshots(before, after)
+            build_snapshot_delta(before, after)
 
 
 if __name__ == "__main__":
