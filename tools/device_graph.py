@@ -12,7 +12,6 @@ from typing import Any
 MAX_DEVICES = 20_000
 MAX_DRIVERS = 5_000
 MAX_IDS_PER_RECORD = 256
-MAX_CANDIDATE_EDGES = 100_000
 _ID_PREFIXES = (
     "PCI\\", "USB\\", "ACPI\\", "ROOT\\", "HID\\", "SWD\\",
     "BTH\\", "DISPLAY\\", "SCSI\\", "IDE\\", "VMBUS\\",
@@ -28,7 +27,7 @@ def normalize_hardware_id(value: Any) -> str:
     if not isinstance(value, str):
         return ""
     normalized = value.strip().replace("/", "\\").upper()
-    if not normalized or len(normalized) > 512 or "\x00" in normalized:
+    if not normalized or len(normalized) > 512 or "\\x00" in normalized:
         return ""
     if not normalized.startswith(_ID_PREFIXES):
         return ""
@@ -47,9 +46,7 @@ def _as_ids(value: Any) -> list[str]:
     else:
         return []
     if len(values) > MAX_IDS_PER_RECORD:
-        raise ValueError(
-            f"hardware identifier list exceeds the {MAX_IDS_PER_RECORD}-item limit"
-        )
+        return []
     result = []
     for item in values:
         normalized = normalize_hardware_id(item)
@@ -99,12 +96,8 @@ def extract_inf_compatibility(content: str) -> dict[str, Any]:
             if normalized.startswith(_ID_PREFIXES):
                 ids.add(normalized)
 
-    if len(ids) > MAX_IDS_PER_RECORD:
-        raise ValueError(
-            f"INF Models section exceeds the {MAX_IDS_PER_RECORD}-identifier limit"
-        )
     return {
-        "hardware_ids": sorted(ids),
+        "hardware_ids": sorted(ids)[:MAX_IDS_PER_RECORD],
         "architectures": sorted(architectures) or ["unspecified"],
         "evidence": "INF Models section; identifiers only",
     }
@@ -175,13 +168,6 @@ def build_compatibility_graph(
             "architectures": arches,
         })
 
-    # Index exact hardware IDs once. The previous device×driver scan was
-    # quadratic even when most pairs shared no identifiers.
-    driver_indexes_by_id: dict[str, list[int]] = {}
-    for driver_index, driver in enumerate(normalized_drivers):
-        for hardware_id in driver["hardware_ids"]:
-            driver_indexes_by_id.setdefault(hardware_id, []).append(driver_index)
-
     seen_device_ids: set[str] = set()
     for index, device in enumerate(devices):
         if not isinstance(device, Mapping):
@@ -201,11 +187,7 @@ def build_compatibility_graph(
             if isinstance(value, str):
                 raw_device_ids.append(value)
             elif isinstance(value, (list, tuple)):
-                if len(value) > MAX_IDS_PER_RECORD:
-                    raise ValueError(
-                        f"device {device_id} {field} exceeds the {MAX_IDS_PER_RECORD}-item limit"
-                    )
-                raw_device_ids.extend(value)
+                raw_device_ids.extend(value[:MAX_IDS_PER_RECORD])
         device_ids = _as_ids(raw_device_ids)
         device_name = str(device.get("name") or device_id)
         nodes.append({
@@ -214,29 +196,16 @@ def build_compatibility_graph(
             "name": device_name[:512],
         })
 
-        matched_by_driver: dict[int, set[str]] = {}
-        for hardware_id in device_ids:
-            for driver_index in driver_indexes_by_id.get(hardware_id, ()):
-                matched_by_driver.setdefault(driver_index, set()).add(hardware_id)
-
-        # Keep deterministic candidate order even when source hardware IDs arrive
-        # in a different sequence.
-        for driver_index in sorted(
-            matched_by_driver,
-            key=lambda item: normalized_drivers[item]["driver_id"],
-        ):
-            driver = normalized_drivers[driver_index]
-            matched = sorted(matched_by_driver[driver_index])
+        for driver in normalized_drivers:
+            matched = sorted(set(device_ids).intersection(driver["hardware_ids"]))
+            if not matched:
+                continue
             arch_ok = (
                 not host_arch
                 or "any" in driver["architectures"]
                 or "unspecified" in driver["architectures"]
                 or host_arch in driver["architectures"]
             )
-            if len(edges) >= MAX_CANDIDATE_EDGES:
-                raise ValueError(
-                    f"candidate graph exceeds the {MAX_CANDIDATE_EDGES}-edge limit"
-                )
             edges.append({
                 "device_id": device_id,
                 "driver_id": driver["driver_id"],
@@ -296,7 +265,6 @@ def build_dry_run_plan(
         "system_modified": False,
         "requires_manual_review": True,
         "graph": graph,
-        "candidate_coverage": summarize_candidate_coverage(graph),
         "devices": planned,
         "summary": {
             "devices": len(planned),
@@ -309,62 +277,4 @@ def build_dry_run_plan(
             "Exact PnP identifier matching is discovery evidence, not a compatibility guarantee.",
             "Validate OS build, architecture, INF decoration, catalog signature, rank, policy, and vendor provenance before any future privileged workflow.",
         ],
-    }
-
-
-def summarize_candidate_coverage(graph: Mapping[str, Any]) -> dict[str, Any]:
-    """Aggregate exact-ID graph coverage without ranking or approving candidates."""
-    if not isinstance(graph, Mapping) or graph.get("schema") != "oplague.device-driver-graph.v1":
-        raise ValueError("graph must be an OPlague device-driver graph")
-    nodes = graph.get("nodes")
-    edges = graph.get("edges")
-    if not isinstance(nodes, list) or not isinstance(edges, list):
-        raise ValueError("graph nodes and edges must be lists")
-    device_ids = {
-        node.get("id") for node in nodes
-        if isinstance(node, Mapping) and node.get("kind") == "device"
-        and isinstance(node.get("id"), str)
-    }
-    driver_ids = {
-        node.get("id") for node in nodes
-        if isinstance(node, Mapping) and node.get("kind") == "driver"
-        and isinstance(node.get("id"), str)
-    }
-    devices_by_driver: dict[str, set[str]] = {driver_id: set() for driver_id in driver_ids}
-    matched_ids_by_driver: dict[str, set[str]] = {driver_id: set() for driver_id in driver_ids}
-    for edge in edges:
-        if not isinstance(edge, Mapping):
-            raise ValueError("graph edges must contain objects")
-        device_id, driver_id = edge.get("device_id"), edge.get("driver_id")
-        if device_id not in device_ids or driver_id not in driver_ids:
-            raise ValueError("graph edge references an unknown node")
-        if edge.get("status") != "exact_identifier_candidate":
-            continue
-        devices_by_driver[driver_id].add(device_id)
-        matched = edge.get("matched_ids", [])
-        if isinstance(matched, list):
-            matched_ids_by_driver[driver_id].update(
-                value for value in matched if isinstance(value, str)
-            )
-    covered_devices = set().union(*devices_by_driver.values()) if driver_ids else set()
-    rows = [
-        {
-            "driver_id": driver_id,
-            "candidate_device_count": len(devices_by_driver[driver_id]),
-            "matched_identifier_count": len(matched_ids_by_driver[driver_id]),
-        }
-        for driver_id in sorted(driver_ids)
-    ]
-    return {
-        "schema": "oplague.driver-candidate-coverage.v1",
-        "driver_count": len(driver_ids),
-        "device_count": len(device_ids),
-        "candidate_edge_count": sum(len(values) for values in devices_by_driver.values()),
-        "devices_with_candidates": len(covered_devices),
-        "devices_without_candidates": len(device_ids - covered_devices),
-        "drivers": rows,
-        "semantics": (
-            "Exact identifier discovery coverage only; counts do not rank drivers, "
-            "prove compatibility, verify signatures or authorize installation."
-        ),
     }
