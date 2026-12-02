@@ -1,0 +1,106 @@
+# OPlague workbench shell — Reaper-owned static inspection policy.
+# Existing native inspectors own file parsing, hashing and evidence collection.
+# This module never extracts, installs, loads, repairs or executes a package.
+
+export craft screen_valid(screen) {
+    when kind(screen) != "text" { yield false }
+    yield screen == "overview" or screen == "configurations" or screen == "drivers" or screen == "packages" or screen == "dll_inspector" or screen == "compatibility" or screen == "snapshots" or screen == "evidence" or screen == "history" or screen == "settings"
+}
+
+export craft screen_capability(screen) {
+    when not screen_valid(screen) { yield "" }
+    when screen == "overview" { yield "oplag.overview.read" }
+    when screen == "configurations" { yield "oplag.config.inspect" }
+    when screen == "drivers" { yield "oplag.driver.inspect" }
+    when screen == "packages" { yield "oplag.package.inspect" }
+    when screen == "dll_inspector" { yield "oplag.pe.inspect" }
+    when screen == "compatibility" { yield "oplag.compatibility.read" }
+    when screen == "snapshots" { yield "oplag.snapshot.local" }
+    when screen == "evidence" { yield "oplag.evidence.export" }
+    when screen == "history" { yield "oplag.history.read" }
+    yield "oplag.preferences.write"
+}
+
+export craft action_valid(screen, action) {
+    when not screen_valid(screen) or kind(action) != "text" { yield false }
+    when screen == "overview" { yield action == "inspect" or action == "refresh" }
+    when screen == "configurations" { yield action == "inspect-static" or action == "validate-schema" or action == "compare" }
+    when screen == "drivers" { yield action == "inspect-inf" or action == "inspect-udrv" or action == "inspect-catalog" or action == "compare" }
+    when screen == "packages" { yield action == "inspect-manifest" or action == "inspect-archive-metadata" or action == "validate-bounds" }
+    when screen == "dll_inspector" { yield action == "inspect-pe" or action == "inspect-exports" or action == "inspect-signature" or action == "inspect-imports" }
+    when screen == "compatibility" { yield action == "compare-hardware-ids" or action == "inspect-architecture" or action == "preview-report" }
+    when screen == "snapshots" { yield action == "create-local" or action == "inspect" or action == "compare" or action == "restore-view" }
+    when screen == "evidence" { yield action == "inspect" or action == "export-local" or action == "verify-provenance" }
+    when screen == "history" { yield action == "inspect" or action == "filter" or action == "compare" }
+    yield action == "inspect" or action == "save-preferences"
+}
+
+export craft action_decision(screen, action, capability_granted, scope) {
+    when not screen_valid(screen) { yield "deny-unknown-screen" }
+    when not action_valid(screen, action) { yield "deny-unknown-action" }
+    when kind(capability_granted) != "boolean" or kind(scope) != "text" { yield "deny-invalid-authority" }
+    when scope != "user_session" { yield "deny-scope" }
+    when capability_granted != true { yield "deny-capability" }
+    yield "dispatch-static-inspector"
+}
+
+export craft forbidden_operation(operation) {
+    when kind(operation) != "text" { yield "deny-invalid-operation" }
+    when operation == "driver.install" or operation == "driver.remove" or operation == "dll.load" or operation == "dll.inject" or operation == "archive.extract" or operation == "package.execute" or operation == "firmware.write" or operation == "network.fetch" {
+        yield "deny-non-inspection-operation"
+    }
+    yield "not-a-static-inspection-operation"
+}
+
+export craft package_budget_valid(budget) {
+    when kind(budget) != "list" or size(budget) != 5 { yield false }
+    when kind(budget[0]) != "number" or kind(budget[1]) != "number" or kind(budget[2]) != "number" or kind(budget[3]) != "number" or kind(budget[4]) != "boolean" { yield false }
+    when budget[0] < 1 or budget[0] > 4194304 or budget[1] < 1 or budget[1] > 10000 or budget[2] < budget[1] or budget[2] > 10000 or budget[3] < 0 or budget[3] > 536870912 { yield false }
+    yield budget[4] == false
+}
+
+export craft package_inspection_decision(budget, encrypted, extraction_requested) {
+    when not package_budget_valid(budget) { yield "deny-invalid-budget" }
+    when kind(encrypted) != "boolean" or kind(extraction_requested) != "boolean" { yield "deny-invalid-flags" }
+    when encrypted == true { yield "deny-encrypted-entry" }
+    when extraction_requested == true { yield "deny-extraction" }
+    yield "dispatch-bounded-read-only-inspection"
+}
+
+export craft dll_inspection_decision(native_load, file_size, export_count) {
+    when kind(native_load) != "boolean" or kind(file_size) != "number" or kind(export_count) != "number" { yield "deny-invalid-request" }
+    when native_load == true { yield "deny-native-load" }
+    when file_size < 1 or file_size > 536870912 or export_count < 0 or export_count > 100000 { yield "deny-inspection-budget" }
+    yield "dispatch-static-pe-inspector"
+}
+
+export craft driver_identity_valid(record) {
+    when kind(record) != "list" or size(record) != 5 { yield false }
+    when kind(record[0]) != "text" or kind(record[1]) != "text" or kind(record[2]) != "text" or kind(record[3]) != "number" or kind(record[4]) != "boolean" { yield false }
+    when record[0] == "" or record[1] == "" or record[2] == "" or record[3] < 0 or record[3] > 2147483648 { yield false }
+    yield true
+}
+
+export craft compatibility_verdict(evidence_complete, architecture_match, hardware_id_match, signature_valid) {
+    when kind(evidence_complete) != "boolean" or kind(architecture_match) != "boolean" or kind(hardware_id_match) != "boolean" or kind(signature_valid) != "boolean" { yield "insufficient-evidence" }
+    when evidence_complete != true { yield "insufficient-evidence" }
+    when architecture_match != true or hardware_id_match != true { yield "incompatible" }
+    when signature_valid != true { yield "signature-unverified" }
+    yield "static-match-only"
+}
+
+export craft snapshot_restore_decision(snapshot_valid, same_user, confirmed) {
+    when kind(snapshot_valid) != "boolean" or kind(same_user) != "boolean" or kind(confirmed) != "boolean" { yield "deny-invalid-request" }
+    when snapshot_valid != true { yield "deny-invalid-snapshot" }
+    when same_user != true { yield "deny-user-mismatch" }
+    when confirmed != true { yield "deny-confirmation" }
+    yield "restore-inspection-view-only"
+}
+
+export craft evidence_export_decision(provenance_valid, secrets_absent, local_destination) {
+    when kind(provenance_valid) != "boolean" or kind(secrets_absent) != "boolean" or kind(local_destination) != "boolean" { yield "deny-invalid-evidence" }
+    when provenance_valid != true { yield "deny-missing-provenance" }
+    when secrets_absent != true { yield "deny-sensitive-data" }
+    when local_destination != true { yield "deny-external-transfer" }
+    yield "dispatch-local-evidence-export"
+}
