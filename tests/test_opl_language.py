@@ -105,6 +105,11 @@ class OplCompilerTests(unittest.TestCase):
         with self.assertRaisesRegex(OplDiagnostic, "duplicate artifact alias"):
             compile_source(source)
 
+    def test_dll_import_exports_are_typed_string_arrays(self) -> None:
+        source = 'oplague 1; inspect dll "native.dll" as native; require "kernel32.dll!CreateFileW" in native.imports;'
+        ir = compile_source(source)
+        self.assertEqual(ir.instructions[1].expression.value_type, "bool")
+
 
 class OplRuntimeTests(unittest.TestCase):
     def test_runs_json_config_and_emits_workspace_relative_report(self) -> None:

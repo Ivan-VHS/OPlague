@@ -29,6 +29,9 @@ BINARY_FIELDS = {
     "is_executable_image": "bool",
     "driver_candidate": "bool",
     "warnings": "string[]",
+    "import_libraries": "string[]",
+    "imports": "string[]",
+    "exports": "string[]",
     "authenticode_status": "string",
 }
 ARTIFACT_FIELDS = {

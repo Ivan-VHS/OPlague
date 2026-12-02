@@ -211,6 +211,12 @@ def _inspect_binary(kind: str, path: Path) -> dict[str, Any]:
         if isinstance(error, OplDiagnostic):
             raise
         raise OplDiagnostic("OPL-E222", f"cannot inspect {kind} PE metadata: {type(error).__name__}") from error
+    try:
+        from tools.pe_symbols import inspect_pe_symbols
+
+        symbols = inspect_pe_symbols(path)
+    except Exception as error:
+        raise OplDiagnostic("OPL-E227", f"cannot inspect PE import/export tables: {type(error).__name__}") from error
     if kind == "dll" and not result.get("is_dll", False):
         raise OplDiagnostic("OPL-E223", "file has a .dll extension but is not marked as a PE DLL")
     machine = str(result.get("machine") or "unknown")
@@ -224,6 +230,9 @@ def _inspect_binary(kind: str, path: Path) -> dict[str, Any]:
         "is_executable_image": bool(result.get("is_executable_image")),
         "driver_candidate": bool(result.get("driver_candidate")),
         "warnings": list(result.get("warnings") or []),
+        "import_libraries": list(symbols.get("import_libraries") or []),
+        "imports": list(symbols.get("imports") or []),
+        "exports": list(symbols.get("exports") or []),
         "authenticode_status": "not_checked",
         "size_bytes": int(result.get("size_bytes") or path.stat().st_size),
         "sha256": str(result.get("sha256") or _sha256_file(path)),

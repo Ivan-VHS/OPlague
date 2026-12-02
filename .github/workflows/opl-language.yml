@@ -5,14 +5,14 @@ on:
     branches: ["main", "feat/**"]
     paths:
       - "oplague/lang/**"
-      - "tests/test_opl_language.py"
+      - "tests/test_opl_*.py"
       - "examples/driver-audit.opl"
       - "docs/OPL_LANGUAGE_*.md"
       - ".github/workflows/opl-language.yml"
   pull_request:
     paths:
       - "oplague/lang/**"
-      - "tests/test_opl_language.py"
+      - "tests/test_opl_*.py"
       - "examples/driver-audit.opl"
       - "docs/OPL_LANGUAGE_*.md"
       - ".github/workflows/opl-language.yml"
