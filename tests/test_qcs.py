@@ -12,38 +12,41 @@ class QCSParserTests(unittest.TestCase):
         self.assertEqual(len({item["domain"] for item in DIALECTS}), 66)
         self.assertEqual([item["index"] for item in DIALECTS], list(range(1, 67)))
 
-    def test_parses_swift_like_contour_and_transfer_operators(self) -> None:
-        source = """|~ domain:mmio(addr: 0x40021000), invariant:!, arch:arm64, budget:120ns ~|
-func togglePin(register: UInt32, bit: UInt8) {
+    def test_parses_ascii_frame_and_word_transfer_tokens(self) -> None:
+        source = """frame domain = mmio(addr = 0x40021000), invariant = bang, arch = arm64, budget = 120ns
+func toggle_pin(register: UInt32, bit: UInt8) {
     register ^= 1 << bit
-    register ->> writeMMIO(register)
+    handoff(register, write_mmio(register))
 }
-|~ end ~|
+end
 """
         result = parse_source(source)
-        self.assertEqual(result["schema"], "oplage.qcs-contour.v1")
+        self.assertEqual(result["schema"], "oplage.qcs-contour.v2")
         self.assertEqual(result["summary"]["contour_count"], 1)
         self.assertEqual(result["contours"][0]["dialect"], "BareSwift")
         self.assertEqual(result["contours"][0]["attributes"]["budget"], "120ns")
-        self.assertEqual(result["contours"][0]["transfers"][0]["operator"], "->>")
+        self.assertEqual(result["contours"][0]["transfers"][0]["operator"], "handoff")
         self.assertEqual(result["contours"][0]["transfers"][0]["line"], 4)
 
     def test_nested_commas_and_strings_do_not_split_attributes(self) -> None:
-        result = parse_source('''|~ domain:bus(protocol: "axi4", lanes: 4), invariant:~, owner:dma ~|
+        result = parse_source('''frame domain = bus(protocol = "axi4", lanes = 4), invariant = tilde, owner = dma
 let value = 1
-|~ end ~|
+end
 ''')
         self.assertEqual(result["contours"][0]["domain"], "bus")
-        self.assertEqual(result["contours"][0]["attributes"]["domain"], 'bus(protocol: "axi4", lanes: 4)')
+        self.assertEqual(
+            result["contours"][0]["attributes"]["domain"],
+            'bus(protocol = "axi4", lanes = 4)',
+        )
 
-    def test_multiple_contours_and_borrow_release_are_counted(self) -> None:
-        result = parse_source('''|~ domain:arena, invariant:? ~|
+    def test_multiple_frames_and_borrow_release_are_counted(self) -> None:
+        result = parse_source('''frame domain = arena, invariant = question
 let page = allocate()
-page <-~ pool.release
-|~ end ~|
-|~ domain:simd(width:128), invariant:! ~|
+borrow_release(page, pool.release)
+end
+frame domain = simd(width = 128), invariant = bang
 let sum = add(a, b)
-|~ end ~|
+end
 ''')
         self.assertEqual(result["summary"]["contour_count"], 2)
         self.assertEqual(result["summary"]["transfer_count"], 1)
@@ -51,33 +54,44 @@ let sum = add(a, b)
 
     def test_rejects_unknown_domain_and_bad_invariant(self) -> None:
         with self.assertRaisesRegex(QCSSyntaxError, "unknown domain"):
-            parse_source("|~ domain:quantumCPU, invariant:! ~|\nx\n|~ end ~|")
+            parse_source("frame domain = quantumCPU, invariant = bang\\nx\\nend")
         with self.assertRaisesRegex(QCSSyntaxError, "invariant must"):
-            parse_source("|~ domain:mmio, invariant:yes ~|\nx\n|~ end ~|")
+            parse_source("frame domain = mmio, invariant = yes\\nx\\nend")
 
     def test_rejects_duplicate_missing_and_invalid_attributes(self) -> None:
         for header, message in (
-            ("domain:mmio, domain:heap, invariant:!", "duplicate attribute"),
-            ("domain:mmio", "invariant must"),
-            ("domain:mmio, invariant:!, budget:soon", "budget must"),
+            ("domain = mmio, domain = heap, invariant = bang", "duplicate attribute"),
+            ("domain = mmio", "invariant must"),
+            ("domain = mmio, invariant = bang, budget = soon", "budget must"),
         ):
             with self.subTest(header=header), self.assertRaisesRegex(QCSSyntaxError, message):
-                parse_source(f"|~ {header} ~|\nx\n|~ end ~|")
+                parse_source(f"frame {header}\\nx\\nend")
 
-    def test_rejects_malformed_contour_boundaries(self) -> None:
+    def test_rejects_malformed_frame_boundaries(self) -> None:
         invalid = (
-            "|~ end ~|",
-            "|~ domain:mmio, invariant:! ~|\nx",
-            "|~ domain:mmio, invariant:! ~|\n|~ domain:heap, invariant:? ~|\nx\n|~ end ~|",
-            "outside text\n|~ domain:mmio, invariant:! ~|\nx\n|~ end ~|",
-            "|~ domain:mmio, invariant:! ~|\n|~ end ~|",
+            "end",
+            "frame domain = mmio, invariant = bang\\nx",
+            "frame domain = mmio, invariant = bang\\nframe domain = heap, invariant = question\\nx\\nend",
+            "outside text\\nframe domain = mmio, invariant = bang\\nx\\nend",
+            "frame domain = mmio, invariant = bang\\nend",
+            "|~ domain:mmio, invariant:! ~|\\nx\\n|~ end ~|",
         )
         for source in invalid:
             with self.subTest(source=source), self.assertRaises(QCSSyntaxError):
                 parse_source(source)
 
+    def test_rejects_non_ascii_syntax_but_allows_utf8_text(self) -> None:
+        with self.assertRaisesRegex(QCSSyntaxError, "non-ASCII source syntax"):
+            parse_source("frame domain = café, invariant = bang\\nx\\nend")
+        result = parse_source('''frame domain = mmio, invariant = bang
+let label = "Привіт λ"
+ // comment λ
+end
+''')
+        self.assertEqual(result["summary"]["contour_count"], 1)
+
     def test_report_is_compact_and_explicit_about_scope(self) -> None:
-        result = parse_source("|~ domain:trng, invariant:~ ~|\nlet sample = read()\n|~ end ~|")
+        result = parse_source("frame domain = trng, invariant = tilde\\nlet sample = read()\\nend")
         report = render_report(result)
         self.assertIn("QCS validation: PASS", report)
         self.assertIn("RandSwift", report)
