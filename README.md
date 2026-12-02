@@ -49,6 +49,10 @@ The application has five principal tabs: **Devices**, **Package Inspection**, **
 The screenshot is a captured desktop application, not a browser preview. Signature Audit uses the local Windows trust provider and does not change the driver store.
 
 
+## Related OS product: DuckOS
+
+The seven-app **Mora** suite (Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify) is specified in the separate [DuckOS project](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/PREINSTALLED_APPLICATIONS.md). It is an operating-system application layer, not a component of OPlague. This repository does not claim to ship those applications or provide their OS services. Its own capabilities and interfaces remain independently defined by this repository's source, tests and versioned contracts.
+
 ## Quick Start
 
 ### Requirements
