@@ -38,14 +38,18 @@
       "id": "input-validation-idempotency",
       "title": "Input validation and idempotent state changes",
       "status": "partial",
-      "assessment": "PE/package inspection and batch processing have bounded parsing paths and targeted regression tests.",
+      "assessment": "INF/ZIP package inspection is isolated in a package-level module with explicit package, entry-count, expansion, compression-ratio and INF limits; the existing regression suite verifies metadata-only inspection and hostile archive rejection.",
       "evidence": [
         "tools/pe_inspector.py",
-        "tools/inspection_batch.py"
+        "tools/inspection_batch.py",
+        "oplague/inspection.py",
+        "oplage_app.py",
+        "oplague_app.py"
       ],
       "verification": [
         "tests/test_pe_inspector.py",
-        "tests/test_inspection_batch.py"
+        "tests/test_inspection_batch.py",
+        "tests/test_inspector.py"
       ],
       "limitations": [
         "The inspected data is evidence, not an authorization decision; no system mutation is implied."
