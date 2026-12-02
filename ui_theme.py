@@ -33,32 +33,20 @@ def spacing_px(index: int) -> int:
     return VISUAL_SPACING_SCALE_PX[min(index, len(VISUAL_SPACING_SCALE_PX) - 1)]
 
 PALETTES: dict[str, dict[str, str]] = {
-    "light": {
-        "bg": "#F5F3FA", "surface": "#FFFFFF", "elevated": "#ECE9F5",
-        "fg": "#211F31", "secondary": "#4E4B63", "muted": "#66627A",
-        "heading": "#5B43B5", "blue": "#5B43B5", "blue_hover": "#49359D", "on_blue": "#FFFFFF",
-        "red": "#A91F49", "red_hover": "#84193A", "on_red": "#FFFFFF",
-        "border": "#D6D0E7", "focus": "#006F68", "selection": "#E6E0F7",
-        "selection_fg": "#211F31", "disabled": "#77738B", "log": "#ECE9F5",
-        "log_text": "#211F31", "mode": "light",
-    },
-    "dark": {
-        "bg": "#10142A", "surface": "#191E39", "elevated": "#252B4B",
-        "fg": "#F5F4FF", "secondary": "#D5D6EB", "muted": "#A8ADC8",
-        "heading": "#F5F4FF", "blue": "#A78BFA", "blue_hover": "#C1AEFF", "on_blue": "#1D1730",
-        "red": "#FF8EAC", "red_hover": "#FFC0CF", "on_red": "#330A1A",
-        "border": "#3B4262", "focus": "#38D4B7", "selection": "#353054",
-        "selection_fg": "#F5F4FF", "disabled": "#8388A3", "log": "#10142A",
-        "log_text": "#F5F4FF", "mode": "dark",
-    },
-    "mora": {
-        "bg": "#211913", "surface": "#33261D", "elevated": "#493326",
-        "fg": "#FFF3E2", "secondary": "#E7D2B8", "muted": "#C4A98A",
-        "heading": "#FFD9A1", "blue": "#D58B3D", "blue_hover": "#EAA653",
-        "on_blue": "#211913", "red": "#B64A40", "red_hover": "#C85C50",
-        "on_red": "#FFF3E2", "border": "#75543A", "focus": "#F3C16B",
-        "selection": "#60442E", "selection_fg": "#FFF3E2", "disabled": "#B09A83",
-        "log": "#18120D", "log_text": "#FFF3E2", "mode": "mora",
+    "duck": {
+        "bg": "#050505", "surface": "#101010", "elevated": "#181818",
+        "fg": "#FFFFFF", "secondary": "#D8D8D8", "muted": "#A3A3A3",
+        "heading": "#FFFFFF", "blue": "#79B8FF", "blue_hover": "#9ACBFF", "on_blue": "#070707",
+        "red": "#FF7777", "red_hover": "#FF9A9A", "on_red": "#070707",
+        "border": "#343434", "focus": "#FFD700", "selection": "#3B3000",
+        "selection_fg": "#FFFFFF", "disabled": "#858585", "log": "#070707",
+        "log_text": "#FFFFFF", "mode": "duck",
+        "success": "#6EDAA3", "warning": "#FFD700", "error": "#FF7777", "info": "#79B8FF",
+        "brand": "#FFD700", "brand_hover": "#FFE36E", "on_brand": "#070707",
+        "brand_secondary": "#79B8FF", "on_brand_secondary": "#070707",
+        "page": "#050505", "surface_alt": "#181818", "text": "#FFFFFF",
+        "accent": "#FFD700", "accent_hover": "#FFE36E", "danger": "#FF7777",
+        "editor": "#101010", "editor_text": "#FFFFFF",
     },
 }
 

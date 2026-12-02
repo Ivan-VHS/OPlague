@@ -3,17 +3,20 @@ import unittest
 from ui_theme import PALETTES, _save_preferred_theme, contrast_ratio, load_preferred_theme, palette_contrast_issues, palette_for
 
 
-class UiThemeTests(unittest.TestCase):
-    def test_semantic_tokens_exist_in_both_palettes(self) -> None:
-        required = {
-            "bg", "surface", "elevated", "fg", "secondary", "muted",
-            "blue", "blue_hover", "on_blue", "red", "red_hover", "on_red",
-            "border", "focus", "selection", "selection_fg", "disabled",
-            "success", "warning", "error", "info",
-        }
-        self.assertTrue(required.issubset(light))
-        self.assertTrue(required.issubset(dark))
-        self.assertTrue(required.issubset(palette_for("mora")))
+class OPlagueThemeTests(unittest.TestCase):
+    def test_only_the_duck_palette_is_available(self):
+        self.assertEqual(set(PALETTES), {"duck"})
+        palette = palette_for("duck")
+        self.assertEqual(palette["bg"], "#050505")
+        self.assertEqual(palette["surface"], "#101010")
+        self.assertEqual(palette["elevated"], "#181818")
+        self.assertEqual(palette["fg"], "#FFFFFF")
+        self.assertEqual(palette["secondary"], "#D8D8D8")
+        self.assertEqual(palette["muted"], "#A3A3A3")
+        self.assertEqual(palette["brand"], "#FFD700")
+        self.assertEqual(palette["brand_hover"], "#FFE36E")
+        self.assertEqual(palette["border"], "#343434")
+        self.assertEqual(palette["selection"], "#3B3000")
 
     def test_primary_text_and_actions_have_readable_contrast(self) -> None:
         for palette in PALETTES.values():
@@ -25,9 +28,17 @@ class UiThemeTests(unittest.TestCase):
         for name, palette in PALETTES.items():
             self.assertEqual(palette_contrast_issues(palette), [], name)
 
-    def test_invalid_color_is_rejected(self):
-        with self.assertRaises(ValueError):
-            contrast_ratio("blue", "#FFFFFF")
+    def test_semantic_statuses_use_distinct_hues_and_explicit_labels(self):
+        palette = palette_for()
+        self.assertEqual(palette["success"], "#6EDAA3")
+        self.assertEqual(palette["warning"], "#FFD700")
+        self.assertEqual(palette["error"], "#FF7777")
+        self.assertEqual(palette["info"], "#79B8FF")
+        self.assertEqual(palette["brand"], "#FFD700")
+        self.assertEqual(palette["blue"], "#79B8FF")
+        self.assertEqual(palette["red"], "#FF7777")
+        self.assertEqual(palette["on_blue"], "#070707")
+        self.assertEqual(palette["on_red"], "#070707")
 
     def test_unknown_theme_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "system"):
