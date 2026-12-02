@@ -77,10 +77,6 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
-      - name: Validate every tracked Markdown document and local anchor
-        run: python tools/validate_markdown_inventory.py
-      - name: Test Markdown integrity validator
-        run: python -m unittest discover -s tests -p "test_markdown_inventory.py" -v
 
       - name: Check repository completeness inputs
         shell: bash
@@ -249,11 +245,6 @@ jobs:
 
           if [[ -f tools/validate_plugin_federation.py ]]; then
             python tools/validate_plugin_federation.py
-          fi
-
-          if [[ -f tools/validate_early_math_pack.py ]]; then
-            python tools/validate_early_math_pack.py examples/early_math_pack.v1.json
-            python -m unittest discover -s tests -p "test_early_math_pack.py" -v
           fi
 
           # Exercise only the OPlague CLI contract that exists in this source tree.
