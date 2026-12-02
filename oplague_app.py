@@ -1,5 +1,7 @@
-"""Correctly spelled entry point for the OPlague desktop application."""
-from oplage_app import inspect_package, list_pnp_devices, main, parse_inf_text
+"""Compatibility entry point for the correctly named OPlague application."""
+
+from oplague.inspection import inspect_package, parse_inf_text
+from oplage_app import list_pnp_devices, main
 
 if __name__ == "__main__":
     raise SystemExit(main())
