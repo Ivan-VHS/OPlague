@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate UI source colors against the fixed DAK palette."""
+"""Validate UI source colors against the Duck Sovereign Canon."""
 
 from __future__ import annotations
 
@@ -9,27 +9,21 @@ import sys
 from pathlib import Path
 
 ALLOWED = {
-    "#080808",
-    "#151515",
-    "#242424",
-    "#3A3A3A",
-    "#3A3100",
-    "#A6A6A6",
-    "#E5E5E5",
     "#FFFFFF",
-    "#FFD400",
-    "#FFE45C",
+    "#F4F6FA",
+    "#0039A6",
+    "#0A1E46",
+    "#D52B1E",
+    "#B51A10",
 }
 HEX = re.compile(r"#[0-9A-Fa-f]{6}\b")
 RGB = re.compile(r"\bRGB\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)", re.IGNORECASE)
 
 AAA_TEXT_PAIRS = (
-    ("#FFFFFF", "#080808"),
-    ("#FFFFFF", "#151515"),
-    ("#A6A6A6", "#080808"),
-    ("#080808", "#FFD400"),
-    ("#080808", "#FFE45C"),
-    ("#FFFFFF", "#3A3100"),
+    ("#0A1E46", "#F4F6FA"),
+    ("#0039A6", "#F4F6FA"),
+    ("#FFFFFF", "#0039A6"),
+    ("#FFFFFF", "#0A1E46"),
 )
 
 

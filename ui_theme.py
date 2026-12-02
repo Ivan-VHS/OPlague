@@ -33,20 +33,23 @@ def spacing_px(index: int) -> int:
     return VISUAL_SPACING_SCALE_PX[min(index, len(VISUAL_SPACING_SCALE_PX) - 1)]
 
 PALETTES: dict[str, dict[str, str]] = {
-    "dak": {
-        "bg": "#050505", "surface": "#101010", "elevated": "#181818",
-        "fg": "#FFFFFF", "secondary": "#E5E5E5", "muted": "#A6A6A6",
-        "heading": "#FFFFFF", "blue": "#FFD700", "blue_hover": "#FFE45C", "on_blue": "#080808",
-        "red": "#C43A45", "red_hover": "#D64C57", "on_red": "#FFFFFF",
-        "border": "#3A3A3A", "focus": "#FFE45C", "selection": "#3A3100",
-        "selection_fg": "#FFFFFF", "disabled": "#A6A6A6", "log": "#050505",
-        "log_text": "#FFFFFF", "mode": "dak",
-        "success": "#2EAD68", "warning": "#FFD700", "error": "#FF6B72", "info": "#6CA8FF",
-        "brand": "#FFD700", "brand_hover": "#FFE45C", "on_brand": "#080808",
-        "brand_secondary": "#FFD700", "on_brand_secondary": "#080808",
-        "page": "#050505", "surface_alt": "#181818", "text": "#FFFFFF",
-        "accent": "#FFD700", "accent_hover": "#FFE45C", "danger": "#C43A45",
-        "editor": "#101010", "editor_text": "#FFFFFF",
+    "light": {
+        "bg": "#F4F6FA", "surface": "#FFFFFF", "elevated": "#F4F6FA",
+        "fg": "#0A1E46", "secondary": "#0039A6", "muted": "#0039A6",
+        "heading": "#0039A6", "blue": "#0039A6", "blue_hover": "#0A1E46", "on_blue": "#FFFFFF",
+        "red": "#B51A10", "red_hover": "#D52B1E", "on_red": "#FFFFFF",
+        "border": "#0039A6", "focus": "#D52B1E",
+        "selection": "#0039A6", "selection_fg": "#FFFFFF", "disabled": "#0039A6",
+        "log": "#0A1E46", "log_text": "#FFFFFF", "mode": "light",
+    },
+    "dark": {
+        "bg": "#0A1E46", "surface": "#0039A6", "elevated": "#0039A6",
+        "fg": "#FFFFFF", "secondary": "#FFFFFF", "muted": "#FFFFFF",
+        "heading": "#FFFFFF", "blue": "#0039A6", "blue_hover": "#0A1E46", "on_blue": "#FFFFFF",
+        "red": "#B51A10", "red_hover": "#D52B1E", "on_red": "#FFFFFF",
+        "border": "#FFFFFF", "focus": "#D52B1E",
+        "selection": "#0A1E46", "selection_fg": "#FFFFFF", "disabled": "#FFFFFF",
+        "log": "#0A1E46", "log_text": "#FFFFFF", "mode": "dark",
     },
 }
 
@@ -236,7 +239,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
 
     try:
         root.configure(background=colors["bg"])
-        root.option_add("*Font", (ui_font, 10))
+        root.option_add("*Font", ("Segoe UI", 10))
         root.option_add("*Text.background", colors["surface"])
         root.option_add("*Text.foreground", colors["fg"])
         root.option_add("*Text.insertBackground", colors["fg"])
@@ -245,13 +248,13 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     except tk.TclError:
         pass
 
-    style.configure(".", font=(ui_font, 10), background=colors["bg"], foreground=colors["fg"])
+    style.configure(".", font=("Segoe UI", 10), background=colors["bg"], foreground=colors["fg"])
     style.configure("TFrame", background=colors["bg"])
     style.configure("Panel.TFrame", background=colors["surface"])
     style.configure("Card.TFrame", background=colors["elevated"])
     style.configure("TLabel", background=colors["bg"], foreground=colors["fg"])
-    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, 20, "bold"), padding=(0, 2))
-    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, 13, "bold"), padding=(spacing_px(1), spacing_px(2)))
+    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=("Georgia", 18, "bold"))
+    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=("Georgia", 11, "bold"), padding=(4, 5))
     style.configure("Muted.TLabel", background=colors["bg"], foreground=colors["muted"])
     style.configure("Brand.TLabel", background=colors["bg"], foreground=colors["brand"], font=(ui_font, 10, "bold"), padding=(spacing_px(2), spacing_px(1)))
     for status_name in ("Success", "Warning", "Error", "Info"):
@@ -261,7 +264,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
             background=colors["bg"], foreground=colors[token], padding=(spacing_px(2), spacing_px(1)),
         )
     style.configure(
-        "TButton", padding=(spacing_px(4), spacing_px(3)), focuscolor=colors["focus"],
+        "TButton", padding=(14, 13), focuscolor=colors["focus"],
         foreground=colors["fg"], background=colors["surface"],
         bordercolor=colors["border"], lightcolor=colors["surface"],
         darkcolor=colors["border"], borderwidth=1, relief="flat", focusthickness=2,
@@ -308,7 +311,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
         foreground=[("selected", colors["fg"]), ("active", colors["fg"])],
     )
     style.configure("TLabelframe", background=colors["surface"], bordercolor=colors["border"])
-    style.configure("TLabelframe.Label", background=colors["surface"], foreground=colors["heading"], font=(section_font, 11, "bold"))
+    style.configure("TLabelframe.Label", background=colors["surface"], foreground=colors["heading"], font=("Georgia", 10, "bold"))
     style.configure(
         "Treeview", rowheight=MINIMUM_INTERACTIVE_TARGET_PX, background=colors["surface"],
         fieldbackground=colors["surface"], foreground=colors["fg"],
