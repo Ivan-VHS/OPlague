@@ -2,7 +2,11 @@
 
 # OPlague — Device, Driver and Gaming Performance Workbench
 
-<p align="center">[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)</p>
+> **Psychoporter 666** — architectural precision × exploratory energy × traceable evidence. [Shared documentation style](https://github.com/Ivan-VHS/DAK/blob/main/docs/PSYCHOPORTER_DOCUMENTATION_STYLE_V1.md).  
+> **Editorial revision · 2026-11-28:** presentation and navigation updated; original authorship, license terms and third-party attribution are retained.
+
+
+> A local, read-only workbench for Windows device inventory, bounded driver-package inspection, hardware-ID candidate analysis and source-attributed telemetry.
 
 [![Quality](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/completeness-check.yml?branch=main&style=flat-square&label=Quality)](https://github.com/Ivan-VHS/OPlague/actions/workflows/completeness-check.yml) [![Windows build](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/desktop-build.yml?branch=main&style=flat-square&label=Windows%20build)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml) [![Apache-2.0](https://img.shields.io/github/license/Ivan-VHS/OPlague?style=flat-square)](LICENSE)
 
@@ -90,4 +94,12 @@ The Windows release workflow creates a draft GitHub Release for maintainer revie
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before modifying parsers, schemas, telemetry or system integration. Preserve bounded input handling, explicit permissions and evidence provenance. Do not submit private driver payloads or identifying hardware exports.
 
-Licensed under [Apache-2.0](LICENSE). Preserve third-party notices and attribution.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing parsers, schemas, candidate matching or telemetry. The repository is licensed under [Apache-2.0](LICENSE); preserve upstream notices and attribution.
+
+## Release history
+
+No single product version is declared in the current project contract. Do not infer a release version from a draft workflow or package metadata. Public releases and support states must be tied to actual tags and published release artifacts. Breaking changes to JSON schemas or the UDRV manifest require an explicit version and migration note.
+
+## Related mathematical research
+
+The [Vyunenko Theory K3 v0.4.0 proposal](https://github.com/Ivan-VHS/Kaskad/pull/36) documents CRT splitting of the radix-1000 completion and unique infinite positional coefficient sequences. This is an external mathematical reference only; it does not add a runtime/build dependency or change this repository's behavior, APIs, formats or license. See [the local research note](docs/VYUNENKO_K3_RESEARCH_REFERENCE.md).

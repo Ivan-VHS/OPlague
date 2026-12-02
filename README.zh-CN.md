@@ -2,7 +2,11 @@
 
 # OPlague — 设备、驱动与游戏性能工作台
 
-<p align="center">[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)</p>
+> **Psychoporter 666** — 架构的精确 × 探索的能量 × 可追溯的证据。[共享文档规范](https://github.com/Ivan-VHS/DAK/blob/main/docs/PSYCHOPORTER_DOCUMENTATION_STYLE_V1.md)。  
+> **编辑修订 · 2026-11-28：** 更新了文档呈现与导航；保留原有作者身份、许可证条款及第三方归属信息。
+
+
+> 本地只读工作台，用于 Windows 设备清单、受限驱动包检查、硬件 ID 候选分析和带来源标识的遥测。
 
 [![Quality](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/completeness-check.yml?branch=main&style=flat-square&label=Quality)](https://github.com/Ivan-VHS/OPlague/actions/workflows/completeness-check.yml) [![Windows build](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/desktop-build.yml?branch=main&style=flat-square&label=Windows%20build)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml) [![Apache-2.0](https://img.shields.io/github/license/Ivan-VHS/OPlague?style=flat-square)](LICENSE)
 
@@ -90,4 +94,12 @@ Windows 发布工作流会创建供维护者审查的 GitHub Release 草稿。�
 
 修改解析器、schema、遥测或系统集成前，请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。保留输入资源限制、显式权限和证据来源。不要提交私有驱动 payload 或可识别个人身份的硬件导出。
 
-本项目采用 [Apache-2.0](LICENSE) 许可证。请保留第三方声明和归属信息。
+修改解析器、schema、候选匹配或 telemetry 前，请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。本仓库采用 [Apache-2.0](LICENSE)；请保留上游声明和归属信息。
+
+## 发布历史
+
+当前项目契约未声明统一产品版本。不要从草稿工作流或包元数据推断正式发布版本。公开发布和支持状态必须由真实标签与已发布制品证明。JSON schema 或 UDRV manifest 的破坏性变更需要明确版本和迁移说明。
+
+## 相关数学研究
+
+[维尤年科 K3 理论 v0.4.0 提案](https://github.com/Ivan-VHS/Kaskad/pull/36)记录了基数 1000 完备化的 CRT 分解及唯一的无限位置系数序列。这只是外部数学参考；不会增加运行时/构建依赖，也不会改变本仓库的行为、API、格式或许可证。详见[本地研究说明](docs/VYUNENKO_K3_RESEARCH_REFERENCE.md)。

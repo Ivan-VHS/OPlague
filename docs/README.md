@@ -1,6 +1,10 @@
 # OPlague documentation
 
-> **Documentation review:** 2026-11-27 UTC · **Status:** development · **Primary target:** Windows
+> **Editorial revision · 2026-11-28:** Documentation navigation and editorial presentation refreshed; existing authorship, licenses and upstream notices remain unchanged.
+> **Shared editorial profile:** [Psychoporter 666 Documentation Style v1.1](https://github.com/Ivan-VHS/DAK/blob/main/docs/PSYCHOPORTER_DOCUMENTATION_STYLE_V1.md) — presentation is shared; OPlague's inspection contracts and security boundaries remain specific to this repository.
+
+
+**Documentation baseline:** 2026-11-26 · **Project status:** development / Windows-first read-only workbench.
 
 [English README](../README.md) · [Українська](../README.uk.md) · [Русский](../README.ru.md) · [简体中文](../README.zh-CN.md)
 
@@ -44,6 +48,8 @@ OPlague has two separate operator workflows: read-only device/driver/package evi
 
 ## Contribution and security
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md) for local verification and review expectations, and [SECURITY.md](../SECURITY.md) for the repository security policy.
+Read-only inspection is not installation or remediation. Hardware-ID matches are candidates, metadata checks are not certifications, SHA-256 is not a signature, and a static repository scanner is not endpoint protection.
 
-Hashes, exact IDs and heuristic metrics are evidence inputs; none independently proves compatibility, safety or publisher authenticity. The gaming-session power-plan operation is a separate, explicitly confirmed Windows state change and must not be described as read-only inspection.
+## Related mathematical research
+
+- [Vyunenko Theory K3 v0.4.0 — external research reference](VYUNENKO_K3_RESEARCH_REFERENCE.md) — CRT completion and infinite base-1000 expansions; documentation-only, no runtime dependency.

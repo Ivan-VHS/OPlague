@@ -2,7 +2,11 @@
 
 # OPlague — робоча станція пристроїв, драйверів та ігрової продуктивності
 
-<p align="center">[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)</p>
+> **Psychoporter 666** — точність архітектора × енергія дослідника × простежувані докази. [Спільний стандарт документації](https://github.com/Ivan-VHS/DAK/blob/main/docs/PSYCHOPORTER_DOCUMENTATION_STYLE_V1.md).  
+> **Редакційна редакція · 2026-11-28:** оновлено подачу й навігацію; авторство, умови ліцензій і сторонню атрибуцію збережено.
+
+
+> Локальна read-only робоча станція для інвентаризації пристроїв Windows, обмеженої перевірки пакетів драйверів, пошуку кандидатів за hardware ID та телеметрії з позначенням джерела.
 
 [![Quality](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/completeness-check.yml?branch=main&style=flat-square&label=Quality)](https://github.com/Ivan-VHS/OPlague/actions/workflows/completeness-check.yml) [![Windows build](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/desktop-build.yml?branch=main&style=flat-square&label=Windows%20build)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml) [![Apache-2.0](https://img.shields.io/github/license/Ivan-VHS/OPlague?style=flat-square)](LICENSE)
 
@@ -90,4 +94,12 @@ Workflow релізу Windows створює чернетку GitHub Release д�
 
 Перед зміною парсерів, схем, телеметрії або системних інтеграцій прочитайте [CONTRIBUTING.md](CONTRIBUTING.md). Зберігайте обмеженість вхідних даних, явність дозволів і походження доказів. Не додавайте приватні payload драйверів або персональні hardware exports.
 
-Ліцензія — [Apache-2.0](LICENSE). Зберігайте повідомлення та атрибуцію сторонніх компонентів.
+Перед зміною парсерів, схем, зіставлення кандидатів або telemetry прочитайте [CONTRIBUTING.md](CONTRIBUTING.md). Репозиторій поширюється за [Apache-2.0](LICENSE); зберігайте upstream-повідомлення й атрибуцію.
+
+## Історія релізів
+
+Поточний контракт проєкту не оголошує єдину версію продукту. Не слід виводити версію релізу з чернеткового workflow або метаданих пакета. Публічні релізи й статуси підтримки мають підтверджуватися реальними тегами та опублікованими артефактами. Breaking changes JSON-схем або manifest UDRV потребують явної версії та примітки щодо міграції.
+
+## Пов'язане математичне дослідження
+
+[Пропозиція Теорії В'юненка K3 v0.4.0](https://github.com/Ivan-VHS/Kaskad/pull/36) документує CRT-розклад поповнення з основою 1000 та єдині нескінченні позиційні послідовності коефіцієнтів. Це лише зовнішнє математичне посилання: воно не додає програмної залежності й не змінює поведінку, API, формати або ліцензію цього репозиторію. Докладніше — [у локальній довідці](docs/VYUNENKO_K3_RESEARCH_REFERENCE.md).
