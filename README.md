@@ -18,6 +18,10 @@ OPlague is a local device-and-driver evidence workbench for people who want a cl
 Instead of treating a filename or a matching identifier as a verdict, OPlague builds an inspectable trail: selected input, normalized metadata, candidate relationships and a local report you can evaluate on its own merits.
 
 
+## Project quality and identity
+
+The workbench exposes a typed, read-only [project quality profile](docs/PROJECT_QUALITY_V1.md) covering specialization, interaction policy, numerical contracts, canonical naming, evidence-backed claims and explicitly unmeasured recognition.
+
 ## Evidence before action
 
 - **Device inventory.** Read Windows Plug-and-Play information without changing device configuration.
