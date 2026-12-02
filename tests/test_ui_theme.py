@@ -13,6 +13,15 @@ from ui_theme import (
     load_preferred_theme,
     palette_contrast_issues,
     palette_for,
+    ECO_VISUALS_MAX_MS,
+    FOCUS_RING_WIDTH_PX,
+    MATERIAL_BLUR_DEFAULT_PX,
+    MINIMUM_INTERACTIVE_TARGET_PX,
+    MOTION_CONTEXT_MS,
+    MOTION_FEEDBACK_MS,
+    MOTION_PANEL_MS,
+    VISUAL_SPACING_SCALE_PX,
+    spacing_px,
 )
 
 
@@ -92,6 +101,21 @@ class OPlagueThemeTests(unittest.TestCase):
     def test_invalid_color_is_rejected(self):
         with self.assertRaises(ValueError):
             contrast_ratio("blue", "#FFFFFF")
+
+    def test_shared_visual_geometry_and_motion_contract(self):
+        self.assertEqual(VISUAL_SPACING_SCALE_PX, (4, 8, 12, 16, 24, 32, 48))
+        self.assertEqual([spacing_px(index) for index in range(7)], list(VISUAL_SPACING_SCALE_PX))
+        self.assertEqual(spacing_px(999), 48)
+        self.assertEqual(MINIMUM_INTERACTIVE_TARGET_PX, 44)
+        self.assertEqual(FOCUS_RING_WIDTH_PX, 2)
+        self.assertEqual(MATERIAL_BLUR_DEFAULT_PX, 18)
+        self.assertEqual(MOTION_FEEDBACK_MS, (80, 140))
+        self.assertEqual(MOTION_PANEL_MS, (160, 240))
+        self.assertEqual(MOTION_CONTEXT_MS, (260, 380))
+        self.assertEqual(ECO_VISUALS_MAX_MS, 80)
+        for value in (-1, True, 1.5, "2"):
+            with self.assertRaises(ValueError):
+                spacing_px(value)
 
     def test_unknown_theme_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "dak"):
