@@ -18,6 +18,13 @@
 
 Start with the [root README](../README.md) for platform scope, supported workflows and security boundaries. The [Information Architecture](INFORMATION_ARCHITECTURE.md) page catalogs the maintained documentation library.
 
+## Engineering governance
+
+- [Engineering governance v1](ENGINEERING_GOVERNANCE_V1.md) — source-of-truth map, local tests and file policy.
+- [Architecture Decision Records](adr/README.md) — accepted read-only, application and platform decisions.
+- [Mathematical evidence contracts](../math/README.md) — formula-to-code records for candidate matching and metrics.
+- [Architectural restructuring program](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — module isolation and migration order.
+
 ## Implementation status
 
 The source-backed feature contract currently marks read-only device inventory, bounded INF/ZIP/UDRV inspection, deterministic reports, normalized profile comparison, exact-ID candidate graphs, versioned snapshots and NVIDIA telemetry export as implemented. The optional Rust/Pytyliki diagnostics consumer remains partial. No document in this index turns candidate matching into compatibility certification or inspection into driver installation.
