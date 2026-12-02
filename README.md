@@ -1,6 +1,17 @@
 # OPlague
 
-**Know what is connected. Understand what the evidence says. Change nothing by accident.**
+
+## 🧸 Kids’ Corner
+
+**What is this?** OPlague is a careful inspector for information about computer devices and driver packages. It reads details and helps compare labels; it is not a repair tool.
+
+**How do I use it?** Start with **Requirements and quick start** above. Use only files you chose yourself, and ask a grown-up or maintainer before running a command.
+
+**Remember:** The documented inspection is read-only: it does not install, load, extract or run a driver. A matching hardware ID is only a possible candidate, not a safety stamp.
+
+**Little dictionary:** driver = instructions that help the computer talk to a device; hardware ID = the device’s name tag; read-only = look, do not change.
+
+[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
 OPlague is a local device-and-driver evidence workbench for people who want a clearer view of the hardware beneath their system. It brings read-only device inventory, bounded driver-package inspection, hardware-ID matching and source-attributed telemetry into one focused workspace.
 

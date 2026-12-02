@@ -1,7 +1,15 @@
 # OPlague documentation
 
-> **Editorial revision · 2026-11-28:** Documentation navigation and editorial presentation refreshed; existing authorship, licenses and upstream notices remain unchanged.
-> **Shared editorial profile:** [Psychoporter 666 Documentation Style v1.1](https://github.com/Ivan-VHS/DAK/blob/main/docs/PSYCHOPORTER_DOCUMENTATION_STYLE_V1.md) — presentation is shared; OPlague's inspection contracts and security boundaries remain specific to this repository.
+
+## 🧸 Kids’ Corner
+
+**What is this?** This page is a map of OPlague’s guides. It points to pages about features, architecture, file formats and safety.
+
+**How do I use it?** Choose one topic, open its link, and read that page before using a tool. Start with the project README for the big picture.
+
+**Remember:** A candidate match is not proof that a driver is safe or compatible. The pages describe inspection, not installation.
+
+**Little dictionary:** index = a table of contents; evidence = information we can check; limit = what a tool does not do.
 
 
 **Documentation baseline:** 2026-11-26 · **Project status:** development / Windows-first read-only workbench.
