@@ -10,7 +10,7 @@ OPlague is a local hardware-and-driver inspection workbench. It combines read-on
 
 **Core loop:** `Inventory → Inspect → Record`
 
-[Quick start](#quick-start) · [Feature matrix](docs/FEATURES.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md)
+[Quick start](#quick-start) · [Feature matrix](docs/FEATURES.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [OPLAG language](docs/OPLAG_LANGUAGE_V1.md) · [Security](SECURITY.md)
 
 [English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md)
 
@@ -52,6 +52,15 @@ python tools/udrv_inspector.py path/to/package.udrv --json
 ~~~
 
 The inspector checks the manifest, declared file inventory, sizes, hashes and path/resource constraints. It does not install, load, extract or execute package contents.
+
+Describe a platform package as data and compile its static manifest:
+
+~~~sh
+python -m oplag check examples/platform.oplag
+python -m oplag build examples/platform.oplag --output build/platform.manifest.json
+~~~
+
+OPLAG v1 is a static bootstrap language. It does not parse configuration-file contents, load DLLs, install drivers or execute payloads.
 
 ## Safety model
 
