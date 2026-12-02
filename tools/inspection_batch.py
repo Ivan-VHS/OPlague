@@ -1,14 +1,15 @@
 """Bounded, ordered batch preflight for read-only driver package inspection.
 
-The batch runner intentionally processes one file at a time. This keeps the
-memory/IO footprint predictable and gives slow consumers natural backpressure.
-It does not extract, execute, load, install, or modify package contents.
+The batch runner processes one file at a time. It checks source identity again
+after each injected inspection so a path swap or mutation is not silently
+reported as a stable read-only snapshot.
 """
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+import stat
 from typing import Any
 
 MAX_PACKAGES = 64
@@ -32,6 +33,19 @@ class BatchInspectionBudget:
                 raise ValueError(f"{name} must be a positive integer")
 
 
+def _source_identity(path: Path) -> tuple[int, int, int, int, int]:
+    info = path.lstat()
+    if stat.S_ISLNK(info.st_mode) or not stat.S_ISREG(info.st_mode):
+        raise ValueError(f"package source is no longer a regular file: {path}")
+    return (
+        int(info.st_dev),
+        int(info.st_ino),
+        int(info.st_size),
+        int(info.st_mtime_ns),
+        int(info.st_ctime_ns),
+    )
+
+
 def inspect_batch(
     sources: Sequence[str | Path],
     inspector: Callable[[str | Path], dict[str, Any]],
@@ -42,6 +56,7 @@ def inspect_batch(
 
     No package is inspected until every selected path and aggregate byte budget
     has passed preflight. The injected inspector must itself remain read-only.
+    Each source must retain its file identity for the duration of its inspection.
     """
     budget.validate()
     if not isinstance(sources, (list, tuple)) or not sources:
@@ -51,25 +66,27 @@ def inspect_batch(
     if not callable(inspector):
         raise TypeError("inspector must be callable")
 
-    normalized: list[Path] = []
+    normalized: list[tuple[Path, tuple[int, int, int, int, int]]] = []
     total_bytes = 0
     for source in sources:
         path = Path(source).expanduser()
-        if path.is_symlink():
-            raise ValueError(f"symbolic-link package paths are not allowed: {path}")
-        if not path.is_file():
-            raise FileNotFoundError(f"package is not a regular file: {path}")
+        identity = _source_identity(path)
+        size = identity[2]
         suffix = path.suffix.casefold()
         if suffix not in {".inf", ".zip"}:
             raise ValueError(f"unsupported package extension: {path.suffix or '<none>'}")
-        size = path.stat().st_size
         if size > budget.max_package_bytes:
             raise ValueError(f"package exceeds the {budget.max_package_bytes}-byte batch limit: {path.name}")
         total_bytes += size
         if total_bytes > budget.max_total_source_bytes:
             raise ValueError("selected packages exceed the aggregate batch byte budget")
-        normalized.append(path)
+        normalized.append((path, identity))
 
-    # Deliberately synchronous: at most one inspector call is active, results
-    # remain ordered, and no unbounded worker or result queue can accumulate.
-    return [inspector(path) for path in normalized]
+    reports: list[dict[str, Any]] = []
+    for path, before in normalized:
+        report = inspector(path)
+        after = _source_identity(path)
+        if after != before:
+            raise RuntimeError(f"package source changed during read-only inspection: {path.name}")
+        reports.append(report)
+    return reports
