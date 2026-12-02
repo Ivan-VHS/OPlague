@@ -9,7 +9,7 @@
 
 **Remember:** The documented inspection is read-only: it does not install, load, extract or run a driver. A matching hardware ID is only a possible candidate, not a safety stamp.
 
-**Little dictionary:** driver = instructions that help the computer talk to a device; hardware ID = the device’s name tag; read-only = look, do not change.
+[Feature overview](docs/FEATURES.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md) · [Security policy](SECURITY.md)
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
@@ -68,6 +68,16 @@ This is read-only hash evidence, not an executed rollback. Exit code 0 means all
 [Feature matrix](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [Information architecture](docs/INFORMATION_ARCHITECTURE.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Device compatibility graph](docs/DEVICE_COMPATIBILITY_GRAPH.md) · [GPU telemetry bridge](docs/GPU_TELEMETRY_BRIDGE_V1.md) · [Documentation index](docs/README.md)
 
 For integration boundaries and release handling, see [federated integration](docs/FEDERATED_INTEGRATION.md), [release distribution](docs/RELEASE.md) and [SECURITY.md](SECURITY.md).
+
+## Verify the offline toolchain
+
+Run the same offline unit and parser suite used by CI:
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+The authoritative local commands and platform limitations are listed in [CONTRIBUTING.md](CONTRIBUTING.md). The [engineering governance standard](docs/ENGINEERING_GOVERNANCE_V1.md), [ADRs](docs/adr/README.md) and [mathematical evidence index](math/README.md) define ownership and traceability.
 
 ## The OPlague principle
 

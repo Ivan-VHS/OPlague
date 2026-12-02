@@ -1,9 +1,29 @@
+# Python and tooling
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Rust
 /target/
-/.DS_Store
-*.log
+**/target/
+Cargo.lock.tmp
+
+# Local outputs and editors
+build/
+dist/
+.cache/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
 *.tmp
-*.sqlite
-*.sqlite-shm
-*.sqlite-wal
-.idea/
+*.log
 .vscode/
+.idea/

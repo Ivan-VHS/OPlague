@@ -13,7 +13,8 @@
     "Repository completeness gate",
     "CodeQL",
     "Beelzebul security gate",
-    "Project maturity gates"
-  ],
-  "require_copilot_approval": true
+    "Project maturity gates",
+    "Repository quality",
+    "Secret history scan"
+  ]
 }

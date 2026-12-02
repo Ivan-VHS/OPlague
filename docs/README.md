@@ -18,6 +18,13 @@
 
 - [Brand positioning and market communication](BRAND_POSITIONING_V1.md) — read-only product identity, trust cues and promotion limits.
 
+## Engineering governance
+
+- [Engineering governance v1](ENGINEERING_GOVERNANCE_V1.md) — source-of-truth map, local tests and file policy.
+- [Architecture Decision Records](adr/README.md) — accepted read-only, application and platform decisions.
+- [Mathematical evidence contracts](../math/README.md) — formula-to-code records for candidate matching and metrics.
+- [Architectural restructuring program](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — module isolation and migration order.
+
 ## Implementation status
 
 - [Repository OS adapter v1](REPOSITORY_OS_ADAPTER_V1.md) — UDRV/INF/ZIP/PE evidence mapping, integrity versus authenticity, exact-ID candidate boundaries and no-install invariants.
