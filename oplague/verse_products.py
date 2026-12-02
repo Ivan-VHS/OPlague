@@ -113,9 +113,16 @@ def load_product_catalog(path: Path | None = None) -> tuple[ProductDefinition, .
 
 def find_product(product_id: str, path: Path | None = None) -> ProductDefinition | None:
     """Return one product by stable identity; unknown identifiers return None."""
-    return next((item for item in load_product_catalog(path) if item.product_id == product_id), None)
+    return next(
+        (item for item in load_product_catalog(path) if item.product_id == product_id),
+        None,
+    )
 
 
-def products_for_source_line(source_line_id: str, path: Path | None = None) -> tuple[ProductDefinition, ...]:
+def products_for_source_line(
+    source_line_id: str, path: Path | None = None
+) -> tuple[ProductDefinition, ...]:
     """Return all products derived from a source line (one per repository portfolio)."""
-    return tuple(item for item in load_product_catalog(path) if item.source_line_id == source_line_id)
+    return tuple(
+        item for item in load_product_catalog(path) if item.source_line_id == source_line_id
+    )
