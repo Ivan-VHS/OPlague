@@ -53,6 +53,6 @@ OPlague has two separate operator workflows: read-only device/driver/package evi
 
 Read-only inspection is not installation or remediation. Hardware-ID matches are candidates, metadata checks are not certifications, SHA-256 is not a signature, and a static repository scanner is not endpoint protection.
 
-## Related mathematical research
+## Repository structure
 
-- [Vyunenko Theory K3 v0.4.0 — external research reference](VYUNENKO_K3_RESEARCH_REFERENCE.md) — CRT completion and infinite base-1000 expansions; documentation-only, no runtime dependency.
+- [Repository structure profile](REPOSITORY_STRUCTURE_PROFILE.md) — maps the standard to the Python workbench, Rust crates, inspection tools, schemas and evidence tests.
