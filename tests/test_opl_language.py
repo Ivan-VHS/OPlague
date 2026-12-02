@@ -274,7 +274,7 @@ class OplRuntimeTests(unittest.TestCase):
     def test_rejects_invalid_utf8_config(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / "settings.json").write_bytes(b"\\xff\\xfe")
+            (root / "settings.json").write_bytes(b"\xff\xfe")
             program = write_program(root, config_program())
             with self.assertRaisesRegex(OplDiagnostic, "valid UTF-8"):
                 run_file(program)
