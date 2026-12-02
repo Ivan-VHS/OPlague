@@ -64,7 +64,7 @@ Every maintained Markdown file under docs/ is listed below. A catalog entry is n
 - [DRIVE LENS EVIDENCE LEDGER](DRIVE_LENS_EVIDENCE_LEDGER.md)
 - [DAKSTORY](DAKSTORY.md)
 - [DAK PALETTE](DAK_PALETTE.md)
-- [DAK SOVEREIGN CANON](DAK_DESIGN_CANON.md)
+- [DAK SOVEREIGN CANON](DAK_SOVEREIGN_CANON.md)
 
 ### E
 

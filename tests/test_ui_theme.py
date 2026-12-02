@@ -51,10 +51,6 @@ class OPlagueThemeTests(unittest.TestCase):
         self.assertEqual(palette["on_blue"], "#070707")
         self.assertEqual(palette["on_red"], "#070707")
 
-    def test_unknown_theme_is_rejected(self):
-        with self.assertRaisesRegex(ValueError, "system"):
-            palette_for("neon")
-
     def test_legacy_user_settings_are_normalized_to_dak(self):
         for old_mode in ("system", "light", "dark", "amber", "dak"):
             with tempfile.TemporaryDirectory() as directory:

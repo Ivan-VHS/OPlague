@@ -160,11 +160,11 @@ def _settings_path() -> Path:
 
 
 def load_preferred_theme() -> str:
-    """Return the fixed Dak palette; legacy preferences are normalized on apply."""
+    """Return the fixed DAK palette; legacy preferences are normalized on apply."""
     return "dak"
 
 def _save_preferred_theme(mode: str) -> None:
-    """Persist the fixed Dak palette with same-directory atomic replacement."""
+    """Persist the fixed DAK palette with same-directory atomic replacement."""
     if str(mode or "").casefold() not in {"system", "light", "dark", "amber", "dak"}:
         raise ValueError("Theme must be one of the legacy modes or 'dak'")
 
@@ -222,7 +222,7 @@ def _system_dark() -> bool:
 
 
 def palette_for(mode: str = "dak", *, system_dark: bool | None = None) -> dict[str, str]:
-    """Return the same Dak palette for current and legacy theme identifiers."""
+    """Return the same DAK palette for current and legacy theme identifiers."""
     requested = str(mode or "dak").casefold()
     if requested not in {"dak", "system", "light", "dark", "amber"}:
         raise ValueError("Theme must be one of 'dak', 'system', 'light', 'dark' or 'amber'")
@@ -242,7 +242,7 @@ def palette_for(mode: str = "dak", *, system_dark: bool | None = None) -> dict[s
     })
     issues = palette_contrast_issues(result)
     if issues:
-        raise ValueError("Dak palette fails UI/UX 40026: " + "; ".join(issues))
+        raise ValueError("DAK palette fails UI/UX 40026: " + "; ".join(issues))
     return result
 
 def _walk(widget: tk.Misc) -> Iterator[tk.Misc]:
