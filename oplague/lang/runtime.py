@@ -149,6 +149,8 @@ def _json_shape(value: object) -> tuple[list[str], int, int, dict[str, object]]:
         if isinstance(current, dict):
             for key, child in current.items():
                 name = str(key)
+                if not name or "." in name or "\\" in name:
+                    raise OplDiagnostic("OPL-E249", "JSON object keys used by OPL cannot be empty or contain dot/backslash separators")
                 full_name = f"{prefix}.{name}" if prefix else name
                 keys.add(full_name)
                 if isinstance(child, dict):
@@ -364,7 +366,10 @@ def _enforce_policy(program: ProgramIR, records: dict[str, dict[str, Any]], path
                 raise OplDiagnostic("OPL-E252", "required Authenticode inspection is unavailable on this platform") from error
             except Exception as error:
                 raise OplDiagnostic("OPL-E252", f"required Authenticode inspection failed: {type(error).__name__}") from error
-            status = str(signature["results"][0].get("status") or "Unknown")
+            signature_results = signature.get("results", [])
+            if not signature_results or not isinstance(signature_results[0], dict):
+                raise OplDiagnostic("OPL-E252", "required Authenticode inspection returned no file result")
+            status = str(signature_results[0].get("status") or "Unknown")
             record["authenticode_status"] = status
             if status != "Valid":
                 raise OplDiagnostic("OPL-E253", f"required Authenticode status is not Valid for {alias!r}")

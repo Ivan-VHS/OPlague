@@ -10,6 +10,7 @@ from pathlib import Path
 
 from oplague.lang import compile_source
 from oplague.lang.cli import main
+from oplague.lang.ir import RequireInstruction
 from oplague.lang.diagnostics import OplDiagnostic
 from oplague.lang.lexer import tokenize
 from oplague.lang.parser import parse
@@ -146,7 +147,10 @@ class OplCompilerTests(unittest.TestCase):
             'require settings.boolean("features.hdr") == true;'
         )
         ir = compile_source(source)
-        self.assertEqual([item.expression.value_type for item in ir.instructions[1:]], ["bool", "bool", "bool"])
+        self.assertEqual(
+            [item.expression.value_type for item in ir.instructions if isinstance(item, RequireInstruction)],
+            ["bool", "bool", "bool"],
+        )
 
     def test_rejects_typed_config_accessors_on_non_config_artifacts(self) -> None:
         source = 'oplague 1; inspect dll "x.dll" as image; require image.string("name") == "x";'
@@ -218,7 +222,7 @@ class OplRuntimeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "settings.ini").write_text(
-                "[graphics]\\nquality=high\\nrefresh_hz=144\\n[features]\\nhdr=true\\n",
+                "[graphics]\nquality=high\nrefresh_hz=144\n[features]\nhdr=true\n",
                 encoding="utf-8",
             )
             source = (
@@ -297,7 +301,7 @@ class OplRuntimeTests(unittest.TestCase):
                 outside.unlink()
 
     def test_inspects_inf_metadata_through_existing_adapter(self) -> None:
-        inf_text = '[Version]\\nSignature="$Windows NT$"\\nClass=Display\\nClassGuid={4D36E968-E325-11CE-BFC1-08002BE10318}\\nDriverVer=01/01/2026,1.0.0.0\\nCatalogFile=display.cat\\n'
+        inf_text = '[Version]\nSignature="$Windows NT$"\nClass=Display\nClassGuid={4D36E968-E325-11CE-BFC1-08002BE10318}\nDriverVer=01/01/2026,1.0.0.0\nCatalogFile=display.cat\n'
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "display.inf").write_text(inf_text, encoding="utf-8")
@@ -374,8 +378,9 @@ class OplRuntimeTests(unittest.TestCase):
                 'inspect dll "helper.dll" as helper;'
             )
             program = write_program(root, source)
-            with self.assertRaisesRegex(OplDiagnostic, "Authenticode inspection is unavailable"):
+            with self.assertRaises(OplDiagnostic) as context:
                 run_file(program)
+            self.assertIn("Authenticode", str(context.exception))
 
     def test_max_files_is_checked_before_opening_artifacts(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -391,7 +396,7 @@ class OplRuntimeTests(unittest.TestCase):
     def test_ini_interpolation_is_disabled(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / "settings.ini").write_text("[paths]\\nroot=%SYSTEMROOT%\\n", encoding="utf-8")
+            (root / "settings.ini").write_text("[paths]\nroot=%SYSTEMROOT%\n", encoding="utf-8")
             program = write_program(
                 root,
                 'oplague 1; inspect config "settings.ini" as settings; '

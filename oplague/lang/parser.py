@@ -240,7 +240,7 @@ class Parser:
             self._advance()
             self._enter_nesting(token)
             try:
-                operand = self._expression(4)
+                operand = self._expression(3)
             finally:
                 self.nesting -= 1
             span = SourceSpan(token.span.offset, operand.span.offset + operand.span.length - token.span.offset, token.span.line, token.span.column)
