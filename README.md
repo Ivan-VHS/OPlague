@@ -6,7 +6,7 @@ OPlague is a local device-and-driver evidence workbench. It collects read-only d
 
 It is an inspection and evidence tool—not a driver installer, repair utility, compatibility oracle or endpoint protection product.
 
-[Quick start](docs/FEATURES.md) · [Feature matrix](docs/FEATURES.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [OPL language](docs/OPL_LANGUAGE_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Security policy](SECURITY.md) · [Documentation index](docs/README.md)
+[Feature matrix](docs/FEATURES.md) · [Feature matrix](docs/FEATURES.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [OPL language](docs/OPL_LANGUAGE_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Security policy](SECURITY.md) · [Documentation index](docs/README.md)
 
 ## Core workflow
 
