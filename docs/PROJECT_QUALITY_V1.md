@@ -6,7 +6,7 @@ The project profile is exposed by the OPlague desktop toolbar and validated by t
 
 - **Specialization:** declared supported scope and explicit exclusions. The profile describes read-only inventory and offline package inspection; it excludes installation, removal, device mutation and execution of package payloads.
 - **Tactfulness:** target audience, respectful tone, urgency, explicit uncertainty and consent requirements for consequential actions.
-- **Formula technicality:** stable formula identifier, unit, numeric precision, rounding mode, finite absolute/relative tolerances and deterministic behavior.
+- **Formula technicality:** stable formula identifier, unit, numeric precision, rounding mode, finite absolute/relative tolerances and deterministic behavior. The float-backed comparator enforces exact binary32 representability, rejects decimal128 comparisons (which require a decimal-native comparator), and limits exact integers to the safe binary64 integer range with zero tolerance.
 - **Naming:** canonical display name plus lowercase ASCII kebab-case slug. Internal slug uniqueness does not establish trademark availability.
 - **Marketing:** each factual claim carries one or more evidence references. The profile avoids absolute compatibility or safety certification claims.
 - **Recognition:** null means not measured. A measured value requires a source identifier, positive sample count, collection window and rate in [0, 1].
