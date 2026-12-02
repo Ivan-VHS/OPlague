@@ -1,5 +1,7 @@
 ## OPlague evidence-case PR
 
+**Branch family:** `inspect/<format>` / `evidence/<trust|snapshot|delta>` / `security/<parser|privacy>` / `report/<surface>`
+
 **Change class:** intake / parser / device inventory / package metadata / signature evidence / candidate relation / snapshot-delta / report / UI  
 **Inspection mode:** offline / local read-only / explicitly justified extension
 
