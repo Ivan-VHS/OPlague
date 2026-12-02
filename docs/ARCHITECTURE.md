@@ -2,10 +2,11 @@
 
 ## Engineering entry points
 
-- [Engineering governance v1](ENGINEERING_GOVERNANCE_V1.md) — source-of-truth, tests and security/release controls.
-- [Architecture Decision Records](adr/README.md) — read-only evidence pipeline and launcher boundaries.
-- [Mathematical evidence contracts](../math/README.md) — selected matching and metric relations.
-- [Architectural restructuring program](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — target component ownership and migration gates.
+- [Engineering governance](ENGINEERING_GOVERNANCE_V1.md)
+- [Architecture Decision Records](adr/README.md)
+- [Mathematical evidence contracts](../math/README.md)
+- [Architectural restructuring program](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md)
+
 
 | Stage | Responsibility |
 |---|---|

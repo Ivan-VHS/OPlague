@@ -12,6 +12,20 @@ OPlague is a local Windows device/driver evidence workbench with a separate, rev
 
 Use [engineering governance v1](docs/ENGINEERING_GOVERNANCE_V1.md) for the full map and test requirements. Update the source manifest/contract first and keep docs and CI aligned.
 
+## Source of truth
+
+- Product scope and supported commands: README.md.
+- Python lint configuration: pyproject.toml (tooling only, not runtime dependencies).
+- Rust ABI crate: crates/pytyliki-diagnostics-abi/Cargo.toml.
+- Data contracts: schemas/ and project-contract.json.
+- Architecture decisions: docs/adr/; matching/metrics: math/README.md.
+
+See [engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md); update the owning manifest/contract first, then keep docs and CI aligned.
+
+## Architecture decisions and mathematical traceability
+
+Record changes to read-only guarantees, parser boundaries, platform ownership, launchers or federation in ADRs. Use `@math-ref MATH-OPLAGUE-<DOMAIN>-<NNN>` only for non-trivial matching/metric logic, with normalization semantics, resource limits, source and tests. Candidate edges never certify compatibility.
+
 ## Before opening a pull request
 
 1. Use synthetic or sanitized fixtures; remove serial numbers, private paths and personal identifiers.

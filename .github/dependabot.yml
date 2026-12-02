@@ -21,4 +21,12 @@ updates:
       timezone: "Europe/Kyiv"
     open-pull-requests-limit: 3
     commit-message:
-      prefix: "build(deps-python)"
+      prefix: chore(python)
+  - package-ecosystem: cargo
+    directory: /crates/pytyliki-diagnostics-abi
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(rust)

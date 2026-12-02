@@ -25,6 +25,13 @@
 - [Mathematical evidence contracts](../math/README.md) — formula-to-code records for candidate matching and metrics.
 - [Architectural restructuring program](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — module isolation and migration order.
 
+## Engineering governance
+
+- [Engineering governance v1](ENGINEERING_GOVERNANCE_V1.md) — source-of-truth, offline tests and file/security policy.
+- [Architecture Decision Records](adr/README.md) — read-only evidence and launcher boundaries.
+- [Mathematical evidence contracts](../math/README.md) — matching and metric relations.
+- [Architectural restructuring](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — component boundaries and migration gates.
+
 ## Implementation status
 
 - [Repository OS adapter v1](REPOSITORY_OS_ADAPTER_V1.md) — UDRV/INF/ZIP/PE evidence mapping, integrity versus authenticity, exact-ID candidate boundaries and no-install invariants.
