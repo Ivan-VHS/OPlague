@@ -4,8 +4,8 @@
 //! source, execute records, authorize device operations, or change diagnostics
 //! ABI layout.
 
-pub const IRON_SYNTAX_SCHEMA_V1: &str = "pytyliki.iron-syntax-ast.v1";
-pub const IRON_SYNTAX_VERSION_V1: &str = "1.0.0";
+pub const IRON_SYNTAX_SCHEMA_V2: &str = "pytyliki.iron-syntax-ast.v2";
+pub const IRON_SYNTAX_VERSION_V2: &str = "2.0.0";
 pub const IRON_SYNTAX_OWNER: &str = "Pytyliki";
 pub const IRON_SYNTAX_RECORD_COUNT: u8 = 20;
 pub const IRON_SYNTAX_MAX_RECORDS: u32 = 4096;
@@ -58,10 +58,10 @@ pub fn validate_record(
     previous_end: Option<u64>,
     previous_line: Option<u32>,
 ) -> Result<(), IronSyntaxMetadataError> {
-    if envelope.schema != IRON_SYNTAX_SCHEMA_V1 {
+    if envelope.schema != IRON_SYNTAX_SCHEMA_V2 {
         return Err(IronSyntaxMetadataError::UnsupportedSchema);
     }
-    if envelope.version != IRON_SYNTAX_VERSION_V1 {
+    if envelope.version != IRON_SYNTAX_VERSION_V2 {
         return Err(IronSyntaxMetadataError::UnsupportedVersion);
     }
     if envelope.canonical_owner != IRON_SYNTAX_OWNER {
@@ -111,8 +111,8 @@ mod tests {
 
     fn envelope(record_count: u32) -> IronSyntaxEnvelopeV1<'static> {
         IronSyntaxEnvelopeV1 {
-            schema: IRON_SYNTAX_SCHEMA_V1,
-            version: IRON_SYNTAX_VERSION_V1,
+            schema: IRON_SYNTAX_SCHEMA_V2,
+            version: IRON_SYNTAX_VERSION_V2,
             canonical_owner: IRON_SYNTAX_OWNER,
             execution_performed: false,
             record_count,
@@ -145,14 +145,14 @@ mod tests {
     fn rejects_unknown_schema_version_and_owner() {
         let valid = envelope(1);
         let mut bad_schema = valid;
-        bad_schema.schema = "pytyliki.iron-syntax-ast.v2";
+        bad_schema.schema = "pytyliki.iron-syntax-ast.v1";
         assert_eq!(
             validate_record(bad_schema, record(0), None, None),
             Err(IronSyntaxMetadataError::UnsupportedSchema)
         );
 
         let mut bad_version = valid;
-        bad_version.version = "2.0.0";
+        bad_version.version = "1.0.0";
         assert_eq!(
             validate_record(bad_version, record(0), None, None),
             Err(IronSyntaxMetadataError::UnsupportedVersion)

@@ -20,3 +20,12 @@ See `docs/HUMAN_CODE_STYLE.md` for the repository's full style and safety rules.
 ## Architectural naming
 
 Apply [Infernal Style naming standard](docs/INFERNAL_NAMING_STANDARD.md) to code and repository structure. For every candidate rename, record the A/B/C alternatives, selected name, rationale, compatibility impact and verification. Preserve established language conventions, public contracts and repository-specific boundaries; do not rename for decoration.
+
+
+## ASCII-first custom language input
+
+- Custom source syntax and identifiers intended for manual entry must use ASCII words and ordinary keyboard punctuation only.
+- Identifiers match [A-Za-z_][A-Za-z0-9_]*; keywords use lower-case English spelling.
+- Do not require mathematical Unicode symbols, Greek/Cyrillic identifiers, combining marks, typographic arrows, emoji or decorative punctuation.
+- UTF-8 remains valid in comments, strings, documentation and UI labels.
+- Standard implementation languages keep their own grammar. This rule applies to custom DSLs and source profiles.
