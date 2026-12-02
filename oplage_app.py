@@ -1,17 +1,11 @@
 """OPlague read-only Windows desktop workbench."""
 from __future__ import annotations
-import hashlib
 import json
 import os
 import platform
-import queue
-import re
 import subprocess
-import threading
-import stat
 import tkinter as tk
-import zipfile
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 from tkinter.scrolledtext import ScrolledText
 from tools.authenticode_inspector import inspect_signatures
@@ -22,219 +16,58 @@ from budget_planner import open_budget_planner
 from typing import Any
 from tools.ui_theme import apply_theme, set_dpi_awareness, toggle_theme
 
+import oplague.inspection as package_inspection
+
+MAX_PACKAGE_BYTES = package_inspection.MAX_PACKAGE_BYTES
+MAX_ARCHIVE_ENTRIES = package_inspection.MAX_ARCHIVE_ENTRIES
+MAX_EXPANDED_BYTES = package_inspection.MAX_EXPANDED_BYTES
+MAX_INF_BYTES = package_inspection.MAX_INF_BYTES
+MAX_COMPRESSION_RATIO = package_inspection.MAX_COMPRESSION_RATIO
+inspect_package = package_inspection.inspect_package
+parse_inf_text = package_inspection.parse_inf_text
+
 from tools.report_composer import compose_inspection_reports
 from tools.inspection_batch import inspect_batch
 from tools.metric_analysis import analyze_device_profiles
-from tools.project_quality import DEFAULT_PROFILE, profile_as_dict
-from tools.architecture_profiles import current_host_architecture, detect_inf_target_architectures, evaluate_driver_targets
-from tools.device_graph import extract_inf_compatibility, build_dry_run_plan
-from tools.hardware_game_stack import (
-    build_report as build_hardware_report,
-    collect_windows_snapshot as collect_hardware_snapshot,
-    redact_report as redact_hardware_report,
-)
+from tools.device_graph import build_dry_run_plan
 from tools.report_export import render_report
 from tools.authenticode import inspect_authenticode_files
 
-MAX_PACKAGE_BYTES = 512 * 1024 * 1024
-MAX_ARCHIVE_ENTRIES = 10_000
-MAX_EXPANDED_BYTES = 2 * 1024 * 1024 * 1024
-MAX_INF_BYTES = 2 * 1024 * 1024
-MAX_COMPRESSION_RATIO = 200
-_APP_GUARD = AppGuard()
-
-def parse_inf_text(content: str) -> dict[str, str]:
-    """Extract selected values from the [Version] section of a Windows INF."""
-    values: dict[str, str] = {}
-    active = False
-    wanted = {"provider", "class", "classguid", "driverver", "catalogfile", "catalogfile.nt"}
-    for raw in content.lstrip("\ufeff").splitlines():
-        line = raw.strip()
-        if not line or line.startswith((";", "#")):
-            continue
-        if line.startswith("[") and line.endswith("]"):
-            active = line[1:-1].strip().casefold() == "version"
-        elif active and "=" in line:
-            key, value = line.split("=", 1)
-            key = key.strip().casefold()
-            if key in wanted and key not in values:
-                values[key] = value.strip().strip('"')
-    return values
-
-def _decode_inf(data: bytes) -> str:
-    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
-        return data.decode("utf-16")
-    try:
-        return data.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        return data.decode("cp1252", errors="replace")
-
-def _hash_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-def _inf(data: bytes, label: str) -> dict[str, str]:
-    if len(data) > MAX_INF_BYTES:
-        raise ValueError(f"INF file is too large to inspect: {label}")
-    return parse_inf_text(_decode_inf(data))
-
-def _safe_archive_name(name: str) -> None:
-    normalized = name.replace("\\", "/")
-    if not _APP_GUARD.check_relative_path(
-        normalized, level_id=163, rule_id="A-12", object_id="archive-entry"
-    ):
-        raise ValueError(f"Unsafe archive path rejected by AppGuard: {name}")
-    parsed = PurePosixPath(normalized)
-    if parsed.is_absolute() or ".." in parsed.parts or "\x00" in normalized or re.match(r"^[A-Za-z]:", normalized):
-        raise ValueError(f"Unsafe archive path detected: {name}")
+TEXT_SIZE_MIN = 9
+TEXT_SIZE_MAX = 18
 
 
-def _archive_risk_report(entries: list[zipfile.ZipInfo]) -> dict[str, Any]:
-    """Summarize suspicious archive metadata without extracting any entry."""
-    seen: set[str] = set()
-    duplicates: list[str] = []
-    symlinks: list[str] = []
-    encrypted: list[str] = []
-    loadable: list[dict[str, str]] = []
-    nested_archives: list[str] = []
-    script_candidates: list[str] = []
-    samples: list[dict[str, str]] = []
+def bounded_text_size(current: int, delta: int) -> int:
+    return max(TEXT_SIZE_MIN, min(TEXT_SIZE_MAX, int(current) + int(delta)))
 
-    loadable_suffixes = {".exe", ".dll", ".sys", ".drv", ".ocx", ".cpl", ".scr", ".com"}
-    script_suffixes = {".bat", ".cmd", ".ps1", ".vbs", ".js", ".hta", ".wsf"}
-    archive_suffixes = {".zip", ".cab", ".7z", ".rar", ".msi"}
-
-    def add_sample(code: str, name: str, detail: str) -> None:
-        if len(samples) < 40:
-            samples.append({"code": code, "entry": name[:260], "detail": detail})
-
-    for entry in entries:
-        if entry.is_dir():
-            continue
-        normalized = entry.filename.replace("\\", "/")
-        key = normalized.casefold()
-        if key in seen:
-            duplicates.append(entry.filename)
-            add_sample("duplicate_path", entry.filename, "Another archive entry has the same path when compared case-insensitively.")
-        else:
-            seen.add(key)
-
-        mode = (entry.external_attr >> 16) & 0xFFFF
-        if entry.create_system == 3 and stat.S_ISLNK(mode):
-            symlinks.append(entry.filename)
-            add_sample("symbolic_link", entry.filename, "The ZIP metadata marks this entry as a symbolic link.")
-
-        if entry.flag_bits & 0x1:
-            encrypted.append(entry.filename)
-            add_sample("encrypted_entry", entry.filename, "The entry is encrypted; its contents cannot be inspected by this metadata-only pass.")
-
-        suffix = Path(normalized).suffix.casefold()
-        if suffix in loadable_suffixes:
-            loadable.append({"entry": entry.filename, "kind": suffix.lstrip(".")})
-        elif suffix in script_suffixes:
-            script_candidates.append(entry.filename)
-            add_sample("script_candidate", entry.filename, "An executable script-like file is present in the package.")
-
-        if suffix in archive_suffixes:
-            nested_archives.append(entry.filename)
-            add_sample("nested_archive", entry.filename, "A nested package/archive is present and was not opened.")
-
-    warning_count = len(duplicates) + len(symlinks) + len(encrypted) + len(script_candidates)
-    return {
-        "schema": "oplage.archive-risk.v1",
-        "metadata_only": True,
-        "scanned_file_entries": sum(not entry.is_dir() for entry in entries),
-        "duplicate_paths": duplicates[:40],
-        "symbolic_links": symlinks[:40],
-        "encrypted_entries": encrypted[:40],
-        "loadable_binary_candidates": loadable[:80],
-        "script_candidates": script_candidates[:40],
-        "nested_archives": nested_archives[:40],
-        "warning_count": warning_count,
-        "warning_samples": samples,
-        "disposition": "manual_review" if warning_count else "no_metadata_warnings",
-        "limitations": (
-            "This is archive-structure triage only. It is not malware detection, "
-            "signature verification, publisher validation, or an installation decision."
-        ),
-    }
-
-def inspect_package(filename: str | Path) -> dict[str, Any]:
-    """Inspect INF or ZIP metadata without extracting or executing driver content."""
-    path = Path(filename).expanduser()
-    if not path.is_file():
-        raise FileNotFoundError(f"Package file not found: {path}")
-    size = path.stat().st_size
-    if not _APP_GUARD.check_payload(
-        size, MAX_PACKAGE_BYTES, level_id=192, rule_id="A-09", object_id="driver-package"
-    ):
-        raise ValueError("Package exceeds the AppGuard inspection byte ceiling")
-    suffix = path.suffix.casefold()
-    report: dict[str, Any] = {
-        "file_name": path.name, "path": str(path.resolve()), "size_bytes": size,
-        "sha256": _hash_file(path), "format": suffix.lstrip(".").upper(),
-    }
-    if suffix == ".inf":
-        raw_inf = path.read_bytes()
-        report["inf_metadata"] = _inf(raw_inf, path.name)
-        report["compatibility"] = extract_inf_compatibility(_decode_inf(raw_inf))
-        report["inf_evidence"] = parse_inf_document(_decode_inf(raw_inf))
-        targets = detect_inf_target_architectures(_decode_inf(raw_inf))
-        report["architecture_targets"] = targets
-        report["target_analysis"] = evaluate_driver_targets(current_host_architecture() or "unknown", targets)
-        return report
-    if suffix != ".zip":
-        raise ValueError("Supported package formats are .inf and .zip")
-    try:
-        with zipfile.ZipFile(path) as archive:
-            entries = archive.infolist()
-            if not _APP_GUARD.check_collection(
-                len(entries), MAX_ARCHIVE_ENTRIES, level_id=167,
-                rule_id="A-09", object_id="driver-archive"
-            ):
-                raise ValueError("Archive exceeds the AppGuard entry-count ceiling")
-            expanded, inf_files = 0, []
-            for entry in entries:
-                _safe_archive_name(entry.filename)
-                if entry.is_dir():
-                    continue
-                expanded += entry.file_size
-                if not _APP_GUARD.check_payload(
-                    expanded, MAX_EXPANDED_BYTES, level_id=192,
-                    rule_id="A-09", object_id="archive-expanded-data"
-                ):
-                    raise ValueError("Archive exceeds the AppGuard expanded-size ceiling")
-                if entry.file_size and not entry.compress_size:
-                    raise ValueError(f"Suspicious compressed entry: {entry.filename}")
-                if entry.compress_size and entry.file_size / entry.compress_size > MAX_COMPRESSION_RATIO:
-                    raise ValueError(f"Suspicious compression ratio: {entry.filename}")
-                if entry.filename.casefold().endswith(".inf"):
-                    if entry.file_size > MAX_INF_BYTES:
-                        raise ValueError(f"INF file is too large to inspect: {entry.filename}")
-                    raw_inf = archive.read(entry)
-                    inf_files.append({
-                        "file": entry.filename,
-                        "metadata": _inf(raw_inf, entry.filename),
-                        "compatibility": extract_inf_compatibility(_decode_inf(raw_inf)),
-                        "inf_evidence": parse_inf_document(_decode_inf(raw_inf)),
-                    })
-            report.update({
-                "entry_count": len(entries), "expanded_size_bytes": expanded,
-                "inf_files": inf_files,
-                "catalog_files": [item.filename for item in entries if not item.is_dir() and item.filename.casefold().endswith(".cat")],
-                "archive_security": _archive_risk_report(entries),
-                "inspection": "Metadata-only; contents were not extracted or executed",
-            })
-            return report
-    except zipfile.BadZipFile as error:
-        raise ValueError(f"Invalid ZIP archive: {error}") from error
-
-def list_pnp_devices(timeout_seconds: int = 45) -> list[dict[str, Any]]:
-    """Read expanded local Plug and Play properties through the shared adapter."""
-    return query_windows_pnp_devices(timeout_seconds)
+def list_pnp_devices(timeout_seconds: int = 30) -> list[dict[str, str]]:
+    """Read local Plug and Play data through a fixed Windows CIM query."""
+    if os.name != "nt":
+        raise RuntimeError("Hardware inventory is currently available only on Windows")
+    command = ("$ErrorActionPreference = 'Stop'; "
+      "$devices = @(Get-CimInstance -ClassName Win32_PnPEntity | "
+      "Select-Object Name, Status, Manufacturer, PNPDeviceID); "
+      "ConvertTo-Json -InputObject $devices -Depth 3 -Compress")
+    result = subprocess.run(
+      ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
+      capture_output=True, text=True, encoding="utf-8", errors="replace",
+      timeout=timeout_seconds, check=False)
+    if result.returncode:
+        raise RuntimeError(result.stderr.strip() or "Windows device query failed")
+    output = result.stdout.strip().lstrip("\ufeff")
+    if not output:
+        return []
+    payload = json.loads(output)
+    if isinstance(payload, dict):
+        payload = [payload]
+    if not isinstance(payload, list):
+        raise RuntimeError("Unexpected device inventory response")
+    return [{
+      "name": str(row.get("Name") or "Unknown device"),
+      "status": str(row.get("Status") or "Unknown"),
+      "manufacturer": str(row.get("Manufacturer") or ""),
+      "pnp_id": str(row.get("PNPDeviceID") or ""),
+    } for row in payload if isinstance(row, dict)]
 
 def _driver_records_from_report(report: dict[str, Any]) -> list[dict[str, Any]]:
     """Turn inspected INF model declarations into candidate-only driver records."""
