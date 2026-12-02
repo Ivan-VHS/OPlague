@@ -22,6 +22,7 @@
 - **INF / ZIP inspector:** extract selected INF metadata, calculate SHA-256, inspect archive paths and resource limits, and report exact hardware-ID and target-architecture evidence. Package content is not extracted or executed.
 - **Batch reports:** compose ordered inspection results with aggregate counts and a deterministic bundle fingerprint.
 - **UDRV inspector:** validate a versioned manifest, payload inventory, declared sizes, hashes and path/resource bounds. It does not install, load or execute payloads.
+- **DRIVE-LENS evidence ledger:** HMAC-pseudonymized device references, source-digest provenance, exact attribute/time-window grouping and explicit conflict retention across inspected PnP/INF/UDRV/catalog metadata. No automatic driver verdict ([design](docs/DRIVE_LENS_EVIDENCE_LEDGER.md)).
 - **Compatibility dry-run:** connect devices and INF Models entries only through exact normalized hardware-ID matches. Candidate edges are not driver rankings or compatibility verdicts.
 - **Metric Lab:** compare normalized profiles using weighted distances, cosine similarity, orthogonality and repeated-run variance.
 - **Device federation:** export bounded versioned JSON snapshots and compare saved snapshots offline. Raw PnP IDs are replaced with pseudonymous hashes; these remain linkable and are not anonymized.
@@ -61,7 +62,9 @@ OPlague began on 19 Nov 2026 as a Windows driver-workbench project. Mainline cha
 
 ## Documentation and downloads
 
-[Anatidae desktop design system](docs/ANATIDAE_DESKTOP_DESIGN_SYSTEM.md) · [UI/UX architecture](docs/UI_UX_ARCHITECTURE.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Device compatibility graph](docs/DEVICE_COMPATIBILITY_GRAPH.md) · [Federation contract](docs/FEDERATED_INTEGRATION.md) · [QCS syntax](docs/QUANTUM_CONTOUR_SYNTAX.md) · [Unified engineering standard](docs/UNIFIED_ENGINEERING_STANDARD.md)
+[DRIVE-LENS evidence ledger](docs/DRIVE_LENS_EVIDENCE_LEDGER.md)
+
+[Human-first governance](docs/HUMAN_FIRST_GOVERNANCE.md) · [Anatidae desktop design system](docs/ANATIDAE_DESKTOP_DESIGN_SYSTEM.md) · [UI/UX system](docs/UI_UX_SYSTEM.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Device compatibility graph](docs/DEVICE_COMPATIBILITY_GRAPH.md) · [Federation contract](docs/FEDERATED_INTEGRATION.md) · [QCS syntax](docs/QUANTUM_CONTOUR_SYNTAX.md) · [Unified engineering standard](docs/UNIFIED_ENGINEERING_STANDARD.md)
 
 
 [Governance and consent](docs/HUMAN_FIRST_GOVERNANCE.md) · [Anatidae desktop design system](docs/ANATIDAE_DESKTOP_DESIGN_SYSTEM.md) · [UI/UX architecture](docs/UI_UX_ARCHITECTURE.md) · [12 animation principles](docs/DISNEY_MOTION_SYSTEM.md) · [Project contract](docs/UNIFIED_PROJECT_CONTRACT.md)
