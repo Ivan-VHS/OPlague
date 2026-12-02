@@ -20,6 +20,8 @@ OPlague has two separate operator workflows: read-only device/driver/package evi
 
 - [Early math pack security contract](EARLY_MATH_PACK_SECURITY.md) — read-only limits for declarative activity packs.
 
+- [Early Mathematics Content Assurance v1](EARLY_MATHEMATICS_CONTENT_ASSURANCE_V1.md) — proposed bounded, read-only inspection profile for declarative educational content packs.
+
 - [Feature matrix](FEATURES.md) — implemented inspection and reporting capabilities.
 - [Architecture](ARCHITECTURE.md) — bounded evidence flow and trust boundaries.
 - [UDRV format v1](UDRV_FORMAT_V1.md) — package manifest and resource constraints.
