@@ -115,3 +115,10 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing parsers, schemas, matchi
 Inspect locally. Preserve provenance. Bound every parser. Separate candidates from conclusions. Keep every device-changing action outside the inspection path.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing parsers, schemas, matching or telemetry. OPlague is distributed under the [Apache-2.0 License](LICENSE); retain third-party notices and attribution.
+
+
+## Brand & design system
+
+![OPlague brand lockup](assets/identity/brand-lockup.svg)
+
+[Brand identity](docs/BRAND_IDENTITY_V1.md) · [Design map](docs/DESIGN_MAP_V1.md) · [Machine-readable tokens](docs/brand-system.v1.json) · [Surface map](assets/identity/design-map.svg)
