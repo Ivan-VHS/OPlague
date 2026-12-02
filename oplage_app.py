@@ -43,13 +43,13 @@ class OPlagueApp(tk.Tk):
         super().__init__()
         self.locale = LocaleContext.load()
         self.title(self.locale.message("oplague.window.title") + " · Ivan-VHS")
-        self.geometry("1120x720")
-        self.minsize(760, 520)
+        self.geometry("1200x780")
+        self.minsize(840, 600)
         self._theme_mode = "dak"
         self._text_size = 10
         self._mono_font = tkfont.Font(self, family="Consolas", size=self._text_size)
         self._device_sort_state: dict[str, bool] = {}
-        header = ttk.Frame(self, padding=(16, 12)); header.pack(fill="x")
+        header = ttk.Frame(self, padding=(18, 14)); header.pack(fill="x")
         ttk.Label(header, text="OPLAGUE", style="Title.TLabel").pack(side="left")
         ttk.Label(header, text=self.locale.message("oplague.header.subtitle"), style="Muted.TLabel").pack(side="left", padx=16)
         ttk.Label(header, text="DAK", style="Brand.TLabel").pack(side="right")
@@ -61,7 +61,7 @@ class OPlagueApp(tk.Tk):
         self.budget_button.pack(side="right", padx=(0, 8))
         self.game_button = ttk.Button(header, text="Игровая лаборатория", command=lambda: open_game_optimizer(self))
         self.game_button.pack(side="right", padx=(0, 8))
-        self.tabs = ttk.Notebook(self); self.tabs.pack(fill="both", expand=True, padx=14, pady=(0, 10))
+        self.tabs = ttk.Notebook(self); self.tabs.pack(fill="both", expand=True, padx=18, pady=(0, 12))
         inventory = ttk.Frame(self.tabs, padding=12); packages = ttk.Frame(self.tabs, padding=12)
         self.tabs.add(inventory, text="Устройства"); self.tabs.add(packages, text="Проверка пакетов")
         self.device_rows: list[dict[str, str]] = []
@@ -141,7 +141,7 @@ class OPlagueApp(tk.Tk):
         ttk.Label(tools, text="Только метаданные и хеши — без распаковки и запуска содержимого", style="Muted.TLabel").pack(side="left", padx=12)
         self.report = ScrolledText(packages, wrap="word", font=self._mono_font, state="disabled")
         self.report.pack(fill="both", expand=True)
-        footer = ttk.Frame(self, padding=(14, 4, 14, 10)); footer.pack(fill="x")
+        footer = ttk.Frame(self, padding=(18, 6, 18, 14)); footer.pack(fill="x")
         self.status = tk.StringVar(value=self.locale.message("oplague.status.readOnly"))
         ttk.Label(footer, textvariable=self.status, style="Muted.TLabel").pack(side="left")
         ttk.Label(footer, text="Разработчик: Ivan-VHS", style="Muted.TLabel").pack(side="right")
