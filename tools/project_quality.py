@@ -246,7 +246,7 @@ DEFAULT_PROFILE = ProjectQualityProfile(
             claim_id="package-payload-not-executed",
             statement="Imported package payloads are inspected as bounded metadata and are not executed.",
             evidence_refs=("tools/udrv_inspector.py", "tests/test_udrv_inspector.py",
-                           "docs/SECURITY_POLICY.md"),
+                           "docs/DEVICE_COMPATIBILITY_GRAPH.md"),
         ),
         MarketingClaim(
             claim_id="hardware-match-is-candidate",
