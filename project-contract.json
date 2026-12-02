@@ -122,13 +122,13 @@
       ]
     },
     {
-      "id": "device-id.format-linter",
+      "id": "authenticode.read-only-audit",
       "status": "implemented",
-      "summary": "Provides offline, format-only PnP identifier diagnostics for PCI and USB fields while preserving opaque supported bus identifiers; it does not query hardware or determine compatibility.",
+      "summary": "Reports local Windows Authenticode signature status for selected driver-related files without installing, extracting, loading or executing them.",
       "evidence": [
-        "tools/hardware_id_linter.py",
-        "tests/test_hardware_id_linter.py",
-        "docs/HARDWARE_ID_LINTER.md"
+        "tools/authenticode.py",
+        "oplage_app.py",
+        "tests/test_authenticode.py"
       ]
     }
   ],
