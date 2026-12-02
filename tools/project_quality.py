@@ -182,8 +182,10 @@ def validate_project_profile(profile: ProjectQualityProfile) -> None:
     _require_text(profile.canonical_name, "canonical name", 128)
     if not validate_slug(profile.slug):
         raise ValueError("slug must be lowercase ASCII kebab-case")
-    if profile.claims and not profile.value_proposition.strip():
-        raise ValueError("marketing value proposition must be declared")
+    if profile.claims:
+        _require_text(profile.value_proposition, "marketing value proposition", 512)
+    if not isinstance(profile.claims, tuple) or not isinstance(profile.formulas, tuple):
+        raise ValueError("claims and formulas must be immutable tuples")
     claim_ids: set[str] = set()
     for claim in profile.claims:
         _require_text(claim.claim_id, "marketing claim id", 96)
@@ -206,9 +208,11 @@ def validate_project_profile(profile: ProjectQualityProfile) -> None:
     evidence = profile.recognition
     if evidence is not None:
         _require_text(evidence.source_id, "recognition source id", 128)
-        if isinstance(evidence.sample_count, bool) or evidence.sample_count <= 0:
+        if (isinstance(evidence.sample_count, bool) or not isinstance(evidence.sample_count, int)
+                or evidence.sample_count <= 0):
             raise ValueError("recognition sample count must be positive")
-        if isinstance(evidence.window_days, bool) or evidence.window_days <= 0:
+        if (isinstance(evidence.window_days, bool) or not isinstance(evidence.window_days, int)
+                or evidence.window_days <= 0):
             raise ValueError("recognition window must be positive")
         if (isinstance(evidence.recognition_rate, bool) or
                 not isinstance(evidence.recognition_rate, (int, float)) or
@@ -221,3 +225,45 @@ def profile_as_dict(profile: ProjectQualityProfile) -> dict[str, Any]:
     """Return a JSON-compatible snapshot without inventing measured values."""
     validate_project_profile(profile)
     return asdict(profile)
+
+
+DEFAULT_PROFILE = ProjectQualityProfile(
+    specialization_id="read-only-device-and-package-inspection",
+    scope=("read-only Windows device inventory", "bounded offline INF/ZIP/UDRV inspection",
+           "source-attributed deterministic reports", "normalized metric comparison"),
+    exclusions=("driver installation or removal", "device modification", "package payload execution",
+                "compatibility certification", "unmeasured brand-recognition claims"),
+    audience="operator",
+    tone="respectful",
+    urgency="informational",
+    consent_required=True,
+    uncertainty_explicit=True,
+    canonical_name="OPlague",
+    slug="oplague",
+    value_proposition="Inspect device and package evidence before a separate maintenance decision.",
+    claims=(
+        MarketingClaim(
+            claim_id="package-payload-not-executed",
+            statement="Imported package payloads are inspected as bounded metadata and are not executed.",
+            evidence_refs=("tools/udrv_inspector.py", "tests/test_udrv_inspector.py",
+                           "docs/SECURITY_POLICY.md"),
+        ),
+        MarketingClaim(
+            claim_id="hardware-match-is-candidate",
+            statement="An exact hardware-ID match is a candidate and does not certify compatibility.",
+            evidence_refs=("tools/device_graph.py", "tests/test_device_graph.py",
+                           "docs/DEVICE_COMPATIBILITY_GRAPH.md"),
+        ),
+    ),
+    formulas=(
+        FormulaContract(
+            formula_id="oplage.normalized-device-profile.v1",
+            unit="normalized_ratio",
+            precision="binary64",
+            rounding=RoundingMode.NEAREST_EVEN,
+            absolute_tolerance=1e-12,
+            relative_tolerance=1e-10,
+        ),
+    ),
+)
+validate_project_profile(DEFAULT_PROFILE)
