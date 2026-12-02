@@ -1,32 +1,32 @@
-# OPlague catalogue implementation map
+# 1,000-program adoption map: OPlague
 
-This repository owns the read-only device, driver-package, binary-header and supply-chain evidence portion of the shared 1,000-item adoption catalogue.
+This file assigns the device, driver, package-inspection and supply-chain portion of the supplied catalogue. OPlague remains read-only; the catalogue does not authorize installation or kernel mutation.
 
-## Catalogue ownership
+## Ownership within the catalogue
 
-| Catalogue IDs | Subject area | OPlague treatment |
+| Catalogue IDs | Original subject area | OPlague treatment |
 |---|---|---|
-| 501–560 | Windows system utilities, device APIs, INF and driver trust | PnP inventory, INF/UDRV parsing, Authenticode evidence and hardware-ID matching |
-| 561–600 | Linux and macOS device discovery | Imported evidence and platform-specific source adapters; unavailable sources stay unknown |
-| 601–650 | Archives and binary analysis | Bounded ZIP/INF inspection and the new PE/COFF header reader |
-| 651–700 | Signatures, SBOM, hashes and supply-chain assurance | Local signature evidence, hash verification, SPDX file inventory and licence-policy inputs |
+| 501–560 | Windows system utilities, PnP, INF, WDK, signatures and driver state | Local inventory, INF/CAT metadata, event evidence and signature status |
+| 561–600 | Linux/macOS hardware and driver tools | Optional read-only source adapters only when available and testable |
+| 601–650 | Archives, binary formats, PE/ELF/Mach-O and forensic tools | Bounded metadata inspection, path/size/type checks and binary header readers |
+| 651–700 | Signing, SBOM, vulnerability and supply-chain tools | Local hashes, provenance manifests, license/dependency checks and opt-in advisory scans |
 
 ## First implementation wave
 
-- **PE/COFF header inspection** — `tools/pe_inspector.py` reads the DOS header, PE signature, COFF machine, PE32/PE32+ optional header, sections and certificate-table directory. It never maps or executes the image. A certificate-table directory is reported as metadata, not as a verified signature.
-- **SPDX 2.3 file inventory** — `tools/sbom_inventory.py` creates a reproducible local file inventory with SHA-256 checksums, stable SPDX identifiers and explicit `NOASSERTION` licence fields. It is not a dependency resolver and does not infer licences from filenames.
-- **Provenance boundary** — the inventory namespace is derived from both canonical relative paths and file hashes. A hash establishes the observed bytes, not author identity, legal ownership or permission to redistribute.
+- **Archive Risk Triage** — ZIP metadata now reports case-insensitive duplicate paths, symbolic links, encrypted entries, script candidates, loadable-binary candidates and nested archive candidates.
+- Findings are triage signals only. Existing path traversal, entry-count, expanded-size and compression-ratio guards still fail closed. No archive entry is extracted or executed.
 
 ## Adoption rules
 
-1. Driver installation, firmware flashing, module loading and system writes remain outside OPlague.
-2. Package and binary inputs are parsed as data only; untrusted scripts and embedded payloads are never executed.
-3. A PE certificate directory is not a trust result. Authenticode verification remains a separate platform-backed inspection.
-4. SPDX `NOASSERTION` is retained when licence evidence has not been collected. A content hash proves file identity, not authorship or usage rights.
-5. Inventory size, per-file size, recursion and archive expansion limits are checked before large reads.
-6. Third-party code is not copied into this Apache-2.0 repository; formats and independently implemented parsers are used instead.
+1. Device discovery and package analysis are read-only. No SetupAPI install, driver store mutation, firmware flash, service/registry write or system policy change.
+2. A detected .sys, .dll, .exe, script, nested archive or signature is a metadata fact, not a malware verdict or proof of safety.
+3. Signature checks must report the trust provider, chain result and timestamp limitations. A missing signature is not silently inferred from a file name.
+4. Vulnerability feeds, VirusTotal and cloud scanners are not contacted automatically. Any external lookup must be explicit, optional and documented.
+5. Raw hardware IDs, serials, paths and account names are protected or redacted before export. Evidence provenance and hashes remain attached.
+6. GPL/copyleft source is not copied into the Apache-2.0 project; only compatible APIs, file formats and independently implemented ideas are adopted.
 
-Each feature is called implemented only after its parser and boundary tests pass in CI.
+## Remaining backlog themes
 
+The 501–560 cluster prioritizes SetupAPI/CfgMgr32 read-only inventory, PnP event correlation, device-tree views and Authenticode evidence. The 561–600 cluster prioritizes sysfs, IOKit and Linux module adapters behind platform capability gates. The 601–650 cluster prioritizes CAB/MSI metadata parsing, PE import/section summaries, archive nesting limits, duplicate-path and symlink triage. The 651–700 cluster prioritizes SBOM export, signed provenance, license manifests, vulnerable-driver hash lookups from local databases and reproducible archive comparison.
 
-The file inventory is intentionally offline. It does not query OSV, VirusTotal, LOLDrivers or any other remote feed. Network-backed vulnerability and reputation checks require a separate explicit integration, current signed data and a recorded source timestamp.
+Nothing in this backlog turns OPlague into a driver installer.
