@@ -47,6 +47,14 @@ python -m unittest discover -s tests -v
 
 修改解析器、模式、匹配或遥测之前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。漏洞报告请遵循 [SECURITY.md](SECURITY.md)。
 
+## OPlague 检查工作台界面
+
+下图是仓库中保存的工作台界面截图。SVG 是补充界面预览，不替代实际应用截图。
+
+![OPlague 工作台 UI 截图](assets/screenshots/oplague-workbench.png)
+
+![OPlague 工作台界面预览](assets/oplague-workbench-preview.svg)
+
 ## 文档导航
 
 | 主题 | 规范入口 |

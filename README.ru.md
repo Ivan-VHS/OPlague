@@ -47,6 +47,14 @@ python -m unittest discover -s tests -v
 
 Перед изменениями парсеров, схем, сопоставления или телеметрии прочитайте [CONTRIBUTING.md](CONTRIBUTING.md). Сообщения об уязвимостях направляйте через [SECURITY.md](SECURITY.md).
 
+## Интерфейс рабочей среды OPlague
+
+Снимок показывает интерфейс рабочей среды, хранящийся в репозитории. SVG — дополнительный визуальный preview, а не замена снимка приложения.
+
+![Снимок интерфейса рабочей среды OPlague](assets/screenshots/oplague-workbench.png)
+
+![Визуальный preview рабочей среды OPlague](assets/oplague-workbench-preview.svg)
+
 ## Карта документации
 
 | Тема | Нормативный документ |

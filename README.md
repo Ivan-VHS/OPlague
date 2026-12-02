@@ -47,6 +47,14 @@ python -m unittest discover -s tests -v
 
 Review [CONTRIBUTING.md](CONTRIBUTING.md) before changing parsers, schemas, matching or telemetry. Report security issues through [SECURITY.md](SECURITY.md).
 
+## OPlague inspection workbench UI
+
+The screenshot shows the current repository workbench interface. The SVG is a supplementary interface preview, not a substitute for the captured application view.
+
+![OPlague workbench UI screenshot](assets/screenshots/oplague-workbench.png)
+
+![OPlague workbench interface preview](assets/oplague-workbench-preview.svg)
+
 ## Documentation map
 
 | Topic | Canonical reference |
