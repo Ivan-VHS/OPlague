@@ -386,10 +386,10 @@ def _evaluate(expression: IRExpression, records: dict[str, dict[str, Any]]) -> o
         if accessor == "string":
             valid = isinstance(value, str)
         elif accessor == "integer":
-            valid = type(value) is int
+            valid = type(value) is int and -(1 << 63) <= value <= (1 << 63) - 1
             if not valid and config_format == "ini" and isinstance(value, str) and re.fullmatch(r"[+-]?(?:0|[1-9][0-9]*)", value):
                 value = int(value)
-                valid = True
+                valid = -(1 << 63) <= value <= (1 << 63) - 1
         elif accessor == "boolean":
             valid = type(value) is bool
             if not valid and config_format == "ini" and isinstance(value, str) and value.casefold() in {"true", "false"}:
@@ -457,7 +457,7 @@ def execute(program: ProgramIR, source_path: Path) -> dict[str, object]:
             raise OplDiagnostic("OPL-E312", "program exceeds the 2 GiB aggregate inspection limit")
 
         details = _inspect_artifact(instruction.kind, path)
-        if instruction.kind == "udrv" and not stat.S_ISREG(metadata.st_mode):
+        if instruction.kind == "udrv":
             bytes_inspected += int(details.get("total_bytes", 0))
         if bytes_inspected > MAX_TOTAL_INSPECTED_BYTES:
             raise OplDiagnostic("OPL-E312", "program exceeds the 2 GiB aggregate inspection limit")

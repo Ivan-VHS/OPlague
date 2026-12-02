@@ -32,6 +32,6 @@ jobs:
       - name: Compile language and tests
         run: python -m compileall -q oplague/lang tests
       - name: Run OPL language tests
-        run: python -m unittest discover -s tests -p 'test_opl_language.py' -v
+        run: python -m unittest discover -s tests -p 'test_opl_*.py' -v
       - name: Check CLI entry point
         run: python -m oplague.lang --help

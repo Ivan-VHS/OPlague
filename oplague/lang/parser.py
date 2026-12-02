@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from .diagnostics import OplDiagnostic, SourceSpan
-from .lexer import Token, tokenize
+from .lexer import MAX_INTEGER_MAGNITUDE, Token, tokenize
 from .syntax import (
     ArrayExpr,
     BinaryExpr,
@@ -272,8 +272,17 @@ class Parser:
         if token.kind == "STRING":
             self._advance()
             return LiteralExpr(token.value, token.span)
+        if token.kind == "MINUS":
+            minus = self._advance()
+            value = self._expect("INTEGER", "minus must precede an integer literal")
+            if value.value > MAX_INTEGER_MAGNITUDE:
+                raise OplDiagnostic("OPL-E122", "negative integer literal exceeds signed 64-bit range", value.span)
+            span = SourceSpan(minus.span.offset, value.span.offset + value.span.length - minus.span.offset, minus.span.line, minus.span.column)
+            return LiteralExpr(-int(value.value), span)
         if token.kind == "INTEGER":
             self._advance()
+            if token.value >= MAX_INTEGER_MAGNITUDE:
+                raise OplDiagnostic("OPL-E122", "positive integer literal exceeds signed 64-bit range", token.span)
             return LiteralExpr(token.value, token.span)
         if token.kind in {"TRUE", "FALSE"}:
             self._advance()

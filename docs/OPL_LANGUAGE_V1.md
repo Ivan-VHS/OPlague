@@ -38,7 +38,7 @@
 
 ## Types and expressions
 
-Values: boolean, integer, string, string array and null (null is reserved for evidence fields and is not a source literal).
+Values: boolean, signed 64-bit integer, string and string array. Null is reserved for unavailable evidence and is not a source literal.
 
 Operators, from lower to higher precedence:
 
@@ -46,7 +46,7 @@ Operators, from lower to higher precedence:
 2. and
 3. ==, !=, <, <=, >, >=, in
 4. not
-5. parentheses and literals/field access/arrays/typed config accessors
+5. parentheses and literals (including negative integers)/field access/arrays/typed config accessors
 
 Comparisons require compatible types. require must have boolean type. Artifact field access is one level only: alias.field. Config artifacts additionally expose exactly three typed scalar accessors: alias.string("dotted.key"), alias.integer("dotted.key") and alias.boolean("dotted.key"). They read one scalar value, fail when the key is missing or has the wrong type, and never expose arbitrary object traversal or dynamic method calls. JSON values retain native types. INI values remain strings except that integer accepts a strict decimal integer and boolean accepts only true or false. Config scalar values are used for checks but are never copied into reports.
 

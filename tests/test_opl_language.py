@@ -56,6 +56,14 @@ class OplLexerTests(unittest.TestCase):
         with self.assertRaisesRegex(OplDiagnostic, "source exceeds"):
             tokenize(" " * (1024 * 1024 + 1))
 
+    def test_tokenizes_negative_integer_literals(self) -> None:
+        ir = compile_source("oplague 1; require -42 < 0;")
+        self.assertEqual(ir.instructions[0].expression.left.value, -42)
+
+    def test_rejects_integer_literals_outside_signed_64_bit_range(self) -> None:
+        with self.assertRaisesRegex(OplDiagnostic, "signed 64-bit range"):
+            compile_source("oplague 1; require 9223372036854775808 > 0;")
+
 
 class OplParserTests(unittest.TestCase):
     def test_parses_complete_v1_program(self) -> None:

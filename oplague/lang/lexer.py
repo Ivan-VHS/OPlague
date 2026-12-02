@@ -9,6 +9,7 @@ from .diagnostics import OplDiagnostic, SourceSpan
 MAX_SOURCE_CHARS = 1024 * 1024
 MAX_TOKENS = 100_000
 MAX_TOKEN_CHARS = 65_536
+MAX_INTEGER_MAGNITUDE = 1 << 63
 
 _KEYWORDS = {
     "oplague": "OPLAGUE",
@@ -50,6 +51,7 @@ _SINGLE = {
     ";": "SEMICOLON",
     ",": "COMMA",
     ".": "DOT",
+    "-": "MINUS",
 }
 _DOUBLE = {
     "==": "EQ",
@@ -160,7 +162,13 @@ class Lexer:
                 while self._peek().isascii() and self._peek().isdigit():
                     self._advance()
                 raw = self.source[start:self.offset]
-                self._emit("INTEGER", int(raw), start, line, column)
+                try:
+                    value = int(raw)
+                except ValueError as error:
+                    raise OplDiagnostic("OPL-E007", "integer literal exceeds the supported range", self._span(start, line, column)) from error
+                if value > MAX_INTEGER_MAGNITUDE:
+                    raise OplDiagnostic("OPL-E007", "integer literal exceeds signed 64-bit range", self._span(start, line, column))
+                self._emit("INTEGER", value, start, line, column)
                 continue
             pair = char + self._peek(1)
             if pair in _DOUBLE:

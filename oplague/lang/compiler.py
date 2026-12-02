@@ -11,7 +11,18 @@ from .ir import (
     RequireInstruction,
     WorkspaceIR,
 )
-from .syntax import ArrayExpr, BinaryExpr, ConfigValueExpr, Expr, FieldExpr, InspectStmt, LiteralExpr, Program, RequireStmt, UnaryExpr
+from .syntax import (
+    ArrayExpr,
+    BinaryExpr,
+    ConfigValueExpr,
+    Expr,
+    FieldExpr,
+    InspectStmt,
+    LiteralExpr,
+    Program,
+    RequireStmt,
+    UnaryExpr,
+)
 
 COMMON_FIELDS = {
     "path": "string",
