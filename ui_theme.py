@@ -190,14 +190,26 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
         installed = {family.casefold(): family for family in tkfont.families(root)}
     except tk.TclError:
         installed = {}
-    display_font = next(
-        (installed[name.casefold()] for name in ("Lobster", "Pacifico") if name.casefold() in installed),
-        "Georgia",
+    try:
+        default_ui_font = tkfont.nametofont("TkDefaultFont", root).cget("family")
+        default_mono_font = tkfont.nametofont("TkFixedFont", root).cget("family")
+    except tk.TclError:
+        default_ui_font, default_mono_font = "Arial", "Courier New"
+    ui_font = next(
+        (installed[name.casefold()] for name in (
+            "Segoe UI Variable", "Segoe UI Semibold", "Segoe UI",
+            "Inter", "Noto Sans", "DejaVu Sans", "Arial",
+        ) if name.casefold() in installed),
+        default_ui_font,
     )
-    script_font = next(
-        (installed[name.casefold()] for name in ("Caveat", "Marck Script", "Bad Script") if name.casefold() in installed),
-        "Georgia",
+    mono_font = next(
+        (installed[name.casefold()] for name in (
+            "Cascadia Mono", "Consolas", "DejaVu Sans Mono", "Liberation Mono",
+        ) if name.casefold() in installed),
+        default_mono_font,
     )
+    display_font = ui_font
+    section_font = ui_font
     try:
         if "clam" in style.theme_names() and style.theme_use() != "clam":
             style.theme_use("clam")
@@ -206,7 +218,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
 
     try:
         root.configure(background=colors["bg"])
-        root.option_add("*Font", ("Segoe UI", 10))
+        root.option_add("*Font", (ui_font, 10))
         root.option_add("*Text.background", colors["surface"])
         root.option_add("*Text.foreground", colors["fg"])
         root.option_add("*Text.insertBackground", colors["fg"])
@@ -215,13 +227,13 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     except tk.TclError:
         pass
 
-    style.configure(".", font=("Segoe UI", 10), background=colors["bg"], foreground=colors["fg"])
+    style.configure(".", font=(ui_font, 10), background=colors["bg"], foreground=colors["fg"])
     style.configure("TFrame", background=colors["bg"])
     style.configure("Panel.TFrame", background=colors["surface"])
     style.configure("Card.TFrame", background=colors["elevated"])
     style.configure("TLabel", background=colors["bg"], foreground=colors["fg"])
-    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, 18))
-    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(script_font, 12), padding=(4, 5))
+    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, 18, "bold"))
+    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, 12, "bold"), padding=(4, 5))
     style.configure("Muted.TLabel", background=colors["bg"], foreground=colors["muted"])
     for status_name in ("Success", "Warning", "Error", "Info"):
         token = status_name.lower()
@@ -277,7 +289,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
         foreground=[("selected", colors["fg"]), ("active", colors["fg"])],
     )
     style.configure("TLabelframe", background=colors["surface"], bordercolor=colors["border"])
-    style.configure("TLabelframe.Label", background=colors["surface"], foreground=colors["heading"], font=(script_font, 11))
+    style.configure("TLabelframe.Label", background=colors["surface"], foreground=colors["heading"], font=(section_font, 11, "bold"))
     style.configure(
         "Treeview", rowheight=42, background=colors["surface"],
         fieldbackground=colors["surface"], foreground=colors["fg"],
@@ -290,7 +302,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     )
     style.configure(
         "Treeview.Heading", padding=(9, 9), background=colors["elevated"],
-        foreground=colors["fg"], relief="flat", font=("Segoe UI Semibold", 10),
+        foreground=colors["fg"], relief="flat", font=(ui_font, 10, "bold"),
     )
     style.configure("TSeparator", background=colors["border"])
     style.configure("Horizontal.TProgressbar", background=colors["brand"], troughcolor=colors["elevated"])
@@ -303,6 +315,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
                     insertbackground=colors["editor_text"], selectbackground=colors["selection"],
                     selectforeground=colors["selection_fg"], highlightbackground=colors["border"],
                     highlightcolor=colors["focus"], highlightthickness=1, relief="flat", borderwidth=1,
+                    font=(mono_font, 10),
                 )
             elif isinstance(widget, tk.Listbox):
                 widget.configure(
