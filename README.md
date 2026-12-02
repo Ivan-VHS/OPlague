@@ -14,7 +14,7 @@
 ## Desktop interface preview
 
 <p align="center"><img src="assets/oplague-workbench-preview.svg" alt="Illustrative OPlague desktop interface preview" width="100%"></p>
-<sub>Illustrative reconstruction based on the checked-in Tkinter layout, not a screenshot captured from a running Windows application. A live capture is not yet committed.</sub>
+<sub>Illustrative reconstruction based on the checked-in Tkinter layout, not a screenshot captured from a running Windows application.</sub>
 
 ## Workbenches and tools
 
@@ -25,7 +25,7 @@
 - **DRIVE-LENS evidence ledger:** HMAC-pseudonymized device references, source-digest provenance, exact attribute/time-window grouping and explicit conflict retention across inspected PnP/INF/UDRV/catalog metadata. No automatic driver verdict ([design](docs/DRIVE_LENS_EVIDENCE_LEDGER.md)).
 - **Compatibility dry-run:** connect devices and INF Models entries only through exact normalized hardware-ID matches. Candidate edges are not driver rankings or compatibility verdicts.
 - **Metric Lab:** compare normalized profiles using weighted distances, cosine similarity, orthogonality and repeated-run variance.
-- **Device federation:** export bounded versioned JSON snapshots and compare saved snapshots offline. Raw PnP IDs are replaced with pseudonymous hashes; these remain linkable and are not anonymized.
+- **Device federation:** export bounded versioned JSON snapshots and compare saved snapshots offline. Export requires explicit operator confirmation; raw PnP IDs are HMAC-pseudonymized with ephemeral keys by default or an optional protected key for deliberate cross-snapshot matching.
 - **Native cross-check:** optional Pytyliki C ABI v1 metric verification when the caller supplies an explicit trusted library path.
 - **QCS validator:** one compact grammar with 66 named hardware-domain profiles; validates contour metadata and handoff markers. It is not a compiler or hardware verifier.
 - **Systems catalogue:** 66 language/toolchain capability entries with PATH-only discovery.
@@ -56,15 +56,18 @@ python tools/systems_languages.py --profile oplague
 
 ## Project evolution and safety boundary
 
-OPlague began on 19 Nov 2026 as a Windows driver-workbench project. Mainline changes added PnP inventory, bounded INF/ZIP inspection, architecture analysis, exact-ID dry-run planning, UDRV integrity checks, batch reports, normalized metrics, versioned device snapshots, the Pytyliki bridge and the QCS validator.
+Mainline includes PnP inventory, bounded INF/ZIP inspection, architecture analysis, exact-ID dry-run planning, UDRV integrity checks, reports, metrics, device snapshots, Pytyliki interop and QCS validation.
 
 **Not implemented:** driver installation/removal, enable/disable, signing, rollback, firmware changes or live DPC/ISR diagnostics. Package integrity does not establish vendor authenticity, driver safety or compatibility. Imported files are untrusted input; inspect reports before making manual decisions. The QCS body is retained as text and is never compiled or executed.
 
 ## Documentation and downloads
 
+[Clinical Systems Reliability CSR-120](docs/CLINICAL_SYSTEMS_CSR120.md)
+
+
 [DRIVE-LENS evidence ledger](docs/DRIVE_LENS_EVIDENCE_LEDGER.md)
 
-[Human-first governance](docs/HUMAN_FIRST_GOVERNANCE.md) · [Anatidae desktop design system](docs/ANATIDAE_DESKTOP_DESIGN_SYSTEM.md) · [UI/UX system](docs/UI_UX_SYSTEM.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Device compatibility graph](docs/DEVICE_COMPATIBILITY_GRAPH.md) · [Federation contract](docs/FEDERATED_INTEGRATION.md) · [QCS syntax](docs/QUANTUM_CONTOUR_SYNTAX.md) · [Unified engineering standard](docs/UNIFIED_ENGINEERING_STANDARD.md)
+[Human-first governance](docs/HUMAN_FIRST_GOVERNANCE.md) · [Anatidae desktop design system](docs/ANATIDAE_DESKTOP_DESIGN_SYSTEM.md) · [UI/UX system](docs/UI_UX_SYSTEM.md) · [Atomic UI settings persistence](docs/ATOMIC_SETTINGS_PERSISTENCE.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Device compatibility graph](docs/DEVICE_COMPATIBILITY_GRAPH.md) · [Federation contract](docs/FEDERATED_INTEGRATION.md) · [QCS syntax](docs/QUANTUM_CONTOUR_SYNTAX.md) · [Unified engineering standard](docs/UNIFIED_ENGINEERING_STANDARD.md)
 
 
 [Governance and consent](docs/HUMAN_FIRST_GOVERNANCE.md) · [Anatidae desktop design system](docs/ANATIDAE_DESKTOP_DESIGN_SYSTEM.md) · [UI/UX architecture](docs/UI_UX_ARCHITECTURE.md) · [12 animation principles](docs/DISNEY_MOTION_SYSTEM.md) · [Project contract](docs/UNIFIED_PROJECT_CONTRACT.md)
@@ -92,11 +95,6 @@ Package hashes establish byte-level integrity only; they do not establish publis
 ## Documentation governance
 
 [Documentation control](docs/DOCUMENTATION_CONTROL.md) defines the normative rules for public claims, evidence, privacy and integrations.
-
-## Project stewardship
-
-The [project stewardship standard](docs/PROJECT_STEWARDSHIP_STANDARD.md) defines an anonymized, role-neutral approach to decision records, delivery cadence, feedback, incident response and sustainable maintenance. It complements the existing safety and quality contracts without expanding product permissions or overstating implementation status.
-
 
 ## License
 
@@ -129,7 +127,6 @@ The [20-control improvement, dissonance, and conflict standard](docs/IMPROVEMENT
 
 The shared [OCTA-8 project matrix](https://github.com/Ivan-VHS/Reaper/blob/main/docs/PROJECT_FEDERATION_MATRIX.md) documents the implemented pairings and explicit not-applicable boundaries across Reaper, Pytyliki, OPlague and VentuSample. OPlague remains a read-only device/driver diagnostics product and is not coupled to audio generation.
 
-## Anatidae design layer
 
 ## Improvement and conflict resolution
 
