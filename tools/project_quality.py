@@ -9,6 +9,7 @@ from dataclasses import asdict, dataclass
 from enum import Enum
 import math
 import re
+import struct
 from typing import Any
 
 
@@ -117,6 +118,10 @@ class FormulaContract:
                 raise ValueError(f"{label} must be a finite non-negative number")
             if not math.isfinite(float(value)) or value < 0:
                 raise ValueError(f"{label} must be a finite non-negative number")
+        if self.precision == "exact_integer" and (
+            self.absolute_tolerance != 0.0 or self.relative_tolerance != 0.0
+        ):
+            raise ValueError("exact_integer precision requires zero tolerances")
         if self.deterministic is not True:
             raise ValueError("formula contract must explicitly be deterministic")
 
@@ -125,6 +130,21 @@ class FormulaContract:
         if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(float(v))
                for v in (actual, expected)):
             return False
+        if self.precision == "decimal128":
+            return False  # A float-backed comparator cannot claim decimal128 semantics.
+        if self.precision == "binary32":
+            try:
+                for value in (actual, expected):
+                    rounded = struct.unpack("!f", struct.pack("!f", float(value)))[0]
+                    if not math.isfinite(rounded) or rounded != value:
+                        return False
+            except (OverflowError, struct.error):
+                return False
+        if self.precision == "exact_integer":
+            exact_limit = (1 << 53) - 1
+            for value in (actual, expected):
+                if int(value) != value or abs(int(value)) > exact_limit:
+                    return False
         error = abs(float(actual) - float(expected))
         tolerance = self.absolute_tolerance + self.relative_tolerance * max(
             abs(float(actual)), abs(float(expected))
