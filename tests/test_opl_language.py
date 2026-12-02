@@ -6,6 +6,7 @@ import io
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from oplague.lang import compile_source
@@ -240,6 +241,42 @@ class OplRuntimeTests(unittest.TestCase):
             (root / "settings.json").write_text('{"enabled":true}', encoding="utf-8")
             program = write_program(root, config_program(predicate="settings.value_count > 20"))
             with self.assertRaisesRegex(OplDiagnostic, "requirement failed"):
+                run_file(program)
+
+    def test_rejects_non_regular_config_artifact(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "settings.json").mkdir()
+            program = write_program(root, config_program())
+            with self.assertRaisesRegex(OplDiagnostic, "regular file"):
+                run_file(program)
+
+    def test_enforces_per_file_byte_limit(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "settings.json").write_text('{"a":1}', encoding="utf-8")
+            source = (
+                'oplague 1; workspace "bounded" { root "."; max_files 4; max_file_bytes 2; } '
+                'inspect config "settings.json" as settings;'
+            )
+            with self.assertRaisesRegex(OplDiagnostic, "exceeds max_file_bytes"):
+                run_file(write_program(root, source))
+
+    def test_enforces_aggregate_byte_limit(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "settings.json").write_text('{"a":1}', encoding="utf-8")
+            program = write_program(root, config_program())
+            with patch("oplague.lang.runtime.MAX_TOTAL_INSPECTED_BYTES", 3):
+                with self.assertRaisesRegex(OplDiagnostic, "aggregate inspection limit"):
+                    run_file(program)
+
+    def test_rejects_invalid_utf8_config(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "settings.json").write_bytes(b"\\xff\\xfe")
+            program = write_program(root, config_program())
+            with self.assertRaisesRegex(OplDiagnostic, "valid UTF-8"):
                 run_file(program)
 
     def test_rejects_path_traversal(self) -> None:

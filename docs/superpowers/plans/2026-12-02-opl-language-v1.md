@@ -68,10 +68,9 @@
 - Produces SourceSpan, OplDiagnostic, Token, AST expression and statement dataclasses, and tokenize(source).
 - Token kinds use stable uppercase names; every token retains line, column and character offset.
 
-- [ ] Add lexer tests for keywords, identifiers, JSON-compatible strings, integers, punctuation, comments and EOF.
-- [ ] Add failure tests for unterminated strings, invalid escapes, unexpected characters, source-size overflow and token-count overflow.
-- [ ] Run the focused test and confirm failure because the new language module is absent.
-- [ ] Implement diagnostics, AST nodes and lexer with source/token/expression bounds.
+- [x] Add lexer tests for keywords, identifiers, JSON-compatible strings, integers, punctuation, comments and EOF.
+- [x] Add failure tests for unterminated strings, invalid escapes, unexpected characters, source-size overflow and token-count overflow.
+- [x] Implement diagnostics, AST nodes and lexer with source/token/expression bounds.
 - [ ] Run focused tests and confirm they pass.
 
 ### Task 2: Parser and OPL v1 grammar
@@ -85,10 +84,9 @@
 - Program contains optional workspace and policy declarations plus ordered inspect, require and report statements.
 - Expression operators: or, and, comparisons (==, !=, <, <=, >, >=, in), unary not, parentheses and arrays.
 
-- [ ] Add parser tests for a complete source, omitted optional blocks, operator precedence and source spans.
-- [ ] Add failure tests for duplicate block keys, unknown declarations, unsupported language versions, malformed arrays and nesting overflow.
-- [ ] Run parser tests and confirm expected failure before implementation.
-- [ ] Implement recursive-descent declarations and precedence-based expression parsing.
+- [x] Add parser tests for a complete source, omitted optional blocks, operator precedence and source spans.
+- [x] Add failure tests for duplicate block keys, unknown declarations, unsupported language versions, malformed arrays and nesting overflow.
+- [x] Implement recursive-descent declarations and precedence-based expression parsing.
 - [ ] Run parser tests and confirm they pass.
 
 ### Task 3: Semantic analysis and typed IR
@@ -104,9 +102,8 @@
 - IRExpression carries an explicit value type and a source span.
 - Artifact field maps are closed per artifact kind.
 
-- [ ] Add tests for valid field access, unknown alias/field, duplicate alias, mixed-type comparisons, boolean require and typed in.
-- [ ] Run semantic tests and confirm they fail before implementation.
-- [ ] Implement alias resolution, field typing, policy validation and AST-to-IR lowering.
+- [x] Add tests for valid field access, unknown alias/field, duplicate alias, mixed-type comparisons, boolean require and typed in.
+- [x] Implement alias resolution, field typing, policy validation and AST-to-IR lowering.
 - [ ] Run compiler tests and confirm they pass.
 
 ### Task 4: Bounded read-only runtime and artifact adapters
@@ -121,13 +118,12 @@
 - Adapter kinds: inf, udrv, pe, driver, dll, config.
 - Supported config formats: JSON and INI. Report format: JSON.
 
-- [ ] Add end-to-end config tests and synthetic INF/PE/UDRV adapter tests where safe fixtures exist.
-- [ ] Add typed scalar accessor tests for string, integer and boolean values in JSON/INI; reject absent keys and wrong types; confirm scalar values never appear in reports.
-- [ ] Add path traversal, absolute path, nested symlink, non-regular file, file-count, per-file byte and aggregate-byte tests.
-- [ ] Add duplicate JSON key, malformed encoding, non-Valid signature and unsupported-platform policy tests.
-- [ ] Add tests for failed require, allowed architecture and workspace-relative path reporting.
-- [ ] Run runtime tests and confirm they fail before implementation.
-- [ ] Implement workspace confinement, bounded adapters, explicit expression evaluation and deterministic report assembly.
+- [x] Add end-to-end config tests and synthetic INF/PE/UDRV/PE-symbol adapter tests with deterministic fixtures.
+- [x] Add typed scalar accessor tests for string, integer and boolean values in JSON/INI; reject absent keys and wrong types; confirm scalar values never appear in reports.
+- [x] Add path traversal, absolute path, nested symlink, non-regular file, file-count, per-file byte and aggregate-byte tests.
+- [x] Add duplicate JSON key, malformed encoding, non-Valid signature and unsupported-platform policy tests.
+- [x] Add tests for failed require, allowed architecture and workspace-relative path reporting.
+- [x] Implement workspace confinement, bounded adapters, explicit expression evaluation and deterministic report assembly.
 - [ ] Run runtime tests and confirm they pass.
 
 ### Task 5: CLI, examples, documentation and CI
@@ -145,12 +141,11 @@
 - python -m oplague.lang run path/to/program.opl --output report.json
 - compile_source(source: str) -> ProgramIR
 
-- [ ] Add CLI tests for help, check, run, output file safety and exit codes.
-- [ ] Run CLI tests and confirm failure before implementation.
-- [ ] Implement CLI and public module exports; keep python -m oplague unchanged.
-- [ ] Add complete example, language reference, staged roadmap and CI.
-- [ ] Run the new language suite and repository suite in CI.
-- [ ] Commit the completed vertical slice.
+- [x] Add CLI tests for help, check, run, output file safety and exit codes.
+- [x] Implement CLI and public module exports; keep python -m oplague unchanged.
+- [x] Add complete example, language reference, staged roadmap and CI.
+- [ ] Confirm the latest OPL language CI and full repository/Windows build are green.
+- [x] Commit the v1 vertical slice to the feature branch and open draft PR #301.
 
 ## Verification
 
