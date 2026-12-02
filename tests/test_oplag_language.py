@@ -13,9 +13,9 @@ project workstation.platform version "1.0.0" target "x86_64-pc-windows-msvc"
 config device.inventory path "config/device.json" format json schema "schemas/device.schema.json"
 driver display.adapter path "drivers/display.inf" architecture x64 hardware_id "PCI\\\\VEN_1234&DEV_5678"
 library helper.native path "bin/helper.dll" architecture x64 abi win64 version 1
-require config.device.inventory
-require driver.display.adapter
-require library.helper.native
+require device.inventory
+require display.adapter
+require helper.native
 policy allow_driver_install false
 policy allow_dll_load false
 policy allow_network false
@@ -31,7 +31,7 @@ class OplagLanguageTests(unittest.TestCase):
         self.assertEqual(manifest["language"]["id"], "oplag")
         self.assertEqual(manifest["project"]["id"], "workstation.platform")
         self.assertEqual(len(manifest["resources"]), 3)
-        self.assertEqual(manifest["requirements"], ["config.device.inventory", "driver.display.adapter", "library.helper.native"])
+        self.assertEqual(manifest["requirements"], ["device.inventory", "display.adapter", "helper.native"])
         self.assertFalse(manifest["policy"]["allow_driver_install"])
         self.assertFalse(manifest["policy"]["allow_dll_load"])
         self.assertFalse(manifest["execution"]["native_library_loaded"])
