@@ -4,9 +4,18 @@
 
 [Project overview](../README.md) · [Source](https://github.com/Ivan-VHS/OPlague) · [Issues](https://github.com/Ivan-VHS/OPlague/issues) · [Contributing](../CONTRIBUTING.md) · [Security](../SECURITY.md)
 
-Start with the [project README](../README.md) for read-only operating boundaries, supported inspection paths and validation commands.
+- [Features and limits](FEATURES.md)
+- [Architecture](ARCHITECTURE.md)
+- [Authenticode inspection](AUTHENTICODE.md)
+- [Gaming performance workbench](GAMING_PERFORMANCE_WORKBENCH.md)
+- [Read-only GPU telemetry bridge v1](GPU_TELEMETRY_BRIDGE_V1.md)
+- [Reaper runtime integration](REAPER_RUNTIME_INTEGRATION.md) — optional scalar ABI and policy-only source integration.
+- [Driver target architecture](DRIVER_TARGET_ARCHITECTURE.md)
+- [UDRV package format](UDRV_FORMAT_V1.md)
 
-## Key references
+The Reaper policy example [reaper_device_evidence_policy.rpr](../examples/reaper_device_evidence_policy.rpr) validates snapshot provenance, freshness, bounded payload metadata and read-only review actions. It does not install or execute drivers.
+
+## Browse by topic
 
 - [Features and limits](FEATURES.md) — inspection-only capabilities and non-goals.
 - [Architecture](ARCHITECTURE.md) — data flow and evidence ownership.
