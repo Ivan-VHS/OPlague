@@ -15,7 +15,7 @@ Start with the [project README](../README.md) for read-only operating boundaries
 - [GPU telemetry bridge v1](GPU_TELEMETRY_BRIDGE_V1.md) — read-only source-attributed export.
 - [NEXUS device profile](NEXUS_DEVICE_PROFILE_V1.md) — provenance and integration boundaries.
 
----
+## Key references
 
 - [device driver inspection](clusters/device-driver-inspection.md)
 - [security evidence](clusters/security-evidence.md)

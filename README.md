@@ -19,22 +19,6 @@
 
 A local workbench for read-only device discovery, bounded INF/ZIP/UDRV package inspection, compatibility evidence and gaming telemetry. Live Windows Plug-and-Play discovery is Windows-only; saved-file and report analysis is portable. The application does not install, enable, unload or modify drivers.
 
-## Inspection and evidence flow
-
-```mermaid
-flowchart TD
-  PNP["Windows Plug-and-Play inventory"] --> ID["Normalized device and hardware IDs"]
-  FILE["User-selected package or executable"] --> PARSE["Bounded INF / ZIP / PE inspection"]
-  PARSE --> AUTH["Hash and Authenticode evidence"]
-  ID --> MATCH["Compatibility evidence review"]
-  AUTH --> MATCH
-  MATCH --> REPORT["Structured local report"]
-  TELE["Gaming telemetry"] --> FRAME["Frametime analysis"]
-  FRAME --> PROFILE["Reversible per-user performance session"]
-```
-
-The diagram shows separate evidence and telemetry paths. It does not imply automatic driver installation, package execution or hardware certification.
-
 ## Capabilities
 
 - Windows Plug-and-Play inventory with read-only queries.

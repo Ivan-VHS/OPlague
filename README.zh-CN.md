@@ -1,7 +1,5 @@
 # OPlague
 
-OPlague 是用于 Windows 设备清单、只读驱动包检查和兼容性证据分析的本地工作台，面向技术支持工程师与 QA 团队。
-
 <p align="center">[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)</p>
 
 [![Windows build](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/desktop-build.yml?branch=main&label=Windows%20build)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml) [![Docs checks](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/docs.yml?branch=main&label=Docs%20checks)](https://github.com/Ivan-VHS/OPlague/actions/workflows/docs.yml) [![Apache-2.0](https://img.shields.io/github/license/Ivan-VHS/OPlague)](LICENSE)
@@ -21,7 +19,8 @@ OPlague 是用于 Windows 设备清单、只读驱动包检查和兼容性证据
 
 本地工作台，用于只读设备发现、有界 INF/ZIP/UDRV 软件包检查、兼容性证据和游戏遥测。实时 Windows Plug-and-Play 发现仅适用于 Windows；保存文件与报告分析具有可移植性。应用不会安装、启用、卸载或修改驱动程序。
 
-这是由 Windows 打包工作流从真实运行的 OPlague 桌面应用截取的截图。横幅和流程图是原创 SVG 插图；界面图片没有通过生成或拼接制作。
+<p align="center"><img src="assets/oplague-workbench-preview.svg" alt="OPlague — 设备、驱动与游戏性能工作台 — project overview" width="100%"></p>
+<p align="center"><a href="assets/screenshots/oplague-workbench.png"><img src="assets/screenshots/oplague-workbench.png" alt="OPlague — 设备、驱动与游戏性能工作台 — application screenshot" width="100%"></a></p>
 
 - 通过只读查询盘点 Windows Plug-and-Play 设备。
 - 有界 INF/ZIP 检查、PE 与 Authenticode 元数据、SHA-256 和 SPDX 清单。
