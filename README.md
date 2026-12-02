@@ -30,16 +30,11 @@ A local workbench for read-only device discovery, bounded INF/ZIP/UDRV package i
 
 ## Architecture & data flow
 
-~~~mermaid
-flowchart TB
-  U["User-selected device or file"] --> I["Bounded inspector"]
-  I --> N["Normalize IDs / metadata / hashes"]
-  N --> E["Evidence and candidate graph"]
-  E --> R["Local report / JSON snapshot"]
-  G["nvidia-smi — read only"] --> T["GPU telemetry snapshot"]
-  T --> R
-  R -.-> X["No driver install, load or certification"]
-~~~
+## Package composition contract
+
+The [concatenation and package composition contract](docs/CONCATENATION_ENGINE.md) defines bounded byte/text joining, provenance-preserving manifest composition, payload conflict rules, deterministic assembly and validation gates. It is an architecture contract; the application workflow is not yet implemented.
+
+## Run and test
 
 Source code, schemas, build files, tests and CI are the evidence for implemented behavior. Roadmap entries and catalogue records describe plans or inventories, not shipped functionality.
 
