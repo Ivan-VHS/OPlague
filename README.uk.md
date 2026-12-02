@@ -117,3 +117,22 @@ Desktop-вкладка **Compatibility & dry-run** зіставляє локал
 `proposed_operation=none`. Перед будь-якою майбутньою привілейованою дією
 обов'язкові ручна перевірка й додаткові докази. Див.
 [контракт графа сумісності](docs/DEVICE_COMPATIBILITY_GRAPH.md).
+
+## Реалізовані інструменти перевірки (20 листопада 2026)
+
+- **UDRV v1 Integrity Inspector:** перевіряє пакет-каталог або ZIP без розпакування та виконання вмісту. Зіставляє версію маніфесту, повний перелік файлів, розміри й SHA-256; відхиляє зайві та відсутні файли, traversal-шляхи, символічні посилання, дублікати й перевищення лімітів. Маніфест каталогу читається з жорстким обмеженням 4 MiB; ліміти пакета — до 10 000 записів, 512 MiB на файл і 2 GiB загалом.
+- **Пакетна композиція звітів:** об’єднує до 256 результатів INF/ZIP в упорядкований канонічний JSON-звіт, підраховує розміри, записи, INF і каталоги .cat, відхиляє повторні SHA-256 та формує fingerprint SHA-256 усього звіту. Fingerprint не є підписом постачальника.
+- **Граф сумісності та dry-run:** з’єднує пристрій з INF-кандидатом лише за точного збігу нормалізованого Hardware ID. Невідповідність архітектури показується окремо; схожість назви чи префікса не вважається сумісністю. План повідомляє install_attempted=false, system_modified=false, proposed_operation=none.
+- **Аналіз архітектури INF:** підтримує явні цілі x86, amd64, ARM, ARM64 і legacy IA64 зі статусами explicit_match, explicit_nonmatch або unknown.
+- **Metric Lab:** порівнює однакові нормалізовані JSON-профілі за евклідовою та зваженою відстанями, cosine similarity, кутом, ортогональністю, енергією та вибірковою дисперсією повторних вимірювань.
+
+Усі перелічені інструменти працюють локально й лише для читання. Вони не встановлюють, не розпаковують, не завантажують і не виконують драйвери; перевірка цілісності не підтверджує автентичність постачальника або сумісність драйвера.
+
+
+## Екосистема проєктів
+
+Цей репозиторій входить до федерації трьох самостійних проєктів. Reaper відповідає за мову, середовище виконання й оркестрацію; OPlague — за інвентаризацію пристроїв Windows та аналіз пакетів драйверів без змін; Pytyliki — за ядро процесорних, memory- та математичних операцій на C11. See the [Матриця взаємозв’язків 3 × 3](https://github.com/Ivan-VHS/Reaper/blob/main/docs/PROJECT_FEDERATION_MATRIX.md) for the 3 × 3 cross-product, implemented interfaces, data directions and safety boundaries.
+
+- [Reaper — мова, середовище виконання й оркестрація](https://github.com/Ivan-VHS/Reaper/blob/main/README.uk.md) · [integration contract](https://github.com/Ivan-VHS/Reaper/blob/main/docs/FEDERATED_INTEGRATION.md)
+- [OPlague — інвентаризація пристроїв Windows та аналіз пакетів драйверів без змін](https://github.com/Ivan-VHS/OPlague/blob/main/README.uk.md) · [integration contract](https://github.com/Ivan-VHS/OPlague/blob/main/docs/FEDERATED_INTEGRATION.md)
+- [Pytyliki — ядро процесорних, memory- та математичних операцій на C11](https://github.com/Ivan-VHS/Pytyliki/blob/main/README.uk.md) · [integration contract](https://github.com/Ivan-VHS/Pytyliki/blob/main/docs/FEDERATED_INTEGRATION.md)

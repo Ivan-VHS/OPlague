@@ -139,36 +139,13 @@ python -m unittest discover -s tests -p 'test_qcs.py' -v
 
 ## Расширенный PnP, JSON-реестр и policy-gated dry-run
 
-Инвентаризация Windows использует общий read-only адаптер: instance ID,
-Hardware IDs, Compatible IDs, класс и GUID, PnP Problem Code, родительские и
-служебные связи, поставщик/версия/дата текущего драйвера. Долгий запрос PnP
-выполняется вне Tk event loop; выбор устройства показывает нормализованную
-карточку его свойств. Отчёты INF дополняются консервативным извлечением
-модельных ID из секций Models, сохраняя отдельный анализ целевых архитектур.
+Все перечисленные инструменты работают локально и в режиме только чтения. Они не устанавливают, не извлекают, не загружают и не исполняют драйверы; проверка целостности не подтверждает подлинность поставщика или совместимость драйвера.
 
-Вкладка **Registry & snapshots** сохраняет снимки с SHA-256-идентификатором,
-проверяет версионируемый JSON-реестр и сравнивает последние снимки двух
-реестров. Вкладка **Compatibility & dry-run** сохраняет существующий граф
-точных ID и дополнительно принимает строгий план на один пакет с проверкой
-аудита, политики подписи и актуальности предварительных условий.
 
-Новые модули и CLI описаны в
-[Device Catalogue and Dry-run](docs/DEVICE_CATALOG_AND_DRY_RUN.md). Команды:
+## Экосистема проектов
 
-\`\`\`powershell
-python -m tools.oplague_cli registry init registry.json
-python -m tools.oplague_cli registry validate registry.json
-python -m tools.oplague_cli snapshot create registry.json snapshot-input.json --label baseline
-python -m tools.oplague_cli snapshot diff before.json after.json
-python -m tools.oplague_cli inf inspect path\to\driver.inf
-python -m tools.oplague_cli compatibility device.json candidates.json
-python -m tools.oplague_cli dry-run plan plan-input.json
-\`\`\`
+Этот репозиторий входит в федерацию трёх самостоятельных проектов. Reaper отвечает за язык, среду выполнения и оркестрацию; OPlague — за инвентаризацию устройств Windows и анализ пакетов драйверов без изменений; Pytyliki — за ядро процессорных, memory- и математических операций на C11. See the [Матрица взаимосвязей 3 × 3](https://github.com/Ivan-VHS/Reaper/blob/main/docs/PROJECT_FEDERATION_MATRIX.md) for the 3 × 3 cross-product, implemented interfaces, data directions and safety boundaries.
 
-Dry-run только формирует план: в нём всегда
-\`will_modify_system=false\` и \`execution_supported=false\`. Команды установки
-или применения плана нет. SHA-256 подтверждает идентичность байтов, но не
-подлинность издателя; статус \`trusted\` допустим только после отдельной
-проверки доверия средствами Windows. Ранг SetupAPI, WinVerifyTrust/CAT,
-реальная установка, откат и постпроверка остаются отдельными задачами
-платформенной разработки.
+- [Reaper — язык, среда выполнения и оркестрация](https://github.com/Ivan-VHS/Reaper/blob/main/README.ru.md) · [integration contract](https://github.com/Ivan-VHS/Reaper/blob/main/docs/FEDERATED_INTEGRATION.md)
+- [OPlague — инвентаризация устройств Windows и анализ пакетов драйверов без изменений](https://github.com/Ivan-VHS/OPlague/blob/main/README.ru.md) · [integration contract](https://github.com/Ivan-VHS/OPlague/blob/main/docs/FEDERATED_INTEGRATION.md)
+- [Pytyliki — ядро процессорных, memory- и математических операций на C11](https://github.com/Ivan-VHS/Pytyliki/blob/main/README.ru.md) · [integration contract](https://github.com/Ivan-VHS/Pytyliki/blob/main/docs/FEDERATED_INTEGRATION.md)

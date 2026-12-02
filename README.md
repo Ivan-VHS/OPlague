@@ -178,38 +178,10 @@ verdict. The generated plan is explicitly read-only:
 See [the compatibility graph contract](docs/DEVICE_COMPATIBILITY_GRAPH.md).
 
 
-## Registry, extended PnP inventory, and policy dry-run
+## Project ecosystem
 
-The Windows inventory uses one shared read-only adapter for instance IDs,
-Hardware IDs, Compatible IDs, class metadata, PnP problem state, parent/service
-links, and current driver provider/version/date. Long PnP queries run outside
-the Tk event loop. Selecting a device exposes its full normalized record.
-INF reports also include conservative model-section evidence alongside the
-existing target-architecture analysis.
+This repository is part of a federation of three independent projects. Reaper owns the language, runtime and orchestration; OPlague owns read-only Windows device inventory and driver-package inspection; Pytyliki owns the C11 processor, memory and numerical core. See the [3 × 3 federation matrix](https://github.com/Ivan-VHS/Reaper/blob/main/docs/PROJECT_FEDERATION_MATRIX.md) for the 3 × 3 cross-product, implemented interfaces, data directions and safety boundaries.
 
-The **Registry & snapshots** tab captures content-addressed snapshots, validates
-a versioned JSON registry, and compares the latest snapshots from two registry
-files. The **Compatibility & dry-run** tab retains the exact-ID device/driver
-graph and also accepts a stricter per-package plan with audit, signature-policy,
-and freshness preconditions.
-
-The new modules and CLI are documented in
-[Device Catalogue and Dry-run](docs/DEVICE_CATALOG_AND_DRY_RUN.md). Commands:
-
-\`\`\`powershell
-python -m tools.oplague_cli registry init registry.json
-python -m tools.oplague_cli registry validate registry.json
-python -m tools.oplague_cli snapshot create registry.json snapshot-input.json --label baseline
-python -m tools.oplague_cli snapshot diff before.json after.json
-python -m tools.oplague_cli inf inspect path\to\driver.inf
-python -m tools.oplague_cli compatibility device.json candidates.json
-python -m tools.oplague_cli dry-run plan plan-input.json
-\`\`\`
-
-Dry-run is a planning interface only: plans declare
-\`will_modify_system=false\` and \`execution_supported=false\`. There is no
-installer or apply command. SHA-256 proves byte identity, not publisher
-authenticity; an external Windows trust verifier must establish any
-\`trusted\` signature input. SetupAPI rank, WinVerifyTrust/CAT verification,
-actual driver deployment, rollback and post-install validation remain separate
-platform-engineering work.
+- [Reaper — language, runtime and orchestration](https://github.com/Ivan-VHS/Reaper/blob/main/README.md) · [integration contract](https://github.com/Ivan-VHS/Reaper/blob/main/docs/FEDERATED_INTEGRATION.md)
+- [OPlague — read-only Windows device inventory and driver-package inspection](https://github.com/Ivan-VHS/OPlague/blob/main/README.md) · [integration contract](https://github.com/Ivan-VHS/OPlague/blob/main/docs/FEDERATED_INTEGRATION.md)
+- [Pytyliki — C11 processor, memory and numerical core](https://github.com/Ivan-VHS/Pytyliki/blob/main/README.md) · [integration contract](https://github.com/Ivan-VHS/Pytyliki/blob/main/docs/FEDERATED_INTEGRATION.md)
