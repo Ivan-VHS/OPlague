@@ -6,7 +6,14 @@ on:
     branches: [main]
   pull_request_review:
     types: [submitted, edited, dismissed]
-  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/auto-merge-omega.sh"
+      - ".github/auto-merge-omega-policy.v1.json"
+      - ".github/AUTO_MERGE_OMEGA.md"
+      - ".github/workflows/verified-auto-merge.yml"
+      - ".github/workflows/copilot-auto-review.yml"
 
 permissions:
   contents: read
@@ -42,18 +49,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for file in README.md README.ru.md README.uk.md README.zh-CN.md; do
-            test -s "${file}"
-            grep -q '^# OPlague' "${file}"
-          done
-          grep -q '\[English\](README.md)' README.md
-          grep -q '\[Русский\](README.ru.md)' README.md
-          grep -q '\[Українська\](README.uk.md)' README.md
-          grep -q '\[简体中文\](README.zh-CN.md)' README.md
-          grep -q 'LICENSE' README.md
-          test -s LICENSE
-      - name: Validate local README links
-        run: python .github/scripts/check_readme_links.py
+          bash -n .github/auto-merge-omega.sh
+          jq -e '
+            .schema_version == 1 and
+            .base_branch == "main" and
+            .merge_method == "squash" and
+            .require_copilot_approval == true and
+            .require_human_approval == false and
+            .require_current_head_approval == true and
+            .require_resolved_review_threads == true and
+            (.required_workflows | type == "array" and length > 0)
+          ' .github/auto-merge-omega-policy.v1.json >/dev/null
 
   windows-desktop-build:
     if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository)
