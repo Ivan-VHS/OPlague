@@ -1,23 +1,24 @@
+![Ivan-VHS / OPlague](assets/ivan-vhs-brand.svg)
+
 # OPlague
 
-**Know what is connected. Understand what the evidence says. Change nothing by accident.**
+**Evidence before driver action.**
 
-OPlague is a local device-and-driver evidence workbench for people who want a clearer view of the hardware beneath their system. It brings read-only device inventory, bounded driver-package inspection, hardware-ID matching and source-attributed telemetry into one focused workspace.
+OPlague is a local hardware-and-driver inspection workbench for IT support teams, system administrators, repair services and driver QA. It combines read-only Windows device inventory with bounded INF, ZIP and UDRV package inspection, hardware-ID matching and source-attributed reports.
 
-Instead of treating a filename or a matching identifier as a verdict, OPlague builds an inspectable trail: selected input, normalized metadata, candidate relationships and a local report you can evaluate on its own merits.
+**Best for:** understanding what device and package metadata actually show before a separate maintenance decision.
 
+**Signature workflow:** `Inventory → Inspect → Record`
 
-## 🧸 Kids’ Corner
+- Review live Plug-and-Play inventory on Windows and inspect selected packages through offline workflows.
+- Keep imported files bounded and untrusted; package payloads are not installed, extracted or executed.
+- Treat an exact hardware-ID match as a candidate—not a compatibility certificate or safety verdict.
 
-**What is this?** OPlague is a careful inspector for information about computer devices and driver packages. It reads details and helps compare labels; it is not a repair tool.
-
-**How do I use it?** Start with **Requirements and quick start** above. Use only files you chose yourself, and ask a grown-up or maintainer before running a command.
-
-**Remember:** The documented inspection is read-only: it does not install, load, extract or run a driver. A matching hardware ID is only a possible candidate, not a safety stamp.
-
-**Little dictionary:** driver = instructions that help the computer talk to a device; hardware ID = the device’s name tag; read-only = look, do not change.
+[Feature overview](docs/FEATURES.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Security policy](SECURITY.md)
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+
+---
 
 ## Implementation status and evidence
 
@@ -77,3 +78,4 @@ For integration boundaries and release handling, see [federated integration](doc
 Inspect locally. Preserve provenance. Bound every parser. Separate candidates from conclusions. Keep every device-changing action outside the inspection path.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing parsers, schemas, matching or telemetry. OPlague is distributed under the [Apache-2.0 License](LICENSE); retain third-party notices and attribution.
+
