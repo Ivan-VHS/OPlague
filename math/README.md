@@ -6,7 +6,7 @@ The mathematical layer records the relations used by inspection, matching and re
 
 - [Architecture](../docs/ARCHITECTURE.md) — ordered read-only evidence flow.
 - [Device compatibility graph](../docs/DEVICE_COMPATIBILITY_GRAPH.md) — exact normalized hardware-ID candidate semantics.
-- [Metric analysis](../docs/METRIC_ANALYSIS.md) — normalized metric comparison, where applicable.
+- [Metric-analysis implementation](../tools/metric_analysis.py) and [tests](../tests/test_metric_analysis.py) — normalized metric comparison over supplied records.
 - [Inspection bundle](../docs/CONCATENATION_ARCHITECTURE.md) — deterministic report composition.
 
 ## Selective formula traceability
