@@ -26,6 +26,11 @@ class LanguageFederationProfileTests(unittest.TestCase):
         self.assertEqual(edge["status"], "bootstrap")
         self.assertTrue(profile["safety"]["dynamic_loading_denied_by_default"])
         self.assertTrue(profile["safety"]["driver_mutation_denied_by_default"])
+        edges = {item["id"]: item for item in profile["interfaces"]}
+        self.assertEqual(edges["oplague-export-device-snapshot-reaper"]["status"], "implemented")
+        self.assertEqual(edges["oplague-import-reaper-expression"]["status"], "implemented")
+        self.assertEqual(edges["oplague-import-pytyliki-iron-diagnostics"]["status"], "implemented")
+        self.assertEqual(edges["oplague-import-ventu-pack-metadata"]["status"], "specified_only")
 
 
 if __name__ == "__main__":
