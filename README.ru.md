@@ -122,6 +122,20 @@ python -m tools.federation compare --reference baseline.json --candidate current
 обязательны ручная проверка и дополнительные доказательства. См.
 [контракт графа совместимости](docs/DEVICE_COMPATIBILITY_GRAPH.md).
 
+## Quantum Contour Syntax (QCS)
+
+Добавлен компактный парсер QCS рядом с каталогом 66 системных языков. В QCS есть 66 именованных аппаратных доменов поверх одной грамматики — это не 66 отдельных компиляторов. Валидатор проверяет границы контуров, `domain`, `invariant`, необязательные `arch` / `budget` и отмечает явные передачи `->>` / `<-~`. Swift-подобное тело остаётся обычным текстом и не исполняется.
+
+```bash
+python -m tools.qcs validate path/to/example.qcs
+python -m tools.qcs validate path/to/example.qcs --json
+python -m tools.qcs dialects
+python -m unittest discover -s tests -p 'test_qcs.py' -v
+```
+
+Это только проверка метаданных: без компиляции, исполнения кода, JIT, доступа к устройствам или регистрам, установки драйверов и формального доказательства безопасности. Спецификация: [docs/QUANTUM_CONTOUR_SYNTAX.md](docs/QUANTUM_CONTOUR_SYNTAX.md).
+
+## Реализованные инструменты проверки (20 ноября 2026)
 
 ## Расширенный PnP, JSON-реестр и policy-gated dry-run
 
