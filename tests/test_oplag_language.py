@@ -74,6 +74,17 @@ class OplagLanguageTests(unittest.TestCase):
         with self.assertRaisesRegex(OplagError, "OPLAG-E0023"):
             parse_source(source)
 
+    def test_windows_reserved_and_trailing_dot_path_components_are_rejected(self) -> None:
+        for path in ("config/CON.json", "config/nested/NUL.txt", "config/trailing./device.json"):
+            source = (
+                'oplag 1\n'
+                'project demo version "1" target "x64-test"\n'
+                f'config a path "{path}" format json\n'
+            )
+            with self.subTest(path=path):
+                with self.assertRaisesRegex(OplagError, "OPLAG-E0011"):
+                    parse_source(source)
+
     def test_config_and_driver_extensions_are_checked(self) -> None:
         config = 'oplag 1\nproject demo version "1" target "x64-test"\nconfig a path "a.ini" format json\n'
         driver = 'oplag 1\nproject demo version "1" target "x64-test"\ndriver a path "a.exe" architecture x64\n'
