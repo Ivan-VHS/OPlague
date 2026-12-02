@@ -14,5 +14,6 @@
     "CodeQL",
     "Beelzebul security gate",
     "Project maturity gates"
-  ]
+  ],
+  "require_copilot_approval": true
 }
