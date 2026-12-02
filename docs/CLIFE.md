@@ -1,36 +1,36 @@
-# CLife — Code Lifecycle, Recovery and Second Life
+# CLife — evidence checkpoint and controlled recovery
 
-CLife is a local, standard-library recovery utility shared by this repository family. It translates three lifecycle ideas into guarded operations:
+OPlague remains a read-only Windows device and driver workbench. CLife adds preservation of project files, exported reports and review evidence; it does not install, load, patch or restore drivers or devices.
 
-1. **Savepoint** — create a timestamped content snapshot with a manifest, Git context and SHA-256 digest for every stored file.
-2. **Stitch** — restore selected source/configuration files from a verified savepoint.
-3. **Second life / Revive** — recreate missing files and restore the saved source set after a failed change or damaged working tree.
+## Software mapping
+
+| Simulation concept | OPlague implementation |
+|---|---|
+| Cryo fault | missing evidence file, interrupted export, archive corruption or stale report |
+| Snapshot | ZIP evidence capsule with a SHA-256 manifest |
+| Integrity / coherence | verified file digests, sizes and manifest schema |
+| Stasis hold | reject invalid archives and unsafe destinations |
+| Recovery | materialize a verified evidence copy into a new directory |
 
 ## Commands
 
-Run from the repository root:
+Run from the repository root with Python 3.10+:
 
-~~~sh
-python tools/clife/clife.py savepoint --label before-refactor
-python tools/clife/clife.py list
-python tools/clife/clife.py verify
-python tools/clife/clife.py status
-python tools/clife/clife.py stitch <snapshot-id> --path src/example.c
-python tools/clife/clife.py stitch <snapshot-id> --path src/example.c --apply
-python tools/clife/clife.py revive <snapshot-id>
-python tools/clife/clife.py revive <snapshot-id> --apply
-~~~
+```sh
+python tools/clife.py snapshot path/to/evidence
+python tools/clife.py inspect path/to/snapshot.clife
+python tools/clife.py verify path/to/snapshot.clife
+python tools/clife.py restore path/to/snapshot.clife --to path/to/recovered-evidence
+python -m unittest discover -s tests -p "test_clife.py" -v
+```
 
-Stitch and revive are preview-only by default. The explicit --apply flag is required to write files. Before any applied restoration, CLife creates a new pre-restore savepoint of the current eligible working tree. If the result is not wanted, verify that safety savepoint and use revive <safety-id> --apply to return to the pre-restore text-file state.
+The default archive location is <evidence-root>/.clife/snapshots/. Symlinks and generated folders (.git, build, dist, caches, virtual environments, dependency trees and .clife) are excluded.
 
-## Safety and scope
+## Safety boundary
 
-- Captures tracked and non-ignored untracked UTF-8 text source, test, documentation and configuration files.
-- Skips binary data, files above the configured size limit, build/cache directories, .clife itself and common secret-like filenames/directories (.env, private keys, credentials and similar patterns).
-- Uses repository-relative paths, rejects traversal and symlink targets, validates the manifest and all payload hashes before writing, and replaces each restored file atomically.
-- Revive restores files present in the selected manifest. It **does not delete** files created after that savepoint.
-- Snapshots remain local under .clife/snapshots/; the nested .gitignore keeps them out of commits. Copy important savepoints to a separate trusted backup location when protection against disk loss is required.
-
-The secret exclusions are conservative filename heuristics, not a secret scanner. Review what the savepoint captures and never treat CLife as a safe place to store credentials. SHA-256 checks detect accidental corruption; the local checksum file is not a digital signature and does not authenticate a snapshot against a malicious editor. Keep Git history and external backups as independent recovery layers.
-
-CLife is optional developer tooling. It does not run at application startup, alter the runtime, install packages, delete project files or automatically roll back a release. The Pytyliki C11 core, Reaper Python/C17 runtimes, OPlague Windows workbench and VentuSample C++20 DSP engine remain independent of the tool.
+- CLife copies ordinary files; it does not access device handles or driver-installation APIs.
+- Restore is an evidence-copy operation into a **new** directory. It never overwrites the original evidence, an INF package or a system driver.
+- SHA-256 is verified for each archived file. Limits are 20,000 files, 128 MiB per file and 1 GiB total uncompressed data.
+- A valid hash establishes byte identity against the manifest, not publisher trust, device suitability, driver compatibility or authenticity of the original source.
+- No physical cryogenic, biological or quantum-consciousness behavior is implemented.
+- The 666,666,666-character pseudocode stream is not generated or persisted.

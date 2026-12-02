@@ -136,9 +136,8 @@ This repository's host adapter, shared 18-plugin catalog and compatibility rules
 This repository uses the versioned [Beelzebul 66-rule security policy](SECURITY.md), machine-readable [policy](security/beelzebul.v1.json), and read-only [scanner](tools/beelzebul.py). Run `python tools/beelzebul.py` locally; GitHub Actions runs the same gate for pull requests and protected-branch updates.
 
 
-## CLife — read-only evidence preservation
+## CLife evidence checkpoints
 
-OPlague's CLife adapter checkpoints only inventory reports, package manifests, metric reports
-and inspection notes. It verifies SHA-256 and project/artifact binding, and exports verified
-evidence to a caller-selected file. It does not install, load or modify drivers or devices.
-See [CLife contract](clife/contract.v1.json) and [adapter guide](docs/CLIFE_EVIDENCE_POD.md).
+CLife preserves reports and review evidence in SHA-256-verified snapshots. Recovery writes a copy to a new directory; it never installs, modifies or restores drivers or devices.
+
+[CLife documentation](docs/CLIFE.md) · Run `python tools/clife.py snapshot path/to/evidence`.
