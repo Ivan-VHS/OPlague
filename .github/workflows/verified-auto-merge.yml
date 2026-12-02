@@ -20,6 +20,7 @@ on:
       - "CodeQL"
       - "Beelzebul security gate"
       - "Project maturity gates"
+      - "Workflow Static Analysis"
     types: [completed]
 
 permissions:
