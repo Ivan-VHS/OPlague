@@ -1,5 +1,7 @@
 # Authenticode inspection
 
+The read-only report hashes each selected file immediately before and after `Get-AuthenticodeSignature`. A byte-level change across that interval is reported as `ChangedDuringInspection`, not as a stable signature verdict. The two SHA-256 values bind the result to the observed content; they do not establish driver safety, compatibility or publisher trust.
+
 OPlague can ask Windows PowerShell to inspect Authenticode metadata for selected
 \`.cat\`, \`.sys\`, \`.dll\` and \`.exe\` files. The report includes Windows' signature
 status and, when available, signer subject, issuer, certificate thumbprint,

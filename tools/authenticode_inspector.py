@@ -27,13 +27,27 @@ $paths = [Console]::In.ReadToEnd() | ConvertFrom-Json
 $results = @(
     foreach ($path in $paths) {
         try {
+            $hashBefore = (Get-FileHash -LiteralPath ([string]$path) -Algorithm SHA256).Hash
             $signature = Get-AuthenticodeSignature -LiteralPath ([string]$path)
+            $hashAfter = (Get-FileHash -LiteralPath ([string]$path) -Algorithm SHA256).Hash
+            $fileStable = [string]::Equals(
+                $hashBefore, $hashAfter, [System.StringComparison]::OrdinalIgnoreCase
+            )
+            $status = [string]$signature.Status
+            $statusMessage = [string]$signature.StatusMessage
+            if (-not $fileStable) {
+                $status = 'ChangedDuringInspection'
+                $statusMessage = 'File content changed while its signature was being inspected.'
+            }
             $signer = $signature.SignerCertificate
             $timestamp = $signature.TimeStamperCertificate
             [pscustomobject]@{
                 path = [string]$path
-                status = [string]$signature.Status
-                status_message = [string]$signature.StatusMessage
+                status = $status
+                status_message = $statusMessage
+                sha256_before = ([string]$hashBefore).ToLowerInvariant()
+                sha256_after = ([string]$hashAfter).ToLowerInvariant()
+                file_stable = [bool]$fileStable
                 signer_subject = if ($signer) { [string]$signer.Subject } else { $null }
                 signer_issuer = if ($signer) { [string]$signer.Issuer } else { $null }
                 signer_thumbprint = if ($signer) { [string]$signer.Thumbprint } else { $null }
@@ -47,6 +61,9 @@ $results = @(
                 path = [string]$path
                 status = 'InspectionError'
                 status_message = [string]$_.Exception.Message
+                sha256_before = $null
+                sha256_after = $null
+                file_stable = $false
                 signer_subject = $null
                 signer_issuer = $null
                 signer_thumbprint = $null
@@ -141,6 +158,9 @@ def inspect_signatures(paths: Iterable[str | Path], timeout_seconds: int = 45) -
             "path": str(item.get("path") or ""),
             "status": status,
             "status_message": str(item.get("status_message") or ""),
+            "sha256_before": item.get("sha256_before"),
+            "sha256_after": item.get("sha256_after"),
+            "file_stable": item.get("file_stable") if isinstance(item.get("file_stable"), bool) else False,
             "signer_subject": item.get("signer_subject"),
             "signer_issuer": item.get("signer_issuer"),
             "signer_thumbprint": item.get("signer_thumbprint"),
@@ -156,7 +176,9 @@ def inspect_signatures(paths: Iterable[str | Path], timeout_seconds: int = 45) -
         "files_inspected": len(normalized),
         "results": normalized,
         "interpretation": (
-            "The status is Windows' Authenticode result for each selected file. "
-            "It is not a driver safety, compatibility, publisher trust, or package-catalog verdict."
+            "The status is Windows' Authenticode result for the file bytes observed during inspection. "
+            "sha256_before and sha256_after identify the inspected content; file_stable is false when "
+            "the bytes changed across the signature query. This is not a driver safety, compatibility, "
+            "publisher trust, or package-catalog verdict."
         ),
     }
