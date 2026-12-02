@@ -10,8 +10,70 @@ OPlague 是用于 Windows 设备清单、只读驱动包检查和兼容性证据
 
 [快速开始](#快速开始) · [截图](#截图) · [架构](#架构) · [路线图](#路线图) · [文档](docs/README.md)
 
-> **状态：** 活跃开发。仓库包含 Tkinter 桌面工作台、本地包检查器、CLI 工具、测试和 Windows 打包工作流。实时 Plug and Play 清单仅在 Windows 可用。
-> **要求：** Python 3.10+、Tkinter 和 Git；实时 PnP 需要 Windows 与 PowerShell/CIM。
+<p align="center"><a href="assets/screenshots/oplague-workbench.png"><img src="assets/screenshots/oplague-workbench.png" alt="OPlague 在 Windows 上运行的实际截屏" width="100%"></a></p>
+<p align="center"><sub>1920×1080 · 点击图片可打开原始 PNG 文件。</sub></p>
+
+这是由 Windows 打包工作流从真实运行的 OPlague 桌面应用截取的截图。横幅和流程图是原创 SVG 插图；界面图片没有通过生成或拼接制作。
+
+### 架构一览
+
+<p align="center"><img src="assets/readme/workflow.svg" alt="OPlague implemented data flow" width="100%"></p>
+
+实际流程：Windows PnP 与用户选择的文件 → 有界 INF/ZIP 检查 → 规范化 ID 与哈希 → 候选证据报告。
+
+
+[![Windows build](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/desktop-build.yml?branch=main&label=Windows%20build)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml)  [![Docs checks](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/docs.yml?branch=main&label=Docs%20checks)](https://github.com/Ivan-VHS/OPlague/actions/workflows/docs.yml)  [![License](https://img.shields.io/github/license/Ivan-VHS/OPlague)](LICENSE)
+
+
+> **项目范围：** OPlague 是一款本地只读桌面工作台，用于 Windows Plug and Play 设备清单、INF/ZIP 驱动包元数据和基于证据的比较。它**不会安装、加载、解压或修改**驱动程序载荷。本仓库没有托管 Web Demo、远程 API 或生产设备管理服务。文档已于 **2026-11-22** 对照 `main` 分支核对。
+
+## 项目用途与边界
+
+OPlague 帮助操作者查看当前机器的设备记录、读取驱动包元数据，并比较规范化的硬件标识符。目标用户包括 Windows 支持工程师、硬件审查人员、QA 和研究驱动包内容或兼容性证据的开发者。
+
+结果是证据记录和候选比较，而不是最终的安全或兼容性结论。硬件 ID 完全匹配并不能证明发布者可信、操作系统兼容、设备适用或安装安全。驱动部署不属于本产品范围。
+
+### 工作台实际功能
+
+| 模块 | 已实现行为 | 明确边界 |
+|---|---|---|
+| 设备清单 | 读取 Windows Plug and Play 身份、状态、制造商和 PNPDeviceID | 实时采集仅支持 Windows，只读 |
+| INF 检查 | 读取选定元数据、硬件 ID 声明和目标架构 | 不执行 INF 指令 |
+| ZIP 检查 | 检查路径、大小、压缩比、哈希和 INF 元数据 | 不解压或执行包载荷 |
+| PE/COFF 检查 | 读取机器类型、optional header、节、entry point 和证书表位置 | 仅解析头部；不加载映像，也不作签名结论 |
+| SPDX 文件清单 | 生成确定性的 SPDX 2.3 文件/哈希报告 | 不构建依赖图，也不推断许可证 |
+| 兼容性图 | 根据精确规范化硬件 ID 建立候选关联 | 仅为候选，需要人工复核 |
+| Metric Lab | 通过加权距离/方差比较用户输入的规范化配置 | 建议性分析，不是设备结论 |
+| UDRV v1 | 验证 manifest、大小和 SHA-256 证据 | 完整性检查，不验证发布者身份 |
+| 报告 | 生成结构化证据、汇总和指纹 | 不写入系统，也不安装驱动 |
+
+应用包含四个主要标签页：**Devices**、**Package Inspection**、**Metric Lab** 和 **Compatibility Review**。主题可在 system/light/dark 之间切换；动态效果设置包括 Reduce Motion 和 Eco Visuals。
+
+下图是桌面应用的实际截屏，不是浏览器预览。
+
+本地二进制检查与清单导出：
+
+```sh
+python tools/pe_inspector.py driver.sys --output driver-pe-report.json
+python tools/sbom_inventory.py ./staging --output staging.spdx.json
+```
+
+PE 检查仅读取头部。SPDX 报告记录哈希；未经验证的许可证信息保留为 `NOASSERTION`。
+
+
+## 相关操作系统产品：DuckOS
+
+七款 Mora 应用（Cockos、Kavun、Ka-bon、Gloverty、Po、Illidia 和 Unify）在独立的 [DuckOS 项目](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/PREINSTALLED_APPLICATIONS.md)中定义。它们属于操作系统应用层，并不是 OPlague 的组成部分。本仓库不声称随附这些应用或提供其操作系统服务。OPlague 自身的能力和接口仍以本仓库的源代码、测试和版本化契约为准。
+
+## Reaper 集成
+
+## 插件运行策略
+
+本地插件主机现在会限制输入/输出大小和并发调用，并记录处理器耗时与状态。请参阅[插件运行策略](docs/PLUGIN_EXECUTION_POLICY.md)。同步 Python 处理器的 deadline 在返回后检查，不会强制中断执行。
+
+OPlague 可通过版本化的 Reaper C17 ABI，对已验证数据执行受限整数表达式计算。这不会将驱动控制、软件包安装或兼容性结论交给 Reaper。
+
+详见 [Reaper 集成说明](docs/REAPER_RUNTIME_INTEGRATION.md)。
 
 ## 快速开始
 

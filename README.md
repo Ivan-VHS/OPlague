@@ -13,6 +13,10 @@ OPlague is a local workbench for Windows device inventory, read-only driver-pack
 > **Status:** Active development. Tkinter desktop workbench, local package inspectors, CLI tools, tests and Windows packaging workflow are present. Live Plug and Play inventory is Windows-only.
 > **Requirements:** Python 3.10+, Tkinter for desktop UI and Git. Live PnP collection additionally requires Windows and PowerShell/CIM.
 
+## Plugin runtime policy
+
+The local plugin host now has bounded input/output, per-plugin concurrency admission, observed deadlines and Actuator-style readiness/metrics. See [Plugin execution policy](docs/PLUGIN_EXECUTION_POLICY.md). These are in-process controls; they do not turn OPlague into a remote service or guarantee hard cancellation of synchronous Python handlers.
+
 ## Quick Start
 
 Launch the desktop workbench:
