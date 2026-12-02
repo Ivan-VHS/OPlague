@@ -75,6 +75,8 @@ OPlague — инструмент исследования, а не updater др�
 
 Начните с [матрицы возможностей](docs/FEATURES.md), [формата UDRV](docs/UDRV_FORMAT_V1.md), [графа совместимости устройств](docs/DEVICE_COMPATIBILITY_GRAPH.md), [моста GPU-телеметрии](docs/GPU_TELEMETRY_BRIDGE_V1.md) и [индекса документации](docs/README.md).
 
+Целевая архитектура декларативного языка планов исследования OPQ и рабочей среды описана в [INSPECTION_LANGUAGE_AND_WORKBENCH.md](docs/INSPECTION_LANGUAGE_AND_WORKBENCH.md). OPQ пока является проектом, а не реализованной функцией.
+
 Перед изменением parser, схем, matching или telemetry прочитайте [CONTRIBUTING.md](CONTRIBUTING.md). Уязвимости направляйте через [SECURITY.md](SECURITY.md). OPlague распространяется по [Apache-2.0](LICENSE).
 
 **Принцип работы:** исследовать локально, сохранять происхождение, ограничивать каждый parser, отделять кандидатов от выводов.
