@@ -14,7 +14,7 @@ OPlague is a local hardware-and-driver inspection workbench for IT support teams
 - Keep imported files bounded and untrusted; package payloads are not installed, extracted or executed.
 - Treat an exact hardware-ID match as a candidate—not a compatibility certificate or safety verdict.
 
-[Feature overview](docs/FEATURES.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Security policy](SECURITY.md)
+[Feature overview](docs/FEATURES.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md) · [Security policy](SECURITY.md)
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
@@ -72,6 +72,16 @@ The inspector validates the manifest, declared file inventory, sizes, hashes and
 [Feature matrix](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [Information architecture](docs/INFORMATION_ARCHITECTURE.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Device compatibility graph](docs/DEVICE_COMPATIBILITY_GRAPH.md) · [GPU telemetry bridge](docs/GPU_TELEMETRY_BRIDGE_V1.md) · [Documentation index](docs/README.md)
 
 For integration boundaries and release handling, see [federated integration](docs/FEDERATED_INTEGRATION.md), [release distribution](docs/RELEASE.md) and [SECURITY.md](SECURITY.md).
+
+## Verify the offline toolchain
+
+Run the same offline unit and parser suite used by CI:
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+The authoritative local commands and platform limitations are listed in [CONTRIBUTING.md](CONTRIBUTING.md). The [engineering governance standard](docs/ENGINEERING_GOVERNANCE_V1.md), [ADRs](docs/adr/README.md) and [mathematical evidence index](math/README.md) define ownership and traceability.
 
 ## The OPlague principle
 
