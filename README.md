@@ -10,7 +10,7 @@ OPlague is a local hardware-and-driver inspection workbench. It combines read-on
 
 **Core loop:** `Inventory → Inspect → Record`
 
-[Quick start](#quick-start) · [Feature matrix](docs/FEATURES.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md)
+[Quick start](#quick-start) · [Feature matrix](docs/FEATURES.md) · [Evidence cases](docs/OPLAGUE_EVIDENCE_CASE_V1.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md)
 
 [English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md)
 
@@ -22,6 +22,7 @@ OPlague is a local hardware-and-driver inspection workbench. It combines read-on
 - **Inspect packages offline.** Analyze INF, ZIP and UDRV metadata with explicit limits on paths, entries, sizes and compression.
 - **Compare hardware IDs.** Build exact-match candidate relationships. A match is a lead for review—not a compatibility certificate.
 - **Preserve evidence.** Produce ordered reports, versioned device snapshots and deterministic content fingerprints.
+- **Build an evidence case.** The local CLI appends source-attributed JSON records to a sequence/hash-linked case file; this is tamper-evident, not a digital signature.
 - **Keep telemetry attributable.** Retain source information for supported GPU readings; unavailable values remain unknown.
 - **Work across platforms.** Offline file and report workflows run on Windows, Linux and macOS. Live Plug-and-Play inventory is Windows-only.
 
@@ -52,6 +53,8 @@ python tools/udrv_inspector.py path/to/package.udrv --json
 ~~~
 
 The inspector checks the manifest, declared file inventory, sizes, hashes and path/resource constraints. It does not install, load, extract or execute package contents.
+
+Create and verify local case ledgers with `python tools/evidence_case.py create|append|verify`; see the [Evidence Case v1 guide](docs/OPLAGUE_EVIDENCE_CASE_V1.md).
 
 ## Safety model
 
