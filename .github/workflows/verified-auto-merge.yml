@@ -87,6 +87,7 @@ jobs:
   readme:
     name: README
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
     steps:
