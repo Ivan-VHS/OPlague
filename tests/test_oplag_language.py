@@ -37,6 +37,16 @@ class OplagLanguageTests(unittest.TestCase):
         self.assertFalse(manifest["execution"]["native_library_loaded"])
         self.assertEqual(manifest["language"]["source_sha256"], hashlib.sha256(SOURCE.encode("utf-8")).hexdigest())
 
+    def test_reference_example_compiles_without_runtime_side_effects(self) -> None:
+        example = Path(__file__).resolve().parents[1] / "examples" / "platform.oplag"
+        manifest = build_manifest(example.read_text(encoding="utf-8"))
+        self.assertEqual(manifest["project"]["id"], "workstation.platform")
+        self.assertEqual(len(manifest["resources"]), 3)
+        self.assertEqual(manifest["execution"]["mode"], "static_inspection_only")
+        self.assertFalse(manifest["execution"]["driver_install_attempted"])
+        self.assertFalse(manifest["execution"]["native_library_loaded"])
+        self.assertFalse(manifest["execution"]["payload_executed"])
+
     def test_manifest_is_byte_deterministic(self) -> None:
         self.assertEqual(manifest_json(SOURCE).encode("utf-8"), manifest_json(SOURCE).encode("utf-8"))
 
