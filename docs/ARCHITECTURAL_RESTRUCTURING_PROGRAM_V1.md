@@ -1,6 +1,6 @@
 # OPlague Architectural Restructuring Program v1
 
-**Status:** design baseline; implementation not yet claimed  
+**Status:** first package extraction staged in PR; full application decomposition remains staged (CI pending).  
 **Review basis:** repository tree and read-only device/package contracts inspected on 2026-12-02
 
 ## Mission
