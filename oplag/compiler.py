@@ -25,6 +25,7 @@ _ALLOWED_LIBRARY_ABIS = {"cdecl", "stdcall", "win64", "system"}
 _ID_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]{0,127}$")
 _TARGET_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.+-]{0,127}$")
 _PATH_COMPONENT_RE = re.compile(r"^[A-Za-z0-9_.@+-]+$")
+_WINDOWS_RESERVED_COMPONENT_RE = re.compile(r"^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?$", re.IGNORECASE)
 _POLICY_DEFAULTS: dict[str, bool | int] = {
     "allow_driver_install": False,
     "allow_dll_load": False,
@@ -222,7 +223,12 @@ def _safe_relative_path(value: str, token: Token, label: str) -> str:
         or "\\" in value
         or ":" in value
         or any(part in {"", ".", ".."} for part in parts)
-        or any(not _PATH_COMPONENT_RE.fullmatch(part) for part in parts)
+        or any(
+            not _PATH_COMPONENT_RE.fullmatch(part)
+            or part.endswith(".")
+            or _WINDOWS_RESERVED_COMPONENT_RE.fullmatch(part)
+            for part in parts
+        )
     ):
         _fail(
             "OPLAG-E0011",
@@ -262,6 +268,8 @@ def parse_source(source: str) -> dict[str, Any]:
             continue
 
         command_token = tokens[0]
+        if command_token.kind != "identifier":
+            _fail("OPLAG-E0004", "declaration names must be ASCII identifiers", command_token.line, command_token.column, command_token.start)
         if not first_statement_seen:
             first_statement_seen = True
             if command_token.value != "oplag":
