@@ -1,4 +1,4 @@
-"""Consent-gated Windows power-plan execution for DuckOS game sessions.
+"""Consent-gated Windows power-plan execution for DAK game sessions.
 
 OPlague reuses its snapshot-first, compare-before-restore session operations.
 No driver, registry, clock, fan, service, scheduler or network setting is changed.
@@ -11,14 +11,14 @@ from typing import Any
 
 from tools import game_optimizer
 
-SESSION_SCHEMA = "duckos.gaming-session-profile.v1"
-EXECUTOR_SCHEMA = "oplague.duckos-gaming-session.v1"
+SESSION_SCHEMA = "DAK.gaming-session-profile.v1"
+EXECUTOR_SCHEMA = "oplague.DAK-gaming-session.v1"
 SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 POWER_MODES = {"performance", "balanced", "none"}
 
 
 class GamingSessionExecutionError(ValueError):
-    """Raised when a DuckOS session cannot be safely handed to OPlague."""
+    """Raised when a DAK session cannot be safely handed to OPlague."""
 
 
 def _validate_profile(profile: dict[str, Any]) -> dict[str, Any]:
@@ -38,11 +38,11 @@ def _validate_profile(profile: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(multithreaded, bool) or not isinstance(audio_enabled, bool):
         raise GamingSessionExecutionError("multithreaded and audio_enabled must be booleans")
     if profile.get("execution_performed") is not False:
-        raise GamingSessionExecutionError("DuckOS session profiles must be declarative")
+        raise GamingSessionExecutionError("DAK session profiles must be declarative")
     return profile
 
 
-def start_duckos_game_session(
+def start_DAK_game_session(
     profile: dict[str, Any],
     *,
     consent: bool,
@@ -84,7 +84,7 @@ def start_duckos_game_session(
     }
 
 
-def restore_duckos_game_session(
+def restore_DAK_game_session(
     *,
     directory: Path | None = None,
     runner: Any = None,
