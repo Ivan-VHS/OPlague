@@ -160,6 +160,7 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed --name OPlague op
 - [Reaper runtime integration](docs/REAPER_RUNTIME_INTEGRATION.md)
 - [DuckOS and Mora integration](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/GAMING_PERFORMANCE_INTEGRATION.md)
 - [Shared ecosystem standards](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/SHARED_STANDARDS.md)
+- [Project Evolution Ladder](docs/PROJECT_LADDER.md) · [Machine-readable rung](.github/project-ladder.v1.json)
 
 Source, schemas and tests define current behavior. No automatic driver install, firmware update or hardware compatibility certification is claimed.
 

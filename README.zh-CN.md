@@ -114,7 +114,10 @@ python tools/udrv_inspector.py path/to/package.udrv --json
 
 OPlague **不会安装、加载、解压、删除或修改驱动**。硬件 ID 与哈希是分析证据，不证明兼容性、安全性或来源身份。
 
-## 截图
+- [文档索引](docs/README.md) · [Reaper 运行时集成](docs/REAPER_RUNTIME_INTEGRATION.md)
+- [DuckOS 与 Mora 集成](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/GAMING_PERFORMANCE_INTEGRATION.md)
+- [生态共享标准](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/SHARED_STANDARDS.md)
+- [项目演进阶梯](docs/PROJECT_LADDER.md) · [当前等级记录](.github/project-ladder.v1.json)
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/workflow-dark.svg"><img src="assets/readme/workflow.svg" alt="OPlague 从 Windows PnP 和用户文件到有界检查与证据报告的数据流" width="100%"></picture>
 

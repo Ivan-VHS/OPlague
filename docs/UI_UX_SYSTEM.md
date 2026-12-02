@@ -13,7 +13,7 @@ Themes: System / Light / Dark. Keep tables resizable, data surfaces opaque, keyb
 
 ## Current UI/UX contract
 
-The shared interface, accessibility, responsive-layout and motion budgets are documented in [UI/UX 2026 convergence](UI_UX_2026_CONVERGENCE.md). OPlague-specific implementation boundaries are recorded in the [Stage 0.5 profile](UI_UX_PROFILE_STAGE_0_5.md). The retired Codex 40026 document is not part of the current documentation set. Inventory and inspection remain read-only by default; no status style implies that a driver has been changed. Keyboard-only and 200% scaling remain release-level manual checks.
+The shared interaction contract is maintained in [Duck UI/UX Foundation — Stage 0.1](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/UI_UX_STAGE_0_1.md); the [OPlague UI/UX Profile — Stage 0.5](UI_UX_PROFILE_STAGE_0_5.md) records only this product's implementation notes and boundaries. Light/Dark themes expose brand-compliant Success/Warning/Error/Info text roles and validate all semantic text pairs against 4.5:1 WCAG AA. Inventory and inspection remain read-only by default; no status style implies that a driver has been changed. Keyboard-only and 200% scaling remain release-level manual checks.
 
 ## UI/UX 2026 convergence
 

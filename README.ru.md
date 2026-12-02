@@ -116,7 +116,10 @@ python tools/udrv_inspector.py path/to/package.udrv --json
 
 OPlague **не устанавливает, не загружает, не распаковывает и не меняет драйверы**. Hardware ID и хеши — доказательства для проверки, но не подтверждение совместимости, безопасности или происхождения.
 
-## Скриншоты
+- [Индекс документации](docs/README.md) · [Интеграция runtime Reaper](docs/REAPER_RUNTIME_INTEGRATION.md)
+- [Интеграция DuckOS и Mora](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/GAMING_PERFORMANCE_INTEGRATION.md)
+- [Общие стандарты экосистемы](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/SHARED_STANDARDS.md)
+- [Лестница эволюции проекта](docs/PROJECT_LADDER.md) · [Текущий уровень](.github/project-ladder.v1.json)
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/workflow-dark.svg"><img src="assets/readme/workflow.svg" alt="Поток OPlague от Windows PnP и выбранных файлов к ограниченной проверке и отчёту" width="100%"></picture>
 
