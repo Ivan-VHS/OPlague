@@ -5,6 +5,7 @@ import unittest
 
 from tools.project_quality import (
     AXIS_ALIASES,
+    DEFAULT_PROFILE,
     FormulaContract,
     MarketingClaim,
     ProjectQualityProfile,
@@ -57,6 +58,8 @@ class ProjectQualityTests(unittest.TestCase):
     def test_valid_project_profile(self) -> None:
         profile = self.profile()
         validate_project_profile(profile)
+        validate_project_profile(DEFAULT_PROFILE)
+        self.assertEqual(DEFAULT_PROFILE.slug, "oplague")
 
     def test_scope_must_have_explicit_inclusions_and_exclusions(self) -> None:
         profile = self.profile()
