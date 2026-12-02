@@ -1,26 +1,23 @@
-# OPlague
+# OPlague — Device, Driver & Gaming Workbench
 
-OPlague is a local workbench for Windows device inventory, read-only driver-package inspection and evidence-based compatibility review for support engineers, hardware reviewers and QA teams.
+<p align="center">[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)</p>
 
-**A local desktop workbench for device and driver inspection, compatibility evidence, package analysis and gaming-performance diagnostics.**
+[![Windows build](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/desktop-build.yml?branch=main&label=Windows%20build)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml) [![Docs checks](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/docs.yml?branch=main&label=Docs%20checks)](https://github.com/Ivan-VHS/OPlague/actions/workflows/docs.yml) [![Apache-2.0](https://img.shields.io/github/license/Ivan-VHS/OPlague)](LICENSE)
 
-<p align="center">
-  <img src="assets/readme/dashboard.svg" alt="OPlague device inspection and evidence workflow" width="100%">
-</p>
+> **Inspect devices and packages. Preserve the machine. Publish evidence, never driver actions.**
 
-<p align="center">
-  <a href="assets/screenshots/oplague-workbench.png">
-    <img src="assets/screenshots/oplague-workbench.png" alt="OPlague Windows workbench" width="100%">
-  </a>
-</p>
+**State:** Development · Windows-first inspection tools · **Version:** Version not declared in project contract · **License:** [Apache-2.0](LICENSE) · **README standard:** Psychoporter 666 v1.0 · **Last reviewed:** 2026-11-25 · UTC · **Source:** [Ivan-VHS/OPlague](https://github.com/Ivan-VHS/OPlague)
 
-  [![Windows build](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/desktop-build.yml?branch=main&label=Windows%20build)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml)
-  [![Docs checks](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/docs.yml?branch=main&label=Docs%20checks)](https://github.com/Ivan-VHS/OPlague/actions/workflows/docs.yml)
-  [![Apache-2.0](https://img.shields.io/github/license/Ivan-VHS/OPlague)](LICENSE)
+<p align="center"><img src="assets/oplague-workbench-preview.svg" alt="OPlague — Device, Driver & Gaming Workbench — project overview" width="100%"></p>
+<p align="center"><a href="assets/screenshots/oplague-workbench.png"><img src="assets/screenshots/oplague-workbench.png" alt="OPlague — Device, Driver & Gaming Workbench — application screenshot" width="100%"></a></p>
 
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+## Quick navigation
 
-**Default boundary:** inspection is read-only. Device discovery and user-selected file analysis do not install, enable, unload or modify drivers. Compatibility candidates and telemetry are evidence for review, not certification.
+[🚀 Demo: workbench screenshot](assets/screenshots/oplague-workbench.png) · [Documentation](docs/README.md) · [Source repository](https://github.com/Ivan-VHS/OPlague) · [Issues](https://github.com/Ivan-VHS/OPlague/issues)
+
+## Mission & scope
+
+A local workbench for read-only device discovery, bounded INF/ZIP/UDRV package inspection, compatibility evidence and gaming telemetry. Live Windows Plug-and-Play discovery is Windows-only; saved-file and report analysis is portable. The application does not install, enable, unload or modify drivers.
 
 ## Inspection and evidence flow
 
@@ -40,128 +37,112 @@ The diagram shows separate evidence and telemetry paths. It does not imply autom
 
 ## Capabilities
 
-| Work area | What it provides |
-|---|---|
-| Device inventory | Windows Plug-and-Play inventory and normalized hardware identifiers |
-| Package review | Bounded INF/ZIP inspection and UDRV package validation |
-| Binary evidence | PE inspection, Authenticode metadata, hashes and SPDX inventory |
-| Compatibility | Device/package evidence and structured reports |
-| Gaming diagnostics | Local telemetry, frametime analysis and reversible per-user performance sessions |
+- Windows Plug-and-Play inventory with read-only queries.
+- Bounded INF/ZIP inspection, PE and Authenticode metadata, SHA-256 and SPDX inventory.
+- UDRV v1 manifest, file-size, hash and path validation; payloads are not installed or executed.
+- Exact normalized hardware-ID candidate edges; candidates are not compatibility certification.
+- Local gaming/frametime analysis and NVIDIA nvidia-smi read-only telemetry export when available.
+- Versioned JSON device snapshots and optional trusted Pytyliki C ABI cross-checks.
 
-## Quick Start
+## Architecture & data flow
 
-Launch the desktop workbench:
+~~~mermaid
+flowchart TB
+  U["User-selected device or file"] --> I["Bounded inspector"]
+  I --> N["Normalize IDs / metadata / hashes"]
+  N --> E["Evidence and candidate graph"]
+  E --> R["Local report / JSON snapshot"]
+  G["nvidia-smi — read only"] --> T["GPU telemetry snapshot"]
+  T --> R
+  R -.-> X["No driver install, load or certification"]
+~~~
+
+Source code, schemas, build files, tests and CI are the evidence for implemented behavior. Roadmap entries and catalogue records describe plans or inventories, not shipped functionality.
+
+## Requirements
+
+Python 3.10–3.12 for the current desktop and validation tools. Windows is required for live Plug-and-Play inventory; offline file inspection and report analysis do not require live device access. Tk-based desktop UI availability depends on the local Python installation.
+
+## Build
 
 ~~~sh
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install --upgrade pip
 python oplague_app.py
 ~~~
 
-Run checks and tests:
+
+## First checks
 
 ~~~sh
-python -m compileall -q oplague_app.py oplage_app.py tests
-python tools/validate_visual_canon.py ui_theme.py
 python -m unittest discover -s tests -v
-~~~
-
-Inspect local files:
-
-~~~sh
-python tools/pe_inspector.py driver.sys --output driver-pe-report.json
-python tools/sbom_inventory.py ./staging --output staging.spdx.json
 python tools/udrv_inspector.py path/to/package.udrv --json
 ~~~
 
-## What it does
+Run the desktop entry point after reviewing the tests and inspector output. The package inspector does not extract or execute payloads.
 
-| Area | Implemented behavior | Boundary |
+## Run
+
+The current desktop entry point is oplague_app.py. The package inspector accepts a user-selected local file; it does not execute package payloads.
+
+## Interfaces
+
+| Surface | Contract / entry point | Boundary |
 |---|---|---|
-| Device inventory | Reads Windows PnP identity, status, manufacturer and PNPDeviceID | Windows-only, read-only |
-| INF inspection | Reads metadata, hardware-ID declarations and target architecture | Does not run INF directives |
-| ZIP inspection | Checks paths, sizes, compression ratios, hashes and INF metadata | Does not extract or execute payloads |
-| PE/COFF inspection | Reads machine type, headers, sections, entry point and certificate-table location | Header analysis only; no image loading or signature verdict |
-| SPDX inventory | Creates deterministic SPDX 2.3 file/hash reports | No inferred dependency graph or license conclusion |
-| Compatibility graph | Forms candidates from exact normalized hardware IDs | Manual review remains necessary |
-| Metric Lab | Compares supplied normalized profiles | Advisory, not a device verdict |
-| UDRV v1 | Validates manifest, sizes and SHA-256 evidence | Integrity check, not publisher authentication |
-| Gaming lab | Reversible Windows power-plan sessions, snapshots and frametime/CSV analysis | No driver patching |
+| Device snapshot | `oplage.device-snapshot.v1` | Versioned JSON; pseudonymous device fingerprint. |
+| GPU telemetry | `oplage.gpu-telemetry.v1` | Read-only NVIDIA sensor export; unavailable values remain unknown. |
+| UDRV inspector | `tools/udrv_inspector.py` | Manifest, size, hash and path checks; no install/load. |
+| Native metrics | `Optional pytyliki.c-abi.v1` | Only through an explicitly selected trusted library. |
 
-OPlague does **not** install, load, extract, remove or modify drivers. Hardware-ID matches and hashes are evidence inputs, not proof of compatibility, safety, publisher identity or ownership.
+REST/GraphQL, WebSocket, OAuth, cloud deployment and cookie mechanisms are not advertised without a versioned implementation and tests.
 
-## Why OPlague
+## Security & trust boundaries
 
-- Separates live device observations from operator-selected files and test fixtures.
-- Inspects package metadata within explicit input and expansion bounds.
-- Produces explainable candidate links and structured evidence, not automatic install decisions.
-- Keeps inspection non-executing: payloads are not extracted or run.
-- Provides a local gaming-performance workflow without claiming kernel, driver or firmware tuning.
+Imported files and packages are untrusted input. Archive entry counts, paths, sizes and compression are bounded; payloads are not extracted or executed. Hardware-ID matches are candidate evidence, not signing, safety or operating-system support verdicts. Device discovery is read-only; no driver, firmware or device state is changed.
 
-## Screenshots
+Security reporting: [SECURITY.md](SECURITY.md). Do not publish secrets, device identifiers or private logs in public issues.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/workflow-dark.svg"><img src="assets/readme/workflow.svg" alt="OPlague pipeline from Windows PnP and selected files through bounded inspection to a candidate evidence report" width="100%"></picture>
+## Verification
 
-<p align="center"><a href="assets/screenshots/oplague-workbench.png"><img src="assets/screenshots/oplague-workbench.png" alt="Real capture of the OPlague Windows device and driver evidence workbench" width="100%"></a></p>
-<sub>Real 1920×1080 Windows capture from the desktop packaging workflow. The flow graphic above is an architecture illustration.</sub>
-
-## Architecture
-
-~~~mermaid
-flowchart LR
- A[Windows PnP or chosen file] --> B[Bounded metadata parser]
- B --> C[Normalized IDs and hashes]
- C --> D[Candidate comparison]
- D --> E[Evidence report]
- F[User metrics] --> D
+~~~sh
+python -m unittest discover -s tests -v
 ~~~
 
-| Path | Responsibility |
-|---|---|
-| oplague_app.py | Public desktop entry point |
-| oplage_app.py | Desktop implementation, package inspection and PnP query |
-| tools/ | CLI inspectors, report composition, metrics and UDRV utilities |
-| tests/ | Unit/regression tests and local fixtures |
-| docs/ and schemas/ | Architecture, safety boundaries and versioned contracts |
-| assets/screenshots/ | Captured Windows desktop evidence |
+The checked-in CTest/unittest targets and workflows define the test scope. No coverage percentage, fuzz result or load-test report is claimed without a published artifact.
 
-## Input limits
+## Performance evidence
 
-| Input | Limit |
-|---|---:|
-| INF / ZIP package file | 512 MiB |
-| ZIP entries | 10,000 |
-| Total expanded ZIP content | 2 GiB |
-| Individual INF content | 2 MiB |
-| ZIP compression ratio | 200:1 |
-| UDRV manifest | 4 MiB |
-| UDRV entries | 10,000 |
-
-The UDRV inspector hashes bounded chunks and does not unpack or execute payloads. Metric Lab uses operator-supplied normalized JSON; starter values are examples, not live measurements.
+Gaming and GPU metrics are local observations, not universal benchmarks. NVIDIA telemetry is read-only and source-attributed; missing measurements remain unknown. No fixed latency or memory footprint is claimed.
 
 ## Compatibility
 
-| Platform | Capability |
-|---|---|
-| Windows | Desktop UI, live PnP inventory, package inspection and gaming sessions |
-| Linux | Source launch and saved-data/package inspection; no live Windows PnP |
-| macOS | Saved-data/package inspection only; system integration is not claimed |
-| Python | 3.10+ |
-| Windows packaging | PyInstaller; CI uses Python 3.12 |
+Live Windows Plug-and-Play inventory is Windows-only. Offline package, hash, schema and report inspection are portable subject to the installed Python environment and optional platform-specific evidence sources.
 
-~~~sh
-python -m pip install --upgrade pyinstaller
-python -m PyInstaller --noconfirm --clean --onefile --windowed --name OPlague oplague_app.py
-~~~
+## Documentation & ecosystem
 
-## Safety and integration
+- [Features and limits](docs/FEATURES.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Authenticode inspection](docs/AUTHENTICODE.md)
+- [UDRV v1 format](docs/UDRV_FORMAT_V1.md)
+- [GPU telemetry bridge](docs/GPU_TELEMETRY_BRIDGE_V1.md)
+- [Gaming workbench](docs/GAMING_PERFORMANCE_WORKBENCH.md)
+- [Documentation index](docs/README.md)
 
-- The workbench does not flash firmware or install drivers.
-- Package inspection is bounded and does not execute inspected payloads.
-- Compatibility candidates are evidence for human review, not an automatic certification result.
-- [Reaper runtime integration](docs/REAPER_RUNTIME_INTEGRATION.md)
-- [DuckOS and Mora integration](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/GAMING_PERFORMANCE_INTEGRATION.md)
-- [Shared ecosystem standards](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/SHARED_STANDARDS.md)
-- [Project Evolution Ladder](docs/PROJECT_LADDER.md) · [Machine-readable rung](.github/project-ladder.v1.json)
+Feature boundaries, the UDRV schema, Authenticode inspection and the read-only GPU telemetry bridge are the primary technical references.
 
-Source, schemas and tests define current behavior. No automatic driver install, firmware update or hardware compatibility certification is claimed.
+Cross-project integrations use documented versioned interfaces and explicit adapters. An optional adapter does not grant another project runtime or hardware privileges.
 
-[Documentation index](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [Apache-2.0](LICENSE)
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing code or contracts. Keep changes reviewable, add deterministic tests and use Conventional Commits where required by the repository guide.
+
+## License & legal
+
+Distributed under [Apache-2.0](LICENSE). The software is provided “AS IS” under the license terms. Third-party project names and trademarks remain with their respective owners.
+
+This repository documents local software interfaces. Hosted-service terms, cookie consent, OAuth and CORS are not applicable to the runtime surfaces described above unless a separate hosted component is introduced and documented.
+
+---
+
+<p align="center"><sub>Psychoporter 666 README Standard v1.0 · Ivan-VHS · 2026-11-25 · UTC</sub></p>

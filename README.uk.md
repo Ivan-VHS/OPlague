@@ -1,163 +1,132 @@
-# OPlague
+# OPlague — робоча станція пристроїв, драйверів та ігор
 
-OPlague — локальна робоча станція для інвентаризації пристроїв Windows, read-only перевірки пакетів драйверів і аналізу доказів сумісності для інженерів підтримки та QA-команд.
+<p align="center">[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)</p>
 
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+[![Windows build](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/desktop-build.yml?branch=main&label=Windows%20build)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml) [![Docs checks](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/docs.yml?branch=main&label=Docs%20checks)](https://github.com/Ivan-VHS/OPlague/actions/workflows/docs.yml) [![Apache-2.0](https://img.shields.io/github/license/Ivan-VHS/OPlague)](LICENSE)
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dashboard.svg"><img src="assets/readme/dashboard-light.svg" alt="Огляд OPlague: пристрої Windows, обмежена перевірка пакетів і звіти про кандидатну сумісність" width="100%"></picture>
+> **Перевіряй пристрої та пакунки. Не змінюй систему. Публікуй докази, а не дії з драйверами.**
 
-[![Windows build](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/desktop-build.yml?branch=main&style=flat-square&label=Windows%20build)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml) [![Останній коміт](https://img.shields.io/github/last-commit/Ivan-VHS/OPlague?style=flat-square)](https://github.com/Ivan-VHS/OPlague/commits/main) [![Apache-2.0](https://img.shields.io/github/license/Ivan-VHS/OPlague?style=flat-square)](LICENSE)
+**Стан:** Розробка · інструменти перевірки з пріоритетом Windows · **Версія:** версію не оголошено в контракті проєкту · **License:** [Apache-2.0](LICENSE) · **Стандарт README:** Psychoporter 666 v1.0 · **Дата перевірки:** 2026-11-25 · UTC · **Source:** [Ivan-VHS/OPlague](https://github.com/Ivan-VHS/OPlague)
 
-[Швидкий старт](#швидкий-старт) · [Знімки екрана](#знімки-екрана) · [Архітектура](#архітектура) · [План розвитку](#план-розвитку) · [Документація](docs/README.md)
+<p align="center"><img src="assets/oplague-workbench-preview.svg" alt="OPlague — робоча станція пристроїв, драйверів та ігор — project overview" width="100%"></p>
+<p align="center"><a href="assets/screenshots/oplague-workbench.png"><img src="assets/screenshots/oplague-workbench.png" alt="OPlague — робоча станція пристроїв, драйверів та ігор — application screenshot" width="100%"></a></p>
 
-<p align="center"><a href="assets/screenshots/oplague-workbench.png"><img src="assets/screenshots/oplague-workbench.png" alt="Реальний знімок OPlague у Windows" width="100%"></a></p>
-<p align="center"><sub>1920×1080 · Натисніть зображення, щоб відкрити оригінальний PNG.</sub></p>
+## Швидка навігація
 
-Справжній скріншот запущеного desktop-застосунку OPlague, створений Windows packaging workflow. Банер і схема процесу — авторські SVG-ілюстрації; зображення інтерфейсу не генерувалося і не монтувалося.
-
-### Архітектура одним поглядом
-
-<p align="center"><img src="assets/readme/workflow.svg" alt="OPlague implemented data flow" width="100%"></p>
-
-Реальний шлях: Windows PnP і вибрані користувачем файли → обмежена перевірка INF/ZIP → нормалізовані ID та хеші → звіт із кандидатними доказами.
-
-
-[![Windows build](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/desktop-build.yml?branch=main&label=Windows%20build)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml)  [![Docs checks](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/docs.yml?branch=main&label=Docs%20checks)](https://github.com/Ivan-VHS/OPlague/actions/workflows/docs.yml)  [![License](https://img.shields.io/github/license/Ivan-VHS/OPlague)](LICENSE)
-
-
-> **Призначення:** OPlague — локальна read-only робоча станція для інвентаризації Windows Plug and Play, перегляду метаданих INF/ZIP-пакетів драйверів і порівняння доказів сумісності. Вона **не встановлює, не завантажує, не розпаковує та не змінює** вміст драйверів. Репозиторій не публікує hosted web demo, віддалений API чи production-сервіс керування пристроями. Документацію звірено з `main` **22.11.2026**.
+[🚀 Demo: workbench screenshot](assets/screenshots/oplague-workbench.png) · [Documentation](docs/README.md) · [Source repository](https://github.com/Ivan-VHS/OPlague) · [Issues](https://github.com/Ivan-VHS/OPlague/issues)
 
 ## Призначення та межі
 
-OPlague допомагає оператору переглянути записи пристроїв поточної машини, прочитати метадані пакета драйвера та порівняти нормалізовані апаратні ідентифікатори. Цільова аудиторія — інженери підтримки Windows, рев’юери апаратного забезпечення, QA та розробники, які досліджують вміст пакетів або докази сумісності.
+Локальна робоча станція для виявлення пристроїв лише на читання, обмеженої перевірки пакетів INF/ZIP/UDRV, аналізу сумісності та ігрової телеметрії. Поточне виявлення Windows Plug-and-Play доступне лише у Windows; аналіз збережених файлів і звітів переносний. Застосунок не встановлює, не вмикає, не вивантажує й не змінює драйвери.
 
-Результат — запис доказів і список кандидатів, а не остаточний висновок щодо безпеки чи сумісності. Точний збіг hardware ID не доводить довіру до видавця, сумісність з ОС, придатність пристрою або безпечність встановлення. Розгортання драйверів не входить до функцій продукту.
+Справжній скріншот запущеного desktop-застосунку OPlague, створений Windows packaging workflow. Банер і схема процесу — авторські SVG-ілюстрації; зображення інтерфейсу не генерувалося і не монтувалося.
 
-### Реальні можливості робочої станції
+- Інвентаризація Windows Plug-and-Play через запити лише на читання.
+- Обмежений аналіз INF/ZIP, метадані PE та Authenticode, SHA-256 і SPDX-інвентаризація.
+- Перевірка маніфесту UDRV v1, розмірів файлів, хешів і шляхів; payload не встановлюється й не запускається.
+- Кандидати зв’язків за точним нормалізованим hardware ID; це не сертифікація сумісності.
+- Локальний аналіз ігрової продуктивності/frametime та read-only телеметрія NVIDIA через nvidia-smi, якщо доступна.
+- Версіоновані JSON-знімки пристроїв і необов’язкова перевірка через довірений C ABI Pytyliki.
 
-| Напрям | Реалізована поведінка | Межа |
-|---|---|---|
-| Інвентаризація пристроїв | читає ідентичність Windows Plug and Play, статус, виробника та PNPDeviceID | збір живих даних доступний лише у Windows і лише для читання |
-| Перевірка INF | читає вибрані метадані, оголошення hardware ID та цільову архітектуру | не виконує директиви INF |
-| Перевірка ZIP | перевіряє шляхи, розмір, compression ratio, хеші та метадані INF | не розпаковує й не виконує payload |
-| Перевірка PE/COFF | читає тип машини, optional header, секції, entry point і розташування certificate table | лише читання заголовків; без завантаження образу чи висновку про підпис |
-| SPDX file inventory | створює детермінований SPDX 2.3-звіт файлів і хешів | без графа залежностей і висновків про ліцензії |
-| Граф сумісності | формує кандидатні зв’язки за точними нормалізованими hardware ID | це лише кандидати; потрібна ручна перевірка |
-| Metric Lab | порівнює введені користувачем нормалізовані профілі через weighted distance/variance | рекомендаційний аналіз, не вердикт щодо пристрою |
-| UDRV v1 | перевіряє manifest, розміри та SHA-256 | перевірка цілісності, не автентифікація видавця |
-| Звіти | формує структуровані докази, підсумки та fingerprints | без запису в систему й без встановлення драйверів |
+## Архітектура та потік даних
 
-У застосунку є чотири основні вкладки: **Devices**, **Package Inspection**, **Metric Lab** і **Compatibility Review**. Використовується єдина чорно-біло-жовта палітра DuckOS; налаштування руху містять Reduce Motion та Eco Visuals.
+~~~mermaid
+flowchart TB
+  U["User-selected device or file"] --> I["Bounded inspector"]
+  I --> N["Normalize IDs / metadata / hashes"]
+  N --> E["Evidence and candidate graph"]
+  E --> R["Local report / JSON snapshot"]
+  G["nvidia-smi — read only"] --> T["GPU telemetry snapshot"]
+  T --> R
+  R -.-> X["No driver install, load or certification"]
+~~~
 
-Скріншот нижче — знімок desktop-застосунку, а не браузерне прев’ю.
+Вихідний код, схеми, конфігурація збирання, тести та CI підтверджують реалізовану поведінку. Дорожня карта й каталоги описують плани та переліки, а не готові функції.
 
-Локальний аналіз бінарних файлів та експорт інвентарю:
+## Вимоги
 
-```sh
-python tools/pe_inspector.py driver.sys --output driver-pe-report.json
-python tools/sbom_inventory.py ./staging --output staging.spdx.json
-```
+Python 3.10–3.12 для поточних desktop-інструментів і перевірок. Для поточної інвентаризації Plug-and-Play потрібна Windows; offline-аналіз файлів і звітів не потребує доступу до пристроїв. Доступність Tk-інтерфейсу залежить від локальної інсталяції Python.
 
-PE-перевірка читає лише заголовки. SPDX-звіт зберігає хеші, а неперевірені відомості про ліцензії позначає `NOASSERTION`.
-
-
-## Пов’язаний продукт ОС: DuckOS
-
-Сім застосунків Mora (Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia та Unify) описані в окремому проєкті [DuckOS](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/PREINSTALLED_APPLICATIONS.md). Це рівень застосунків операційної системи, а не компонент OPlague. Цей репозиторій не заявляє про постачання цих застосунків або надання їхніх системних служб. Власні можливості та інтерфейси OPlague визначаються її вихідним кодом, тестами й версіонованими контрактами.
-
-## Інтеграція з Reaper
-
-## Політика виконання плагінів
-
-Локальний plugin host тепер обмежує розмір вхідних і вихідних даних, конкурентний запуск та фіксує час виконання і стан обробників. Див. [політику виконання плагінів](docs/PLUGIN_EXECUTION_POLICY.md). Deadline для синхронних Python-обробників перевіряється після повернення й не є примусовим скасуванням.
-
-OPlague може використовувати версійований C17 ABI Reaper для обмежених цілочисельних виразів над уже перевіреними даними. Це не передає Reaper керування драйверами, встановленням пакетів або висновками щодо сумісності.
-
-Докладніше: [інтеграція Reaper](docs/REAPER_RUNTIME_INTEGRATION.md).
-
-## Швидкий старт
-
-Запуск застосунку:
+## Збирання
 
 ~~~sh
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install --upgrade pip
 python oplague_app.py
 ~~~
 
-Перевірки та тести:
+
+## Перші перевірки
 
 ~~~sh
-python -m compileall -q oplague_app.py oplage_app.py tests
-python tools/validate_visual_canon.py ui_theme.py
 python -m unittest discover -s tests -v
-~~~
-
-Інспекція локальних файлів:
-
-~~~sh
-python tools/pe_inspector.py driver.sys --output driver-pe-report.json
-python tools/sbom_inventory.py ./staging --output staging.spdx.json
 python tools/udrv_inspector.py path/to/package.udrv --json
 ~~~
 
-## Можливості та межі
+Запускайте desktop-точку входу після перевірки тестів і виводу інспектора. Інспектор не розпаковує та не запускає вміст пакунка.
 
-| Компонент | Реалізовано | Межа |
+## Запуск
+
+Поточна точка входу графічного застосунку — `oplague_app.py`. Інспектор приймає вибраний користувачем локальний файл і не виконує вміст пакунка.
+
+## Інтерфейси
+
+| Surface | Contract / entry point | Boundary |
 |---|---|---|
-| Windows PnP | Читання ідентичності, статусу та PNPDeviceID | Лише Windows, read-only |
-| INF / ZIP | Метадані, hardware ID, розміри, шляхи, коефіцієнт стиснення та хеші | Без виконання директив і розпакування payload |
-| PE/COFF | Заголовки, секції, entry point і certificate-table location | Не завантажує образ і не оцінює довіру до підпису |
-| SPDX | SPDX 2.3 file/hash inventory | Не виводить залежності чи ліцензійні висновки |
-| Compatibility graph | Кандидати за точними нормалізованими hardware ID | Потрібна ручна перевірка |
-| Metric Lab | Порівняння переданих нормалізованих профілів | Рекомендаційний аналіз |
-| UDRV v1 | Manifest, розміри та SHA-256 | Цілісність не дорівнює автентифікації |
-| Gaming Lab | Відновлювані power-plan сесії Windows і frametime/CSV аналіз | Без модифікації драйверів |
+| Device snapshot | `oplage.device-snapshot.v1` | Versioned JSON; pseudonymous device fingerprint. |
+| GPU telemetry | `oplage.gpu-telemetry.v1` | Read-only NVIDIA sensor export; unavailable values remain unknown. |
+| UDRV inspector | `tools/udrv_inspector.py` | Manifest, size, hash and path checks; no install/load. |
+| Native metrics | `Optional pytyliki.c-abi.v1` | Only through an explicitly selected trusted library. |
 
-OPlague **не встановлює, не завантажує, не розпаковує та не змінює драйвери**. Hardware ID і хеші є доказами для перевірки, але не сертифікують сумісність, безпеку чи походження.
+REST/GraphQL, WebSocket, OAuth, хмарний deployment і cookie-механізми не описуються як можливості, якщо в репозиторії немає версіонованої реалізації та тестів.
 
-- [Індекс документації](docs/README.md) · [Інтеграція runtime Reaper](docs/REAPER_RUNTIME_INTEGRATION.md)
-- [Інтеграція DuckOS та Mora](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/GAMING_PERFORMANCE_INTEGRATION.md)
-- [Спільні стандарти екосистеми](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/SHARED_STANDARDS.md)
-- [Сходи еволюції проєкту](docs/PROJECT_LADDER.md) · [Поточний рівень](.github/project-ladder.v1.json)
+## Безпека та межі довіри
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/workflow-dark.svg"><img src="assets/readme/workflow.svg" alt="Потік OPlague від Windows PnP і вибраних файлів до обмеженої інспекції та звіту" width="100%"></picture>
+Імпортовані файли та пакунки вважаються недовіреними. Кількість записів архіву, шляхи, розміри й ступінь стиснення обмежені; payload не розпаковується та не виконується. Збіги hardware ID — лише кандидати, а не висновки щодо підпису, безпеки чи підтримки ОС. Виявлення пристроїв працює на читання; драйвери, прошивки й стан пристроїв не змінюються.
 
-<p align="center"><a href="assets/screenshots/oplague-workbench.png"><img src="assets/screenshots/oplague-workbench.png" alt="Реальний знімок Windows-робочої станції OPlague" width="100%"></a></p>
-<sub>Справжній знімок Windows 1920×1080 зі workflow пакування. SVG вище — схема, а не скриншот.</sub>
+Політика безпеки: [SECURITY.md](SECURITY.md). Не публікуйте секрети, ідентифікатори пристроїв і приватні журнали у відкритих задачах.
 
-## Архітектура та вхідні обмеження
+## Перевірка якості
 
-~~~mermaid
-flowchart LR
- A[Windows PnP або файл] --> B[Обмежений парсер]
- B --> C[Нормалізовані ID та хеші]
- C --> D[Порівняння кандидатів]
- D --> E[Звіт доказів]
+~~~sh
+python -m unittest discover -s tests -v
 ~~~
 
-| Вхід | Ліміт |
-|---|---:|
-| INF / ZIP | 512 MiB |
-| ZIP entries | 10 000 |
-| Розпакований ZIP | 2 GiB |
-| Окремий INF | 2 MiB |
-| ZIP ratio | 200:1 |
-| UDRV manifest / entries | 4 MiB / 10 000 |
+Склад тестів визначається зареєстрованими CTest/unittest цілями та workflow. Відсоток покриття, fuzz-результат і звіт навантаження не заявляються без опублікованого артефакту.
+
+## Докази продуктивності
+
+Ігрові та GPU-метрики — локальні спостереження, а не універсальні бенчмарки. Телеметрія NVIDIA працює лише на читання й містить джерело даних; відсутні вимірювання залишаються unknown. Фіксовані значення затримки та споживання пам’яті не заявляються.
 
 ## Сумісність
 
-| Платформа | Підтримуваний сценарій |
-|---|---|
-| Windows | Desktop UI, живий PnP, інспекція пакетів, gaming sessions |
-| Linux | Запуск із вихідного коду та аналіз збережених даних; без live Windows PnP |
-| macOS | Аналіз збережених даних; системна інтеграція не заявлена |
-| Python | 3.10+ |
+Поточна інвентаризація Windows Plug-and-Play доступна лише у Windows. Offline-перевірка пакунків, хешів, схем і звітів переносна з урахуванням локального середовища Python та необов’язкових платформних джерел даних.
 
-## План розвитку
+## Документація та екосистема
 
-- [x] Read-only PnP та обмежена інспекція INF/ZIP.
-- [x] PE/COFF headers, SPDX file inventory та UDRV v1.
-- [x] Кандидатний граф сумісності з ручною перевіркою.
-- [x] Відновлювані power sessions Windows.
-- [ ] Розширювати перевірку довіри лише з незалежними доказами, тестами й явним рішенням оператора.
+- [Можливості та обмеження](docs/FEATURES.md)
+- [Архітектура](docs/ARCHITECTURE.md)
+- [Перевірка Authenticode](docs/AUTHENTICODE.md)
+- [Формат UDRV v1](docs/UDRV_FORMAT_V1.md)
+- [Міст телеметрії GPU](docs/GPU_TELEMETRY_BRIDGE_V1.md)
+- [Ігрова робоча станція](docs/GAMING_PERFORMANCE_WORKBENCH.md)
+- [Індекс документації](docs/README.md)
 
-Дивіться [документацію](docs/README.md), [архітектуру](docs/ARCHITECTURE.md), [CONTRIBUTING](CONTRIBUTING.md) та [issues](https://github.com/Ivan-VHS/OPlague/issues). Ліцензія: Apache-2.0.
+Основні технічні джерела — межі можливостей, формат UDRV, перевірка Authenticode та міст телеметрії GPU в режимі читання.
+
+Інтеграції між проєктами використовують документовані версіоновані інтерфейси та явні адаптери. Необов’язковий адаптер не надає іншому проєкту привілеїв середовища виконання чи доступу до обладнання.
+
+## Участь у розробці
+
+Ознайомтеся з [CONTRIBUTING.md](CONTRIBUTING.md) перед зміною коду або контрактів. Робіть зміни невеликими й перевірними, додавайте детерміновані тести та використовуйте Conventional Commits, якщо цього вимагає посібник.
+
+## Ліцензія та правові умови
+
+Поширюється за ліцензією [Apache-2.0](LICENSE). Програмне забезпечення надається «ЯК Є» в межах умов ліцензії. Назви сторонніх проєктів і торговельні марки належать їхнім правовласникам.
+
+Репозиторій описує локальні програмні інтерфейси. Умови хмарного сервісу, згода на cookies, OAuth і CORS не стосуються зазначених компонентів, доки окремо не буде впроваджено й задокументовано мережевий сервіс.
+
+---
+
+<p align="center"><sub>Psychoporter 666 README Standard v1.0 · Ivan-VHS · 2026-11-25 · UTC</sub></p>

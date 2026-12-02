@@ -2,162 +2,133 @@
 
 OPlague 是用于 Windows 设备清单、只读驱动包检查和兼容性证据分析的本地工作台，面向技术支持工程师与 QA 团队。
 
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+<p align="center">[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)</p>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/dashboard.svg"><img src="assets/readme/dashboard-light.svg" alt="OPlague 概览：Windows 设备输入、有界包检查和候选证据报告" width="100%"></picture>
+[![Windows build](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/desktop-build.yml?branch=main&label=Windows%20build)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml) [![Docs checks](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/docs.yml?branch=main&label=Docs%20checks)](https://github.com/Ivan-VHS/OPlague/actions/workflows/docs.yml) [![Apache-2.0](https://img.shields.io/github/license/Ivan-VHS/OPlague)](LICENSE)
 
-[![Windows build](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/desktop-build.yml?branch=main&style=flat-square&label=Windows%20build)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml) [![最近提交](https://img.shields.io/github/last-commit/Ivan-VHS/OPlague?style=flat-square)](https://github.com/Ivan-VHS/OPlague/commits/main) [![Apache-2.0](https://img.shields.io/github/license/Ivan-VHS/OPlague?style=flat-square)](LICENSE)
+> **检查设备与软件包，保持系统不变；输出证据，而不是驱动操作。**
 
-[快速开始](#快速开始) · [截图](#截图) · [架构](#架构) · [路线图](#路线图) · [文档](docs/README.md)
+**项目状态:** 开发中 · 以 Windows 为主的检查工具 · **版本:** 项目契约未声明版本号 · **License:** [Apache-2.0](LICENSE) · **README 标准:** Psychoporter 666 v1.0 · **审阅日期:** 2026-11-25 · UTC · **Source:** [Ivan-VHS/OPlague](https://github.com/Ivan-VHS/OPlague)
 
-<p align="center"><a href="assets/screenshots/oplague-workbench.png"><img src="assets/screenshots/oplague-workbench.png" alt="OPlague 在 Windows 上运行的实际截屏" width="100%"></a></p>
-<p align="center"><sub>1920×1080 · 点击图片可打开原始 PNG 文件。</sub></p>
+<p align="center"><img src="assets/oplague-workbench-preview.svg" alt="OPlague — 设备、驱动与游戏性能工作台 — project overview" width="100%"></p>
+<p align="center"><a href="assets/screenshots/oplague-workbench.png"><img src="assets/screenshots/oplague-workbench.png" alt="OPlague — 设备、驱动与游戏性能工作台 — application screenshot" width="100%"></a></p>
+
+## 快速导航
+
+[🚀 Demo: workbench screenshot](assets/screenshots/oplague-workbench.png) · [Documentation](docs/README.md) · [Source repository](https://github.com/Ivan-VHS/OPlague) · [Issues](https://github.com/Ivan-VHS/OPlague/issues)
+
+## 目标与范围
+
+本地工作台，用于只读设备发现、有界 INF/ZIP/UDRV 软件包检查、兼容性证据和游戏遥测。实时 Windows Plug-and-Play 发现仅适用于 Windows；保存文件与报告分析具有可移植性。应用不会安装、启用、卸载或修改驱动程序。
 
 这是由 Windows 打包工作流从真实运行的 OPlague 桌面应用截取的截图。横幅和流程图是原创 SVG 插图；界面图片没有通过生成或拼接制作。
 
-### 架构一览
+- 通过只读查询盘点 Windows Plug-and-Play 设备。
+- 有界 INF/ZIP 检查、PE 与 Authenticode 元数据、SHA-256 和 SPDX 清单。
+- 验证 UDRV v1 清单、文件大小、哈希和路径；不会安装或执行软件包内容。
+- 按精确标准化硬件 ID 建立候选关联；候选结果不是兼容性认证。
+- 本地游戏/帧时间分析，以及在可用时通过 nvidia-smi 导出只读 NVIDIA 遥测。
+- 版本化 JSON 设备快照，以及可选的可信 Pytyliki C ABI 交叉检查。
 
-<p align="center"><img src="assets/readme/workflow.svg" alt="OPlague implemented data flow" width="100%"></p>
+## 架构与数据流
 
-实际流程：Windows PnP 与用户选择的文件 → 有界 INF/ZIP 检查 → 规范化 ID 与哈希 → 候选证据报告。
+~~~mermaid
+flowchart TB
+  U["User-selected device or file"] --> I["Bounded inspector"]
+  I --> N["Normalize IDs / metadata / hashes"]
+  N --> E["Evidence and candidate graph"]
+  E --> R["Local report / JSON snapshot"]
+  G["nvidia-smi — read only"] --> T["GPU telemetry snapshot"]
+  T --> R
+  R -.-> X["No driver install, load or certification"]
+~~~
 
+源码、架构模式、构建配置、测试和 CI 是已实现行为的依据。路线图和目录仅描述计划或清单，不代表已交付功能。
 
-[![Windows build](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/desktop-build.yml?branch=main&label=Windows%20build)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml)  [![Docs checks](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/OPlague/docs.yml?branch=main&label=Docs%20checks)](https://github.com/Ivan-VHS/OPlague/actions/workflows/docs.yml)  [![License](https://img.shields.io/github/license/Ivan-VHS/OPlague)](LICENSE)
+## 环境要求
 
+当前桌面和验证工具需要 Python 3.10–3.12。实时 Plug-and-Play 盘点需要 Windows；离线文件检查和报告分析不需要访问实时设备。Tk 桌面界面是否可用取决于本地 Python 安装。
 
-> **项目范围：** OPlague 是一款本地只读桌面工作台，用于 Windows Plug and Play 设备清单、INF/ZIP 驱动包元数据和基于证据的比较。它**不会安装、加载、解压或修改**驱动程序载荷。本仓库没有托管 Web Demo、远程 API 或生产设备管理服务。文档已于 **2026-11-22** 对照 `main` 分支核对。
-
-## 项目用途与边界
-
-OPlague 帮助操作者查看当前机器的设备记录、读取驱动包元数据，并比较规范化的硬件标识符。目标用户包括 Windows 支持工程师、硬件审查人员、QA 和研究驱动包内容或兼容性证据的开发者。
-
-结果是证据记录和候选比较，而不是最终的安全或兼容性结论。硬件 ID 完全匹配并不能证明发布者可信、操作系统兼容、设备适用或安装安全。驱动部署不属于本产品范围。
-
-### 工作台实际功能
-
-| 模块 | 已实现行为 | 明确边界 |
-|---|---|---|
-| 设备清单 | 读取 Windows Plug and Play 身份、状态、制造商和 PNPDeviceID | 实时采集仅支持 Windows，只读 |
-| INF 检查 | 读取选定元数据、硬件 ID 声明和目标架构 | 不执行 INF 指令 |
-| ZIP 检查 | 检查路径、大小、压缩比、哈希和 INF 元数据 | 不解压或执行包载荷 |
-| PE/COFF 检查 | 读取机器类型、optional header、节、entry point 和证书表位置 | 仅解析头部；不加载映像，也不作签名结论 |
-| SPDX 文件清单 | 生成确定性的 SPDX 2.3 文件/哈希报告 | 不构建依赖图，也不推断许可证 |
-| 兼容性图 | 根据精确规范化硬件 ID 建立候选关联 | 仅为候选，需要人工复核 |
-| Metric Lab | 通过加权距离/方差比较用户输入的规范化配置 | 建议性分析，不是设备结论 |
-| UDRV v1 | 验证 manifest、大小和 SHA-256 证据 | 完整性检查，不验证发布者身份 |
-| 报告 | 生成结构化证据、汇总和指纹 | 不写入系统，也不安装驱动 |
-
-应用包含四个主要标签页：**Devices**、**Package Inspection**、**Metric Lab** 和 **Compatibility Review**。主题可在 system/light/dark 之间切换；动态效果设置包括 Reduce Motion 和 Eco Visuals。
-
-下图是桌面应用的实际截屏，不是浏览器预览。
-
-本地二进制检查与清单导出：
-
-```sh
-python tools/pe_inspector.py driver.sys --output driver-pe-report.json
-python tools/sbom_inventory.py ./staging --output staging.spdx.json
-```
-
-PE 检查仅读取头部。SPDX 报告记录哈希；未经验证的许可证信息保留为 `NOASSERTION`。
-
-
-## 相关操作系统产品：DuckOS
-
-七款 Mora 应用（Cockos、Kavun、Ka-bon、Gloverty、Po、Illidia 和 Unify）在独立的 [DuckOS 项目](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/PREINSTALLED_APPLICATIONS.md)中定义。它们属于操作系统应用层，并不是 OPlague 的组成部分。本仓库不声称随附这些应用或提供其操作系统服务。OPlague 自身的能力和接口仍以本仓库的源代码、测试和版本化契约为准。
-
-## Reaper 集成
-
-## 插件运行策略
-
-本地插件主机现在会限制输入/输出大小和并发调用，并记录处理器耗时与状态。请参阅[插件运行策略](docs/PLUGIN_EXECUTION_POLICY.md)。同步 Python 处理器的 deadline 在返回后检查，不会强制中断执行。
-
-OPlague 可通过版本化的 Reaper C17 ABI，对已验证数据执行受限整数表达式计算。这不会将驱动控制、软件包安装或兼容性结论交给 Reaper。
-
-详见 [Reaper 集成说明](docs/REAPER_RUNTIME_INTEGRATION.md)。
-
-## 快速开始
-
-启动桌面程序：
+## 构建
 
 ~~~sh
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install --upgrade pip
 python oplague_app.py
 ~~~
 
-运行项目检查和测试：
+
+## 首次检查
 
 ~~~sh
-python -m compileall -q oplague_app.py oplage_app.py tests
-python tools/validate_visual_canon.py ui_theme.py
 python -m unittest discover -s tests -v
-~~~
-
-检查本地文件：
-
-~~~sh
-python tools/pe_inspector.py driver.sys --output driver-pe-report.json
-python tools/sbom_inventory.py ./staging --output staging.spdx.json
 python tools/udrv_inspector.py path/to/package.udrv --json
 ~~~
 
-## 功能与边界
+检查测试和检查器输出后再启动桌面入口。软件包检查器不会解压或执行载荷。
 
-| 组件 | 当前实现 | 边界 |
+## 运行
+
+当前桌面应用入口为 `oplague_app.py`。软件包检查器接收用户选择的本地文件，不会执行软件包载荷。
+
+## 接口
+
+| Surface | Contract / entry point | Boundary |
 |---|---|---|
-| Windows PnP | 读取身份、状态和 PNPDeviceID | 仅 Windows 只读 |
-| INF / ZIP | 元数据、硬件 ID、大小、路径、压缩比和哈希 | 不执行指令或解压 payload |
-| PE/COFF | 头部、节、entry point 和证书表位置 | 不加载映像、不判断签名 |
-| SPDX | SPDX 2.3 文件/哈希清单 | 不推断依赖或许可证结论 |
-| 兼容性图 | 根据精确规范化硬件 ID 建立候选项 | 需要人工审核 |
-| Metric Lab | 比较用户提供的规范化配置 | 仅供分析 |
-| UDRV v1 | Manifest、大小和 SHA-256 | 完整性不等于发布者认证 |
-| Gaming Lab | 可恢复的 Windows 电源计划会话和 frametime/CSV 分析 | 不修改驱动 |
+| Device snapshot | `oplage.device-snapshot.v1` | Versioned JSON; pseudonymous device fingerprint. |
+| GPU telemetry | `oplage.gpu-telemetry.v1` | Read-only NVIDIA sensor export; unavailable values remain unknown. |
+| UDRV inspector | `tools/udrv_inspector.py` | Manifest, size, hash and path checks; no install/load. |
+| Native metrics | `Optional pytyliki.c-abi.v1` | Only through an explicitly selected trusted library. |
 
-OPlague **不会安装、加载、解压、删除或修改驱动**。硬件 ID 与哈希是分析证据，不证明兼容性、安全性或来源身份。
+若仓库中没有版本化实现和测试，则不将 REST/GraphQL、WebSocket、OAuth、云部署或 Cookie 机制描述为现有功能。
 
-- [文档索引](docs/README.md) · [Reaper 运行时集成](docs/REAPER_RUNTIME_INTEGRATION.md)
-- [DuckOS 与 Mora 集成](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/GAMING_PERFORMANCE_INTEGRATION.md)
-- [生态共享标准](https://github.com/Ivan-VHS/DuckOS/blob/main/docs/SHARED_STANDARDS.md)
-- [项目演进阶梯](docs/PROJECT_LADDER.md) · [当前等级记录](.github/project-ladder.v1.json)
+## 安全与信任边界
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/workflow-dark.svg"><img src="assets/readme/workflow.svg" alt="OPlague 从 Windows PnP 和用户文件到有界检查与证据报告的数据流" width="100%"></picture>
+导入文件和软件包均视为不可信输入。归档条目数、路径、大小和压缩率均受限制；不会解压或执行载荷。硬件 ID 匹配只是候选证据，不代表签名、安全或操作系统支持结论。设备发现为只读，不更改驱动、固件或设备状态。
 
-<p align="center"><a href="assets/screenshots/oplague-workbench.png"><img src="assets/screenshots/oplague-workbench.png" alt="OPlague Windows 设备与驱动证据工作台真实截图" width="100%"></a></p>
-<sub>由桌面打包工作流捕获的真实 1920×1080 Windows 截图。上方 SVG 是架构图。</sub>
+安全策略：[SECURITY.md](SECURITY.md)。请勿在公开问题中发布密钥、设备标识符或私人日志。
 
-## 架构与限制
+## 质量验证
 
-~~~mermaid
-flowchart LR
- A[Windows PnP 或文件] --> B[有界解析器]
- B --> C[规范化 ID 与哈希]
- C --> D[候选比较]
- D --> E[证据报告]
+~~~sh
+python -m unittest discover -s tests -v
 ~~~
 
-| 输入 | 上限 |
-|---|---:|
-| INF / ZIP | 512 MiB |
-| ZIP 条目 | 10,000 |
-| ZIP 展开内容 | 2 GiB |
-| 单个 INF | 2 MiB |
-| ZIP 压缩比 | 200:1 |
-| UDRV manifest / entries | 4 MiB / 10,000 |
+测试范围由已注册的 CTest/unittest 目标和工作流定义。没有公开报告时，不声明覆盖率百分比、模糊测试结果或负载测试报告。
+
+## 性能证据
+
+游戏和 GPU 指标是本地观测，不是通用基准。NVIDIA 遥测为只读并记录数据来源；缺失测量保持未知。不声明固定延迟或内存占用。
 
 ## 兼容性
 
-| 平台 | 当前范围 |
-|---|---|
-| Windows | 桌面 UI、实时 PnP、包检查和游戏会话 |
-| Linux | 源码运行和已保存数据检查；无实时 Windows PnP |
-| macOS | 已保存数据检查；不声明系统集成 |
-| Python | 3.10+ |
+实时 Windows Plug-and-Play 盘点仅适用于 Windows。离线软件包、哈希、Schema 和报告检查具有可移植性，但取决于本地 Python 环境和可选的平台证据来源。
 
-## 路线图
+## 文档与生态
 
-- [x] 只读 PnP 和有界 INF/ZIP 检查。
-- [x] PE/COFF 头分析、SPDX 文件清单和 UDRV v1。
-- [x] 需要人工审核的候选兼容性图。
-- [x] 可恢复的 Windows 电源会话。
-- [ ] 仅凭独立证据和测试扩展信任验证。
+- [功能与限制](docs/FEATURES.md)
+- [架构](docs/ARCHITECTURE.md)
+- [Authenticode 检查](docs/AUTHENTICODE.md)
+- [UDRV v1 格式](docs/UDRV_FORMAT_V1.md)
+- [GPU 遥测桥接](docs/GPU_TELEMETRY_BRIDGE_V1.md)
+- [游戏工作台](docs/GAMING_PERFORMANCE_WORKBENCH.md)
+- [文档索引](docs/README.md)
 
-参阅[文档](docs/README.md)、[架构](docs/ARCHITECTURE.md)、[贡献指南](CONTRIBUTING.md)和 [Issues](https://github.com/Ivan-VHS/OPlague/issues)。许可证：Apache-2.0。
+主要技术参考包括功能边界、UDRV 格式、Authenticode 检查和只读 GPU 遥测桥接。
+
+跨项目集成使用有文档说明的版本化接口和显式适配器。可选适配器不会授予其他项目运行时权限或硬件访问权限。
+
+## 参与贡献
+
+修改代码或契约前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。保持改动可审查，添加确定性测试，并按贡献指南使用 Conventional Commits。
+
+## 许可证与法律说明
+
+本项目依据 [Apache-2.0](LICENSE) 许可。软件按许可条款以“按现状”方式提供。第三方项目名称与商标归其各自权利人所有。
+
+本仓库记录的是本地软件接口。除非另行引入并记录托管服务，否则云服务条款、Cookie 同意、OAuth 和 CORS 均不适用于上述本地运行组件。
+
+---
+
+<p align="center"><sub>Psychoporter 666 README Standard v1.0 · Ivan-VHS · 2026-11-25 · UTC</sub></p>
