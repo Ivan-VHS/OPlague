@@ -250,9 +250,10 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     style.configure("Panel.TFrame", background=colors["surface"])
     style.configure("Card.TFrame", background=colors["elevated"])
     style.configure("TLabel", background=colors["bg"], foreground=colors["fg"])
-    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, 18, "bold"))
-    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, 12, "bold"), padding=(spacing_px(1), spacing_px(2)))
+    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, 20, "bold"), padding=(0, 2))
+    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, 13, "bold"), padding=(spacing_px(1), spacing_px(2)))
     style.configure("Muted.TLabel", background=colors["bg"], foreground=colors["muted"])
+    style.configure("Brand.TLabel", background=colors["bg"], foreground=colors["brand"], font=(ui_font, 10, "bold"), padding=(spacing_px(2), spacing_px(1)))
     for status_name in ("Success", "Warning", "Error", "Info"):
         token = status_name.lower()
         style.configure(
