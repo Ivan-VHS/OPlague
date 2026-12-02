@@ -22,6 +22,7 @@ from typing import Any
 from tools.report_composer import compose_inspection_reports
 from tools.inspection_batch import inspect_batch
 from tools.metric_analysis import analyze_device_profiles
+from tools.project_quality import DEFAULT_PROFILE, profile_as_dict
 from tools.architecture_profiles import current_host_architecture, detect_inf_target_architectures, evaluate_driver_targets
 from tools.device_graph import extract_inf_compatibility, build_dry_run_plan
 from tools.report_export import render_report
@@ -246,6 +247,7 @@ class OPlagueApp(tk.Tk):
         ttk.Label(header, text=self.locale.message("oplague.header.subtitle"), style="Muted.TLabel").pack(side="left", padx=16)
         ttk.Label(header, text="DAK", style="Brand.TLabel").pack(side="right")
         self.motion_button = ttk.Button(header, text="Движение · Ctrl+,", command=self.show_motion_settings)
+        ttk.Button(header, text="Профиль качества", command=self.show_project_quality).pack(side="right", padx=(0, 8))
         self.motion_button.pack(side="right", padx=(0, 8))
         ttk.Button(header, text="A−", width=3, command=lambda: self.adjust_text_size(-1)).pack(side="right", padx=(0, 4))
         ttk.Button(header, text="A+", width=3, command=lambda: self.adjust_text_size(1)).pack(side="right", padx=(0, 4))
@@ -416,6 +418,14 @@ class OPlagueApp(tk.Tk):
             if values:
                 self.status.set("Выбрано устройство: " + str(values[0]))
         return "break"
+
+    def show_project_quality(self) -> None:
+        snapshot = profile_as_dict(DEFAULT_PROFILE)
+        messagebox.showinfo(
+            "Профиль качества OPlague",
+            json.dumps(snapshot, ensure_ascii=False, indent=2),
+            parent=self,
+        )
 
     def show_motion_settings(self) -> None:
         """Configure persisted motion and visual-performance preferences."""
