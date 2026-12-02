@@ -410,6 +410,48 @@ class OplRuntimeTests(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertIn("OPL VALID", output.getvalue())
 
+    def test_cli_refuses_to_overwrite_an_inspected_config(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            settings = root / "settings.json"
+            original = '{"enabled":true}'
+            settings.write_text(original, encoding="utf-8")
+            program = write_program(root, config_program())
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                status = main(["run", str(program), "--output", str(settings)])
+        self.assertEqual(status, 2)
+        self.assertEqual(settings.read_text(encoding="utf-8"), original)
+
+    def test_cli_refuses_to_write_report_inside_udrv_package(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            package = root / "display-package"
+            payload_dir = package / "payload"
+            payload_dir.mkdir(parents=True)
+            payload = b"synthetic-package"
+            (payload_dir / "driver.sys").write_bytes(payload)
+            manifest = {
+                "format": "udrv",
+                "format_version": 1,
+                "id": "display-driver",
+                "version": "1.0.0",
+                "payload": [{
+                    "path": "payload/driver.sys",
+                    "size": len(payload),
+                    "sha256": hashlib.sha256(payload).hexdigest(),
+                }],
+            }
+            (package / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            program = write_program(
+                root,
+                'oplague 1; inspect udrv "display-package" as package; require package.files_verified > 0;',
+            )
+            output = package / "report.json"
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                status = main(["run", str(program), "--output", str(output)])
+        self.assertEqual(status, 2)
+        self.assertFalse(output.exists())
+
     def test_cli_run_writes_only_explicit_report_path(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -199,18 +199,22 @@ def _inspect_config(path: Path) -> dict[str, Any]:
         except configparser.Error as error:
             raise OplDiagnostic("OPL-E247", "invalid INI configuration") from error
         sections = parser.sections()
+        # ConfigParser's section map contains explicit keys only; items(section) also includes inherited defaults.
         keys = sorted(
             [f"DEFAULT.{key}" for key in parser.defaults()]
-            + [f"{section}.{key}" for section in sections for key in parser[section] if key not in parser.defaults()]
+            + [
+                f"{section}.{key}"
+                for section in sections
+                for key in parser._sections[section]
+            ]
         )
         values = len(keys)
-        config_values = {}
-        for key, value in parser.defaults().items():
-            config_values[f"DEFAULT.{key}"] = value
+        config_values = {
+            f"DEFAULT.{key}": value for key, value in parser.defaults().items()
+        }
         for section in sections:
-            for key, value in parser.items(section, raw=True):
-                if key not in parser.defaults():
-                    config_values[f"{section}.{key}"] = value
+            for key in parser._sections[section]:
+                config_values[f"{section}.{key}"] = parser.get(section, key, raw=True)
         config_format = "ini"
     else:
         raise OplDiagnostic("OPL-E248", "configuration kind supports only .json and .ini in OPL v1")
@@ -547,12 +551,20 @@ def write_report_file(
             raise OplDiagnostic("OPL-E320", "report output must be a regular file")
         resolved_output = destination.resolve(strict=False)
         protected = {source_path.resolve(strict=True)}
+        protected_directories: list[Path] = []
         root = resolve_workspace_root(program, source_path)
         for instruction in program.instructions:
             if isinstance(instruction, InspectInstruction):
-                protected.add(resolve_artifact_path(root, instruction.path, instruction.kind))
-        if resolved_output in protected:
-            raise OplDiagnostic("OPL-E321", "report output cannot overwrite the program or an inspected artifact")
+                inspected = resolve_artifact_path(root, instruction.path, instruction.kind)
+                protected.add(inspected)
+                if inspected.is_dir():
+                    protected_directories.append(inspected)
+        inside_inspected_directory = any(
+            resolved_output == directory or resolved_output.is_relative_to(directory)
+            for directory in protected_directories
+        )
+        if resolved_output in protected or inside_inspected_directory:
+            raise OplDiagnostic("OPL-E321", "report output cannot overwrite or modify the program or an inspected artifact")
         serialized = json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
         handle = tempfile.NamedTemporaryFile(
             mode="w", encoding="utf-8", newline="\n", prefix=".opl-report-", suffix=".tmp",
