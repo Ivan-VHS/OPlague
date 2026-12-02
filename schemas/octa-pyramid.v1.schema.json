@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/Ivan-VHS/OPlague/blob/main/schemas/octa-pyramid.v1.schema.json",
+  "$id": "https://github.com/Ivan-VHS/Reaper/blob/main/schemas/octa-pyramid.v1.schema.json",
   "title": "OCTA-8 Federation Pyramid v1",
   "type": "object",
   "additionalProperties": false,
@@ -98,15 +98,14 @@
           "const": [
             "reaper",
             "pytyliki",
-            "oplague",
-            "ventusample"
+            "oplague"
           ]
         },
         "directed_peer_links": {
-          "const": 12
+          "const": 6
         },
         "self_loops": {
-          "const": 4
+          "const": 3
         }
       }
     },
@@ -144,8 +143,8 @@
     },
     "peer_links": {
       "type": "array",
-      "minItems": 12,
-      "maxItems": 12,
+      "minItems": 6,
+      "maxItems": 6,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -160,58 +159,48 @@
         ],
         "properties": {
           "id": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "from": {
             "enum": [
               "reaper",
               "pytyliki",
-              "oplague",
-              "ventusample"
+              "oplague"
             ]
           },
           "to": {
             "enum": [
               "reaper",
               "pytyliki",
-              "oplague",
-              "ventusample"
+              "oplague"
             ]
           },
           "transport": {
             "enum": [
               "json-file",
-              "native-ffi",
-              "none"
+              "native-ffi"
             ]
           },
           "interface": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "flow": {
             "enum": [
               "artifact",
               "request",
-              "response",
-              "none"
+              "response"
             ]
           },
           "status": {
-            "enum": [
-              "implemented",
-              "planned",
-              "not_applicable"
-            ]
+            "const": "implemented"
           }
         }
       }
     },
     "self_loops": {
       "type": "array",
-      "minItems": 4,
-      "maxItems": 4,
+      "minItems": 3,
+      "maxItems": 3,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -225,17 +214,14 @@
             "enum": [
               "reaper",
               "pytyliki",
-              "oplague",
-              "ventusample"
+              "oplague"
             ]
           },
           "contract": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "surface": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           }
         }
       }
