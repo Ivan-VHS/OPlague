@@ -18,3 +18,39 @@ The normative six-cycle engineering contract is maintained in [OPlague UI/UX Pro
 ## UI/UX 2026 convergence
 
 See [UI_UX_2026_CONVERGENCE.md](UI_UX_2026_CONVERGENCE.md) for shared tokens, accessibility targets, responsive behavior and motion budgets. The read-only product boundary remains authoritative.
+
+## Architecture and decomposition contract
+
+### Layer ownership
+
+- **View:** Tk widgets, tables, forms, dialogs and visible inspection state. It renders a view state and emits user intent.
+- **Controller:** coordinates refresh, file selection, batch inspection, compatibility preview and export. It owns command state and prevents duplicate in-flight actions.
+- **Domain services:** package parsing, archive validation, hashing, signature inspection, device inventory and compatibility analysis. These return structured results and must not import Tkinter.
+- **Persistence / export adapters:** own versioned local settings and explicit report export. No implicit network upload or background system mutation.
+
+The composition root wires controllers to existing service modules. Do not create a second copy of a service that already exists under \`tools/\`.
+
+### Current structural pressure
+
+\`oplage_app.py\` is a 659-line mixed module: pure package and INF processing, bounded ZIP inspection, Windows PnP queries, report-to-candidate mapping, and the Tk application class coexist in one file.
+
+Move remaining domain-only operations behind the existing tools/service boundary in focused changes. Preserve the public import surface for \`inspect_package\`, \`parse_inf_text\` and \`list_pnp_devices\` while tests and callers migrate; the correctly spelled \`oplague_app.py\` entry point remains a compatibility shim until the import graph proves it can be retired safely.
+
+### State and command flow
+
+Use explicit inspection snapshots rather than allowing widgets to read and mutate service internals. Refresh, inspect, compare, dry-run and export are separate commands with separate progress and failure states. Batch results remain bounded and selectable; cancellation must not publish partial results as a successful full inspection.
+
+### Safety boundary
+
+- Inventory and package analysis remain read-only.
+- Driver compatibility output is a candidate plan, never an installation authorization.
+- No GUI path installs drivers, modifies firmware, changes the registry or disables system protections.
+- Package contents stay local unless the user explicitly exports a report.
+- PowerShell, file and archive operations retain fixed commands, size limits, path validation and timeouts.
+
+### Verification
+
+- Pure service tests for malformed INF data, hostile ZIP paths, duplicate entries, size limits and parser boundaries.
+- Controller tests for duplicate actions, cancellation and failure presentation.
+- Tk interaction tests for keyboard-only use, table sorting, focus and 200% scaling.
+- Windows smoke tests for live PnP; portable file-inspection tests remain runnable without Windows.
