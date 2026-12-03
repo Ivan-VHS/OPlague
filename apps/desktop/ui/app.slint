@@ -1,3 +1,5 @@
+import { TextEdit } from "std-widgets.slint";
+
 export component NavButton inherits Rectangle {
     in property <string> label;
     in property <bool> active: false;
@@ -255,7 +257,13 @@ export component MainWindow inherits Window {
                                 padding: 18px;
                                 spacing: 12px;
                                 Text { text: "ЛОКАЛЬНАЯ ИНВЕНТАРИЗАЦИЯ"; color: #0052CC; font-size: 11px; }
-                                Text { text: root.status-message; color: #0A1F44; font-size: 13px; }
+                                TextEdit {
+                                    text: root.status-message;
+                                    read-only: true;
+                                    font-size: 13px;
+                                    height: 340px;
+                                    width: 100%;
+                                }
                                 PrimaryAction {
                                     label: "Сканировать оборудование";
                                     width: 230px;
