@@ -52,7 +52,10 @@ fn inventory_text(snapshot: &oplague_core::InventorySnapshot) -> (String, String
 
     let mut lines = vec![
         format!("Платформа: {}", snapshot.platform),
-        format!("Статус адаптера: {}", if snapshot.supported { "доступен" } else { "недоступен" }),
+        format!(
+            "Статус адаптера: {}",
+            if snapshot.supported { "доступен" } else { "недоступен" }
+        ),
         format!("Покрытие: {}", coverage),
         format!("Всего записей устройств: {}", snapshot.devices.len()),
         String::new(),
@@ -142,9 +145,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 #[cfg(test)]
 mod tests {
     use super::inventory_text;
-    use oplague_core::{
-        BusType, DeviceStatus, HardwareDevice, InventorySnapshot,
-    };
+    use oplague_core::{BusType, DeviceStatus, HardwareDevice, InventorySnapshot};
 
     #[test]
     fn inventory_text_keeps_every_device_and_provenance_field() {
@@ -173,7 +174,9 @@ mod tests {
     #[test]
     fn unsupported_provider_is_not_presented_as_an_empty_inventory() {
         let mut snapshot = InventorySnapshot::empty("Windows", false);
-        snapshot.warnings.push("SetupAPI provider unavailable".to_owned());
+        snapshot
+            .warnings
+            .push("SetupAPI provider unavailable".to_owned());
 
         let (summary, detail) = inventory_text(&snapshot);
         assert!(summary.contains("адаптер недоступен"));
