@@ -4,8 +4,10 @@ export component NavButton inherits Rectangle {
     callback activated();
 
     height: 44px;
-    border-radius: 3px;
-    background: active ? #203642 : #131F29;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: active ? #6B98AF : #3B5160;
+    background: active ? #263B49 : #14212C;
 
     Text {
         x: 14px;
@@ -13,7 +15,7 @@ export component NavButton inherits Rectangle {
         height: parent.height;
         vertical-alignment: center;
         text: root.label;
-        color: root.active ? #8BC4D5 : #E5EDF2;
+        color: root.active ? #A9DDED : #E5EDF2;
         font-size: 14px;
     }
 
@@ -27,8 +29,10 @@ export component PrimaryAction inherits Rectangle {
     callback activated();
 
     height: 44px;
-    border-radius: 3px;
-    background: #B9782B;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: #E0B16F;
+    background: #C58D4E;
 
     Text {
         width: parent.width;
@@ -51,7 +55,7 @@ export component MainWindow inherits Window {
     height: 900px;
     min-width: 1100px;
     min-height: 720px;
-    background: #101922;
+    background: #0B121A;
 
     in-out property <string> current-page: "Обзор и пульс";
     in-out property <string> devices-summary: "Инвентаризация…";
@@ -62,8 +66,8 @@ export component MainWindow inherits Window {
         spacing: 0px;
 
         Rectangle {
-            height: 64px;
-            background: #101922;
+            height: 68px;
+            background: #111C26;
             HorizontalLayout {
                 padding-left: 24px;
                 padding-right: 24px;
@@ -104,7 +108,7 @@ export component MainWindow inherits Window {
 
             Rectangle {
                 width: 220px;
-                background: #131F29;
+                background: #121F2B;
                 VerticalLayout {
                     padding: 16px;
                     spacing: 8px;
