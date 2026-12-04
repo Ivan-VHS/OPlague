@@ -1,6 +1,7 @@
 //! Shared, platform-independent domain model for OPlague.
 
 pub mod preservation;
+pub mod sensors;
 
 #![forbid(unsafe_code)]
 
