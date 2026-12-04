@@ -1,6 +1,7 @@
 import unittest
 
 from ui_theme import (
+    MATERIAL_TOKENS,
     PALETTES,
     apply_native_backdrop,
     native_backdrop_policy,
@@ -129,6 +130,16 @@ class OPlagueThemeTests(unittest.TestCase):
             palette_for("neon")
 
 
+
+
+    def test_retro_future_shell_materials_do_not_redefine_semantic_brand_colors(self):
+        self.assertEqual(MATERIAL_TOKENS["chassis"], "#0B1118")
+        self.assertEqual(MATERIAL_TOKENS["frame"], "#111C26")
+        self.assertEqual(MATERIAL_TOKENS["surface_opaque"], "#151F29")
+        self.assertEqual(MATERIAL_TOKENS["target_min_px"], 44)
+        self.assertEqual(MATERIAL_TOKENS["softkey_height_px"], 44)
+        self.assertEqual(palette_for("dak")["brand"], "#FFD400")
+        self.assertEqual(palette_for("dak")["red"], "#C43A45")
 
     def test_native_backdrop_uses_windows_mica_with_portable_fallback(self):
         self.assertEqual(native_backdrop_policy("win32"), "mica")
