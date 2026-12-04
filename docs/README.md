@@ -5,6 +5,10 @@
 - [Module-boundary registry](../.architecture/module-boundaries.v1.json) — separated inspection/inventory modules and remaining desktop/tooling hotspots.
 - [Inspection language and workbench architecture](INSPECTION_LANGUAGE_AND_WORKBENCH.md) — proposed OPQ plan language, typed effects, OPIR and the existing desktop workbench integration; not yet implemented.
 
+## Environmental sensor evidence
+
+- [LCO environmental sensor evidence profile](ENVIRONMENTAL_SENSOR_EVIDENCE_LCO_V1.md) — read-only inspection of environmental instrumentation and driver/package provenance; preserves the no-install/no-flash boundary.
+
 ## 🧸 Kids’ Corner
 
 **What is this?** This page is a map of OPlague’s guides. It points to pages about features, architecture, file formats and safety.
