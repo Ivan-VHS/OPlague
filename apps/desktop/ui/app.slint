@@ -14,7 +14,7 @@ export component NavButton inherits Rectangle {
         vertical-alignment: center;
         text: root.label;
         color: root.active ? #8BC4D5 : #E5EDF2;
-        font-size: 28px;
+        font-size: 16px;
     }
 
     TouchArea {
@@ -37,7 +37,7 @@ export component PrimaryAction inherits Rectangle {
         vertical-alignment: center;
         text: root.label;
         color: #101820;
-        font-size: 28px;
+        font-size: 16px;
     }
 
     TouchArea {
@@ -47,10 +47,10 @@ export component PrimaryAction inherits Rectangle {
 
 export component MainWindow inherits Window {
     title: "OPlague — DuckDriver Core";
-    width: 1440px;
-    height: 900px;
-    min-width: 1100px;
-    min-height: 720px;
+    width: 1280px;
+    height: 860px;
+    min-width: 960px;
+    min-height: 640px;
     background: #101922;
 
     in-out property <string> current-page: "Обзор и пульс";

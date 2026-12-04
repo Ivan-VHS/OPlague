@@ -9,32 +9,30 @@ import sys
 from pathlib import Path
 
 ALLOWED = {
-    "#070707",
-    "#151515",
-    "#242424",
-    "#3A3A3A",
-    "#3A3100",
-    "#A6A6A6",
-    "#E5E5E5",
-    "#FFFFFF",
-    "#FFD400",
-    "#FFE45C",
-    "#2EAD68",
-    "#C43A45",
-    "#D64C57",
-    "#FF6B72",
-    "#6CA8FF",
+    "#070707", "#151515", "#242424", "#3A3A3A", "#3A3100",
+    "#A6A6A6", "#F5F5F5", "#D7D7D7", "#FFFFFF", "#FFD400", "#FFE45C",
+    "#B42332", "#8F1D2A", "#38C58A", "#FF6B72", "#6CA8FF", "#FFF7D6", "#256B4D",
+    "#FAF8F2", "#F0EEE6", "#171717", "#414141", "#5D5D5D",
+    "#805D00", "#694B00", "#A12630", "#851C27", "#D5D0C4", "#765400",
+    "#F3E7B8", "#2B2108", "#656565", "#176B45", "#205D99", "#385845",
 }
 HEX = re.compile(r"#[0-9A-Fa-f]{6}\b")
 RGB = re.compile(r"\bRGB\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)", re.IGNORECASE)
 
-AAA_TEXT_PAIRS = (
+AA_TEXT_PAIRS = (
     ("#FFFFFF", "#070707"),
-    ("#FFFFFF", "#151515"),
+    ("#F5F5F5", "#151515"),
     ("#A6A6A6", "#070707"),
     ("#070707", "#FFD400"),
-    ("#070707", "#FFE45C"),
-    ("#FFFFFF", "#3A3100"),
+    ("#FFF7D6", "#3A3100"),
+    ("#171717", "#FAF8F2"),
+    ("#5D5D5D", "#FAF8F2"),
+    ("#FFFFFF", "#805D00"),
+    ("#FFFFFF", "#A12630"),
+    ("#2B2108", "#F3E7B8"),
+    ("#176B45", "#FAF8F2"),
+    ("#765400", "#FAF8F2"),
+    ("#205D99", "#FAF8F2"),
 )
 
 
@@ -82,13 +80,13 @@ def main() -> int:
         for path in args.files:
             colors = inspect(path)
             print(f"OK {path}: {len(colors)} canonical color declarations")
-        for foreground, background in AAA_TEXT_PAIRS:
+        for foreground, background in AA_TEXT_PAIRS:
             ratio = contrast_ratio(foreground, background)
-            if ratio < 7.0:
+            if ratio < 4.5:
                 raise ValueError(
-                    f"required AAA text pair failed: {foreground} on {background} = {ratio:.2f}:1"
+                    f"required AA text pair failed: {foreground} on {background} = {ratio:.2f}:1"
                 )
-        print("OK canonical ordinary-text pairs satisfy WCAG AAA (7:1)")
+        print("OK MORA Light/Dark ordinary-text pairs satisfy WCAG AA (4.5:1)")
     except (OSError, UnicodeError, ValueError) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1

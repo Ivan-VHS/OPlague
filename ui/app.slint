@@ -3,18 +3,21 @@
 
 component ActionButton inherits Rectangle {
     in property <string> label;
-    in property <color> action-background: #0052CC;
-    in property <color> action-foreground: #FFFFFF;
+    in property <bool> dark-mode: true;
+    in property <color> action-background: root.dark-mode ? #FFD400 : #5B43B5;
+    in property <color> action-foreground: root.dark-mode ? #070707 : #FFFFFF;
     callback activated();
 
-    height: 40px;
+    accessible-role: button;
+    accessible-label: root.label;
+    height: 44px;
     background: action-background;
     border-radius: 6px;
 
     Text {
         text: root.label;
         color: root.action-foreground;
-        font-size: 26px;
+        font-size: 16px;
         font-weight: 700;
         horizontal-alignment: center;
         vertical-alignment: center;
@@ -29,12 +32,13 @@ component StatCard inherits Rectangle {
     in property <string> heading;
     in property <string> value;
     in property <string> note;
-    in property <color> accent: #0052CC;
+    in property <color> accent: root.dark-mode ? #A78BFA : #5B43B5;
+    in property <bool> dark-mode: false;
 
     height: 112px;
-    background: #FFFFFF;
+    background: root.dark-mode ? #151515 : #FFFFFF;
     border-width: 1px;
-    border-color: #DCE5F2;
+    border-color: root.dark-mode ? #3A3A3A : #D5D0C4;
     border-radius: 12px;
 
     VerticalLayout {
@@ -43,31 +47,35 @@ component StatCard inherits Rectangle {
 
         Text {
             text: root.heading;
-            color: #4A6085;
-            font-size: 22px;
+            color: root.dark-mode ? #D7D7D7 : #414141;
+            font-size: 13px;
             font-weight: 700;
         }
 
         Text {
             text: root.value;
             color: root.accent;
-            font-size: 50px;
+            font-size: 28px;
             font-weight: 700;
         }
 
         Text {
             text: root.note;
-            color: #4A6085;
-            font-size: 22px;
+            color: root.dark-mode ? #D7D7D7 : #414141;
+            font-size: 12px;
         }
     }
 }
 
 export component MainWindow inherits Window {
     title: "DuckDriver OmniCore";
-    width: 1320px;
-    height: 980px;
-    background: #FFFFFF;
+    width: 1280px;
+    height: 860px;
+    min-width: 960px;
+    min-height: 640px;
+    background: root.dark-mode ? #070707 : #FAF8F2;
+
+    in-out property <bool> dark-mode: true;
 
     in-out property <string> status-text: "Ready · no system changes have been made";
     in-out property <string> device-count: "—";
@@ -92,7 +100,7 @@ export component MainWindow inherits Window {
         // Header / Duck Header
         Rectangle {
             height: 66px;
-            background: #FFFFFF;
+            background: root.dark-mode ? #151515 : #FFFFFF;
 
             HorizontalLayout {
                 padding-left: 20px;
@@ -103,11 +111,11 @@ export component MainWindow inherits Window {
                     width: 34px;
                     height: 34px;
                     border-radius: 17px;
-                    background: #0052CC;
+                    background: root.dark-mode ? #FFD400 : #5B43B5;
                     Text {
                         text: "D";
-                        color: #FFFFFF;
-                        font-size: 36px;
+                        color: root.dark-mode ? #070707 : #FFFFFF;
+                        font-size: 24px;
                         font-weight: 800;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -118,14 +126,14 @@ export component MainWindow inherits Window {
                     spacing: 0px;
                     Text {
                         text: "DuckDriver OmniCore";
-                        color: #0052CC;
-                        font-size: 36px;
+                        color: root.dark-mode ? #FFD400 : #805D00;
+                        font-size: 24px;
                         font-weight: 800;
                     }
                     Text {
                         text: "HARDWARE ABSTRACTION ORCHESTRATOR";
-                        color: #4A6085;
-                        font-size: 18px;
+                        color: root.dark-mode ? #D7D7D7 : #414141;
+                        font-size: 13px;
                         font-weight: 700;
                     }
                 }
@@ -134,13 +142,13 @@ export component MainWindow inherits Window {
 
                 Rectangle {
                     border-radius: 6px;
-                    background: #E6F0FF;
+                    background: root.dark-mode ? #3A3100 : #F3E7B8;
                     VerticalLayout {
                         padding: 8px;
                         Text {
                             text: "UDB · READ-ONLY MVP";
-                            color: #0052CC;
-                            font-size: 20px;
+                            color: root.dark-mode ? #FFD400 : #805D00;
+                            font-size: 13px;
                             font-weight: 700;
                         }
                     }
@@ -148,33 +156,43 @@ export component MainWindow inherits Window {
 
                 Rectangle {
                     border-radius: 6px;
-                    background: #FFF1F0;
+                    background: root.dark-mode ? #2A1718 : #FBEAEC;
                     VerticalLayout {
                         padding: 8px;
                         Text {
                             text: "RING-0 BRIDGE OFF";
-                            color: #E62E2D;
-                            font-size: 20px;
+                            color: root.dark-mode ? #FF6B72 : #A12630;
+                            font-size: 13px;
                             font-weight: 700;
                         }
                     }
                 }
 
                 ActionButton {
+
+                    dark-mode: root.dark-mode;
                     label: "Export snapshot";
-                    action-background: #FFFFFF;
-                    action-foreground: #0052CC;
+                    action-background: root.dark-mode ? #242424 : #FFFFFF;
+                    action-foreground: root.dark-mode ? #FFD400 : #805D00;
                     border-width: 1px;
-                    border-color: #0052CC;
+                    border-color: root.dark-mode ? #3A3A3A : #D5D0C4;
                     width: 142px;
                     activated => { root.export-requested(); }
+                }
+                ActionButton {
+                    dark-mode: root.dark-mode;
+                    label: root.dark-mode ? "MORA Dark" : "MORA Light";
+                    action-background: root.dark-mode ? #FFD400 : #805D00;
+                    action-foreground: root.dark-mode ? #070707 : #FFFFFF;
+                    width: 118px;
+                    activated => { root.dark-mode = !root.dark-mode; }
                 }
             }
         }
 
         Rectangle {
             height: 1px;
-            background: #DCE5F2;
+            background: root.dark-mode ? #3A3A3A : #D5D0C4;
         }
 
         HorizontalLayout {
@@ -182,9 +200,9 @@ export component MainWindow inherits Window {
 
             // Wing Sidebar
             Rectangle {
-                width: 220px;
-                background: #F4F7FB;
-                border-color: #DCE5F2;
+                width: 196px;
+                background: root.dark-mode ? #101010 : #F4F2EA;
+                border-color: root.dark-mode ? #3A3A3A : #D5D0C4;
                 border-width: 1px;
 
                 VerticalLayout {
@@ -193,66 +211,66 @@ export component MainWindow inherits Window {
 
                     Text {
                         text: "WORKSPACE";
-                        color: #4A6085;
-                        font-size: 20px;
+                        color: root.dark-mode ? #D7D7D7 : #414141;
+                        font-size: 13px;
                         font-weight: 800;
                     }
 
                     Rectangle {
                         height: 38px;
-                        background: #E6F0FF;
+                        background: root.dark-mode ? #3A3100 : #F3E7B8;
                         border-radius: 6px;
                         HorizontalLayout {
                             padding-left: 10px;
                             spacing: 8px;
-                            Text { text: "●"; color: #E62E2D; font-size: 24px; }
-                            Text { text: "Обзор и Пульс"; color: #0052CC; font-size: 24px; font-weight: 700; }
+                            Text { text: "●"; color: root.dark-mode ? #FF6B72 : #A12630; font-size: 15px; }
+                            Text { text: "Обзор и Пульс"; color: root.dark-mode ? #FFD400 : #805D00; font-size: 15px; font-weight: 700; }
                         }
                     }
                     Rectangle {
                         height: 34px;
                         background: transparent;
-                        Text { text: "◈  Топология шин"; color: #0A1F44; font-size: 24px; }
+                        Text { text: "◈  Топология шин"; color: root.dark-mode ? #F5F5F5 : #171717; font-size: 15px; }
                     }
                     Rectangle {
                         height: 34px;
                         background: transparent;
-                        Text { text: "⌘  Унификатор UDB"; color: #0A1F44; font-size: 24px; }
+                        Text { text: "⌘  Унификатор UDB"; color: root.dark-mode ? #F5F5F5 : #171717; font-size: 15px; }
                     }
                     Rectangle {
                         height: 34px;
                         background: transparent;
-                        Text { text: "▤  Пакеты и обновления"; color: #0A1F44; font-size: 24px; }
+                        Text { text: "▤  Пакеты и обновления"; color: root.dark-mode ? #F5F5F5 : #171717; font-size: 15px; }
                     }
                     Rectangle {
                         height: 34px;
                         background: transparent;
-                        Text { text: "◷  Лаборатория задержек"; color: #0A1F44; font-size: 24px; }
+                        Text { text: "◷  Лаборатория задержек"; color: root.dark-mode ? #F5F5F5 : #171717; font-size: 15px; }
                     }
                     Rectangle {
                         height: 34px;
                         background: transparent;
-                        Text { text: "◌  Снэпшоты Time Duck"; color: #0A1F44; font-size: 24px; }
+                        Text { text: "◌  Снэпшоты Time Duck"; color: root.dark-mode ? #F5F5F5 : #171717; font-size: 15px; }
                     }
 
                     Rectangle { vertical-stretch: 1; background: transparent; }
 
                     Rectangle {
-                        background: #FFFFFF;
-                        border-color: #DCE5F2;
+                        background: root.dark-mode ? #151515 : #FFFFFF;
+                        border-color: root.dark-mode ? #3A3A3A : #D5D0C4;
                         border-width: 1px;
                         border-radius: 8px;
                         VerticalLayout {
                             padding: 10px;
                             spacing: 5px;
-                            Text { text: "DUCK AGENT"; color: #0052CC; font-size: 20px; font-weight: 800; }
+                            Text { text: "DUCK AGENT"; color: root.dark-mode ? #FFD400 : #805D00; font-size: 13px; font-weight: 800; }
                             Text {
                                 text: "Спокойная поверхность. Никаких скрытых изменений системы.";
-                                color: #4A6085;
-                                font-size: 20px;
+                                color: root.dark-mode ? #D7D7D7 : #414141;
+                                font-size: 13px;
                                 wrap: word-wrap;
                             }
-                            Text { text: "● SAFE MODE"; color: #0052CC; font-size: 20px; font-weight: 700; }
+                            Text { text: "● SAFE MODE"; color: root.dark-mode ? #FFD400 : #805D00; font-size: 13px; font-weight: 700; }
                         }
                     }
                 }
@@ -261,7 +279,7 @@ export component MainWindow inherits Window {
             // Main workspace
             Rectangle {
                 horizontal-stretch: 1;
-                background: #FFFFFF;
+                background: root.dark-mode ? #151515 : #FFFFFF;
 
                 VerticalLayout {
                     padding: 22px;
@@ -273,19 +291,22 @@ export component MainWindow inherits Window {
                             spacing: 3px;
                             Text {
                                 text: "Обзор и Пульс";
-                                color: #0A1F44;
-                                font-size: 50px;
+                                color: root.dark-mode ? #F5F5F5 : #171717;
+                                font-size: 30px;
                                 font-weight: 800;
                             }
                             Text {
                                 text: "Единая карта оборудования и проверяемое состояние драйверного стека";
-                                color: #4A6085;
-                                font-size: 24px;
+                                color: root.dark-mode ? #D7D7D7 : #414141;
+                                font-size: 15px;
                             }
                         }
                         Rectangle { horizontal-stretch: 1; background: transparent; }
                         ActionButton {
+                            dark-mode: root.dark-mode;
                             label: "Сканировать оборудование";
+                            action-background: root.dark-mode ? #FFD400 : #805D00;
+                            action-foreground: root.dark-mode ? #070707 : #FFFFFF;
                             width: 210px;
                             activated => { root.scan-requested(); }
                         }
@@ -294,32 +315,36 @@ export component MainWindow inherits Window {
                     HorizontalLayout {
                         spacing: 10px;
                         StatCard {
+                            dark-mode: root.dark-mode;
                             horizontal-stretch: 1;
                             heading: "ОБНАРУЖЕНО УСТРОЙСТВ";
                             value: root.device-count;
                             note: "Фактический результат сканирования";
                         }
                         StatCard {
+                            dark-mode: root.dark-mode;
                             heading: "ШИНА PCI / PCIE";
                             value: root.pci-count;
                             note: "Узлы из системной инвентаризации";
                         }
                         StatCard {
+                            dark-mode: root.dark-mode;
                             heading: "ШИНА USB";
                             value: root.usb-count;
                             note: "Подключённые USB-устройства";
                         }
                         StatCard {
+                            dark-mode: root.dark-mode;
                             heading: "DPC / ISR LATENCY";
                             value: "N/A";
                             note: "ETW-провайдер ещё не подключён";
-                            accent: #E62E2D;
+                            accent: root.dark-mode ? #FF6B72 : #A12630;
                         }
                     }
 
                     Rectangle {
-                        background: #FFFFFF;
-                        border-color: #DCE5F2;
+                        background: root.dark-mode ? #151515 : #FFFFFF;
+                        border-color: root.dark-mode ? #3A3A3A : #D5D0C4;
                         border-width: 1px;
                         border-radius: 12px;
 
@@ -330,33 +355,33 @@ export component MainWindow inherits Window {
                                 spacing: 8px;
                                 Text {
                                     text: "Инвентаризация оборудования";
-                                    color: #0A1F44;
-                                    font-size: 32px;
+                                    color: root.dark-mode ? #F5F5F5 : #171717;
+                                    font-size: 13px;
                                     font-weight: 700;
                                 }
                                 Rectangle { horizontal-stretch: 1; background: transparent; }
                                 Text {
                                     text: "READ-ONLY";
-                                    color: #0052CC;
-                                    font-size: 20px;
+                                    color: root.dark-mode ? #FFD400 : #805D00;
+                                    font-size: 13px;
                                     font-weight: 800;
                                 }
                             }
                             Text {
                                 text: root.scan-summary;
-                                color: #4A6085;
-                                font-size: 22px;
+                                color: root.dark-mode ? #D7D7D7 : #414141;
+                                font-size: 14px;
                             }
                             Rectangle {
-                                background: #F4F7FB;
+                                background: root.dark-mode ? #101010 : #F4F2EA;
                                 border-radius: 8px;
                                 height: 235px;
                                 VerticalLayout {
                                     padding: 12px;
                                     Text {
                                         text: root.device-list;
-                                        color: #0A1F44;
-                                        font-size: 22px;
+                                        color: root.dark-mode ? #F5F5F5 : #171717;
+                                        font-size: 14px;
                                         font-family: "monospace";
                                         wrap: word-wrap;
                                     }
@@ -367,8 +392,8 @@ export component MainWindow inherits Window {
 
                     // Omni-Forge: safe, data-only UDRV v1 packaging.
                     Rectangle {
-                        background: #FFFFFF;
-                        border-color: #DCE5F2;
+                        background: root.dark-mode ? #151515 : #FFFFFF;
+                        border-color: root.dark-mode ? #3A3A3A : #D5D0C4;
                         border-width: 1px;
                         border-radius: 12px;
                         VerticalLayout {
@@ -378,59 +403,65 @@ export component MainWindow inherits Window {
                                 spacing: 8px;
                                 Text {
                                     text: "Omni-Forge · Универсальный контейнер .UDRV";
-                                    color: #0A1F44;
+                                    color: root.dark-mode ? #F5F5F5 : #171717;
                                     font-size: 30px;
                                     font-weight: 800;
                                 }
                                 Rectangle { horizontal-stretch: 1; background: transparent; }
-                                Text { text: "ZSTD · BLAKE3 · READ-ONLY"; color: #0052CC; font-size: 20px; font-weight: 800; }
+                                Text { text: "ZSTD · BLAKE3 · READ-ONLY"; color: root.dark-mode ? #FFD400 : #805D00; font-size: 13px; font-weight: 800; }
                             }
                             HorizontalLayout {
                                 spacing: 8px;
                                 VerticalLayout {
                                     horizontal-stretch: 1;
                                     spacing: 4px;
-                                    Text { text: root.source-summary; color: #4A6085; font-size: 22px; }
-                                    Text { text: root.bundle-summary; color: #0A1F44; font-size: 22px; wrap: word-wrap; }
+                                    Text { text: root.source-summary; color: root.dark-mode ? #D7D7D7 : #414141; font-size: 14px; }
+                                    Text { text: root.bundle-summary; color: root.dark-mode ? #F5F5F5 : #171717; font-size: 14px; wrap: word-wrap; }
                                 }
                                 ActionButton {
+                                    dark-mode: root.dark-mode;
                                     label: "Добавить папку";
                                     width: 124px;
-                                    action-background: #FFFFFF;
-                                    action-foreground: #0052CC;
+                                    action-background: root.dark-mode ? #151515 : #FFFFFF;
+                                    action-foreground: root.dark-mode ? #FFD400 : #5B43B5;
                                     border-width: 1px;
-                                    border-color: #0052CC;
+                                    border-color: root.dark-mode ? #FFD400 : #805D00;
                                     activated => { root.forge-add-folder(); }
                                 }
                                 ActionButton {
+                                    dark-mode: root.dark-mode;
                                     label: "Добавить файлы";
                                     width: 124px;
-                                    action-background: #FFFFFF;
-                                    action-foreground: #0052CC;
+                                    action-background: root.dark-mode ? #151515 : #FFFFFF;
+                                    action-foreground: root.dark-mode ? #FFD400 : #5B43B5;
                                     border-width: 1px;
-                                    border-color: #0052CC;
+                                    border-color: root.dark-mode ? #FFD400 : #805D00;
                                     activated => { root.forge-add-files(); }
                                 }
                                 ActionButton {
+                                    dark-mode: root.dark-mode;
                                     label: "Собрать .UDRV";
                                     width: 132px;
-                                    action-background: #E62E2D;
+                                    action-background: root.dark-mode ? #B42332 : #A12630;
+                                    action-foreground: #FFFFFF;
                                     activated => { root.forge-build-requested(); }
                                 }
                                 ActionButton {
+                                    dark-mode: root.dark-mode;
                                     label: "Проверить";
                                     width: 104px;
-                                    action-background: #FFFFFF;
-                                    action-foreground: #E62E2D;
+                                    action-background: root.dark-mode ? #151515 : #FFFFFF;
+                                    action-foreground: root.dark-mode ? #FF6B72 : #A12630;
                                     border-width: 1px;
-                                    border-color: #E62E2D;
+                                    border-color: root.dark-mode ? #FF6B72 : #A12630;
                                     activated => { root.forge-verify-requested(); }
                                 }
                                 ActionButton {
+                                    dark-mode: root.dark-mode;
                                     label: "Очистить";
                                     width: 88px;
-                                    action-background: #F4F7FB;
-                                    action-foreground: #0A1F44;
+                                    action-background: root.dark-mode ? #101010 : #F4F2EA;
+                                    action-foreground: root.dark-mode ? #F5F5F5 : #171717;
                                     activated => { root.forge-clear-sources(); }
                                 }
                             }
@@ -442,54 +473,54 @@ export component MainWindow inherits Window {
 
                         Rectangle {
                             horizontal-stretch: 1;
-                            background: #FFFFFF;
-                            border-color: #DCE5F2;
+                            background: root.dark-mode ? #151515 : #FFFFFF;
+                            border-color: root.dark-mode ? #3A3A3A : #D5D0C4;
                             border-width: 1px;
                             border-radius: 12px;
                             VerticalLayout {
                                 padding: 14px;
                                 spacing: 7px;
-                                Text { text: "UDB · Единая шина"; color: #0052CC; font-size: 26px; font-weight: 800; }
+                                Text { text: "UDB · Единая шина"; color: root.dark-mode ? #FFD400 : #805D00; font-size: 16px; font-weight: 800; }
                                 Text {
                                     text: "Контракт адаптеров и нормализованная модель устройств готовы к расширению. Управляющие операции пока отключены.";
-                                    color: #4A6085;
-                                    font-size: 22px;
+                                    color: root.dark-mode ? #D7D7D7 : #414141;
+                                    font-size: 14px;
                                     wrap: word-wrap;
                                 }
                             }
                         }
                         Rectangle {
                             horizontal-stretch: 1;
-                            background: #FFFFFF;
-                            border-color: #DCE5F2;
+                            background: root.dark-mode ? #151515 : #FFFFFF;
+                            border-color: root.dark-mode ? #3A3A3A : #D5D0C4;
                             border-width: 1px;
                             border-radius: 12px;
                             VerticalLayout {
                                 padding: 14px;
                                 spacing: 7px;
-                                Text { text: "Time Duck · Снимки"; color: #0052CC; font-size: 26px; font-weight: 800; }
+                                Text { text: "Time Duck · Снимки"; color: root.dark-mode ? #FFD400 : #805D00; font-size: 16px; font-weight: 800; }
                                 Text {
                                     text: "Доступен экспорт JSON-инвентаризации. Это не точка восстановления ОС и не копия Driver Store.";
-                                    color: #4A6085;
-                                    font-size: 22px;
+                                    color: root.dark-mode ? #D7D7D7 : #414141;
+                                    font-size: 14px;
                                     wrap: word-wrap;
                                 }
                             }
                         }
                         Rectangle {
                             horizontal-stretch: 1;
-                            background: #FFFFFF;
-                            border-color: #DCE5F2;
+                            background: root.dark-mode ? #151515 : #FFFFFF;
+                            border-color: root.dark-mode ? #3A3A3A : #D5D0C4;
                             border-width: 1px;
                             border-radius: 12px;
                             VerticalLayout {
                                 padding: 14px;
                                 spacing: 7px;
-                                Text { text: "Clean-Extract · Карантин"; color: #0052CC; font-size: 26px; font-weight: 800; }
+                                Text { text: "Clean-Extract · Карантин"; color: root.dark-mode ? #FFD400 : #805D00; font-size: 16px; font-weight: 800; }
                                 Text {
                                     text: "Архивы и подписи не меняются. Проверка пакетов будет добавлена отдельным недеструктивным этапом.";
-                                    color: #4A6085;
-                                    font-size: 22px;
+                                    color: root.dark-mode ? #D7D7D7 : #414141;
+                                    font-size: 14px;
                                     wrap: word-wrap;
                                 }
                             }
@@ -497,18 +528,18 @@ export component MainWindow inherits Window {
                     }
 
                     Rectangle {
-                        background: #FFF1F0;
-                        border-color: #FFD6D2;
+                        background: root.dark-mode ? #2A1718 : #FBEAEC;
+                        border-color: root.dark-mode ? #623035 : #E2B7BC;
                         border-width: 1px;
                         border-radius: 8px;
                         VerticalLayout {
                             padding: 12px;
                             spacing: 5px;
-                            Text { text: "ДИАГНОСТИКА И ОГРАНИЧЕНИЯ"; color: #E62E2D; font-size: 22px; font-weight: 800; }
+                            Text { text: "ДИАГНОСТИКА И ОГРАНИЧЕНИЯ"; color: root.dark-mode ? #FF6B72 : #A12630; font-size: 14px; font-weight: 800; }
                             Text {
                                 text: root.warnings-text;
-                                color: #0A1F44;
-                                font-size: 20px;
+                                color: root.dark-mode ? #F5F5F5 : #171717;
+                                font-size: 13px;
                                 wrap: word-wrap;
                             }
                         }
@@ -517,14 +548,14 @@ export component MainWindow inherits Window {
                     Rectangle { vertical-stretch: 1; background: transparent; }
 
                     Rectangle {
-                        background: #F4F7FB;
+                        background: root.dark-mode ? #101010 : #F4F2EA;
                         border-radius: 6px;
                         VerticalLayout {
                             padding: 9px;
                             Text {
                                 text: root.status-text;
-                                color: #4A6085;
-                                font-size: 20px;
+                                color: root.dark-mode ? #D7D7D7 : #414141;
+                                font-size: 13px;
                                 wrap: word-wrap;
                             }
                         }
