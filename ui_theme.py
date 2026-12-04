@@ -34,49 +34,22 @@ def spacing_px(index: int) -> int:
 
 PALETTES: dict[str, dict[str, str]] = {
     "dak": {
-        "bg": "#070707", "surface": "#151515", "elevated": "#242424",
-        "fg": "#FFFFFF", "secondary": "#E5E5E5", "muted": "#A6A6A6",
-        "heading": "#FFFFFF", "blue": "#FFD400", "blue_hover": "#FFE45C", "on_blue": "#070707",
+        "bg": "#050505", "surface": "#111315", "elevated": "#1A1C20",
+        "fg": "#F5F5F5", "secondary": "#D8DADF", "muted": "#979BA4",
+        "heading": "#F5F5F5", "blue": "#FFD700", "blue_hover": "#FFE36A", "on_blue": "#070707",
         "red": "#C43A45", "red_hover": "#D64C57", "on_red": "#FFFFFF",
-        "border": "#3A3A3A", "focus": "#FFE45C", "selection": "#3A3100",
-        "selection_fg": "#FFFFFF", "disabled": "#A6A6A6", "log": "#070707",
+        "border": "#34373D", "focus": "#FFE36A", "selection": "#332A00",
+        "selection_fg": "#FFFFFF", "disabled": "#979BA4", "log": "#050505",
         "log_text": "#FFFFFF", "mode": "dak",
-        "success": "#2EAD68", "warning": "#FFD400", "error": "#FF6B72", "info": "#6CA8FF",
-        "brand": "#FFD400", "brand_hover": "#FFE45C", "on_brand": "#070707",
-        "brand_secondary": "#FFD400", "on_brand_secondary": "#070707",
-        "page": "#070707", "surface_alt": "#242424", "text": "#FFFFFF",
-        "accent": "#FFD400", "accent_hover": "#FFE45C", "danger": "#C43A45",
+        "success": "#2EAD68", "warning": "#FFD700", "error": "#FF6B72", "info": "#6CA8FF",
+        "brand": "#FFD700", "brand_hover": "#FFE36A", "on_brand": "#070707",
+        "brand_secondary": "#FFD700", "on_brand_secondary": "#070707",
+        "page": "#050505", "surface_alt": "#1A1C20", "text": "#FFFFFF",
+        "accent": "#FFD700", "accent_hover": "#FFE36A", "danger": "#C43A45",
         "editor": "#151515", "editor_text": "#FFFFFF",
     },
 }
 
-
-PALETTES.update({
-    "dawn": {
-        "bg": "#F3F6FA", "surface": "#FFFFFF", "elevated": "#EAF0F8",
-        "fg": "#10243A", "secondary": "#365A83", "muted": "#526A82",
-        "heading": "#0039A6", "blue": "#0039A6", "blue_hover": "#0A1E46", "on_blue": "#FFFFFF",
-        "red": "#B51A10", "red_hover": "#D52B1E", "on_red": "#FFFFFF",
-        "border": "#CBD6E4", "focus": "#D52B1E", "selection": "#0039A6",
-        "selection_fg": "#FFFFFF", "disabled": "#74849A", "log": "#0C1F33", "log_text": "#FFFFFF", "mode": "dawn",
-    },
-    "sunset": {
-        "bg": "#F5EFE8", "surface": "#FFF9F2", "elevated": "#EDE2D5",
-        "fg": "#322B2A", "secondary": "#68564F", "muted": "#78685F",
-        "heading": "#0039A6", "blue": "#0039A6", "blue_hover": "#0A1E46", "on_blue": "#FFFFFF",
-        "red": "#B51A10", "red_hover": "#D52B1E", "on_red": "#FFFFFF",
-        "border": "#D8C5B5", "focus": "#D52B1E", "selection": "#0039A6",
-        "selection_fg": "#FFFFFF", "disabled": "#887D74", "log": "#29263A", "log_text": "#FFFFFF", "mode": "sunset",
-    },
-    "night": {
-        "bg": "#081522", "surface": "#10263B", "elevated": "#17344D",
-        "fg": "#EDF4FA", "secondary": "#C4D5E4", "muted": "#A9C0D4",
-        "heading": "#EAF3FF", "blue": "#73B7FF", "blue_hover": "#9ACBFF", "on_blue": "#081522",
-        "red": "#FF7D78", "red_hover": "#FFA39B", "on_red": "#190B0B",
-        "border": "#31536B", "focus": "#FF8E86", "selection": "#174C7D",
-        "selection_fg": "#FFFFFF", "disabled": "#71899B", "log": "#06101B", "log_text": "#EDF4FA", "mode": "night",
-    },
-})
 
 def contrast_ratio(foreground: str, background: str) -> float:
     """Return WCAG contrast ratio for two #RRGGBB colors."""
@@ -98,24 +71,13 @@ def contrast_ratio(foreground: str, background: str) -> float:
 
 
 def _install_semantic_status_tokens() -> None:
-    """Use Mora's teal, purple and danger roles; labels keep status meaning explicit."""
-    for theme_name, palette in PALETTES.items():
-        if theme_name == "mora":
-            palette.update({
-                "success": "#9EC39A", "warning": "#F0BE73",
-                "error": "#EF8E7C", "info": "#E8C99F",
-                "brand": "#D58B3D", "brand_hover": "#EAA653",
-                "on_brand": "#211913", "brand_secondary": "#526347",
-                "on_brand_secondary": "#FFF3E2",
-            })
-            continue
-
-        dark = theme_name == "dark"
+    """Install MORA status roles; the OPlague runtime stays dark and read-only."""
+    for palette in PALETTES.values():
         palette.update({
-            "success": "#38D4B7" if dark else "#006F68",
-            "warning": "#C1AEFF" if dark else "#5B43B5",
-            "error": "#FF8EAC" if dark else "#A91F49",
-            "info": "#D5D6EB" if dark else "#4E4B63",
+            "success": "#22C55E",
+            "warning": "#FFD700",
+            "error": "#EF4444",
+            "info": "#60A5FA",
         })
 
 
@@ -315,7 +277,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
         "TButton", padding=(14, 13), focuscolor=colors["focus"],
         foreground=colors["fg"], background=colors["surface"],
         bordercolor=colors["border"], lightcolor=colors["surface"],
-        darkcolor=colors["border"], borderwidth=1, relief="flat", focusthickness=2,
+        darkcolor=colors["border"], borderwidth=1, relief="raised", focusthickness=2,
     )
     style.map(
         "TButton",
@@ -325,7 +287,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     style.configure(
         "Primary.TButton", padding=(spacing_px(4), spacing_px(3)), foreground=colors["on_brand"],
         background=colors["brand"], bordercolor=colors["brand"],
-        lightcolor=colors["brand"], darkcolor=colors["brand"],
+        lightcolor=colors["brand_hover"], darkcolor=colors["border"], borderwidth=1, relief="raised",
     )
     style.map(
         "Primary.TButton",
