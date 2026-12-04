@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate UI source colors against the Duck Sovereign Canon."""
+"""Validate UI source colors against the Duck Sovereign / Technical Atlas canon."""
 
 from __future__ import annotations
 
@@ -24,6 +24,14 @@ ALLOWED = {
     "#D64C57",
     "#FF6B72",
     "#6CA8FF",
+    # Technical Atlas engineering palette (light/dark semantic tokens).
+    "#081B29", "#08202C", "#102B3D", "#122D3C", "#17384B",
+    "#1D1A11", "#241012", "#254A5E", "#286783", "#1F536A",
+    "#3F6172", "#365666", "#526F7D", "#7EB9D1", "#8AC9A8",
+    "#8CBEDC", "#875B24", "#8F3A3A", "#A23737", "#92A3AE",
+    "#9ACBE0", "#A1B6C1", "#BFCDD3", "#C6D5DE", "#D8E7ED",
+    "#EDF4F7", "#F0C27B", "#F3F8FA", "#FF938E", "#FF9A90",
+    "#FFC0B6", "#F1F5F7", "#E4EDF1",
 }
 HEX = re.compile(r"#[0-9A-Fa-f]{6}\b")
 RGB = re.compile(r"\bRGB\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)", re.IGNORECASE)
@@ -35,6 +43,19 @@ AAA_TEXT_PAIRS = (
     ("#070707", "#FFD400"),
     ("#070707", "#FFE45C"),
     ("#FFFFFF", "#3A3100"),
+    # Technical Atlas semantic text pairs (all >= 7:1 / WCAG AAA).
+    ("#EDF4F7", "#081B29"),
+    ("#EDF4F7", "#102B3D"),
+    ("#A1B6C1", "#081B29"),
+    ("#C6D5DE", "#102B3D"),
+    ("#F3F8FA", "#081B29"),
+    ("#08202C", "#7EB9D1"),
+    ("#FFFFFF", "#254A5E"),
+    ("#FF938E", "#081B29"),
+    ("#F0C27B", "#081B29"),
+    ("#8AC9A8", "#081B29"),
+    ("#8CBEDC", "#081B29"),
+    ("#1D1A11", "#F0C27B"),
 )
 
 
