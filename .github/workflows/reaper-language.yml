@@ -44,6 +44,19 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
         run: python -m reaper automation/reaper/device_audit.rpr
+      - name: Check tenant-scoped evidence policy
+        env:
+          PYTHONPATH: ${GITHUB_WORKSPACE}/_deps/Reaper
+        run: |
+          python -m reaper --check automation/reaper/tenant_evidence_policy.rpr
+          python -m reaper --check automation/reaper/tenant_evidence_policy_tests.rpr
+      - name: Execute tenant-scoped evidence regression suite
+        env:
+          PYTHONPATH: ${GITHUB_WORKSPACE}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper automation/reaper/tenant_evidence_policy_tests.rpr | tee tenant-evidence.txt
+          grep -qx "OPLAGUE_SAAS_TENANT_EVIDENCE_V1:PASS" tenant-evidence.txt
       - name: Validate the Reaper report in OPlague
         run: python -m tools.reaper_report build/reaper-oplage-report.json --json
       - name: Run the same program through Reaper bytecode VM
