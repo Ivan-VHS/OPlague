@@ -2,6 +2,8 @@
 
 #![forbid(unsafe_code)]
 
+pub mod facility_evidence;
+
 /// Hardware bus used to discover a device.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BusType {
