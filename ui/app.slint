@@ -167,12 +167,19 @@ export component MainWindow inherits Window {
 
                 ActionButton {
                     label: "Export snapshot";
-                    action-background: root.dark-mode ? #151515 : #FFFFFF;
-                    action-foreground: #0052CC;
+                    action-background: root.dark-mode ? #242424 : #FFFFFF;
+                    action-foreground: root.dark-mode ? #FFD400 : #805D00;
                     border-width: 1px;
-                    border-color: root.dark-mode ? #FFD400 : #805D00;
+                    border-color: root.dark-mode ? #3A3A3A : #D5D0C4;
                     width: 142px;
                     activated => { root.export-requested(); }
+                }
+                ActionButton {
+                    label: root.dark-mode ? "MORA Dark" : "MORA Light";
+                    action-background: root.dark-mode ? #FFD400 : #805D00;
+                    action-foreground: root.dark-mode ? #070707 : #FFFFFF;
+                    width: 118px;
+                    activated => { root.dark-mode = !root.dark-mode; }
                 }
             }
         }
