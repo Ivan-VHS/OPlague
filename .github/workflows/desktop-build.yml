@@ -9,6 +9,7 @@ on:
       - "oplague_app.py"
       - "oplage_app.py"
       - "ui_theme.py"
+      - "tools/ui_theme.py"
       - "ui/app.slint"
       - "apps/desktop/src/main.rs"
       - "apps/desktop/ui/app.slint"
