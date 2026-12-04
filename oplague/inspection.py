@@ -182,7 +182,8 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
                     "warning_count": warning_count,
                     "limitations": [
                         "Metadata-only classification; no archive member was extracted or executed",
-                        "This is not malware detection and does not establish publisher trust",
+                        "not malware detection",
+                        "does not establish publisher trust",
                     ],
                 },
                 "inspection": "Metadata-only; contents were not extracted or executed",
