@@ -66,8 +66,6 @@ class AuthenticodeInspectorTests(unittest.TestCase):
 
     @patch.object(inspector.platform, "system", return_value="Windows")
     @patch.object(inspector.subprocess, "run")
-    @patch.object(inspector.platform, "system", return_value="Windows")
-    @patch.object(inspector.subprocess, "run")
     def test_changed_file_is_not_reported_as_a_valid_signature(self, run, *_):
         result = {
             "path": str(self.file.resolve()),
