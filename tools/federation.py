@@ -549,7 +549,11 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         if args.command == "snapshot":
-            result = build_device_snapshot(capture_pnp_devices(), packages=_package_reports(args.package))
+            result = build_device_snapshot(
+                capture_pnp_devices(),
+                packages=_package_reports(args.package),
+                identity_key=load_identity_key(),
+            )
         else:
             result = compare_device_snapshots(
                 _read_json(args.reference), _read_json(args.candidate),
