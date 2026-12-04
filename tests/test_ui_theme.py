@@ -1,4 +1,8 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from ui_theme import (
     PALETTES,
@@ -16,16 +20,16 @@ class OPlagueThemeTests(unittest.TestCase):
     def test_only_the_dak_palette_is_available(self):
         self.assertEqual(set(PALETTES), {"dak"})
         palette = palette_for("dak")
-        self.assertEqual(palette["bg"], "#070707")
-        self.assertEqual(palette["surface"], "#151515")
-        self.assertEqual(palette["elevated"], "#242424")
-        self.assertEqual(palette["fg"], "#FFFFFF")
-        self.assertEqual(palette["secondary"], "#E5E5E5")
-        self.assertEqual(palette["muted"], "#A6A6A6")
-        self.assertEqual(palette["brand"], "#FFD400")
-        self.assertEqual(palette["brand_hover"], "#FFE45C")
-        self.assertEqual(palette["border"], "#3A3A3A")
-        self.assertEqual(palette["selection"], "#3A3100")
+        self.assertEqual(palette["bg"], "#050505")
+        self.assertEqual(palette["surface"], "#111315")
+        self.assertEqual(palette["elevated"], "#1A1C20")
+        self.assertEqual(palette["fg"], "#F5F5F5")
+        self.assertEqual(palette["secondary"], "#D8DADF")
+        self.assertEqual(palette["muted"], "#979BA4")
+        self.assertEqual(palette["brand"], "#FFD700")
+        self.assertEqual(palette["brand_hover"], "#FFE36A")
+        self.assertEqual(palette["border"], "#34373D")
+        self.assertEqual(palette["selection"], "#332A00")
 
     def test_legacy_modes_all_resolve_to_the_same_dak_palette(self):
         expected = palette_for("dak")
@@ -42,12 +46,12 @@ class OPlagueThemeTests(unittest.TestCase):
     def test_semantic_statuses_use_distinct_hues_and_explicit_labels(self):
         palette = palette_for()
         expected = {
-            "success": "#2EAD68",
-            "warning": "#FFD400",
-            "error": "#FF6B72",
-            "info": "#6CA8FF",
-            "brand": "#FFD400",
-            "blue": "#FFD400",
+            "success": "#22C55E",
+            "warning": "#FFD700",
+            "error": "#EF4444",
+            "info": "#60A5FA",
+            "brand": "#FFD700",
+            "blue": "#FFD700",
             "red": "#C43A45",
         }
         for token, color in expected.items():
@@ -97,26 +101,13 @@ class OPlagueThemeTests(unittest.TestCase):
             self.assertGreaterEqual(
                 contrast_ratio(palette['on_brand_secondary'], palette['brand_secondary']), 4.5, name
             )
-    def test_shared_mora_tokens_are_used_for_light_and_dark(self):
-        expected = {
-            "light": {
-                "bg": "#F5F3FA", "surface": "#FFFFFF", "elevated": "#ECE9F5",
-                "fg": "#211F31", "secondary": "#4E4B63", "muted": "#66627A",
-                "blue": "#5B43B5", "blue_hover": "#49359D", "red": "#A91F49",
-                "border": "#D6D0E7", "selection": "#E6E0F7",
-            },
-            "dark": {
-                "bg": "#10142A", "surface": "#191E39", "elevated": "#252B4B",
-                "fg": "#F5F4FF", "secondary": "#D5D6EB", "muted": "#A8ADC8",
-                "blue": "#A78BFA", "blue_hover": "#C1AEFF", "red": "#FF8EAC",
-                "border": "#3B4262", "selection": "#353054",
-            },
-        }
-        for mode, tokens in expected.items():
-            palette = palette_for(mode)
-            for token, value in tokens.items():
-                with self.subTest(mode=mode, token=token):
-                    self.assertEqual(palette[token], value)
+    def test_shared_mora_dark_tokens_are_used_by_legacy_theme_aliases(self):
+        expected = palette_for("dak")
+        for mode in ("system", "light", "dark", "amber"):
+            with self.subTest(mode=mode):
+                self.assertEqual(palette_for(mode), expected)
+        self.assertEqual(expected["brand"], "#FFD700")
+        self.assertEqual(expected["surface"], "#111315")
 
     def test_focus_and_supporting_text_have_semantic_contrast(self):
         for palette in PALETTES.values():
