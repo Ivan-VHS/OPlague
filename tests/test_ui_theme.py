@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from ui_theme import (
+from tools.ui_theme import (
     PALETTES,
     MINIMUM_INTERACTIVE_TARGET_PX,
     VISUAL_SPACING_SCALE_PX,
@@ -65,7 +65,7 @@ class OPlagueThemeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder) / "ui-settings.json"
             target.write_text(json.dumps({"version": 1, "mode": "dark"}), encoding="utf-8")
-            with patch("ui_theme._settings_path", return_value=target):
+            with patch("tools.ui_theme._settings_path", return_value=target):
                 with patch.dict(os.environ, {"MORA_THEME_MODE": "light", "OPLAGUE_UI_THEME": ""}):
                     self.assertEqual(load_preferred_theme(), "light")
                 with patch.dict(os.environ, {"MORA_THEME_MODE": "", "OPLAGUE_UI_THEME": "dark"}):
@@ -88,7 +88,7 @@ class OPlagueThemeTests(unittest.TestCase):
             original = json.dumps({"version": 1, "mode": "light"}) + chr(10)
             target.write_text(original, encoding="utf-8")
             with patch("ui_theme._settings_path", return_value=target):
-                with patch("ui_theme.os.replace", side_effect=OSError("simulated replace failure")):
+                with patch("tools.ui_theme.os.replace", side_effect=OSError("simulated replace failure")):
                     _save_preferred_theme("dark")
             self.assertEqual(target.read_text(encoding="utf-8"), original)
             self.assertEqual(sorted(path.name for path in Path(folder).iterdir()), ["ui-settings.json"])
