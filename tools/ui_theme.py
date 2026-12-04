@@ -1,4 +1,4 @@
-"""Anatidae white-blue-red theme primitives for Tk desktop applications."""
+"""MORA Light/Dark theme primitives for OPlague auxiliary Tk tools."""
 from __future__ import annotations
 
 import ctypes
@@ -10,20 +10,20 @@ from tkinter import ttk
 
 PALETTES: dict[str, dict[str, str]] = {
     "light": {
-        "bg": "#F4F8FD", "surface": "#FFFFFF", "elevated": "#EAF1FA",
-        "fg": "#122C45", "secondary": "#314B66", "muted": "#4D6177",
-        "blue": "#004E98", "blue_hover": "#1A5FDB", "on_blue": "#FFFFFF",
-        "red": "#B5122D", "red_hover": "#9C1026", "on_red": "#FFFFFF",
-        "border": "#CAD8E8", "focus": "#1A5FDB",
-        "selection": "#D9E8FF", "selection_fg": "#003366", "disabled": "#71849A",
+        "bg": "#EDE7DC", "surface": "#F8F4EC", "elevated": "#FFFDF8",
+        "fg": "#272018", "secondary": "#51463B", "muted": "#706255",
+        "blue": "#285C82", "blue_hover": "#3B739B", "on_blue": "#FFFFFF",
+        "red": "#AA4541", "red_hover": "#8E3532", "on_red": "#FFFFFF",
+        "border": "#D5C7B4", "focus": "#3E756B",
+        "selection": "#EBDCC5", "selection_fg": "#272018", "disabled": "#8C8175",
     },
     "dark": {
-        "bg": "#071A2D", "surface": "#0F2A45", "elevated": "#173A5E",
-        "fg": "#E8EDF2", "secondary": "#D0DCE8", "muted": "#B3C4D6",
-        "blue": "#70A5FF", "blue_hover": "#8AB6FF", "on_blue": "#061A30",
-        "red": "#FF7B86", "red_hover": "#FF9AA2", "on_red": "#2B0610",
-        "border": "#31516F", "focus": "#8AB6FF",
-        "selection": "#244F82", "selection_fg": "#FFFFFF", "disabled": "#8096AC",
+        "bg": "#0B0C0E", "surface": "#181B20", "elevated": "#252A32",
+        "fg": "#F5F1E8", "secondary": "#D7D0C5", "muted": "#B4AA9B",
+        "blue": "#86B8D9", "blue_hover": "#A8CBE4", "on_blue": "#0B1B24",
+        "red": "#E17470", "red_hover": "#F28E88", "on_red": "#270D0A",
+        "border": "#45454A", "focus": "#86B7AA",
+        "selection": "#3D2C17", "selection_fg": "#F5F1E8", "disabled": "#9D968C",
     },
 }
 
@@ -73,7 +73,7 @@ def _load_theme(app_key: str) -> str:
     try:
         payload = json.loads(_settings_path(app_key).read_text(encoding="utf-8"))
         theme = payload.get("theme") if isinstance(payload, dict) else None
-        return theme if theme in PALETTES else "light"
+        return {"mora": "dark", "amber": "dark", "night": "dark", "dawn": "light", "sunset": "light"}.get(theme, theme) if theme in {"light", "dark", "mora", "amber", "night", "dawn", "sunset"} else "dark"
     except (OSError, ValueError, TypeError):
         return "light"
 
@@ -120,7 +120,9 @@ def _paint_native_widgets(root: tk.Misc, palette: dict[str, str]) -> None:
 
 def apply_theme(root: tk.Misc, app_key: str, theme: str | None = None) -> str:
     """Apply and persist the light/dark semantic palette across a Tk window."""
-    selected = theme if theme in PALETTES else (
+    aliases = {"mora": "dark", "amber": "dark", "night": "dark", "dawn": "light", "sunset": "light"}
+    requested = aliases.get(str(theme or "").casefold(), str(theme or "").casefold())
+    selected = requested if requested in PALETTES else (
         getattr(root, "_anatidae_theme", None) or _load_theme(app_key)
     )
     palette = PALETTES[selected]
