@@ -13,7 +13,7 @@ from tools.i18n import LocaleContext
 from ui_motion import MotionController, MotionPreferences, fade_in_window
 from budget_planner import open_budget_planner
 from typing import Any
-from tools.ui_theme import apply_theme, set_dpi_awareness, toggle_theme
+from ui_theme import apply_ui_theme as apply_theme, load_preferred_theme, set_dpi_awareness
 
 import oplague.inspection as package_inspection
 
@@ -102,7 +102,7 @@ class OPlagueApp(tk.Tk):
         self.title(self.locale.message("oplague.window.title") + " · Ivan-VHS")
         self.geometry("1120x720")
         self.minsize(760, 520)
-        self._theme_mode = "dak"
+        self._theme_mode = load_preferred_theme()
         self._text_size = 10
         self._mono_font = tkfont.Font(self, family="Consolas", size=self._text_size)
         self._device_sort_state: dict[str, bool] = {}
@@ -303,7 +303,7 @@ class OPlagueApp(tk.Tk):
 
     def apply_visual_theme(self) -> None:
         """Apply the fixed DAK palette to tabs, tables and report editors."""
-        apply_theme(self, "oplague")
+        apply_theme(self, self._theme_mode)
 
     def _layout_metric_inputs(self, event: tk.Event | None = None) -> None:
         width = int(getattr(event, "width", 0) or self.winfo_width())
