@@ -1,3 +1,4 @@
+import "saas_common.rpr" as saas
 # OPlague workbench shell — Reaper-owned static inspection policy.
 # Existing native inspectors own file parsing, hashing and evidence collection.
 # This module never extracts, installs, loads, repairs or executes a package.
@@ -103,4 +104,20 @@ export craft evidence_export_decision(provenance_valid, secrets_absent, local_de
     when secrets_absent != true { yield "deny-sensitive-data" }
     when local_destination != true { yield "deny-external-transfer" }
     yield "dispatch-local-evidence-export"
+}
+
+# SaaS Common v1 adapters: display/search helpers only; never access devices or network.
+export craft saas_inspection_request_valid(request, required_keys) {
+    make validation := saas["validate_required_fields"](request, required_keys)
+    yield result_is_ok(validation)
+}
+export craft saas_inspection_display_text(raw_text) {
+    yield saas["sanitize_text"](raw_text)
+}
+export craft saas_inspection_page(records, page, page_size) {
+    make active := saas["filter_active_records"](records)
+    yield saas["paginate_items"](active, page, page_size)
+}
+export craft saas_inspection_public_record(record, allowed_fields) {
+    yield saas["pick_public_fields"](record, allowed_fields)
 }
