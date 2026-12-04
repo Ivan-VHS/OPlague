@@ -106,21 +106,37 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
                 raise ValueError("Archive contains more than 10,000 entries")
             expanded, inf_files = 0, []
             seen_paths: set[str] = set()
+            duplicate_paths: list[str] = []
+            symbolic_links: list[str] = []
+            script_candidates: list[str] = []
+            nested_archives: list[str] = []
             for entry in entries:
                 _safe_archive_name(entry.filename)
                 canonical_name = entry.filename.replace("\\", "/").rstrip("/")
                 folded_name = canonical_name.casefold()
-                if folded_name in seen_paths:
-                    raise ValueError(f"Duplicate archive path detected: {entry.filename}")
-                seen_paths.add(folded_name)
+                duplicate = folded_name in seen_paths
+                if duplicate:
+                    duplicate_paths.append(entry.filename)
+                else:
+                    seen_paths.add(folded_name)
 
                 mode = (entry.external_attr >> 16) & 0xFFFF
                 file_type = stat.S_IFMT(mode)
-                if file_type not in (0, stat.S_IFREG, stat.S_IFDIR):
-                    raise ValueError(f"Non-regular archive entry is not allowed: {entry.filename}")
                 if entry.is_dir():
                     if file_type not in (0, stat.S_IFDIR):
                         raise ValueError(f"Archive directory has an invalid file type: {entry.filename}")
+                    continue
+                if file_type == stat.S_IFLNK:
+                    symbolic_links.append(entry.filename)
+                    continue
+                if file_type not in (0, stat.S_IFREG):
+                    raise ValueError(f"Non-regular archive entry is not allowed: {entry.filename}")
+                suffix = Path(entry.filename).suffix.casefold()
+                if suffix in {".ps1", ".psm1", ".bat", ".cmd", ".vbs", ".js"}:
+                    script_candidates.append(entry.filename)
+                if suffix in {".cab", ".zip", ".7z", ".rar"}:
+                    nested_archives.append(entry.filename)
+                if duplicate:
                     continue
                 if entry.flag_bits & 0x1:
                     raise ValueError(f"Encrypted archive entry is not supported: {entry.filename}")
@@ -147,10 +163,28 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
                         "metadata": _inf(raw_inf, entry.filename),
                         "compatibility": extract_inf_compatibility(_decode_inf(raw_inf)),
                     })
+            warning_count = (
+                len(duplicate_paths) + len(symbolic_links)
+                + len(script_candidates) + len(nested_archives)
+            )
             report.update({
                 "entry_count": len(entries), "expanded_size_bytes": expanded,
                 "inf_files": inf_files,
                 "catalog_files": [item.filename for item in entries if not item.is_dir() and item.filename.casefold().endswith(".cat")],
+                "archive_security": {
+                    "schema": "oplage.archive-risk.v1",
+                    "metadata_only": True,
+                    "disposition": "manual_review" if warning_count else "no_metadata_flags",
+                    "duplicate_paths": duplicate_paths,
+                    "symbolic_links": symbolic_links,
+                    "script_candidates": script_candidates,
+                    "nested_archives": nested_archives,
+                    "warning_count": warning_count,
+                    "limitations": [
+                        "Metadata-only classification; no archive member was extracted or executed",
+                        "This is not malware detection and does not establish publisher trust",
+                    ],
+                },
                 "inspection": "Metadata-only; contents were not extracted or executed",
             })
             return report
