@@ -1,5 +1,7 @@
 //! Shared, platform-independent domain model for OPlague.
 
+pub mod preservation;
+
 #![forbid(unsafe_code)]
 
 /// Hardware bus used to discover a device.
