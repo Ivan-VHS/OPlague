@@ -30,3 +30,10 @@ OPlague is a read-only hardware and driver inspection workbench. Its native Tk/t
 ## Product boundaries
 
 Inventory and package inspection remain read-only. Package checks inspect bounded metadata and hashes; they do not execute archive content. Compatibility output remains a candidate plan, not a safety verdict. No driver installation, firmware flashing or hidden device mutation is introduced. Existing DPI, keyboard, Reduce Motion and Eco behavior remains authoritative.
+
+
+## Retro-Future Luxury UI v1
+
+OPlague adopts [Retro-Future Luxury UI Standard v1](RETRO_FUTURE_LUXURY_UI_STANDARD_V1.md) as a presentation extension. Graphite, brushed metal and smoked-glass accents frame the read-only evidence workspace. The existing single `dak` palette and semantic status colors remain unchanged; `MATERIAL_TOKENS` adds frame, edge and opaque/glass material values without redefining brand actions.
+
+The canonical Slint desktop source is `apps/desktop/ui/app.slint`; its build entry is `apps/desktop/build.rs`. The Tk/ttk tooling continues to use `ui_theme.py`. The styling must not alter hardware permissions or imply installation, loading, writing or a completed scan.
