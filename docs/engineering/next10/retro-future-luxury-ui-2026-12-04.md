@@ -19,3 +19,12 @@
 | 8 | Run Slint/Tk and safety tests | Build target + unit tests; no hardware mutation | Native Slint toolchain may be unavailable | Medium | Predicted |
 | 9 | Review accessibility and adaptive constraints | Focus, touch, keyboard, 2-pane behavior inspected | Physical HiDPI QA remains manual | Medium | Predicted |
 | 10 | Open review PR and refresh NEXT-10 | Report branch, changes, tests and blockers | No merge until checks pass | High | Predicted |
+
+
+## Implementation evidence
+- `apps/desktop/build.rs` compiles the canonical Slint surface `apps/desktop/ui/app.slint`; the Slint title/header/navigation surfaces now use more defined graphite/metal framing, 44 px controls and a restrained amber action treatment.
+- `ui_theme.py` exposes `MATERIAL_TOKENS` for chassis/frame/opaque/glass surface/edge and softkey geometry. The original `PALETTES["dak"]` values and semantic status tests remain unchanged.
+- `tests/test_ui_theme.py` now asserts the material token contract and verifies the existing brand colors remain intact.
+- Documentation links the shared visual standard and reiterates the read-only/product-safety boundary.
+
+**Verification boundary:** source changes are committed on this branch; Cargo/Slint and Python CI must provide the build/test evidence. Hardware behavior and native visual QA have not been exercised in this session.
