@@ -401,7 +401,7 @@ def compare_device_snapshots(
 
 def _package_archive_digest(
     source: Path,
-) -> tuple[str, tuple[int, int, int, int, int]] | None:
+) -> tuple[str, tuple[int, int, int, int]] | None:
     """Hash a regular package archive without following symlinks or reading it all at once."""
     if source.is_symlink():
         raise ValueError("package archive cannot be a symbolic link")
@@ -433,11 +433,11 @@ def _package_archive_digest(
         after = os.fstat(descriptor)
         before_state = (
             before.st_dev, before.st_ino, before.st_size,
-            before.st_mtime_ns, before.st_ctime_ns,
+            before.st_mtime_ns,
         )
         after_state = (
             after.st_dev, after.st_ino, after.st_size,
-            after.st_mtime_ns, after.st_ctime_ns,
+            after.st_mtime_ns,
         )
         if before_state != after_state or total != before.st_size:
             raise ValueError("package archive changed while it was being inspected")
@@ -466,7 +466,7 @@ def _package_reports(paths: Sequence[str]) -> list[dict[str, Any]]:
                 current = source.stat()
                 current_state = (
                     current.st_dev, current.st_ino, current.st_size,
-                    current.st_mtime_ns, current.st_ctime_ns,
+                    current.st_mtime_ns,
                 )
                 if current_state != file_state:
                     raise ValueError("package archive changed after hashing")
