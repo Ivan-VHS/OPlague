@@ -11,6 +11,7 @@ on:
     branches: [main, "feat/**", "integration/**"]
     paths:
       - "integrations/reaper/wild_infrastructure_evidence*.rpr"
+      - "integrations/reaper/file_evidence_policy*.rpr"
       - "docs/engineering/next10/wild-infrastructure.md"
       - ".github/workflows/wild-infrastructure.yml"
   workflow_dispatch:
