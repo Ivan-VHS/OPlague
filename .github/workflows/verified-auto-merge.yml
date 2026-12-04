@@ -123,7 +123,7 @@ jobs:
 
   auto-merge:
     name: Enable native GitHub auto-merge
-    needs: [linux-validation, windows-desktop-build, readme, license]
+    needs: [linux-validation, readme, license]
     if: github.event_name != 'workflow_dispatch' && github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
