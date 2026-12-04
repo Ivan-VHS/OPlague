@@ -85,7 +85,7 @@ class OPlagueThemeTests(unittest.TestCase):
     def test_failed_atomic_replace_preserves_previous_settings(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder) / "ui-settings.json"
-            original = '{"version": 1, "mode": "light"}\\n'
+            original = json.dumps({"version": 1, "mode": "light"}) + "\\n"
             target.write_text(original, encoding="utf-8")
             with patch("ui_theme._settings_path", return_value=target):
                 with patch("ui_theme.os.replace", side_effect=OSError("simulated replace failure")):
