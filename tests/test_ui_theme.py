@@ -125,10 +125,6 @@ class OPlagueThemeTests(unittest.TestCase):
         self.assertIn("font-size: 16px;", action_button)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
     def test_primary_tk_workbench_inherits_mora_mode_and_exposes_toggle(self):
         root = Path(__file__).resolve().parents[1]
         source = (root / "oplage_app.py").read_text(encoding="utf-8")
@@ -136,3 +132,7 @@ if __name__ == "__main__":
         self.assertIn('text=f"MORA {self._theme_mode.title()}"', source)
         self.assertIn("def toggle_visual_theme(self)", source)
         self.assertNotIn('apply_ui_theme(self, "dak")', source)
+
+
+if __name__ == "__main__":
+    unittest.main()
