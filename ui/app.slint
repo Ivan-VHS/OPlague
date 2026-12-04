@@ -31,7 +31,7 @@ component StatCard inherits Rectangle {
     in property <string> heading;
     in property <string> value;
     in property <string> note;
-    in property <color> accent: #805D00;
+    in property <color> accent: root.dark-mode ? #A78BFA : #5B43B5;
     in property <bool> dark-mode: false;
 
     height: 112px;
@@ -110,10 +110,10 @@ export component MainWindow inherits Window {
                     width: 34px;
                     height: 34px;
                     border-radius: 17px;
-                    background: #0052CC;
+                    background: root.dark-mode ? #FFD400 : #5B43B5;
                     Text {
                         text: "D";
-                        color: root.dark-mode ? #F5F5F5 : #171717;
+                        color: root.dark-mode ? #070707 : #FFFFFF;
                         font-size: 24px;
                         font-weight: 800;
                         horizontal-alignment: center;
@@ -160,7 +160,7 @@ export component MainWindow inherits Window {
                         padding: 8px;
                         Text {
                             text: "RING-0 BRIDGE OFF";
-                            color: #E62E2D;
+                            color: root.dark-mode ? #FF6B72 : #A12630;
                             font-size: 13px;
                             font-weight: 700;
                         }
