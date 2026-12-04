@@ -98,6 +98,8 @@ pub struct FacilityEvidenceSnapshot {
     pub captured_at_unix_secs: u64,
     /// Facility identifier, preferably non-identifying.
     pub facility_id: String,
+    /// Inventory provider identity.
+    pub source_provider: String,
     /// Source mode. This version only accepts read-only.
     pub source_mode: EvidenceSourceMode,
     /// Inventory entries.
@@ -132,6 +134,7 @@ impl FacilityEvidenceSnapshot {
         if self.schema_version != 1
             || self.captured_at_unix_secs == 0
             || self.facility_id.trim().is_empty()
+            || self.source_provider.trim().is_empty()
             || self.source_mode != EvidenceSourceMode::ReadOnly
         {
             return Err(FacilityEvidenceError::InvalidIdentity);
@@ -196,6 +199,7 @@ mod tests {
             schema_version: 1,
             captured_at_unix_secs: 1_800_000_000,
             facility_id: "facility-test".to_owned(),
+            source_provider: "provider.fixture.v1".to_owned(),
             source_mode: EvidenceSourceMode::ReadOnly,
             assets: vec![FacilityAssetEvidence {
                 asset_id: "sensor-01".to_owned(),
