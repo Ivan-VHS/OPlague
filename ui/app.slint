@@ -7,6 +7,8 @@ component ActionButton inherits Rectangle {
     in property <color> action-foreground: #FFFFFF;
     callback activated();
 
+    accessible-role: button;
+    accessible-label: root.label;
     height: 44px;
     background: action-background;
     border-radius: 6px;
