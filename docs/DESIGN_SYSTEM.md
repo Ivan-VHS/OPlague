@@ -1,78 +1,26 @@
-# Tri-Color Duck UI — Design System
+# OPlague · MORA Device Workbench 2026
 
-## 1. Визуальная идея
+## Product boundary
 
-Tri-Color Duck UI — чистый инженерный интерфейс с образом белой утки, синим контуром и красным клювом. Утка — навигационная метафора и помощник диагностики, но не источник фиктивной телеметрии.
+OPlague is a local, read-only device inventory and evidence workbench. MORA changes presentation, not the hardware contract: scan, inspect and export evidence remain the supported operations. Driver, firmware, device configuration, kernel and ring-0 mutations remain unavailable unless separately specified and authorized by the product's security architecture.
 
-Правило распределения базовых цветов: примерно 65% светлые поверхности, 25% синий для структуры и активного состояния, 10% красный для ошибок/опасных действий. Доли ориентировочные.
+## Screens
 
-## 2. Цветовые токены
+- **Overview & Pulse:** actual inventory counts, scan status, evidence completeness and warnings. Unknown values stay unknown; no synthetic hardware metrics.
+- **Bus Topology:** PCI/PCIe/USB graph and node selection, with a stable details inspector.
+- **UDRV Unifier / Package Forge:** explicit source selection, manifest review, build and integrity verification for data-only bundles.
+- **Driver Evidence:** signed/verified/invalid/unknown states, source references, timestamps and checksums.
+- **Latency Lab:** only real provider data; unsupported ETW measurements remain N/A.
+- **Settings:** MORA Dark/Light, reduced motion, text scale and accessibility.
 
-| Token | Value | Использование |
-|---|---|---|
-| canvas-primary | #FFFFFF | основная рабочая поверхность |
-| surface-porcelain | #F4F7FB | sidebar, панели, карточки |
-| border-feather | #DCE5F2 | разделители |
-| brand-cobalt | #0052CC | активная навигация, primary action |
-| text-primary | #0A1F44 | основной текст |
-| text-secondary | #4A6085 | подписи и вторичные данные |
-| selection-cyan | #E6F0FF | выбранные строки/узлы |
-| danger-beak | #E62E2D | ошибки и опасные действия |
-| danger-pulse | #FF4D4F | активный критический alert |
-| danger-soft | #FFF1F0 | предупреждающая поверхность |
-| focus-ring | #0052CC | видимый клавиатурный focus |
+## Visual system
 
-## 3. Типографика и иконки
+Smoked charcoal and walnut surfaces; brushed blue-silver for primary inspection actions; coral danger; warm porcelain for the light theme. The same 8 px grid, 44 px targets, 2 px focus and tactile hover/pressed states apply. The native Slint workbench remains responsive from a 900 logical-pixel window width; on compact windows, the inspector and secondary panels are expected to move to stacked layouts rather than hide data.
 
-- UI: Segoe UI Variable на Windows; Inter как переносимая альтернатива.
-- Технические ID, версии, hash и адреса: JetBrains Mono или системный моноширинный fallback.
-- SVG grid: 24×24, базовая толщина 1.75 px.
-- Иконка имеет синий/тёмный контур и один смысловой красный акцент.
-- Не использовать цвет как единственное кодирование статуса: текст, форма или пиктограмма обязательны.
+## Native architecture
 
-## 4. Сетка и геометрия
+The Slint tree is the native view layer. Rust application services and `oplague-core` own device inventory, hardware adapter and evidence state. UI callbacks request only the declared read-only scan/export and safe bundle operations; they do not call arbitrary shell commands or privileged hardware interfaces.
 
-- Базовый шаг: 8 logical px.
-- Минимальный размер окна: 1100×720 logical px.
-- Верхний header: около 56–64 px.
-- Sidebar: около 220 px.
-- Inspector drawer: около 360 px.
-- Радиус карточек: 12 px.
-- Радиус интерактивных control: 6–8 px.
-- Векторное масштабирование для HiDPI и 4K.
+## Motion and accessibility
 
-Размеры — исходные ориентиры; responsive режим адаптируется к меньшему размеру, а не обрезает контент.
-
-## 5. Элементы
-
-- Primary action: синий фон, белый текст.
-- Secondary action: белый фон, синяя рамка и текст.
-- Destructive action: белый фон, красная рамка; красная заливка — только при явном подтверждении/наведении.
-- Status pill: OK, WARNING, ERROR, UNKNOWN и UNSUPPORTED имеют разные подписи и визуальные формы.
-- Driver badge: SIGNED/VERIFIED, INVALID, UNKNOWN и UNSIGNED не объединяются в один статус.
-- Таблицы: сортировка, поиск, фильтрация, закреплённый заголовок и видимый фокус.
-- Inspector Drawer: паспорт узла, идентификаторы, драйвер, доказательства, события и доступные операции.
-
-## 6. Duck Agent states
-
-- Surface: спокойная утка, состояние соответствует фактическим данным.
-- Scanning: ограниченная анимация сканирования.
-- Finding: подсветка узла только после получения диагностики.
-- Critical: красный alert с сообщением и временем события.
-- Kernel Dive: экспертные представления доступны только при наличии данных провайдера.
-
-Движение не должно изображать DPC/ISR без настоящего источника. Предусмотреть reduced-motion.
-
-## 7. Доступность
-
-- Клавиатурная навигация и логичный порядок Tab.
-- Видимый focus ring толщиной около 2 px.
-- Контраст текста минимум WCAG AA для обычного текста.
-- Масштабирование UI и длинных идентификаторов.
-- Локализация без захардкоженной ширины текста.
-- Screen-reader labels на кнопках и интерактивных графах.
-- Описание конфликтов словами, не только цветом.
-
-## 8. Текущая реализация
-
-Первый Slint экран использует базовую палитру, sidebar, dashboard, карточки, read-only summary и сканирование. Полный набор 180 SVG-иконок, анимация маскота, граф топологии, Inspector Drawer, tray и HiDPI QA остаются задачами roadmap.
+Uptown easing is limited to navigation/selection; it is not applied to scanning, evidence state or package integrity checks. Reduced-motion removes non-essential animation. Focus and status are visible independently of color.
