@@ -117,7 +117,7 @@ def load_preferred_theme() -> str:
 def _save_preferred_theme(mode: str) -> None:
     """Persist the fixed DAK palette with same-directory atomic replacement."""
     if str(mode or "").casefold() not in {"system", "light", "dark", "amber", "dak"}:
-        raise ValueError("Theme must be one of the legacy modes or 'dak'")
+        raise ValueError("Theme mode must be one of: system, light, dark, amber, dak")
 
     temporary: Path | None = None
     try:
