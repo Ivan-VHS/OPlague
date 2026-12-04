@@ -7,6 +7,8 @@
 
 ## Environmental sensor evidence
 
+- [Digital Necropolis infrastructure evidence v2](DIGITAL_NECROPOLIS_INFRASTRUCTURE_EVIDENCE_V2.md) — read-only inventory/evidence for storage, network, optical transceivers, facility sensors, power and robotics hardware.
+
 - [Crystalline Pact sensor evidence](ENVIRONMENTAL_SENSOR_EVIDENCE_LCO_V1.md#crystalline-pact-sensor-evidence-profile) — read-only evidence for low-light, thermal, water-analysis and spectroscopy instruments; central ontology: [Kaskad CP v1](https://github.com/Ivan-VHS/Kaskad/blob/main/docs/CRYSTALLINE_PACT_ALPHA_GENESIS_V1.md).
 
 - [LCO environmental sensor evidence profile](ENVIRONMENTAL_SENSOR_EVIDENCE_LCO_V1.md) — read-only inspection of environmental instrumentation and driver/package provenance; preserves the no-install/no-flash boundary.
