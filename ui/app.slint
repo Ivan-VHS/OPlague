@@ -433,7 +433,7 @@ export component MainWindow inherits Window {
                                     label: "Добавить файлы";
                                     width: 124px;
                                     action-background: root.dark-mode ? #151515 : #FFFFFF;
-                                    action-foreground: #0052CC;
+                                    action-foreground: root.dark-mode ? #FFD400 : #5B43B5;
                                     border-width: 1px;
                                     border-color: root.dark-mode ? #FFD400 : #805D00;
                                     activated => { root.forge-add-files(); }
@@ -453,7 +453,7 @@ export component MainWindow inherits Window {
                                     action-background: root.dark-mode ? #151515 : #FFFFFF;
                                     action-foreground: root.dark-mode ? #FF6B72 : #A12630;
                                     border-width: 1px;
-                                    border-color: #E62E2D;
+                                    border-color: root.dark-mode ? #FF6B72 : #A12630;
                                     activated => { root.forge-verify-requested(); }
                                 }
                                 ActionButton {
