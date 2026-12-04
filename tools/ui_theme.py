@@ -57,7 +57,10 @@ def _normalize_theme(theme: str | None) -> str:
 
 
 def palette_for(theme: str) -> dict[str, str]:
-    return dict(PALETTES[_normalize_theme(theme)])
+    canonical = _normalize_theme(theme)
+    result = dict(PALETTES[canonical])
+    result["mode"] = canonical
+    return result
 
 
 def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
