@@ -45,8 +45,34 @@ export component PrimaryAction inherits Rectangle {
     }
 }
 
+export component ContextAction inherits Rectangle {
+    in property <string> label;
+    callback activated();
+
+    height: 40px;
+    min-width: 116px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: #47677B;
+    background: #203642;
+
+    Text {
+        width: parent.width;
+        height: parent.height;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        text: root.label;
+        color: #DDEAF0;
+        font-size: 22px;
+    }
+
+    TouchArea {
+        clicked => { root.activated(); }
+    }
+}
+
 export component MainWindow inherits Window {
-    title: "OPlague — DuckDriver Core";
+    title: "OPlague — DAK Hardware Inspector";
     width: 1440px;
     height: 900px;
     min-width: 1100px;
@@ -54,6 +80,9 @@ export component MainWindow inherits Window {
     background: #101922;
 
     in-out property <string> current-page: "Обзор и пульс";
+    in-out property <string> previous-page: "";
+    in-out property <string> saved-page: "";
+    in-out property <string> transition-page: "";
     in-out property <string> devices-summary: "Инвентаризация…";
     in-out property <string> status-message: "Подготовка локального адаптера…";
     callback scan-requested();
@@ -82,7 +111,7 @@ export component MainWindow inherits Window {
                     vertical-alignment: center;
                 }
                 Text {
-                    text: "DUCKDRIVER CORE";
+                    text: "DAK DRIVER INSPECTOR";
                     color: #D86A62;
                     font-size: 22px;
                     vertical-alignment: center;
@@ -114,47 +143,47 @@ export component MainWindow inherits Window {
                     NavButton {
                         label: "Обзор и пульс";
                         active: root.current-page == "Обзор и пульс";
-                        activated => { root.current-page = "Обзор и пульс"; }
+                        activated => { root.previous-page = root.current-page; root.current-page = "Обзор и пульс"; }
                     }
                     NavButton {
                         label: "Топология шин";
                         active: root.current-page == "Топология шин";
-                        activated => { root.current-page = "Топология шин"; }
+                        activated => { root.previous-page = root.current-page; root.current-page = "Топология шин"; }
                     }
                     NavButton {
                         label: "Унификатор UDB";
                         active: root.current-page == "Унификатор UDB";
-                        activated => { root.current-page = "Унификатор UDB"; }
+                        activated => { root.previous-page = root.current-page; root.current-page = "Унификатор UDB"; }
                     }
                     NavButton {
                         label: "Пакеты драйверов";
                         active: root.current-page == "Пакеты драйверов";
-                        activated => { root.current-page = "Пакеты драйверов"; }
+                        activated => { root.previous-page = root.current-page; root.current-page = "Пакеты драйверов"; }
                     }
                     NavButton {
                         label: "Лаборатория задержек";
                         active: root.current-page == "Лаборатория задержек";
-                        activated => { root.current-page = "Лаборатория задержек"; }
+                        activated => { root.previous-page = root.current-page; root.current-page = "Лаборатория задержек"; }
                     }
                     NavButton {
-                        label: "Time Duck";
-                        active: root.current-page == "Time Duck";
-                        activated => { root.current-page = "Time Duck"; }
+                        label: "Временная шкала";
+                        active: root.current-page == "Временная шкала";
+                        activated => { root.previous-page = root.current-page; root.current-page = "Временная шкала"; }
                     }
                     NavButton {
                         label: "Диагностика";
                         active: root.current-page == "Диагностика";
-                        activated => { root.current-page = "Диагностика"; }
+                        activated => { root.previous-page = root.current-page; root.current-page = "Диагностика"; }
                     }
                     NavButton {
                         label: "Профили";
                         active: root.current-page == "Профили";
-                        activated => { root.current-page = "Профили"; }
+                        activated => { root.previous-page = root.current-page; root.current-page = "Профили"; }
                     }
                     NavButton {
                         label: "Журнал";
                         active: root.current-page == "Журнал";
-                        activated => { root.current-page = "Журнал"; }
+                        activated => { root.previous-page = root.current-page; root.current-page = "Журнал"; }
                     }
 
                     Rectangle { vertical-stretch: 1; background: transparent; }
@@ -176,6 +205,46 @@ export component MainWindow inherits Window {
                         font-size: 56px;
                     }
 
+                    HorizontalLayout {
+                        height: 46px;
+                        spacing: 8px;
+                        Text {
+                            text: "КОНТЕКСТ";
+                            color: #8BC4D5;
+                            font-size: 16px;
+                            vertical-alignment: center;
+                        }
+                        Rectangle { horizontal-stretch: 1; background: transparent; }
+                        if root.previous-page != "": ContextAction {
+                            label: "Назад";
+                            activated => {
+                                root.transition-page = root.current-page;
+                                root.current-page = root.previous-page;
+                                root.previous-page = root.transition-page;
+                            }
+                        }
+                        ContextAction {
+                            label: "Снимок вида";
+                            activated => {
+                                root.saved-page = root.current-page;
+                                root.status-message = "Снимок текущего представления сохранён в этой сессии.";
+                            }
+                        }
+                        if root.saved-page != "": ContextAction {
+                            label: "Вернуть снимок";
+                            activated => {
+                                root.transition-page = root.current-page;
+                                root.current-page = root.saved-page;
+                                root.previous-page = root.transition-page;
+                                root.status-message = "Представление восстановлено из локального снимка.";
+                            }
+                        }
+                        if root.current-page == "Обзор и пульс": ContextAction {
+                            label: "Обновить данные";
+                            activated => { root.scan-requested(); }
+                        }
+                    }
+
                     if root.current-page == "Обзор и пульс": VerticalLayout {
                         spacing: 16px;
 
@@ -188,7 +257,7 @@ export component MainWindow inherits Window {
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 8px;
-                                Text { text: "УТИНЫЙ РАДАР ЗДОРОВЬЯ"; color: #8BC4D5; font-size: 22px; }
+                                Text { text: "РАДАР СОСТОЯНИЯ СИСТЕМЫ"; color: #8BC4D5; font-size: 22px; }
                                 Text { text: "Индекс здоровья пока не рассчитан"; color: #E5EDF2; font-size: 46px; }
                                 Text {
                                     text: "Оценка появится только после получения полного набора проверяемых данных.";
@@ -307,7 +376,7 @@ export component MainWindow inherits Window {
                     Rectangle { vertical-stretch: 1; background: transparent; }
                     Rectangle { height: 1px; background: #344A58; }
                     Text {
-                        text: "OPlague · Native Desktop Hardware Orchestrator · Local-first";
+                        text: "OPlague · DAK Hardware Inspector · Local-first";
                         color: #A5B5C1;
                         font-size: 22px;
                     }
