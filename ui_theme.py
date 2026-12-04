@@ -1,4 +1,4 @@
-"""Single-palette DAK theme for the OPlague read-only workbench."""
+"""MORA Light/Dark semantic theme for the OPlague read-only workbench."""
 from __future__ import annotations
 
 import ctypes
