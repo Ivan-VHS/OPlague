@@ -1,8 +1,8 @@
 //! Shared, platform-independent domain model for OPlague.
 
-pub mod facility_evidence;
-
 #![forbid(unsafe_code)]
+
+pub mod facility_evidence;
 
 /// Hardware bus used to discover a device.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
