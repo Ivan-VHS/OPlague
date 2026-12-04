@@ -9,7 +9,6 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 from tkinter.scrolledtext import ScrolledText
 from tools.authenticode_inspector import inspect_signatures
-from ui_theme import apply_ui_theme, set_dpi_awareness
 from tools.i18n import LocaleContext
 from ui_motion import MotionController, MotionPreferences, fade_in_window
 from budget_planner import open_budget_planner
@@ -304,7 +303,7 @@ class OPlagueApp(tk.Tk):
 
     def apply_visual_theme(self) -> None:
         """Apply the fixed DAK palette to tabs, tables and report editors."""
-        apply_ui_theme(self, "dak")
+        apply_theme(self, "oplague")
 
     def _layout_metric_inputs(self, event: tk.Event | None = None) -> None:
         width = int(getattr(event, "width", 0) or self.winfo_width())
