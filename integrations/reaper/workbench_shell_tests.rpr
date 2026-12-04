@@ -27,3 +27,14 @@ assert(shell["evidence_export_decision"](true, true, true) == "dispatch-local-ev
 assert(shell["evidence_export_decision"](true, false, true) == "deny-sensitive-data", "sensitive evidence cannot export")
 assert(shell["evidence_export_decision"](true, true, false) == "deny-external-transfer", "external evidence transfer denied")
 emit "OPLAGUE_REAPER_WORKBENCH_SHELL:PASS"
+
+
+# SaaS Common v1 read-only inspection bridge.
+assert(shell["saas_inspection_request_valid"]({device_id:"pci-0001", kind:"driver"}, ["device_id", "kind"]), "inspection descriptor validated")
+assert(not shell["saas_inspection_request_valid"]({device_id:""}, ["device_id"]), "empty identity rejected")
+assert(shell["saas_inspection_display_text"]("<device>&metadata") == "&lt;device&gt;&amp;metadata", "display metadata is escaped")
+make inspection_page := shell["saas_inspection_page"]([{id:"a"}, {id:"b", archived:true}, {id:"c"}], 1, 1)
+assert(inspection_page.total == 2 and inspection_page.items[0].id == "a", "local inspection records are filtered and paginated")
+make public_evidence := shell["saas_inspection_public_record"]({device_id:"pci-1", model:"A", secret:"hidden"}, ["device_id", "model"])
+assert(has_key(public_evidence, "device_id") and not has_key(public_evidence, "secret"), "evidence projection is allowlist-only")
+emit "OPLAGUE_SAAS_COMMON_V1:PASS"
