@@ -7,7 +7,7 @@
 
 **How do I use it?** Start with **Requirements and quick start** above. Use only files you chose yourself, and ask a grown-up or maintainer before running a command.
 
-[Quick start](#quick-start) · [Feature matrix](docs/FEATURES.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [OPL language](docs/OPL_LANGUAGE_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md)
+[Technical Atlas design standard](https://github.com/Ivan-VHS/DAK/blob/main/docs/TECHNICAL_ATLAS_VISUAL_SYSTEM_V1.md) · [Quick start](#quick-start) · [Feature matrix](docs/FEATURES.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [OPL language](docs/OPL_LANGUAGE_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md)
 
 [Feature overview](docs/FEATURES.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md) · [Security policy](SECURITY.md)
 
@@ -34,6 +34,14 @@ OPlague is a local device-and-driver evidence workbench for people who want a cl
 | Compatibility certification | Not provided | Exact ID matches are candidates, not approval |
 
 The workbench exposes a typed, read-only [project quality profile](docs/PROJECT_QUALITY_V1.md) covering specialization, interaction policy, numerical contracts, canonical naming, evidence-backed claims and explicitly unmeasured recognition.
+
+## Workbench visual system
+
+OPlague adopts the shared [Technical Atlas visual standard](https://github.com/Ivan-VHS/DAK/blob/main/docs/TECHNICAL_ATLAS_VISUAL_SYSTEM_V1.md) as a restrained inspection-workbench language: numbered sections, opaque evidence surfaces, resizable tables, annotated relationships and explicit state labels. The palette is fixed for this read-only workbench; it does not imply that a device or driver has been changed or certified.
+
+![OPlague workbench screenshot](assets/screenshots/oplague-workbench.png)
+
+*Existing native workbench capture. The live Windows screenshot workflow remains the capture source; the design standard itself is not presented as a runtime screenshot.*
 
 ## Evidence before action
 
