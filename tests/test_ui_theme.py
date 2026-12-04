@@ -1,15 +1,22 @@
+import importlib.util
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
-from ui_theme import (
-    PALETTES,
-    apply_native_backdrop,
-    native_backdrop_policy,
-    _save_preferred_theme,
-    contrast_ratio,
-    load_preferred_theme,
-    palette_contrast_issues,
-    palette_for,
-)
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location("_oplague_root_ui_theme", ROOT / "ui_theme.py")
+ui_theme = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(ui_theme)
+PALETTES = ui_theme.PALETTES
+apply_native_backdrop = ui_theme.apply_native_backdrop
+native_backdrop_policy = ui_theme.native_backdrop_policy
+_save_preferred_theme = ui_theme._save_preferred_theme
+contrast_ratio = ui_theme.contrast_ratio
+load_preferred_theme = ui_theme.load_preferred_theme
+palette_contrast_issues = ui_theme.palette_contrast_issues
+palette_for = ui_theme.palette_for
 
 
 class OPlagueThemeTests(unittest.TestCase):
@@ -84,8 +91,8 @@ class OPlagueThemeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "system"):
             _save_preferred_theme("neon")
 
-    def test_preferred_theme_loader_returns_supported_mode(self):
-        self.assertIn(load_preferred_theme(), {"system", "light", "dark", "mora"})
+    def test_preferred_theme_loader_returns_the_canonical_dak_mode(self):
+        self.assertEqual(load_preferred_theme(), "dak")
 
     def test_mora_brand_tokens_are_available_and_contrast_safe(self):
         for name, palette in PALETTES.items():
@@ -97,27 +104,10 @@ class OPlagueThemeTests(unittest.TestCase):
             self.assertGreaterEqual(
                 contrast_ratio(palette['on_brand_secondary'], palette['brand_secondary']), 4.5, name
             )
-    def test_shared_mora_tokens_are_used_for_light_and_dark(self):
-        expected = {
-            "light": {
-                "bg": "#F5F3FA", "surface": "#FFFFFF", "elevated": "#ECE9F5",
-                "fg": "#211F31", "secondary": "#4E4B63", "muted": "#66627A",
-                "blue": "#5B43B5", "blue_hover": "#49359D", "red": "#A91F49",
-                "border": "#D6D0E7", "selection": "#E6E0F7",
-            },
-            "dark": {
-                "bg": "#10142A", "surface": "#191E39", "elevated": "#252B4B",
-                "fg": "#F5F4FF", "secondary": "#D5D6EB", "muted": "#A8ADC8",
-                "blue": "#A78BFA", "blue_hover": "#C1AEFF", "red": "#FF8EAC",
-                "border": "#3B4262", "selection": "#353054",
-            },
-        }
-        for mode, tokens in expected.items():
-            palette = palette_for(mode)
-            for token, value in tokens.items():
-                with self.subTest(mode=mode, token=token):
-                    self.assertEqual(palette[token], value)
-
+    def test_legacy_light_and_dark_aliases_resolve_to_canonical_dak(self):
+        expected = palette_for("dak")
+        self.assertEqual(palette_for("light"), expected)
+        self.assertEqual(palette_for("dark"), expected)
     def test_focus_and_supporting_text_have_semantic_contrast(self):
         for palette in PALETTES.values():
             self.assertGreaterEqual(contrast_ratio(palette["focus"], palette["bg"]), 3.0)

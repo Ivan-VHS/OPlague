@@ -51,32 +51,6 @@ PALETTES: dict[str, dict[str, str]] = {
 }
 
 
-PALETTES.update({
-    "dawn": {
-        "bg": "#F3F6FA", "surface": "#FFFFFF", "elevated": "#EAF0F8",
-        "fg": "#10243A", "secondary": "#365A83", "muted": "#526A82",
-        "heading": "#0039A6", "blue": "#0039A6", "blue_hover": "#0A1E46", "on_blue": "#FFFFFF",
-        "red": "#B51A10", "red_hover": "#D52B1E", "on_red": "#FFFFFF",
-        "border": "#CBD6E4", "focus": "#D52B1E", "selection": "#0039A6",
-        "selection_fg": "#FFFFFF", "disabled": "#74849A", "log": "#0C1F33", "log_text": "#FFFFFF", "mode": "dawn",
-    },
-    "sunset": {
-        "bg": "#F5EFE8", "surface": "#FFF9F2", "elevated": "#EDE2D5",
-        "fg": "#322B2A", "secondary": "#68564F", "muted": "#78685F",
-        "heading": "#0039A6", "blue": "#0039A6", "blue_hover": "#0A1E46", "on_blue": "#FFFFFF",
-        "red": "#B51A10", "red_hover": "#D52B1E", "on_red": "#FFFFFF",
-        "border": "#D8C5B5", "focus": "#D52B1E", "selection": "#0039A6",
-        "selection_fg": "#FFFFFF", "disabled": "#887D74", "log": "#29263A", "log_text": "#FFFFFF", "mode": "sunset",
-    },
-    "night": {
-        "bg": "#081522", "surface": "#10263B", "elevated": "#17344D",
-        "fg": "#EDF4FA", "secondary": "#C4D5E4", "muted": "#A9C0D4",
-        "heading": "#EAF3FF", "blue": "#73B7FF", "blue_hover": "#9ACBFF", "on_blue": "#081522",
-        "red": "#FF7D78", "red_hover": "#FFA39B", "on_red": "#190B0B",
-        "border": "#31536B", "focus": "#FF8E86", "selection": "#174C7D",
-        "selection_fg": "#FFFFFF", "disabled": "#71899B", "log": "#06101B", "log_text": "#EDF4FA", "mode": "night",
-    },
-})
 
 def contrast_ratio(foreground: str, background: str) -> float:
     """Return WCAG contrast ratio for two #RRGGBB colors."""
@@ -97,28 +71,6 @@ def contrast_ratio(foreground: str, background: str) -> float:
 
 
 
-def _install_semantic_status_tokens() -> None:
-    """Use Mora's teal, purple and danger roles; labels keep status meaning explicit."""
-    for theme_name, palette in PALETTES.items():
-        if theme_name == "mora":
-            palette.update({
-                "success": "#9EC39A", "warning": "#F0BE73",
-                "error": "#EF8E7C", "info": "#E8C99F",
-                "brand": "#D58B3D", "brand_hover": "#EAA653",
-                "on_brand": "#211913", "brand_secondary": "#526347",
-                "on_brand_secondary": "#FFF3E2",
-            })
-            continue
-
-        dark = theme_name == "dark"
-        palette.update({
-            "success": "#38D4B7" if dark else "#006F68",
-            "warning": "#C1AEFF" if dark else "#5B43B5",
-            "error": "#FF8EAC" if dark else "#A91F49",
-            "info": "#D5D6EB" if dark else "#4E4B63",
-        })
-
-
 def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
     """Return WCAG AA violations for semantic text on its actual base surface."""
     pairs = (
@@ -136,7 +88,6 @@ def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
     return issues
 
 
-_install_semantic_status_tokens()
 
 def set_dpi_awareness() -> None:
     """Request Per-Monitor V2 DPI awareness before creating the Tk root."""
@@ -166,7 +117,7 @@ def load_preferred_theme() -> str:
 def _save_preferred_theme(mode: str) -> None:
     """Persist the fixed DAK palette with same-directory atomic replacement."""
     if str(mode or "").casefold() not in {"system", "light", "dark", "amber", "dak"}:
-        raise ValueError("Theme must be one of the legacy modes or 'dak'")
+        raise ValueError("Theme mode must be one of: system, light, dark, amber, dak")
 
     temporary: Path | None = None
     try:
