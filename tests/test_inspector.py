@@ -1,7 +1,11 @@
 from __future__ import annotations
 import hashlib, stat, tempfile, unittest, zipfile
 from pathlib import Path
-from oplague_app import inspect_package, parse_inf_text
+from oplague.inspection import inspect_package, parse_inf_text
+from oplague.package_inspector import (
+    inspect_package as compatibility_inspect_package,
+    parse_inf_text as compatibility_parse_inf_text,
+)
 
 SAMPLE = """[Version]
 Class=Net
@@ -14,6 +18,10 @@ Provider=Wrong
 """
 
 class InspectorTests(unittest.TestCase):
+    def test_compatibility_facade_reuses_canonical_implementation(self):
+        self.assertIs(compatibility_inspect_package, inspect_package)
+        self.assertIs(compatibility_parse_inf_text, parse_inf_text)
+
     def test_inf_parser_limits_values_to_version_section(self):
         result = parse_inf_text(SAMPLE)
         self.assertEqual(result["class"], "Net")
