@@ -3,8 +3,9 @@
 
 component ActionButton inherits Rectangle {
     in property <string> label;
-    in property <color> action-background: #0052CC;
-    in property <color> action-foreground: #FFFFFF;
+    in property <bool> dark-mode: true;
+    in property <color> action-background: root.dark-mode ? #FFD400 : #5B43B5;
+    in property <color> action-foreground: root.dark-mode ? #070707 : #FFFFFF;
     callback activated();
 
     accessible-role: button;
@@ -168,6 +169,8 @@ export component MainWindow inherits Window {
                 }
 
                 ActionButton {
+
+                    dark-mode: root.dark-mode;
                     label: "Export snapshot";
                     action-background: root.dark-mode ? #242424 : #FFFFFF;
                     action-foreground: root.dark-mode ? #FFD400 : #805D00;
@@ -177,6 +180,7 @@ export component MainWindow inherits Window {
                     activated => { root.export-requested(); }
                 }
                 ActionButton {
+                    dark-mode: root.dark-mode;
                     label: root.dark-mode ? "MORA Dark" : "MORA Light";
                     action-background: root.dark-mode ? #FFD400 : #805D00;
                     action-foreground: root.dark-mode ? #070707 : #FFFFFF;
@@ -219,7 +223,7 @@ export component MainWindow inherits Window {
                         HorizontalLayout {
                             padding-left: 10px;
                             spacing: 8px;
-                            Text { text: "●"; color: #E62E2D; font-size: 15px; }
+                            Text { text: "●"; color: root.dark-mode ? #FF6B72 : #A12630; font-size: 15px; }
                             Text { text: "Обзор и Пульс"; color: root.dark-mode ? #FFD400 : #805D00; font-size: 15px; font-weight: 700; }
                         }
                     }
@@ -299,6 +303,7 @@ export component MainWindow inherits Window {
                         }
                         Rectangle { horizontal-stretch: 1; background: transparent; }
                         ActionButton {
+                            dark-mode: root.dark-mode;
                             label: "Сканировать оборудование";
                             action-background: root.dark-mode ? #FFD400 : #805D00;
                             action-foreground: root.dark-mode ? #070707 : #FFFFFF;
@@ -333,7 +338,7 @@ export component MainWindow inherits Window {
                             heading: "DPC / ISR LATENCY";
                             value: "N/A";
                             note: "ETW-провайдер ещё не подключён";
-                            accent: #E62E2D;
+                            accent: root.dark-mode ? #FF6B72 : #A12630;
                         }
                     }
 
@@ -414,15 +419,17 @@ export component MainWindow inherits Window {
                                     Text { text: root.bundle-summary; color: root.dark-mode ? #F5F5F5 : #171717; font-size: 14px; wrap: word-wrap; }
                                 }
                                 ActionButton {
+                                    dark-mode: root.dark-mode;
                                     label: "Добавить папку";
                                     width: 124px;
                                     action-background: root.dark-mode ? #151515 : #FFFFFF;
-                                    action-foreground: #0052CC;
+                                    action-foreground: root.dark-mode ? #FFD400 : #5B43B5;
                                     border-width: 1px;
                                     border-color: root.dark-mode ? #FFD400 : #805D00;
                                     activated => { root.forge-add-folder(); }
                                 }
                                 ActionButton {
+                                    dark-mode: root.dark-mode;
                                     label: "Добавить файлы";
                                     width: 124px;
                                     action-background: root.dark-mode ? #151515 : #FFFFFF;
@@ -432,25 +439,29 @@ export component MainWindow inherits Window {
                                     activated => { root.forge-add-files(); }
                                 }
                                 ActionButton {
+                                    dark-mode: root.dark-mode;
                                     label: "Собрать .UDRV";
                                     width: 132px;
-                                    action-background: #E62E2D;
+                                    action-background: root.dark-mode ? #B42332 : #A12630;
+                                    action-foreground: #FFFFFF;
                                     activated => { root.forge-build-requested(); }
                                 }
                                 ActionButton {
+                                    dark-mode: root.dark-mode;
                                     label: "Проверить";
                                     width: 104px;
                                     action-background: root.dark-mode ? #151515 : #FFFFFF;
-                                    action-foreground: #E62E2D;
+                                    action-foreground: root.dark-mode ? #FF6B72 : #A12630;
                                     border-width: 1px;
                                     border-color: #E62E2D;
                                     activated => { root.forge-verify-requested(); }
                                 }
                                 ActionButton {
+                                    dark-mode: root.dark-mode;
                                     label: "Очистить";
                                     width: 88px;
                                     action-background: root.dark-mode ? #101010 : #F4F2EA;
-                                    action-foreground: #0A1F44;
+                                    action-foreground: root.dark-mode ? #F5F5F5 : #171717;
                                     activated => { root.forge-clear-sources(); }
                                 }
                             }
@@ -518,13 +529,13 @@ export component MainWindow inherits Window {
 
                     Rectangle {
                         background: root.dark-mode ? #2A1718 : #FBEAEC;
-                        border-color: #FFD6D2;
+                        border-color: root.dark-mode ? #623035 : #E2B7BC;
                         border-width: 1px;
                         border-radius: 8px;
                         VerticalLayout {
                             padding: 12px;
                             spacing: 5px;
-                            Text { text: "ДИАГНОСТИКА И ОГРАНИЧЕНИЯ"; color: #E62E2D; font-size: 14px; font-weight: 800; }
+                            Text { text: "ДИАГНОСТИКА И ОГРАНИЧЕНИЯ"; color: root.dark-mode ? #FF6B72 : #A12630; font-size: 14px; font-weight: 800; }
                             Text {
                                 text: root.warnings-text;
                                 color: root.dark-mode ? #F5F5F5 : #171717;
