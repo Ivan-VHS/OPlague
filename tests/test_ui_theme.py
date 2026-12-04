@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+import ui_theme as theme_module
+
 from ui_theme import (
     PALETTES,
     apply_native_backdrop,
@@ -114,8 +116,8 @@ class OPlagueThemeTests(unittest.TestCase):
                 target.write_text(
                     json.dumps({"version": 1, "mode": old_mode}), encoding="utf-8"
                 )
-                with patch("ui_theme._settings_path", return_value=target), patch(
-                    "ui_theme._system_dark", return_value=False
+                with patch.object(theme_module._module, "_settings_path", return_value=target), patch(
+                    "ui_theme._module._system_dark", return_value=False
                 ):
                     _save_preferred_theme(old_mode)
                     self.assertEqual(load_preferred_theme(), current_mode)
@@ -129,8 +131,8 @@ class OPlagueThemeTests(unittest.TestCase):
             target = Path(directory) / "ui-settings.json"
             original = '{"version": 1, "mode": "light"}\n'
             target.write_text(original, encoding="utf-8")
-            with patch("ui_theme._settings_path", return_value=target), patch(
-                "ui_theme.os.replace", side_effect=OSError("simulated replace failure")
+            with patch.object(theme_module._module, "_settings_path", return_value=target), patch(
+                "ui_theme._module.os.replace", side_effect=OSError("simulated replace failure")
             ):
                 _save_preferred_theme("dark")
             self.assertEqual(target.read_text(encoding="utf-8"), original)
