@@ -78,3 +78,7 @@ Read-only inspection is not installation or remediation. Hardware-ID matches are
 ## Repository structure
 
 - [Repository structure profile](REPOSITORY_STRUCTURE_PROFILE.md) — maps the standard to the Python workbench, Rust crates, inspection tools, schemas and evidence tests.
+
+## Human continuity research
+
+- [HC-CRG Device Evidence Contract v1](HC_CRG_DEVICE_EVIDENCE_V1.md) — read-only inspection evidence for facility sensor equipment; no driver/firmware/device mutation and no certification claim.
