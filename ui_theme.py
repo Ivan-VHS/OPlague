@@ -124,6 +124,31 @@ def _settings_path() -> Path:
     return root / "oplague" / "ui-settings.json"
 
 
+def _system_dark() -> bool:
+    if sys.platform == "win32":
+        try:
+            import winreg
+            with winreg.OpenKey(
+                winreg.HKEY_CURRENT_USER,
+                r"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+            ) as key:
+                value, _ = winreg.QueryValueEx(key, "AppsUseLightTheme")
+                return int(value) == 0
+        except (OSError, ImportError, ValueError):
+            return False
+    if sys.platform == "darwin":
+        try:
+            result = subprocess.run(
+                ["defaults", "read", "-g", "AppleInterfaceStyle"],
+                capture_output=True, text=True, timeout=1, check=False,
+            )
+            return result.stdout.strip().casefold() == "dark"
+        except (OSError, subprocess.SubprocessError):
+            return False
+    gtk_theme = os.environ.get("GTK_THEME", "").casefold()
+    return gtk_theme.endswith(":dark") or "-dark" in gtk_theme
+
+
 def _normalize_theme(mode: str | None, *, system_dark: bool | None = None) -> str:
     requested = str(mode or "").strip().casefold()
     if requested in {"dark", "night", "dak"}:
@@ -172,100 +197,6 @@ def _save_preferred_theme(mode: str) -> None:
         ) as stream:
             temporary = Path(stream.name)
             json.dump({"version": 2, "mode": normalized}, stream, ensure_ascii=False, indent=2)
-            stream.write("\\n")
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(temporary, path)
-        temporary = None
-    except OSError:
-        return
-    finally:
-        if temporary is not None:
-            try:
-                temporary.unlink(missing_ok=True)
-            except OSError:
-                pass
-
-
-def _system_dark() -> bool:
-    if sys.platform == "win32":
-        try:
-            import winreg
-            with winreg.OpenKey(
-                winreg.HKEY_CURRENT_USER,
-                r"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
-            ) as key:
-                value, _ = winreg.QueryValueEx(key, "AppsUseLightTheme")
-                return int(value) == 0
-        except (OSError, ImportError, ValueError):
-            return False
-    if sys.platform == "darwin":
-        try:
-            result = subprocess.run(
-                ["defaults", "read", "-g", "AppleInterfaceStyle"],
-                capture_output=True, text=True, timeout=1, check=False,
-            )
-            return result.stdout.strip().casefold() == "dark"
-        except (OSError, subprocess.SubprocessError):
-            return False
-    gtk_theme = os.environ.get("GTK_THEME", "").casefold()
-    return gtk_theme.endswith(":dark") or "-dark" in gtk_theme
-
-
-def palette_for(mode: str = "light", *, system_dark: bool | None = None) -> dict[str, str]:
-    """Return a complete MORA Light or MORA Dark semantic palette."""
-    resolved = _normalize_theme(mode, system_dark=system_dark)
-    result = dict(PALETTES[resolved])
-    issues = palette_contrast_issues(result)
-    if issues:
-        raise ValueError(f"MORA {resolved.title()} palette fails contrast requirements: " + "; ".join(issues))
-    return result
-
-
-def set_dpi_awareness() -> None:
-    """Request Per-Monitor V2 DPI awareness before creating the Tk root."""
-    if os.name != "nt":
-        return
-    try:
-        setter = getattr(ctypes.windll.user32, "SetProcessDpiAwarenessContext", None)
-        if setter is not None:
-            setter(ctypes.c_void_p(-4))
-        else:
-            ctypes.windll.user32.SetProcessDPIAware()
-    except (AttributeError, OSError):
-        return
-
-
-def _settings_path() -> Path:
-    if os.environ.get("APPDATA"):
-        return Path(os.environ["APPDATA"]) / "OPlague" / "ui-settings.json"
-    root = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
-    return root / "oplague" / "ui-settings.json"
-
-
-def load_preferred_theme() -> str:
-    """Return the fixed DAK palette; legacy preferences are normalized on apply."""
-    return "dak"
-
-def _save_preferred_theme(mode: str) -> None:
-    """Persist the fixed DAK palette with same-directory atomic replacement."""
-    if str(mode or "").casefold() not in {"system", "light", "dark", "amber", "dak"}:
-        raise ValueError("Theme must be one of the legacy modes or 'dak'")
-
-    temporary: Path | None = None
-    try:
-        path = _settings_path()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            encoding="utf-8",
-            prefix=f".{path.name}.",
-            suffix=".tmp",
-            dir=path.parent,
-            delete=False,
-        ) as stream:
-            temporary = Path(stream.name)
-            json.dump({"version": 1, "mode": "dak"}, stream, ensure_ascii=False, indent=2)
             stream.write(chr(10))
             stream.flush()
             os.fsync(stream.fileno())
@@ -280,54 +211,16 @@ def _save_preferred_theme(mode: str) -> None:
             except OSError:
                 pass
 
-def _system_dark() -> bool:
-    if sys.platform == "win32":
-        try:
-            import winreg
-            with winreg.OpenKey(
-                winreg.HKEY_CURRENT_USER,
-                r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
-            ) as key:
-                value, _ = winreg.QueryValueEx(key, "AppsUseLightTheme")
-                return int(value) == 0
-        except (OSError, ImportError, ValueError):
-            return False
-    if sys.platform == "darwin":
-        try:
-            result = subprocess.run(
-                ["defaults", "read", "-g", "AppleInterfaceStyle"],
-                capture_output=True, text=True, timeout=1, check=False,
-            )
-            return result.stdout.strip().casefold() == "dark"
-        except (OSError, subprocess.SubprocessError):
-            return False
-    gtk_theme = os.environ.get("GTK_THEME", "").casefold()
-    return gtk_theme.endswith(":dark") or "-dark" in gtk_theme
 
-
-def palette_for(mode: str = "dak", *, system_dark: bool | None = None) -> dict[str, str]:
-    """Return the same DAK palette for current and legacy theme identifiers."""
-    requested = str(mode or "dak").casefold()
-    if requested not in {"dak", "system", "light", "dark", "amber"}:
-        raise ValueError("Theme must be one of 'dak', 'system', 'light', 'dark' or 'amber'")
-
-    result = dict(PALETTES["dak"])
-    result.update({
-        "page": result["bg"],
-        "surface_alt": result["elevated"],
-        "text": result["fg"],
-        "accent": result["brand"],
-        "accent_hover": result["brand_hover"],
-        "danger": result["red"],
-        "success": result["success"],
-        "editor": result["surface"],
-        "editor_text": result["fg"],
-        "log_text": result["log_text"],
-    })
+def palette_for(mode: str = "light", *, system_dark: bool | None = None) -> dict[str, str]:
+    """Return a complete MORA Light or MORA Dark semantic palette."""
+    resolved = _normalize_theme(mode, system_dark=system_dark)
+    result = dict(PALETTES[resolved])
     issues = palette_contrast_issues(result)
     if issues:
-        raise ValueError("DAK palette fails UI/UX 40026: " + "; ".join(issues))
+        raise ValueError(f"MORA {resolved.title()} palette fails contrast requirements: " + "; ".join(issues))
     return result
+
 
 def _walk(widget: tk.Misc) -> Iterator[tk.Misc]:
     for child in widget.winfo_children():
