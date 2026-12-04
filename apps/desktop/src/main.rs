@@ -46,6 +46,11 @@ fn inventory_text(snapshot: &oplague_core::InventorySnapshot) -> (String, String
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let window = MainWindow::new()?;
+    let appearance = std::env::var("MORA_THEME_MODE")
+        .unwrap_or_else(|_| "dark".to_owned())
+        .trim()
+        .to_ascii_lowercase();
+    window.set_dark_mode(appearance != "light");
 
     let initial = oplague_hardware::discover();
     let (summary, detail) = inventory_text(&initial);
