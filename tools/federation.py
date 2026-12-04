@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import hmac
 import json
 import math
 import os
@@ -122,7 +123,9 @@ def _problem_code(value: Any) -> tuple[int | None, bool]:
     return None, True
 
 
-def _normalize_devices(devices: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+def _normalize_devices(
+    devices: Sequence[Mapping[str, Any]], identity_key: bytes | None = None
+) -> list[dict[str, Any]]:
     if not isinstance(devices, (list, tuple)) or len(devices) > MAX_DEVICES:
         raise ValueError(f"devices must be a list of at most {MAX_DEVICES} records")
     normalized: list[dict[str, Any]] = []
@@ -131,7 +134,10 @@ def _normalize_devices(devices: Sequence[Mapping[str, Any]]) -> list[dict[str, A
         if not isinstance(raw, Mapping):
             raise TypeError(f"devices[{index}] must be an object")
         instance_id = _safe_text(raw.get("InstanceId", raw.get("instance_id")), 2048)
-        fingerprint = hashlib.sha256(instance_id.encode("utf-8")).hexdigest() if instance_id else ""
+        if identity_key is None:
+            fingerprint = hashlib.sha256(instance_id.encode("utf-8")).hexdigest() if instance_id else ""
+        else:
+            fingerprint = hmac.new(identity_key, instance_id.encode("utf-8"), hashlib.sha256).hexdigest() if instance_id else ""
         if fingerprint and fingerprint in seen_ids:
             raise ValueError(f"duplicate PnP identity at devices[{index}]")
         if fingerprint:
@@ -151,9 +157,18 @@ def _normalize_devices(devices: Sequence[Mapping[str, Any]]) -> list[dict[str, A
 def build_device_snapshot(
     devices: Sequence[Mapping[str, Any]], *, packages: Sequence[Mapping[str, Any]] = (),
     captured_utc: str | None = None, provider: str = "windows-pnp",
+    identity_key: bytes | None = None,
 ) -> dict[str, Any]:
-    """Build a normalized, deterministic snapshot from an already-read inventory."""
-    normalized = _normalize_devices(devices)
+    """Build a normalized, deterministic snapshot from an already-read inventory.
+
+    When supplied, identity_key pseudonymizes PnP instance identifiers with
+    HMAC-SHA256 instead of exposing a globally correlatable plain SHA-256.
+    """
+    if identity_key is not None and (
+        not isinstance(identity_key, bytes) or len(identity_key) < 32
+    ):
+        raise ValueError("identity_key must contain at least 32 bytes")
+    normalized = _normalize_devices(devices, identity_key)
     if not isinstance(packages, (list, tuple)) or len(packages) > 256:
         raise ValueError("packages must contain at most 256 object records")
     if any(not isinstance(item, Mapping) for item in packages):
