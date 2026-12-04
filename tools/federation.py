@@ -7,6 +7,7 @@ import hmac
 import json
 import math
 import os
+import secrets
 import shutil
 import stat
 import subprocess
@@ -53,6 +54,79 @@ def _read_json(path: str | os.PathLike[str]) -> Any:
                           parse_constant=lambda value: (_ for _ in ()).throw(ValueError(f"non-finite JSON number: {value}")))
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise ValueError(f"invalid UTF-8 JSON: {error}") from error
+
+
+def _identity_key_path() -> Path:
+    """Resolve the per-user persistent key location without using the repository."""
+    base = (
+        os.environ.get("LOCALAPPDATA")
+        or os.environ.get("APPDATA")
+        or os.environ.get("XDG_STATE_HOME")
+    )
+    if base:
+        return Path(base).expanduser() / "OPlague" / "identity.key"
+    return Path.home() / ".local" / "state" / "oplague" / "identity.key"
+
+
+def load_identity_key(path: str | os.PathLike[str] | None = None) -> bytes:
+    """Load or securely create the stable 256-bit local HMAC identity key.
+
+    The key never leaves the local machine through this function. It is kept
+    outside the repository, created with owner-only POSIX permissions, and
+    read without following a symbolic link.
+    """
+    target = Path(path).expanduser() if path is not None else _identity_key_path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.is_symlink():
+        raise ValueError("identity key path must not be a symbolic link")
+
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
+    try:
+        descriptor = os.open(target, flags, 0o600)
+    except FileExistsError:
+        descriptor = None
+
+    if descriptor is not None:
+        key = secrets.token_bytes(32)
+        try:
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(key)
+                stream.flush()
+                os.fsync(stream.fileno())
+        except Exception:
+            try:
+                target.unlink(missing_ok=True)
+            except OSError:
+                pass
+            raise
+        if os.name != "nt":
+            os.chmod(target, 0o600)
+        return key
+
+    if target.is_symlink():
+        raise ValueError("identity key path must not be a symbolic link")
+    read_flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        read_descriptor = os.open(target, read_flags)
+    except OSError as error:
+        raise ValueError(f"cannot safely open identity key: {error}") from error
+    try:
+        metadata = os.fstat(read_descriptor)
+        if not stat.S_ISREG(metadata.st_mode):
+            raise ValueError("identity key must be a regular file")
+        if metadata.st_size != 32:
+            raise ValueError("identity key must contain exactly 32 bytes")
+        if os.name != "nt" and stat.S_IMODE(metadata.st_mode) & 0o077:
+            os.chmod(target, 0o600)
+            metadata = os.fstat(read_descriptor)
+            if stat.S_IMODE(metadata.st_mode) & 0o077:
+                raise ValueError("identity key permissions must be owner-only")
+        key = os.read(read_descriptor, 33)
+        if len(key) != 32 or os.read(read_descriptor, 1):
+            raise ValueError("identity key must contain exactly 32 bytes")
+        return key
+    finally:
+        os.close(read_descriptor)
 
 
 def capture_pnp_devices(*, timeout_seconds: int = 30) -> list[dict[str, Any]]:
@@ -406,7 +480,7 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         if args.command == "snapshot":
-            result = build_device_snapshot(capture_pnp_devices(), packages=_package_reports(args.package))
+            result = build_device_snapshot(capture_pnp_devices(), packages=_package_reports(args.package), identity_key=load_identity_key())
         else:
             result = compare_device_snapshots(
                 _read_json(args.reference), _read_json(args.candidate),
