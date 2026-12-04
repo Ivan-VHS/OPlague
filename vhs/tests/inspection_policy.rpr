@@ -14,7 +14,7 @@ make invalid_limits := policy["opl_workspace_limits_validate"](129, 1048576)
 assert(invalid_limits[0] == "ERR" and invalid_limits[1] == "OPL-VHS-0004", "workspace file limit must be bounded")
 
 make inspect := policy["opl_inspection_request_validate"]("inspect", "DRIVER", 4096, 4, 1048576, 0, 0)
-assert(inspect[0] == "INSPECT_PLAN_V1" and inspect[7] == "read_only_not_executed", "valid request must produce a read-only plan")
+assert(inspect[0] == "INSPECT_PLAN_V1" and inspect[6] == "read_only_not_executed", "valid request must produce a read-only plan")
 make install := policy["opl_operation_admit"]("install")
 assert(install[0] == "DENY", "driver installation must never be admitted")
 make load := policy["opl_operation_admit"]("load")
