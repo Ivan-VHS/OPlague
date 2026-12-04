@@ -74,6 +74,10 @@ class OPlagueThemeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "dak"):
             palette_for("neon")
 
+    def test_application_compatibility_entry_point_is_exported(self):
+        from tools.ui_theme import apply_ui_theme
+        self.assertTrue(callable(apply_ui_theme))
+
     def test_spacing_tokens_are_bounded_and_validate_input(self):
         self.assertEqual(
             tuple(spacing_px(i) for i in range(7)),

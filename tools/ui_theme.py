@@ -295,3 +295,9 @@ def toggle_theme(root: tk.Misc, app_key: str) -> str:
     """Toggle the current window between persisted light and dark themes."""
     current = getattr(root, "_anatidae_theme", "dak")
     return apply_theme(root, app_key, "dak")
+
+
+def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
+    """Compatibility entry point shared by the OPlague application and tests."""
+    apply_theme(root, "oplague", mode)
+    return dict(PALETTES["dak"])
