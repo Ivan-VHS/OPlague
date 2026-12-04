@@ -9,7 +9,7 @@
 | Reports | scrollable, copyable, explicit export |
 | Settings | versioned local theme preference |
 
-Theme: one fixed DAK palette with legacy preferences normalized on application. Keep tables resizable, data surfaces opaque, keyboard focus visible and status text explicit. Live PnP is Windows-only; saved-file analysis is portable.
+Theme: exactly two user-facing appearance modes, MORA Light and MORA Dark. The native startup mode is inherited from `MORA_THEME_MODE`; explicit user selection is retained. Old theme names are normalized internally to one of these modes and are not exposed as selectable choices. Keep tables resizable, data surfaces opaque, keyboard focus visible and status text explicit. Live PnP is Windows-only; saved-file analysis is portable.
 
 ## Product profile — Stage 0.5
 
@@ -22,3 +22,13 @@ See [UI_UX_2026_CONVERGENCE.md](UI_UX_2026_CONVERGENCE.md) for shared tokens, ac
 ## Anatidae desktop visual refinement
 
 The workbench uses the shared 5 px white-blue-red identity band and theme-aware data surfaces. Device inventory rows may use subtle alternating surfaces for scanability, but selected rows and status text must remain readable. The visual layer must not imply installation, modification or certification: inspection stays read-only.
+
+
+## Shared MORA UI/UX baseline
+
+- Body and control text use a 16 px equivalent baseline; metadata may use 12–14 px and section headings 20–28 px. Oversized button and navigation labels are not a substitute for hierarchy.
+- Interactive targets are at least 44 × 44 logical px. Dense visual controls may keep a compact glyph inside this hit area.
+- Normal text contrast is at least 4.5:1; large text and non-text focus indicators are at least 3:1 against the composited surface.
+- Selection, warning, error, success and information each use semantic tokens. Meaning is also communicated with text/iconography, never color alone.
+- The MORA theme toggle operates within Light/Dark only. Product-specific gold, purple or signal colors remain semantic product accents, not additional appearance modes.
+- Reduced Motion and opaque fallbacks remain available; essential state changes are never represented by animation alone.
