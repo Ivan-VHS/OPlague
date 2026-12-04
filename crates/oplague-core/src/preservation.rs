@@ -76,7 +76,7 @@ pub fn compare_fixity(
     expected_byte_size: u64,
     observation: &ReplicaObservation,
 ) -> FixityResult {
-    let mut result = |status, reason| FixityResult {
+    let result = |status, reason| FixityResult {
         replica_id: observation.replica_id.clone(), status, reason,
     };
     if !valid_sha256(expected_sha256) || !valid_token(&observation.replica_id) ||
