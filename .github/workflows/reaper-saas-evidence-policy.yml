@@ -3,7 +3,7 @@ name: OPlague SaaS evidence policy conformance
 on:
   push:
     branches: [main, "feat/**"]
-    paths: ["automation/reaper/tenant_evidence_policy.rpr", "automation/reaper/tenant_evidence_policy_tests.rpr", ".github/workflows/reaper-saas-evidence-policy.yml", ".ecosystem/component.json", "mora/theme.json", "ui/app.slint", "ui_theme.py", "tests/test_ui_theme.py", "docs/DESIGN_SYSTEM.md"]
+    paths: ["automation/reaper/tenant_evidence_policy.rpr", "automation/reaper/tenant_evidence_policy_tests.rpr", ".github/workflows/reaper-saas-evidence-policy.yml", ".ecosystem/component.json", "mora/theme.json", "ui/app.slint", "ui_theme.py", "tests/test_ui_theme.py", "docs/DESIGN_SYSTEM.md", "assets/identity/mora-icons.svg", "docs/MORA_ICONOGRAPHY.md", "tools/ui_theme.py"]
   pull_request:
     paths: ["automation/reaper/tenant_evidence_policy.rpr", "automation/reaper/tenant_evidence_policy_tests.rpr", ".github/workflows/reaper-saas-evidence-policy.yml"]
   workflow_dispatch:
