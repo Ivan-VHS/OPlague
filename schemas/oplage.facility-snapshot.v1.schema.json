@@ -10,7 +10,6 @@
     "source",
     "facility_id",
     "inventory",
-    "readings",
     "integrity"
   ],
   "properties": {
@@ -102,62 +101,62 @@
           "identity_sha256": {
             "type": "string",
             "pattern": "^(?:[a-f0-9]{64})?$"
-          }
-        }
-      }
-    },
-    "readings": {
-      "type": "array",
-      "maxItems": 100000,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "asset_id",
-          "quantity_id",
-          "value",
-          "unit_ucum",
-          "observed_utc",
-          "quality"
-        ],
-        "properties": {
-          "asset_id": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 160
           },
-          "quantity_id": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 160
-          },
-          "value": {
-            "type": "number"
-          },
-          "unit_ucum": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 80
-          },
-          "observed_utc": {
+          "last_observed_utc": {
             "type": "string",
             "format": "date-time"
           },
-          "quality": {
-            "enum": [
-              "valid",
-              "suspect",
-              "invalid",
-              "unavailable"
-            ]
+          "measurement_modalities": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 64,
+            "items": {
+              "type": "string",
+              "maxLength": 128
+            }
           },
-          "uncertainty": {
-            "type": "number",
-            "minimum": 0
+          "reported_ranges": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "quantity_id",
+                "unit_ucum"
+              ],
+              "properties": {
+                "quantity_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "unit_ucum": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "minimum": {
+                  "type": "number"
+                },
+                "maximum": {
+                  "type": "number"
+                },
+                "evidence_ref": {
+                  "type": "string",
+                  "maxLength": 160
+                }
+              }
+            }
           },
-          "calibration_ref": {
-            "type": "string",
-            "maxLength": 160
+          "capability_evidence_refs": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 64,
+            "items": {
+              "type": "string",
+              "maxLength": 160
+            }
           }
         }
       }
