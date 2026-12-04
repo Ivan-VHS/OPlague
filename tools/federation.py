@@ -294,6 +294,24 @@ def _validated_metrics(snapshot: Any, label: str) -> Mapping[str, Any]:
     return metrics
 
 
+def _validated_snapshot(snapshot: Any, label: str) -> Mapping[str, Any]:
+    """Validate one normalized snapshot and its canonical SHA-256 fingerprint."""
+    _validated_metrics(snapshot, label)
+    supplied = snapshot.get("snapshot_sha256")
+    if not isinstance(supplied, str) or len(supplied) != 64:
+        raise ValueError(f"{label} fingerprint is missing or invalid")
+    canonical_value = dict(snapshot)
+    canonical_value.pop("snapshot_sha256", None)
+    canonical = json.dumps(
+        canonical_value, ensure_ascii=False, sort_keys=True,
+        separators=(",", ":"), allow_nan=False,
+    ).encode("utf-8")
+    actual = hashlib.sha256(canonical).hexdigest()
+    if not hmac.compare_digest(actual, supplied):
+        raise ValueError(f"{label} fingerprint does not match its contents")
+    return snapshot
+
+
 def compare_device_snapshots(
     reference: Any, candidate: Any, pytyliki_library: str | None = None
 ) -> dict[str, Any]:
