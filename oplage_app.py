@@ -9,12 +9,20 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 from tkinter.scrolledtext import ScrolledText
 from tools.authenticode_inspector import inspect_signatures
-from ui_theme import apply_ui_theme, set_dpi_awareness
+import importlib.util as _importlib_util
+_theme_path = Path(__file__).with_name("ui_theme.py")
+_theme_spec = _importlib_util.spec_from_file_location("_oplague_root_ui_theme", _theme_path)
+if _theme_spec is None or _theme_spec.loader is None:
+    raise ImportError(f"cannot load OPlague root UI theme from {_theme_path}")
+_root_ui_theme = _importlib_util.module_from_spec(_theme_spec)
+_theme_spec.loader.exec_module(_root_ui_theme)
+apply_ui_theme = _root_ui_theme.apply_ui_theme
+set_dpi_awareness = _root_ui_theme.set_dpi_awareness
 from tools.i18n import LocaleContext
 from ui_motion import MotionController, MotionPreferences, fade_in_window
 from budget_planner import open_budget_planner
 from typing import Any
-from tools.ui_theme import apply_theme, set_dpi_awareness, toggle_theme
+from tools.ui_theme import apply_theme as apply_anatidae_theme, toggle_theme
 
 import oplague.inspection as package_inspection
 
