@@ -1,44 +1,56 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
-<title id="title">OPlague driver workbench interface preview</title>
-<desc id="desc">Illustrative reconstruction of the checked-in OPlague desktop layout: device inventory, package inspector, metric lab, and compatibility dry-run tabs. Not a live application screenshot.</desc>
+<title id="title">OPlague native inspection workbench — design preview</title>
+<desc id="desc">An illustrative native desktop layout for read-only device inventory, bounded package inspection and source-attributed evidence. No device identifiers or scan results are fabricated.</desc>
 <defs>
-  <linearGradient id="navy" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#070707"/><stop offset="1" stop-color="#181818"/></linearGradient>
-  <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#101010"/></linearGradient>
-  <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#16345a" flood-opacity=".12"/></filter>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0B1117"/><stop offset="1" stop-color="#151F28"/></linearGradient>
+ <linearGradient id="head" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#263744"/><stop offset="1" stop-color="#172630"/></linearGradient>
+ <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" stroke="#8BC4D5" stroke-opacity=".045" fill="none"/></pattern>
 </defs>
-<rect width="1440" height="900" rx="24" fill="#050505"/>
-<rect x="16" y="16" width="1408" height="868" rx="18" fill="url(#paper)" stroke="#343434" stroke-width="2" filter="url(#shadow)"/>
-<path d="M34 16h1372a18 18 0 0 1 18 18v132H16V34a18 18 0 0 1 18-18Z" fill="url(#navy)"/>
-<text x="58" y="77" font-family="Segoe UI,Arial,sans-serif" font-size="36" font-weight="800" fill="#fff">OPLAGUE</text>
-<text x="60" y="112" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#D8D8D8">Hardware inventory  /  Driver package inspection</text>
-<rect x="16" y="166" width="1408" height="7" fill="#FF7777"/>
-<g transform="translate(46 205)" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="600">
-  <rect width="1348" height="62" rx="10" fill="#181818" stroke="#b7c7d9"/>
-  <rect x="8" y="8" width="234" height="46" rx="7" fill="#fff" stroke="#FFD700" stroke-width="2"/>
-  <text x="125" y="37" text-anchor="middle" fill="#FFFFFF">Device inventory</text>
-  <text x="373" y="37" text-anchor="middle" fill="#A3A3A3">Package inspector</text>
-  <text x="630" y="37" text-anchor="middle" fill="#A3A3A3">Metric Lab</text>
-  <text x="955" y="37" text-anchor="middle" fill="#A3A3A3">Compatibility &amp; dry-run</text>
+<rect width="1440" height="900" fill="url(#bg)"/><rect width="1440" height="900" fill="url(#grid)"/>
+<rect x="20" y="20" width="1400" height="860" fill="#0E171F" stroke="#526977" stroke-width="2"/>
+<path d="M20 31l11-11h1378l11 11v64H20Z" fill="url(#head)"/>
+<rect x="44" y="40" width="38" height="38" fill="#20313D" stroke="#8BC4D5"/><path d="M54 59h18M63 50v18" stroke="#8BC4D5" stroke-width="2"/>
+<text x="98" y="58" fill="#E8EEF2" font-family="Segoe UI,Arial" font-size="22" font-weight="750">OPLAGUE</text>
+<text x="99" y="78" fill="#9EB1BD" font-family="ui-monospace,Consolas,monospace" font-size="10" letter-spacing="2">DUCKDRIVER CORE / NATIVE INSPECTION</text>
+<rect x="1015" y="39" width="176" height="32" fill="#172C31" stroke="#477E88"/><circle cx="1032" cy="55" r="4" fill="#8BC4D5"/><text x="1045" y="59" fill="#B9D7DF" font-family="ui-monospace,monospace" font-size="11">LOCAL SESSION</text>
+<rect x="1205" y="39" width="188" height="32" fill="#33291D" stroke="#A66F34"/><path d="M1222 48l7 13h-14Z" fill="#E8A34A"/><text x="1237" y="59" fill="#F0C58D" font-family="ui-monospace,monospace" font-size="11">READ-ONLY MODE</text>
+<rect x="20" y="95" width="1400" height="3" fill="#8BC4D5"/>
+<rect x="20" y="98" width="224" height="748" fill="#101922" stroke="#344A58"/>
+<text x="47" y="139" fill="#E8A34A" font-family="ui-monospace,monospace" font-size="11" letter-spacing="2">WORKSPACE</text>
+<g font-family="Segoe UI,Arial" font-size="15">
+ <rect x="36" y="158" width="190" height="44" fill="#203642" stroke="#5B8998"/><path d="M54 180h15m-7-7v14" stroke="#8BC4D5" stroke-width="2"/><text x="81" y="186" fill="#E8EEF2" font-weight="700">Overview &amp; pulse</text>
+ <text x="81" y="243" fill="#A5B5C1">Bus topology</text><text x="81" y="294" fill="#A5B5C1">UDB unifier</text><text x="81" y="345" fill="#A5B5C1">Driver packages</text><text x="81" y="396" fill="#A5B5C1">Latency lab</text><text x="81" y="447" fill="#A5B5C1">Time Duck</text><text x="81" y="498" fill="#A5B5C1">Diagnostics</text><text x="81" y="549" fill="#A5B5C1">Profiles</text><text x="81" y="600" fill="#A5B5C1">Journal</text>
+ <g fill="none" stroke="#8BC4D5" stroke-width="1.5"><rect x="53" y="225" width="15" height="15"/><path d="M57 232h8M57 236h8"/><rect x="53" y="276" width="15" height="15"/><path d="M56 280h9v7h-9Z"/><rect x="53" y="327" width="15" height="15"/><path d="M56 331h9m-9 4h9m-9 4h5"/><rect x="53" y="378" width="15" height="15"/><path d="M56 389l3-8 3 5 3-3"/><rect x="53" y="429" width="15" height="15"/><circle cx="60.5" cy="436.5" r="4"/><rect x="53" y="480" width="15" height="15"/><path d="M56 483h9v9h-9Z"/></g>
 </g>
-<g font-family="Segoe UI,Arial,sans-serif">
-  <rect x="48" y="292" width="1344" height="80" rx="10" fill="#101010" stroke="#343434"/>
-  <rect x="70" y="311" width="205" height="42" rx="7" fill="#FFD700"/>
-  <text x="172" y="338" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">Refresh hardware</text>
-  <text x="300" y="337" font-size="16" fill="#A3A3A3">Read-only Windows Plug and Play inventory</text>
-  <rect x="48" y="390" width="1344" height="380" rx="10" fill="#fff" stroke="#343434"/>
-  <rect x="48" y="390" width="1344" height="52" rx="10" fill="#181818"/>
-  <path d="M48 442h1344" stroke="#343434"/>
-  <g font-size="16" font-weight="700" fill="#D8D8D8">
-    <text x="76" y="423">Device</text><text x="488" y="423">Status</text><text x="680" y="423">Manufacturer</text><text x="954" y="423">Hardware ID</text>
-  </g>
-  <g font-size="17" fill="#A3A3A3" text-anchor="middle">
-    <text x="720" y="590">Refresh hardware to populate the local device inventory</text>
-    <text x="720" y="623" font-size="14">The preview contains no real device identifiers or system data</text>
-  </g>
-  <rect x="48" y="791" width="1344" height="50" rx="8" fill="#101010" stroke="#343434"/>
-  <circle cx="72" cy="816" r="7" fill="#FF7777"/>
-  <text x="92" y="822" font-size="15" fill="#D8D8D8">Local inspection only — no driver installation or deployment</text>
-  <text x="1372" y="822" text-anchor="end" font-size="13" fill="#A3A3A3">DESKTOP WORKBENCH · WINDOWS</text>
+<path d="M42 676h180" stroke="#344A58"/>
+<text x="47" y="710" fill="#8BC4D5" font-family="ui-monospace,monospace" font-size="11">INSPECTION SCOPE</text>
+<text x="47" y="741" fill="#A5B5C1" font-family="Segoe UI,Arial" font-size="12">No installation</text><text x="47" y="762" fill="#A5B5C1" font-family="Segoe UI,Arial" font-size="12">No driver loading</text><text x="47" y="783" fill="#A5B5C1" font-family="Segoe UI,Arial" font-size="12">No host mutation</text>
+<rect x="244" y="98" width="1176" height="748" fill="#0D151D"/>
+<text x="282" y="149" fill="#E8EEF2" font-family="Segoe UI,Arial" font-size="31" font-weight="700">Обзор и пульс</text>
+<text x="284" y="177" fill="#A5B5C1" font-family="Segoe UI,Arial" font-size="14">Локальная инвентаризация, проверка источников и доказательная история.</text>
+<rect x="282" y="202" width="1098" height="72" fill="#192630" stroke="#445E6C"/>
+<rect x="282" y="202" width="4" height="72" fill="#E8A34A"/>
+<text x="305" y="231" fill="#E8A34A" font-family="ui-monospace,monospace" font-size="11" letter-spacing="2">SAFE INSPECTION / LOCAL ONLY</text>
+<text x="305" y="254" fill="#DCE6EC" font-family="Segoe UI,Arial" font-size="15">Read-only inventory and bounded package metadata. Candidate matches require human review.</text>
+<g>
+ <rect x="282" y="296" width="342" height="124" fill="#131F29" stroke="#344A58"/><rect x="282" y="296" width="342" height="3" fill="#8BC4D5"/>
+ <text x="306" y="331" fill="#A5B5C1" font-family="ui-monospace,monospace" font-size="11">DEVICE INVENTORY</text><text x="306" y="370" fill="#E8EEF2" font-family="Segoe UI,Arial" font-size="21" font-weight="650">No scan requested</text><text x="306" y="396" fill="#8BC4D5" font-family="Segoe UI,Arial" font-size="12">Windows PnP adapter · platform dependent</text>
+ <rect x="642" y="296" width="342" height="124" fill="#131F29" stroke="#344A58"/><rect x="642" y="296" width="342" height="3" fill="#E8A34A"/>
+ <text x="666" y="331" fill="#A5B5C1" font-family="ui-monospace,monospace" font-size="11">PACKAGE INSPECTOR</text><text x="666" y="370" fill="#E8EEF2" font-family="Segoe UI,Arial" font-size="21" font-weight="650">No package loaded</text><text x="666" y="396" fill="#E8A34A" font-family="Segoe UI,Arial" font-size="12">INF · ZIP · UDRV metadata only</text>
+ <rect x="1002" y="296" width="378" height="124" fill="#131F29" stroke="#344A58"/><rect x="1002" y="296" width="378" height="3" fill="#76C79F"/>
+ <text x="1026" y="331" fill="#A5B5C1" font-family="ui-monospace,monospace" font-size="11">EVIDENCE CASE</text><text x="1026" y="370" fill="#E8EEF2" font-family="Segoe UI,Arial" font-size="21" font-weight="650">No report generated</text><text x="1026" y="396" fill="#76C79F" font-family="Segoe UI,Arial" font-size="12">Source attribution · deterministic hash chain</text>
 </g>
-<text x="1394" y="865" text-anchor="end" font-family="Segoe UI,Arial,sans-serif" font-size="13" fill="#71849a">ILLUSTRATIVE UI PREVIEW · BASED ON oplage_app.py</text>
+<rect x="282" y="442" width="705" height="318" fill="#111C25" stroke="#344A58"/>
+<rect x="282" y="442" width="705" height="44" fill="#1B2A35"/>
+<text x="306" y="470" fill="#8BC4D5" font-family="ui-monospace,monospace" font-size="12">INVENTORY / DEVICE SNAPSHOT</text>
+<g font-family="ui-monospace,monospace" font-size="11" fill="#A5B5C1"><text x="306" y="525">DEVICE</text><text x="575" y="525">STATUS</text><text x="723" y="525">SOURCE</text><text x="933" y="525" text-anchor="end">RECORD</text></g>
+<path d="M306 538h657M306 593h657M306 648h657M306 703h657" stroke="#2D414F"/>
+<g font-family="Segoe UI,Arial" font-size="13"><text x="306" y="574" fill="#A5B5C1">Awaiting local inventory</text><text x="575" y="574" fill="#E8A34A">UNKNOWN</text><text x="723" y="574" fill="#A5B5C1">No scan</text><text x="933" y="574" fill="#A5B5C1" text-anchor="end">—</text></g>
+<rect x="1007" y="442" width="373" height="318" fill="#111C25" stroke="#344A58"/>
+<rect x="1007" y="442" width="373" height="44" fill="#1B2A35"/><text x="1031" y="470" fill="#E8A34A" font-family="ui-monospace,monospace" font-size="12">REVIEW CHECKLIST</text>
+<g font-family="Segoe UI,Arial" font-size="14" fill="#DCE6EC"><text x="1032" y="526">01  Source selected by user</text><text x="1032" y="574">02  Bounds validated</text><text x="1032" y="622">03  Metadata inspected</text><text x="1032" y="670">04  Candidate evidence reviewed</text></g>
+<g stroke="#8BC4D5" fill="none"><rect x="1032" y="510" width="18" height="18"/><rect x="1032" y="558" width="18" height="18"/><rect x="1032" y="606" width="18" height="18"/><rect x="1032" y="654" width="18" height="18"/></g>
+<rect x="282" y="782" width="1098" height="40" fill="#2A211C" stroke="#795A36"/>
+<path d="M301 793l8 17h-16Z" fill="#E8A34A"/><text x="322" y="807" fill="#F0D0A2" font-family="Segoe UI,Arial" font-size="13">This preview has no live device identifiers or scan output. The application remains read-only.</text>
+<text x="1380" y="866" fill="#778D9A" font-family="ui-monospace,monospace" font-size="10" text-anchor="end">ILLUSTRATIVE DESIGN PREVIEW • NOT A LIVE APPLICATION CAPTURE</text>
 </svg>

@@ -11,9 +11,13 @@
 
 [Feature overview](docs/FEATURES.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md) · [Security policy](SECURITY.md)
 
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md) · [Visual profile](docs/VISUAL_PROFILE_1993_2026.md)
 
 OPlague is a local device-and-driver evidence workbench for people who want a clearer view of the hardware beneath their system. It brings read-only device inventory, bounded driver-package inspection, hardware-ID matching and source-attributed telemetry into one focused workspace.
+
+<p align="center"><img src="assets/oplague-workbench-preview.svg" alt="Illustrative OPlague native inspection workbench layout; no live device scan data or identifiers are shown" width="100%"></p>
+
+
 
 - **Inventory devices.** Read Windows Plug-and-Play identifiers, status and manufacturer metadata without changing device configuration.
 - **Inspect packages offline.** Analyze INF, ZIP and UDRV metadata with explicit limits on paths, entries, sizes and compression.
