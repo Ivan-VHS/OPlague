@@ -5,7 +5,6 @@ on:
     paths:
       - "automation/reaper/**"
       - "integrations/reaper/**"
-      - "integrations/reaper/**"
       - "tools/federation.py"
       - "tools/reaper_report.py"
       - "oplague/impact.py"
