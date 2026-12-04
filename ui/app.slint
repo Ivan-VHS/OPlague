@@ -4,13 +4,18 @@
 
 component ActionButton inherits Rectangle {
     in property <string> label;
-    in property <color> action-background: #0052CC;
-    in property <color> action-foreground: #FFFFFF;
+    in property <color> action-background: #86B8D9;
+    in property <color> action-hover-background: #A8CBE4;
+    in property <color> action-pressed-background: #285C82;
+    in property <color> action-border: #86B8D9;
+    in property <color> action-foreground: #0B1B24;
     callback activated();
 
-    height: 40px;
-    background: action-background;
-    border-radius: 6px;
+    height: 44px;
+    background: action-area.pressed ? action-pressed-background : (action-area.has-hover ? action-hover-background : action-background);
+    border-width: 1px;
+    border-color: action-border;
+    border-radius: 8px;
 
     Text {
         text: root.label;
@@ -22,6 +27,7 @@ component ActionButton inherits Rectangle {
     }
 
     TouchArea {
+        id: action-area;
         clicked => { root.activated(); }
     }
 }
@@ -68,6 +74,8 @@ export component MainWindow inherits Window {
     title: "OPlague — Device Workbench";
     width: 1320px;
     height: 980px;
+    min-width: 900px;
+    min-height: 640px;
     background: #181B20;
 
     in-out property <string> status-text: "Ready · no system changes have been made";
@@ -104,7 +112,7 @@ export component MainWindow inherits Window {
                     width: 34px;
                     height: 34px;
                     border-radius: 17px;
-                    background: #0052CC;
+                    background: #86B8D9;
                     Text {
                         text: "D";
                         color: #F5F1E8;
@@ -164,6 +172,9 @@ export component MainWindow inherits Window {
                 ActionButton {
                     label: "Export snapshot";
                     action-background: #181B20;
+                    action-hover-background: #252A32;
+                    action-pressed-background: #101216;
+                    action-border: #86B8D9;
                     action-foreground: #86B8D9;
                     border-width: 1px;
                     border-color: #86B8D9;
@@ -175,7 +186,7 @@ export component MainWindow inherits Window {
 
         Rectangle {
             height: 1px;
-            background: #DCE5F2;
+            background: #45454A;
         }
 
         HorizontalLayout {
@@ -200,7 +211,7 @@ export component MainWindow inherits Window {
                     }
 
                     Rectangle {
-                        height: 38px;
+                        height: 44px;
                         background: #3D2C17;
                         border-radius: 6px;
                         HorizontalLayout {
@@ -211,27 +222,27 @@ export component MainWindow inherits Window {
                         }
                     }
                     Rectangle {
-                        height: 34px;
+                        height: 44px;
                         background: transparent;
                         Text { text: "◈  Топология шин"; color: #F5F1E8; font-size: 12px; }
                     }
                     Rectangle {
-                        height: 34px;
+                        height: 44px;
                         background: transparent;
                         Text { text: "⌘  Унификатор UDB"; color: #F5F1E8; font-size: 12px; }
                     }
                     Rectangle {
-                        height: 34px;
+                        height: 44px;
                         background: transparent;
                         Text { text: "▤  Пакеты и обновления"; color: #F5F1E8; font-size: 12px; }
                     }
                     Rectangle {
-                        height: 34px;
+                        height: 44px;
                         background: transparent;
                         Text { text: "◷  Лаборатория задержек"; color: #F5F1E8; font-size: 12px; }
                     }
                     Rectangle {
-                        height: 34px;
+                        height: 44px;
                         background: transparent;
                         Text { text: "◌  Снэпшоты Time Duck"; color: #F5F1E8; font-size: 12px; }
                     }
@@ -314,7 +325,7 @@ export component MainWindow inherits Window {
                             heading: "DPC / ISR LATENCY";
                             value: "N/A";
                             note: "ETW-провайдер ещё не подключён";
-                            accent: #E62E2D;
+                            accent: #E17470;
                         }
                     }
 
@@ -416,13 +427,17 @@ export component MainWindow inherits Window {
                                     label: "Собрать .UDRV";
                                     width: 132px;
                                     action-background: #E17470;
+                                    action-hover-background: #F28E88;
+                                    action-pressed-background: #AA4541;
+                                    action-border: #E17470;
+                                    action-foreground: #270D0A;
                                     activated => { root.forge-build-requested(); }
                                 }
                                 ActionButton {
                                     label: "Проверить";
                                     width: 104px;
                                     action-background: #181B20;
-                                    action-foreground: #E62E2D;
+                                    action-foreground: #E17470;
                                     border-width: 1px;
                                     border-color: #E17470;
                                     activated => { root.forge-verify-requested(); }
@@ -431,7 +446,7 @@ export component MainWindow inherits Window {
                                     label: "Очистить";
                                     width: 88px;
                                     action-background: #15181D;
-                                    action-foreground: #0A1F44;
+                                    action-foreground: #F5F1E8;
                                     activated => { root.forge-clear-sources(); }
                                 }
                             }
@@ -499,7 +514,7 @@ export component MainWindow inherits Window {
 
                     Rectangle {
                         background: #392423;
-                        border-color: #FFD6D2;
+                        border-color: #392423;
                         border-width: 1px;
                         border-radius: 8px;
                         VerticalLayout {
