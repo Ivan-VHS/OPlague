@@ -14,8 +14,8 @@
     "inventory_status": "present"
   },
   "firmware": {
-    "version": "example-fw-0.0",
-    "digest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "version": null,
+    "digest_sha256": null,
     "signature_status": "unknown",
     "write_performed": false
   },
@@ -29,8 +29,9 @@
   },
   "evidence": {
     "artifact_ref": "evidence:device-inspection-example",
-    "digest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-    "classification": "inspection_evidence_not_certification"
+    "digest_sha256": null,
+    "classification": "inspection_evidence_not_certification",
+    "capture_status": "not_captured"
   },
   "governance": {
     "device_state_changed": false,
@@ -38,5 +39,6 @@
     "driver_loaded": false,
     "firmware_changed": false,
     "remote_control_enabled": false
-  }
+  },
+  "record_kind": "synthetic_fixture"
 }

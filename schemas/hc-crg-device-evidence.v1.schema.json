@@ -7,6 +7,7 @@
   "required": [
     "schema",
     "version",
+    "record_kind",
     "inspection",
     "device",
     "firmware",
@@ -186,6 +187,7 @@
       "additionalProperties": false,
       "required": [
         "artifact_ref",
+        "capture_status",
         "digest_sha256",
         "classification"
       ],
@@ -196,13 +198,63 @@
           "maxLength": 160
         },
         "digest_sha256": {
-          "type": "string",
+          "type": [
+            "string",
+            "null"
+          ],
           "pattern": "^[a-fA-F0-9]{64}$"
         },
         "classification": {
           "const": "inspection_evidence_not_certification"
+        },
+        "capture_status": {
+          "enum": [
+            "captured",
+            "not_captured"
+          ]
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "capture_status": {
+                "const": "captured"
+              }
+            },
+            "required": [
+              "capture_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "digest_sha256": {
+                "type": "string",
+                "pattern": "^[a-fA-F0-9]{64}$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capture_status": {
+                "const": "not_captured"
+              }
+            },
+            "required": [
+              "capture_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "digest_sha256": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
     },
     "governance": {
       "type": "object",
@@ -231,6 +283,12 @@
           "const": false
         }
       }
+    },
+    "record_kind": {
+      "enum": [
+        "synthetic_fixture",
+        "read_only_observation"
+      ]
     }
   }
 }
