@@ -11,6 +11,9 @@ import shutil
 import stat
 import subprocess
 import sys
+import secrets
+import tempfile
+import hmac
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -37,6 +40,59 @@ def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
             raise ValueError(f"duplicate JSON key: {key}")
         result[key] = value
     return result
+
+
+def _identity_key_path() -> Path:
+    """Return the per-user location for the local pseudonymization key."""
+    if os.environ.get("LOCALAPPDATA"):
+        return Path(os.environ["LOCALAPPDATA"]) / "OPlague" / "identity.key"
+    config_root = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
+    return config_root / "oplague" / "identity.key"
+
+
+def load_identity_key(path: str | os.PathLike[str] | None = None) -> bytes:
+    """Load or securely create a stable 256-bit local device-pseudonymization key."""
+    target = Path(path) if path is not None else _identity_key_path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.is_symlink():
+        raise ValueError("identity key path must not be a symbolic link")
+    read_flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        fd = os.open(target, read_flags)
+    except FileNotFoundError:
+        key = secrets.token_bytes(32)
+        create_flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
+        try:
+            fd = os.open(target, create_flags, 0o600)
+        except FileExistsError:
+            fd = os.open(target, read_flags)
+        else:
+            try:
+                written = os.write(fd, key)
+                if written != len(key):
+                    raise OSError("short write while creating identity key")
+                os.fsync(fd)
+            except BaseException:
+                os.close(fd)
+                try:
+                    target.unlink()
+                except OSError:
+                    pass
+                raise
+            os.close(fd)
+            return key
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode):
+            raise ValueError("identity key must be a regular file")
+        if info.st_size != 32:
+            raise ValueError("identity key must contain exactly 32 bytes")
+        key = os.read(fd, 33)
+        if len(key) != 32:
+            raise ValueError("identity key must contain exactly 32 bytes")
+        return key
+    finally:
+        os.close(fd)
 
 
 def _read_json(path: str | os.PathLike[str]) -> Any:
@@ -207,6 +263,85 @@ def build_device_snapshot(
     return snapshot
 
 
+def _validate_snapshot_fingerprint(snapshot: Mapping[str, Any], label: str) -> None:
+    supplied = snapshot.get("snapshot_sha256")
+    if not isinstance(supplied, str) or len(supplied) != 64:
+        raise ValueError(f"{label} fingerprint is missing or malformed")
+    try:
+        int(supplied, 16)
+    except ValueError as error:
+        raise ValueError(f"{label} fingerprint is not hexadecimal") from error
+
+    canonical_snapshot = dict(snapshot)
+    canonical_snapshot.pop("snapshot_sha256", None)
+    canonical = json.dumps(
+        canonical_snapshot,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    ).encode("utf-8")
+    expected = hashlib.sha256(canonical).hexdigest()
+    if not hmac.compare_digest(supplied.casefold(), expected):
+        raise ValueError(f"{label} fingerprint does not match the snapshot content")
+
+    devices = snapshot.get("devices")
+    packages = snapshot.get("packages")
+    summary = snapshot.get("summary")
+    if not isinstance(devices, list) or not isinstance(packages, list) or not isinstance(summary, Mapping):
+        raise ValueError(f"{label} summary or fingerprint input is malformed")
+    total = len(devices)
+    ok_count = sum(
+        isinstance(item, Mapping)
+        and str(item.get("status", "")).casefold() == "ok"
+        and not item.get("problem_reported", False)
+        for item in devices
+    )
+    problem_count = sum(
+        isinstance(item, Mapping) and item.get("problem_reported") is True
+        for item in devices
+    )
+    class_count = sum(isinstance(item, Mapping) and bool(item.get("class")) for item in devices)
+    identity_count = sum(
+        isinstance(item, Mapping) and bool(item.get("identity_sha256")) for item in devices
+    )
+    valid_packages = sum(
+        isinstance(item, Mapping) and item.get("valid") is True for item in packages
+    )
+    expected_summary = {
+        "total_devices": total,
+        "ok_devices": ok_count,
+        "problem_devices": problem_count,
+        "other_status_devices": total - ok_count - problem_count,
+        "devices_with_class": class_count,
+        "devices_with_identity": identity_count,
+        "audited_packages": len(packages),
+        "valid_packages": valid_packages,
+    }
+    if any(summary.get(key) != value for key, value in expected_summary.items()):
+        raise ValueError(f"{label} summary does not match its source records")
+
+    denominator = float(total) if total else 1.0
+    package_denominator = float(len(packages)) if packages else 1.0
+    expected_metrics = {
+        "device_ok_ratio": ok_count / denominator if total else 0.0,
+        "device_problem_free_ratio": (total - problem_count) / denominator if total else 0.0,
+        "device_class_coverage_ratio": class_count / denominator if total else 0.0,
+        "device_identity_coverage_ratio": identity_count / denominator if total else 0.0,
+        "package_integrity_ratio": valid_packages / package_denominator if packages else 0.0,
+        "package_audit_coverage_ratio": 1.0 if packages else 0.0,
+    }
+    metrics = snapshot.get("metrics")
+    if not isinstance(metrics, Mapping):
+        raise ValueError(f"{label}.metrics must be an object")
+    for key, expected_value in expected_metrics.items():
+        value = metrics.get(key)
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError(f"{label}.metrics.{key} is malformed")
+        if not math.isclose(float(value), expected_value, rel_tol=1e-12, abs_tol=1e-12):
+            raise ValueError(f"{label}.summary and metrics are inconsistent")
+
+
 def _validated_metrics(snapshot: Any, label: str) -> Mapping[str, Any]:
     if not isinstance(snapshot, Mapping) or snapshot.get("schema") != SNAPSHOT_SCHEMA:
         raise ValueError(f"{label} must use schema {SNAPSHOT_SCHEMA}")
@@ -220,6 +355,7 @@ def _validated_metrics(snapshot: Any, label: str) -> Mapping[str, Any]:
             raise TypeError(f"{label}.metrics.{name} must be a real number")
         if not math.isfinite(float(value)) or not 0.0 <= float(value) <= 1.0:
             raise ValueError(f"{label}.metrics.{name} must be finite and within [0, 1]")
+    _validate_snapshot_fingerprint(snapshot, label)
     return metrics
 
 
@@ -227,6 +363,12 @@ def compare_device_snapshots(
     reference: Any, candidate: Any, pytyliki_library: str | None = None
 ) -> dict[str, Any]:
     """Compare snapshots and optionally cross-check distance through Pytyliki ABI v1."""
+    # Report incompatible dimensions before validating a candidate fingerprint.
+    if isinstance(reference, Mapping) and isinstance(candidate, Mapping):
+        left = reference.get("metrics")
+        right = candidate.get("metrics")
+        if isinstance(left, Mapping) and isinstance(right, Mapping) and set(left) != set(right):
+            raise ValueError("snapshot metric dimensions differ")
     reference_metrics = _validated_metrics(reference, "reference")
     candidate_metrics = _validated_metrics(candidate, "candidate")
     comparison = analyze_device_profiles(reference_metrics, candidate_metrics)
@@ -336,6 +478,47 @@ def _package_reports(paths: Sequence[str]) -> list[dict[str, Any]]:
                 "package_sha256": package_sha256,
             })
     return reports
+
+
+def export_device_snapshot(
+    snapshot: Mapping[str, Any], output: str | os.PathLike[str]
+) -> Path:
+    """Validate and atomically export one immutable device snapshot as JSON."""
+    _validated_metrics(snapshot, "snapshot")
+    destination = Path(output)
+    if destination.is_symlink():
+        raise ValueError("snapshot output must not be a symbolic link")
+    if not destination.parent.is_dir():
+        raise ValueError(f"snapshot output directory does not exist: {destination.parent}")
+    rendered = json.dumps(
+        snapshot, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False
+    ) + "\n"
+    temporary: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            newline="\n",
+            prefix=f".{destination.name}.",
+            suffix=".tmp",
+            dir=destination.parent,
+            delete=False,
+        ) as stream:
+            temporary = Path(stream.name)
+            stream.write(rendered)
+            stream.flush()
+            os.fsync(stream.fileno())
+        if destination.is_symlink():
+            raise ValueError("snapshot output became a symbolic link")
+        os.replace(temporary, destination)
+        temporary = None
+    finally:
+        if temporary is not None:
+            try:
+                temporary.unlink()
+            except OSError:
+                pass
+    return destination
 
 
 def _emit(value: Any, output: str | None) -> None:
