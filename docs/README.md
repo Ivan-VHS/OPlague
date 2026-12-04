@@ -8,6 +8,7 @@
 ## Environmental sensor evidence
 
 - [LCO environmental sensor evidence profile](ENVIRONMENTAL_SENSOR_EVIDENCE_LCO_V1.md) — read-only inspection of environmental instrumentation and driver/package provenance; preserves the no-install/no-flash boundary.
+- [Facility Evidence Snapshot v1](../schemas/oplage.facility-snapshot.v1.schema.json) — device inventory and declared sensor capabilities only; actual measurement streams stay in Pytyliki/DAK.
 
 ## 🧸 Kids’ Corner
 
