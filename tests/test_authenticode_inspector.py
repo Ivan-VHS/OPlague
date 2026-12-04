@@ -92,6 +92,8 @@ class AuthenticodeInspectorTests(unittest.TestCase):
         self.assertNotEqual(item["sha256_before"], item["sha256_after"])
         self.assertFalse(item["file_stable"])
 
+    @patch.object(inspector.platform, "system", return_value="Windows")
+    @patch.object(inspector.subprocess, "run")
     def test_timeout_is_reported_without_retry(self, run, *_):
         run.side_effect = subprocess.TimeoutExpired("powershell.exe", 45)
         with self.assertRaises(inspector.AuthenticodeError):
