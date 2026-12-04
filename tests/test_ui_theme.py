@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -107,6 +108,21 @@ class OPlagueThemeTests(unittest.TestCase):
         self.assertEqual(native_backdrop_policy("win32"), "mica")
         self.assertEqual(native_backdrop_policy("linux"), "opaque")
         self.assertEqual(native_backdrop_policy("darwin"), "opaque")
+
+
+    def test_native_slint_window_inherits_and_switches_mora_appearance(self):
+        root = Path(__file__).resolve().parents[1]
+        slint = (root / "ui" / "app.slint").read_text(encoding="utf-8")
+        rust = (root / "apps" / "desktop" / "src" / "main.rs").read_text(encoding="utf-8")
+        self.assertIn("in-out property <bool> dark-mode: true;", slint)
+        self.assertIn('label: root.dark-mode ? "MORA Dark" : "MORA Light";', slint)
+        self.assertIn("accessible-role: button;", slint)
+        self.assertIn("window.set_dark_mode(appearance != \"light\");", rust)
+        self.assertIn('std::env::var("MORA_THEME_MODE")', rust)
+        self.assertIn("min-width: 960px;", slint)
+        action_button = slint.split("component ActionButton", 1)[1].split("component StatCard", 1)[0]
+        self.assertIn("height: 44px;", action_button)
+        self.assertIn("font-size: 16px;", action_button)
 
 
 if __name__ == "__main__":
