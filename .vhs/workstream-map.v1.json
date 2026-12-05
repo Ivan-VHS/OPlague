@@ -1,0 +1,90 @@
+{
+  "schema": "vhs.repository-workstream-map.v1",
+  "version": "1.0.0",
+  "authority": "https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_WORK_ROUTER_V1.md",
+  "repository": "Ivan-VHS/OPlague",
+  "primary_workstream": "domain-integration-engineering",
+  "language_surfaces": [
+    {
+      "id": "opl-v1",
+      "artifact": "OPL inspection workflow language (.opl)",
+      "status": "Partial language with lexer/parser, typed IR and bounded read-only host runtime."
+    },
+    {
+      "id": "oplag",
+      "artifact": "OPLAG declarative platform-manifest language (.oplag)",
+      "status": "Separate manifest/compiler track; do not alias to OPL .opl without a versioned migration."
+    }
+  ],
+  "workstreams": {
+    "language-engineering": {
+      "role": "shared",
+      "owner": "OPlague owns OPL/OPLAG language-specific syntax and validation; Reaper owns shared product policy",
+      "scope": [
+        "OPL .opl grammar, parser, typed IR and bounded inspection execution",
+        "OPLAG .oplag manifest grammar and static compiler"
+      ],
+      "path_anchors": [
+        "oplag/",
+        "oplague/",
+        "docs/OPL_LANGUAGE_V1.md",
+        "examples/"
+      ],
+      "delegates": [
+        "Ivan-VHS/Reaper for shared workflow contracts",
+        "Ivan-VHS/Pytyliki for generic native parsing mechanisms"
+      ]
+    },
+    "hardware-native-engineering": {
+      "role": "supporting",
+      "owner": "OPlague read-only inspection and evidence only",
+      "scope": [
+        "Device inventory and hardware-ID evidence",
+        "INF, UDRV, PE, SYS and package metadata inspection",
+        "Telemetry snapshots with provenance"
+      ],
+      "path_anchors": [
+        "crates/",
+        "src/",
+        "tools/",
+        "oplague/"
+      ],
+      "delegates": [
+        "Ivan-VHS/Pytyliki for bounded generic native mechanisms"
+      ]
+    },
+    "domain-integration-engineering": {
+      "role": "primary",
+      "owner": "OPlague",
+      "scope": [
+        "Read-only device/driver inspection workbench",
+        "Evidence cases, reports, package comparison and local inspection UX"
+      ],
+      "path_anchors": [
+        "apps/",
+        "ui/",
+        "data/",
+        "tools/",
+        "docs/"
+      ],
+      "delegates": [
+        "Ivan-VHS/Reaper for cross-project policy and orchestration"
+      ]
+    }
+  },
+  "hardware_intent_route": {
+    "default_primary_repository": "Ivan-VHS/Pytyliki",
+    "default_primary_language": "pytyliki",
+    "local_role": "OPlague is selected only when the hardware task requires read-only inventory, package inspection or evidence; it is not the generic hardware implementation owner.",
+    "handoff_conditions": [
+      "For CPU, memory, ISA, ABI or native implementation, delegate to Pytyliki.",
+      "For OS kernel, boot or driver lifecycle, route the target to DAK and native mechanisms to Pytyliki.",
+      "Never perform driver/device mutation, payload execution or installation."
+    ]
+  },
+  "guardrails": [
+    "Remain read-only: never install, remove, enable, unload, mutate or execute driver/device payloads.",
+    "A hardware-ID match is a candidate, not a compatibility certificate; unavailable telemetry remains unknown.",
+    "Keep OPL .opl and OPLAG .oplag source formats and maturity statuses distinct."
+  ]
+}
