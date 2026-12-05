@@ -25,7 +25,7 @@ class GameEngineManifestAuditTests(unittest.TestCase):
         report = run_file(AUDIT)
         self.assertEqual(report["schema"], "oplague.opl-report.v1")
         self.assertEqual(report["result"], "passed")
-        self.assertEqual(report["summary"]["checks_passed"], 9)
+        self.assertEqual(report["summary"]["checks_passed"], 21)
         self.assertEqual(report["artifacts"][0]["path"], "contracts/game-engine/subsystems.v1.json")
 
     def test_safety_regression_fails_closed(self) -> None:
