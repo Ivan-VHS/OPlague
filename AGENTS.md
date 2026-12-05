@@ -44,3 +44,12 @@ For every requested substantial task, immediately execute the first ready foreca
 ## Quality, clarity and diagnostic integrity
 
 Apply [Quality and Clarity Assurance](docs/QUALITY_AND_CLARITY_ASSURANCE.md) to inspection, package evidence, identity reconciliation and all operator-facing diagnostics. Preserve read-only behavior, distinguish fact from inference and report unknown evidence explicitly. A quality fix must never install or mutate drivers, devices, firmware or host configuration.
+
+## AutoForge read-only inspection hardening
+
+Use the [VHS AutoForge Ecosystem Hardening Standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/AUTOFORGE_ECOSYSTEM_HARDENING_V1.md) as the cross-repository adoption map. Apply the OPlague section only.
+
+- Preserve the read-only product boundary: parsers, language adapters and quality automation must never install, load, unload or mutate drivers, devices, firmware or host configuration.
+- Treat package and device inputs as hostile. Bound archive expansion, entry count, paths, offsets, recursion, file size and integer arithmetic before parsing or copying.
+- Preserve source provenance and deterministic fingerprints. Unknown telemetry remains unknown; hardware-ID matches remain candidates, not certification.
+- Distinguish offline cross-platform parsing from Windows-only live inventory and test each boundary independently.
