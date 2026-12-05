@@ -1,0 +1,17 @@
+oplague 1;
+workspace "dak-game-engine-manifest-audit" {
+    root ".";
+    max_files 8;
+    max_file_bytes 1048576;
+}
+inspect config "contracts/game-engine/subsystems.v1.json" as runtime;
+require runtime.string("schema") == "ivan-vhs.game-engine-subsystems.v1";
+require runtime.string("runtime") == "DAK";
+require runtime.string("maturity") == "partial_vertical_slices";
+require runtime.integer("limits.physics2d_max_bodies") == 256;
+require runtime.integer("limits.spatial_audio_max_voices") == 128;
+require runtime.boolean("safety.read_only_manifest_audit") == true;
+require runtime.boolean("safety.no_device_mutation") == true;
+require runtime.boolean("safety.offline_audio_only") == true;
+require runtime.boolean("safety.no_unverified_hardware_backend") == true;
+report json;
