@@ -8,7 +8,7 @@
 
 ## 1. Purpose
 
-OPLAG is a declarative, keyboard-first language for describing platform resources and their relationships: configuration files, driver package files, native shared-library metadata, requirements and safety policy. The v1 compiler is deliberately static. It produces a deterministic JSON manifest and never installs, loads, extracts or executes the resources it describes.
+OPLAG is the cloud-oriented language track of the Ivan-VHS ecosystem. Its v1 delivered subset is a declarative, keyboard-first language for describing platform resources and their relationships: configuration files, driver package files, native shared-library metadata, requirements and safety policy. The v1 compiler is deliberately static. It produces a deterministic JSON manifest and never installs, loads, extracts or executes the resources it describes. This identity does not mean that a cloud-provider API, network control plane, credential manager or deployment backend is implemented.
 
 OPLAG is not the OPlague application, and this bootstrap compiler does not replace OPlague's existing INF/ZIP/UDRV/PE inspectors.
 

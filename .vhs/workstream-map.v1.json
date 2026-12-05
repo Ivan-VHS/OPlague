@@ -1,6 +1,6 @@
 {
   "schema": "vhs.repository-workstream-map.v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "authority": "https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_WORK_ROUTER_V1.md",
   "repository": "Ivan-VHS/OPlague",
   "primary_workstream": "domain-integration-engineering",
@@ -86,5 +86,22 @@
     "Remain read-only: never install, remove, enable, unload, mutate or execute driver/device payloads.",
     "A hardware-ID match is a candidate, not a compatibility certificate; unavailable telemetry remains unknown.",
     "Keep OPL .opl and OPLAG .oplag source formats and maturity statuses distinct."
-  ]
+  ],
+  "primary_language_track": "oplag",
+  "language_track": {
+    "id": "oplag",
+    "display_name": "Oplag",
+    "intended_identity": "cloud_oriented_language",
+    "source_surfaces": [
+      "OPLAG static platform declarations (.oplag)",
+      "Separate OPL read-only inspection DSL (.opl)"
+    ],
+    "current_status": "OPLAG v1 has an implemented bounded lexer/parser and deterministic static JSON manifest compiler for local platform-resource declarations; cloud-provider APIs, network access, deployment and live control-plane execution are not shipped. OPL .opl remains a separate inspection DSL.",
+    "next_gap": "Specify provider-neutral cloud resources, service topology, dependencies, identity and policy semantics as data, with versioned schemas and negative tests, before designing any external execution adapter.",
+    "not_claimed": [
+      "Cloud-oriented identity does not mean cloud deployment or provider integration is implemented.",
+      "OPL .opl and Oplag .oplag are different languages and must not be merged by name similarity."
+    ]
+  },
+  "language_task_policy": "For language work, inspect the owned source profile and tests, then choose the earliest unimplemented stage that blocks the requested capability. Do not infer execution maturity from a specification, parser, static check or manifest alone; preserve single ownership and versioned interfaces."
 }
