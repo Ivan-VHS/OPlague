@@ -7,7 +7,7 @@
 
 ## Purpose
 
-The versioned game-engine manifest at `contracts/game-engine/subsystems.v1.json` is inspected through OPL's existing `inspect config` and typed scalar accessors. The audit checks the manifest identity, declared capacity limits and non-mutation/offline safety flags.
+The versioned game-engine manifest at `contracts/game-engine/subsystems.v1.json` is inspected through OPL's existing `inspect config` and typed scalar accessors. The audit checks the manifest identity, declared capacity limits, non-mutation/offline safety flags and all twelve subsystem maturity identifiers against the canonical DAK contract.
 
 ## Scope boundary
 
