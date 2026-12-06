@@ -86,7 +86,7 @@ The workspace declaration may lower its file-count and per-file limits, but it c
 
 The separate INF/ZIP package-inspection adapter has its own ceilings: 512 MiB per package, 10,000 archive entries, 2 GiB total expanded size, a 2 MiB INF member and a maximum per-entry compression ratio of 200:1. These are adapter limits, not additional workspace permissions.
 
-All arithmetic for aggregate accounting uses the runtime's bounded integer sizes. A workspace setting is a narrowing control, never an override for a hard parser or adapter cap.
+The runtime checks the running aggregate after each regular-file size and after adding the declared UDRV member total. For a UDRV archive file, the container bytes and declared member bytes may both contribute conservatively to the same budget. A workspace setting is a narrowing control, never an override for a hard parser or adapter cap.
 
 The report is emitted to stdout. A report file is created only when the CLI is given an explicit --output argument. This option writes the report only; it does not authorize mutations to inspected artifacts.
 
