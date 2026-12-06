@@ -5,7 +5,22 @@ on:
     tags: ["v*"]
     paths-ignore: ["README*", "docs/**"]
   pull_request:
-    paths: ["oplague_app.py", "oplage_app.py", "tests/**", ".github/workflows/desktop-build.yml", ".github/scripts/capture_desktop_screenshot.ps1"]
+    paths:
+      - "oplague_app.py"
+      - "oplage_app.py"
+      - "ui_theme.py"
+      - "tools/ui_theme.py"
+      - "ui/app.slint"
+      - "apps/desktop/src/main.rs"
+      - "apps/desktop/ui/app.slint"
+      - "apps/desktop/Cargo.toml"
+      - "apps/desktop/build.rs"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "tests/**"
+      - "tools/validate_visual_canon.py"
+      - ".github/workflows/desktop-build.yml"
+      - ".github/scripts/capture_desktop_screenshot.ps1"
   workflow_dispatch:
 permissions:
   contents: read
