@@ -3,9 +3,11 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import hmac
 import json
 import math
 import os
+import secrets
 import shutil
 import stat
 import subprocess
@@ -52,6 +54,79 @@ def _read_json(path: str | os.PathLike[str]) -> Any:
                           parse_constant=lambda value: (_ for _ in ()).throw(ValueError(f"non-finite JSON number: {value}")))
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise ValueError(f"invalid UTF-8 JSON: {error}") from error
+
+
+def _identity_key_path() -> Path:
+    """Resolve the per-user persistent key location without using the repository."""
+    base = (
+        os.environ.get("LOCALAPPDATA")
+        or os.environ.get("APPDATA")
+        or os.environ.get("XDG_STATE_HOME")
+    )
+    if base:
+        return Path(base).expanduser() / "OPlague" / "identity.key"
+    return Path.home() / ".local" / "state" / "oplague" / "identity.key"
+
+
+def load_identity_key(path: str | os.PathLike[str] | None = None) -> bytes:
+    """Load or securely create the stable 256-bit local HMAC identity key.
+
+    The key never leaves the local machine through this function. It is kept
+    outside the repository, created with owner-only POSIX permissions, and
+    read without following a symbolic link.
+    """
+    target = Path(path).expanduser() if path is not None else _identity_key_path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.is_symlink():
+        raise ValueError("identity key path must not be a symbolic link")
+
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
+    try:
+        descriptor = os.open(target, flags, 0o600)
+    except FileExistsError:
+        descriptor = None
+
+    if descriptor is not None:
+        key = secrets.token_bytes(32)
+        try:
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(key)
+                stream.flush()
+                os.fsync(stream.fileno())
+        except Exception:
+            try:
+                target.unlink(missing_ok=True)
+            except OSError:
+                pass
+            raise
+        if os.name != "nt":
+            os.chmod(target, 0o600)
+        return key
+
+    if target.is_symlink():
+        raise ValueError("identity key path must not be a symbolic link")
+    read_flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        read_descriptor = os.open(target, read_flags)
+    except OSError as error:
+        raise ValueError(f"cannot safely open identity key: {error}") from error
+    try:
+        metadata = os.fstat(read_descriptor)
+        if not stat.S_ISREG(metadata.st_mode):
+            raise ValueError("identity key must be a regular file")
+        if metadata.st_size != 32:
+            raise ValueError("identity key must contain exactly 32 bytes")
+        if os.name != "nt" and stat.S_IMODE(metadata.st_mode) & 0o077:
+            os.chmod(target, 0o600)
+            metadata = os.fstat(read_descriptor)
+            if stat.S_IMODE(metadata.st_mode) & 0o077:
+                raise ValueError("identity key permissions must be owner-only")
+        key = os.read(read_descriptor, 33)
+        if len(key) != 32 or os.read(read_descriptor, 1):
+            raise ValueError("identity key must contain exactly 32 bytes")
+        return key
+    finally:
+        os.close(read_descriptor)
 
 
 def capture_pnp_devices(*, timeout_seconds: int = 30) -> list[dict[str, Any]]:
@@ -122,7 +197,9 @@ def _problem_code(value: Any) -> tuple[int | None, bool]:
     return None, True
 
 
-def _normalize_devices(devices: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+def _normalize_devices(
+    devices: Sequence[Mapping[str, Any]], identity_key: bytes | None = None
+) -> list[dict[str, Any]]:
     if not isinstance(devices, (list, tuple)) or len(devices) > MAX_DEVICES:
         raise ValueError(f"devices must be a list of at most {MAX_DEVICES} records")
     normalized: list[dict[str, Any]] = []
@@ -131,7 +208,7 @@ def _normalize_devices(devices: Sequence[Mapping[str, Any]]) -> list[dict[str, A
         if not isinstance(raw, Mapping):
             raise TypeError(f"devices[{index}] must be an object")
         instance_id = _safe_text(raw.get("InstanceId", raw.get("instance_id")), 2048)
-        fingerprint = hashlib.sha256(instance_id.encode("utf-8")).hexdigest() if instance_id else ""
+        fingerprint = (hmac.new(identity_key, instance_id.encode("utf-8"), hashlib.sha256).hexdigest() if identity_key is not None else hashlib.sha256(instance_id.encode("utf-8")).hexdigest()) if instance_id else ""
         if fingerprint and fingerprint in seen_ids:
             raise ValueError(f"duplicate PnP identity at devices[{index}]")
         if fingerprint:
@@ -151,9 +228,18 @@ def _normalize_devices(devices: Sequence[Mapping[str, Any]]) -> list[dict[str, A
 def build_device_snapshot(
     devices: Sequence[Mapping[str, Any]], *, packages: Sequence[Mapping[str, Any]] = (),
     captured_utc: str | None = None, provider: str = "windows-pnp",
+    identity_key: bytes | None = None,
 ) -> dict[str, Any]:
-    """Build a normalized, deterministic snapshot from an already-read inventory."""
-    normalized = _normalize_devices(devices)
+    """Build a normalized, deterministic snapshot from an already-read inventory.
+
+    When supplied, identity_key is used as an HMAC key so identical device IDs
+    remain correlatable only by parties holding the same key.
+    """
+    if identity_key is not None and (
+        not isinstance(identity_key, bytes) or len(identity_key) < 32
+    ):
+        raise ValueError("identity_key must be at least 32 bytes")
+    normalized = _normalize_devices(devices, identity_key=identity_key)
     if not isinstance(packages, (list, tuple)) or len(packages) > 256:
         raise ValueError("packages must contain at most 256 object records")
     if any(not isinstance(item, Mapping) for item in packages):
@@ -206,6 +292,24 @@ def _validated_metrics(snapshot: Any, label: str) -> Mapping[str, Any]:
         if not math.isfinite(float(value)) or not 0.0 <= float(value) <= 1.0:
             raise ValueError(f"{label}.metrics.{name} must be finite and within [0, 1]")
     return metrics
+
+
+def _validated_snapshot(snapshot: Any, label: str) -> Mapping[str, Any]:
+    """Validate one normalized snapshot and its canonical SHA-256 fingerprint."""
+    _validated_metrics(snapshot, label)
+    supplied = snapshot.get("snapshot_sha256")
+    if not isinstance(supplied, str) or len(supplied) != 64:
+        raise ValueError(f"{label} fingerprint is missing or invalid")
+    canonical_value = dict(snapshot)
+    canonical_value.pop("snapshot_sha256", None)
+    canonical = json.dumps(
+        canonical_value, ensure_ascii=False, sort_keys=True,
+        separators=(",", ":"), allow_nan=False,
+    ).encode("utf-8")
+    actual = hashlib.sha256(canonical).hexdigest()
+    if not hmac.compare_digest(actual, supplied):
+        raise ValueError(f"{label} fingerprint does not match its contents")
+    return snapshot
 
 
 def compare_device_snapshots(
@@ -323,6 +427,49 @@ def _package_reports(paths: Sequence[str]) -> list[dict[str, Any]]:
     return reports
 
 
+def export_device_snapshot(
+    snapshot: Mapping[str, Any], output: str | os.PathLike[str]
+) -> Path:
+    """Validate and atomically export one normalized read-only device snapshot."""
+    _validated_metrics(snapshot, "snapshot")
+    if not isinstance(snapshot.get("devices"), list) or not isinstance(snapshot.get("packages"), list):
+        raise ValueError("snapshot devices and packages must be arrays")
+    digest = snapshot.get("snapshot_sha256")
+    if not isinstance(digest, str) or len(digest) != 64:
+        raise ValueError("snapshot fingerprint is missing or invalid")
+    canonical_value = dict(snapshot)
+    canonical_value.pop("snapshot_sha256", None)
+    canonical = json.dumps(
+        canonical_value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode("utf-8")
+    if not hmac.compare_digest(hashlib.sha256(canonical).hexdigest(), digest):
+        raise ValueError("snapshot fingerprint does not match its contents")
+
+    destination = Path(output).expanduser()
+    if destination.is_symlink():
+        raise ValueError("snapshot export destination must not be a symbolic link")
+    if not destination.parent.is_dir():
+        raise ValueError(f"snapshot export directory does not exist: {destination.parent}")
+    rendered = json.dumps(snapshot, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n"
+    temporary = destination.with_name(f".{destination.name}.{os.getpid()}.tmp")
+    descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as stream:
+            stream.write(rendered)
+            stream.flush()
+            os.fsync(stream.fileno())
+        if destination.is_symlink():
+            raise ValueError("snapshot export destination became a symbolic link")
+        os.replace(temporary, destination)
+    except Exception:
+        try:
+            temporary.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
+    return destination
+
+
 def _emit(value: Any, output: str | None) -> None:
     text = json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
     if output:
@@ -351,7 +498,7 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         if args.command == "snapshot":
-            result = build_device_snapshot(capture_pnp_devices(), packages=_package_reports(args.package))
+            result = build_device_snapshot(capture_pnp_devices(), packages=_package_reports(args.package), identity_key=load_identity_key())
         else:
             result = compare_device_snapshots(
                 _read_json(args.reference), _read_json(args.candidate),

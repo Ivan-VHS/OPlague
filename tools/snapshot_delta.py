@@ -5,7 +5,7 @@ from collections.abc import Mapping
 from datetime import datetime, timedelta
 from typing import Any
 
-from tools.federation import SNAPSHOT_SCHEMA, _validated_metrics
+from tools.federation import SNAPSHOT_SCHEMA, _validated_metrics, _validated_snapshot
 
 
 def _capture_time(snapshot: Mapping[str, Any], label: str) -> datetime:
@@ -32,6 +32,8 @@ def build_snapshot_delta(
     Metric deltas are descriptive only. A positive delta is not inherently
     good or bad: the meaning depends on the metric and its collection context.
     """
+    _validated_snapshot(before, "before")
+    _validated_snapshot(after, "after")
     before_metrics = _validated_metrics(before, "before")
     after_metrics = _validated_metrics(after, "after")
     before_time = _capture_time(before, "before")

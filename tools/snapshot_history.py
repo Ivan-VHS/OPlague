@@ -11,7 +11,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from tools.federation import _read_json, _validated_metrics
+from tools.federation import _read_json, _validated_metrics, _validated_snapshot
 
 MAX_HISTORY = 5_000
 
@@ -53,6 +53,7 @@ def analyze_snapshot_history(
     digests: list[str] = []
     for index, snapshot in enumerate(snapshots):
         label = f"snapshots[{index}]"
+        _validated_snapshot(snapshot, label)
         metrics = _validated_metrics(snapshot, label)
         timestamp = _timestamp(snapshot, label)
         if timestamps and timestamp <= timestamps[-1]:
