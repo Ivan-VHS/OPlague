@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - "native/function_access/**"
+      - "native/device_inventory/**"
+      - "CMakeLists.txt"
       - ".github/workflows/function-access-c.yml"
   pull_request:
     paths:
