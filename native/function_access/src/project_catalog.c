@@ -14,6 +14,6 @@ const fa_item fa_project_items[] = {
     {"snapshots", "Versioned device snapshots", "Evidence", FA_STATUS_HOST_ONLY, FA_ROUTE_GUI, "tools/device_registry.py", "Offline comparison; source provenance required."},
     {"metrics", "Metric profile comparison", "Analysis", FA_STATUS_HOST_ONLY, FA_ROUTE_GUI, "tools/metric_analysis.py", "Supplied normalized values only."},
     {"clinical-advisory", "Clinical Systems advisory checks", "Governance", FA_STATUS_HOST_ONLY, FA_ROUTE_CLI, "Clinical Systems CSR120", "Advisory checks are not diagnosis or certification."},
-    {"native-c-catalog", "C-native function access registry", "Developer tools", FA_STATUS_C_NATIVE, FA_ROUTE_C_API, "native/function_access", "Catalogue only; device inspection services remain host-only until ported."},
+    {"native-c-catalog", "C-native function access registry", "Developer tools", FA_STATUS_C_NATIVE, FA_ROUTE_C_API, "native/function_access", "C action dispatch is connected to the read-only PnP inventory provider. Package inspection, evidence and Authenticode remain separate host modules."},
 };
 const size_t fa_project_item_count = sizeof(fa_project_items) / sizeof(fa_project_items[0]);
