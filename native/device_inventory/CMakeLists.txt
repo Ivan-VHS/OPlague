@@ -7,7 +7,9 @@ set(CMAKE_C_EXTENSIONS OFF)
 
 add_library(oplage_device_inventory STATIC
     src/device_inventory.c
+    src/authenticode.c
     include/oplage/device_inventory.h
+    include/oplage/authenticode.h
 )
 target_include_directories(oplage_device_inventory PUBLIC include)
 if(MSVC)
@@ -19,7 +21,7 @@ else()
 endif()
 
 if(WIN32)
-    target_link_libraries(oplage_device_inventory PUBLIC setupapi cfgmgr32)
+    target_link_libraries(oplage_device_inventory PUBLIC setupapi cfgmgr32 wintrust)
     add_executable(oplage_devices src/main.c)
     target_link_libraries(oplage_devices PRIVATE oplage_device_inventory)
 endif()
