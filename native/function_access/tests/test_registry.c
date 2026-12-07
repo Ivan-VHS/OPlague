@@ -22,6 +22,7 @@ int main(void)
     assert(strcmp(fa_status_name(FA_STATUS_C_NATIVE), "c-native") == 0);
     assert(strcmp(fa_route_name(FA_ROUTE_NONE), "none") == 0);
     assert(fa_registry_action_available("pnp-inventory") == 1);
+    assert(fa_registry_action_available("authenticode-verify") == 1);
     assert(fa_registry_action_available("ivh-id-that-does-not-exist") == 0);
     assert(fa_registry_execute("ivh-id-that-does-not-exist", "", output,
                                sizeof(output)) == FA_ACTION_NOT_FOUND);
