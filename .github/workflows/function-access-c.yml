@@ -42,3 +42,11 @@ jobs:
         run: cmake --build build/function-access --config Release --parallel 2
       - name: Run C registry tests
         run: ctest --test-dir build/function-access -C Release --output-on-failure
+      - name: Configure native SetupAPI inventory
+        run: cmake -S native/device_inventory -B build/device-inventory -A x64
+      - name: Build native device inventory
+        run: cmake --build build/device-inventory --config Release --parallel 2
+      - name: Test native device inventory
+        run: ctest --test-dir build/device-inventory -C Release --output-on-failure
+      - name: Smoke-test read-only PnP inventory
+        run: build/device-inventory/Release/oplage_devices.exe
