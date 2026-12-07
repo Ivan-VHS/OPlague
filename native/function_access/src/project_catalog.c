@@ -3,7 +3,7 @@
 const fa_item fa_project_items[] = {
     {"pnp-inventory", "Windows PnP inventory", "Devices", FA_STATUS_C_NATIVE, FA_ROUTE_CLI, "oplage_devices.exe / native/device_inventory", "C11 SetupAPI and Configuration Manager read-only provider; present devices only; hard limit 4096; no driver install, load or device mutation."},
     {"inf-zip-inspection", "INF/ZIP package inspection", "Packages", FA_STATUS_HOST_ONLY, FA_ROUTE_GUI, "oplage_app.py → Packages", "Read-only metadata and hashes; no extraction or execution."},
-    {"authenticode", "Authenticode inspection", "Security", FA_STATUS_PARTIAL, FA_ROUTE_CLI, "tools/authenticode.py / inspector", "Desktop wiring is incomplete; Windows provider required."},
+    {"authenticode", "Authenticode signature and trust verification", "Security", FA_STATUS_C_NATIVE, FA_ROUTE_C_API, "oplage_authenticode_verify_file_utf8 / WinVerifyTrust", "Verifies local file trust without UI or network retrieval; revocation status is not checked by this action."},
     {"architecture-map", "Architecture mapping", "Compatibility", FA_STATUS_HOST_ONLY, FA_ROUTE_CLI, "FEATURES.md / architecture tools", "Mapping is evidence, not a driver certification."},
     {"compatibility-graph", "Exact hardware-ID compatibility graph", "Compatibility", FA_STATUS_HOST_ONLY, FA_ROUTE_GUI, "OPlague compatibility tab", "Matches are candidates only."},
     {"udrv-inspection", "UDRV manifest inspection", "Packages", FA_STATUS_PARTIAL, FA_ROUTE_CLI, "UDRV v1 tools and schema", "Metadata and digest inspection only; no driver loading."},
@@ -14,6 +14,6 @@ const fa_item fa_project_items[] = {
     {"snapshots", "Versioned device snapshots", "Evidence", FA_STATUS_HOST_ONLY, FA_ROUTE_GUI, "tools/device_registry.py", "Offline comparison; source provenance required."},
     {"metrics", "Metric profile comparison", "Analysis", FA_STATUS_HOST_ONLY, FA_ROUTE_GUI, "tools/metric_analysis.py", "Supplied normalized values only."},
     {"clinical-advisory", "Clinical Systems advisory checks", "Governance", FA_STATUS_HOST_ONLY, FA_ROUTE_CLI, "Clinical Systems CSR120", "Advisory checks are not diagnosis or certification."},
-    {"native-c-catalog", "C-native function access registry", "Developer tools", FA_STATUS_C_NATIVE, FA_ROUTE_C_API, "native/function_access", "C action dispatch is connected to the read-only PnP inventory provider. Package inspection, evidence and Authenticode remain separate host modules."},
+    {"native-c-catalog", "C-native function access registry", "Developer tools", FA_STATUS_C_NATIVE, FA_ROUTE_C_API, "native/function_access", "C action dispatch connects read-only PnP enumeration and Windows Authenticode trust verification. Package inspection, evidence and driver operations remain separate host modules."},
 };
 const size_t fa_project_item_count = sizeof(fa_project_items) / sizeof(fa_project_items[0]);
