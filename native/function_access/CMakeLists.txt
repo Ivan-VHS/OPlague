@@ -23,9 +23,12 @@ if(TARGET oplage_device_inventory)
     target_link_libraries(ivh_function_access PUBLIC oplage_device_inventory)
 else()
     # Focused CI configures this directory alone; reuse the same C provider.
-    target_sources(ivh_function_access PRIVATE ../device_inventory/src/device_inventory.c)
+    target_sources(ivh_function_access PRIVATE
+        ../device_inventory/src/device_inventory.c
+        ../device_inventory/src/authenticode.c
+    )
     if(WIN32)
-        target_link_libraries(ivh_function_access PUBLIC setupapi cfgmgr32)
+        target_link_libraries(ivh_function_access PUBLIC setupapi cfgmgr32 wintrust)
     endif()
 endif()
 add_executable(function_access src/main.c)
