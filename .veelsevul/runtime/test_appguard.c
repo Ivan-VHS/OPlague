@@ -1,6 +1,7 @@
 #include "appguard.h"
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 typedef struct audit_state { unsigned count, denied, degraded; } audit_state;
 static void capture_audit(const vee_finding *f, void *context) {
     audit_state *s=(audit_state *)context;
