@@ -1,5 +1,6 @@
 #include "oplage/device_inventory.h"
 
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -146,38 +147,48 @@ oplage_device_result oplage_device_inventory_read(
         return OPLAGE_DEVICE_SYSTEM_ERROR;
     }
 
-    for (index = 0u; index < OPLAGE_DEVICE_INVENTORY_MAX; ++index) {
-        SP_DEVINFO_DATA device;
-        oplage_device_record current;
+    {
+        int truncated = 0;
+        for (index = 0u; ; ++index) {
+            SP_DEVINFO_DATA device;
+            oplage_device_record current;
 
-        ZeroMemory(&device, sizeof(device));
-        device.cbSize = sizeof(device);
-        if (!SetupDiEnumDeviceInfo(devices, index, &device)) {
-            const DWORD last_error = GetLastError();
-            if (last_error == ERROR_NO_MORE_ITEMS) {
+            ZeroMemory(&device, sizeof(device));
+            device.cbSize = sizeof(device);
+            if (!SetupDiEnumDeviceInfo(devices, index, &device)) {
+                const DWORD last_error = GetLastError();
+                if (last_error == ERROR_NO_MORE_ITEMS) {
+                    break;
+                }
+                SetupDiDestroyDeviceInfoList(devices);
+                set_error(error_text, error_capacity,
+                          "SetupDiEnumDeviceInfo failed.");
+                return OPLAGE_DEVICE_SYSTEM_ERROR;
+            }
+
+            if (total >= OPLAGE_DEVICE_INVENTORY_MAX) {
+                truncated = 1;
                 break;
             }
-            SetupDiDestroyDeviceInfoList(devices);
-            set_error(error_text, error_capacity,
-                      "SetupDiEnumDeviceInfo failed.");
-            return OPLAGE_DEVICE_SYSTEM_ERROR;
-        }
 
-        make_record(devices, &device, &current);
-        if (records != NULL && total < capacity) {
-            records[total] = current;
+            make_record(devices, &device, &current);
+            if (records != NULL && total < capacity) {
+                records[total] = current;
+            }
+            ++total;
         }
-        ++total;
+        if (truncated) {
+            SetupDiDestroyDeviceInfoList(devices);
+            *count = total;
+            set_error(error_text, error_capacity,
+                      "Device enumeration exceeded the configured hard limit.");
+            return OPLAGE_DEVICE_BUFFER_TOO_SMALL;
+        }
     }
 
     SetupDiDestroyDeviceInfoList(devices);
     *count = total;
 
-    if (total == OPLAGE_DEVICE_INVENTORY_MAX) {
-        set_error(error_text, error_capacity,
-                  "Device enumeration reached the configured hard limit.");
-        return OPLAGE_DEVICE_BUFFER_TOO_SMALL;
-    }
     if (total > capacity) {
         set_error(error_text, error_capacity,
                   "Output buffer is too small; *count contains the required size.");
