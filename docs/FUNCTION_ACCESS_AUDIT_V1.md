@@ -17,7 +17,7 @@
 
 The feature matrix also declares Authenticode inspection, architecture mapping, UDRV v1 inspection, OPL v1 read-only workflows, batch reports, Evidence Case v1, DRIVE-LENS pseudonyms/provenance, versioned snapshots and offline diffs, Clinical Systems advisory checks, Reaper manifest exchange and Pytyliki metric cross-check.
 
-The current desktop source contains methods for selecting Authenticode files, exporting the registry snapshot, validating a registry and comparing two registry files, but these operations are not currently represented by visible buttons in the five-tab UI. Evidence Case is documented as CLI/library-only with desktop integration pending. OPL has its own CLI workflow and is not a built-in visual editor/runner in the current main window.
+The current desktop source contains method bodies for Authenticode selection and registry snapshot export/validation/comparison, but no corresponding visible controls. The reviewed file also has no initializer for `signature_result` or `current_report`, and no `_show_registry_output` helper definition; therefore these method bodies are not yet a reliable callable UI feature. They must be wired only after their output widgets/state are implemented and tested. Evidence Case is documented as CLI/library-only with desktop integration pending. OPL has its own CLI workflow and is not a built-in visual editor/runner in the current main window.
 
 ## Required navigation structure
 
