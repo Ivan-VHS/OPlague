@@ -1,5 +1,6 @@
 #include "ivh/function_access.h"
 #include "oplage/device_inventory.h"
+#include "oplage/authenticode.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -7,7 +8,9 @@
 
 int fa_project_action_available(const char *id)
 {
-    return id != NULL && strcmp(id, "pnp-inventory") == 0;
+    return id != NULL &&
+        (strcmp(id, "pnp-inventory") == 0 ||
+         strcmp(id, "authenticode-verify") == 0);
 }
 
 fa_action_result fa_project_action(const char *id, const char *request,
@@ -22,6 +25,27 @@ fa_action_result fa_project_action(const char *id, const char *request,
     (void)request;
     if (id == NULL || output == NULL || output_capacity == 0u) {
         return FA_ACTION_INVALID_ARGUMENT;
+    }
+    if (strcmp(id, "authenticode-verify") == 0) {
+        int32_t trust_status = 0;
+        oplage_authenticode_result trust_result;
+        if (request == NULL || request[0] == '\0') {
+            (void)snprintf(output, output_capacity,
+                "Usage: run authenticode-verify <path-to-file>");
+            return FA_ACTION_INVALID_ARGUMENT;
+        }
+        trust_result = oplage_authenticode_verify_file_utf8(
+            request, &trust_status, error_text, sizeof(error_text));
+        (void)snprintf(output, output_capacity,
+            "Authenticode verification: %s | trust status: 0x%08lX | %s",
+            oplage_authenticode_result_name(trust_result),
+            (unsigned long)(uint32_t)trust_status,
+            error_text[0] != '\0' ? error_text :
+                "Trust policy accepted the file; revocation was not checked.");
+        if (trust_result == OPLAGE_AUTHENTICODE_OK) return FA_ACTION_OK;
+        if (trust_result == OPLAGE_AUTHENTICODE_PLATFORM_UNAVAILABLE) return FA_ACTION_NOT_AVAILABLE;
+        if (trust_result == OPLAGE_AUTHENTICODE_INVALID_ARGUMENT) return FA_ACTION_INVALID_ARGUMENT;
+        return FA_ACTION_FAILED;
     }
     if (strcmp(id, "pnp-inventory") != 0) {
         return FA_ACTION_NOT_AVAILABLE;
