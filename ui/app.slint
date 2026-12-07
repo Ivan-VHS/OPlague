@@ -153,7 +153,7 @@ export component MainWindow inherits Window {
                         padding: 8px;
                         Text {
                             text: "RING-0 BRIDGE OFF";
-                            color: #B64A40;
+                            color: #7A3E47;
                             font-size: 20px;
                             font-weight: 700;
                         }
@@ -205,7 +205,7 @@ export component MainWindow inherits Window {
                         HorizontalLayout {
                             padding-left: 10px;
                             spacing: 8px;
-                            Text { text: "●"; color: #B64A40; font-size: 24px; }
+                            Text { text: "●"; color: #7A3E47; font-size: 24px; }
                             Text { text: "Обзор и Пульс"; color: #0052CC; font-size: 24px; font-weight: 700; }
                         }
                     }
@@ -313,7 +313,7 @@ export component MainWindow inherits Window {
                             heading: "DPC / ISR LATENCY";
                             value: "N/A";
                             note: "ETW-провайдер ещё не подключён";
-                            accent: #B64A40;
+                            accent: #7A3E47;
                         }
                     }
 
@@ -414,16 +414,16 @@ export component MainWindow inherits Window {
                                 ActionButton {
                                     label: "Собрать .UDRV";
                                     width: 132px;
-                                    action-background: #B64A40;
+                                    action-background: #7A3E47;
                                     activated => { root.forge-build-requested(); }
                                 }
                                 ActionButton {
                                     label: "Проверить";
                                     width: 104px;
                                     action-background: #FFF9F1;
-                                    action-foreground: #B64A40;
+                                    action-foreground: #7A3E47;
                                     border-width: 1px;
-                                    border-color: #B64A40;
+                                    border-color: #7A3E47;
                                     activated => { root.forge-verify-requested(); }
                                 }
                                 ActionButton {
@@ -504,7 +504,7 @@ export component MainWindow inherits Window {
                         VerticalLayout {
                             padding: 12px;
                             spacing: 5px;
-                            Text { text: "ДИАГНОСТИКА И ОГРАНИЧЕНИЯ"; color: #B64A40; font-size: 22px; font-weight: 800; }
+                            Text { text: "ДИАГНОСТИКА И ОГРАНИЧЕНИЯ"; color: #7A3E47; font-size: 22px; font-weight: 800; }
                             Text {
                                 text: root.warnings-text;
                                 color: #2D211B;
