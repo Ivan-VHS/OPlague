@@ -1,7 +1,7 @@
 #include "ivh/function_access.h"
 
 const fa_item fa_project_items[] = {
-    {"pnp-inventory", "Windows PnP inventory", "Devices", FA_STATUS_HOST_ONLY, FA_ROUTE_GUI, "oplage_app.py → Devices", "Current provider is Python/Windows CIM; C migration is outstanding."},
+    {"pnp-inventory", "Windows PnP inventory", "Devices", FA_STATUS_C_NATIVE, FA_ROUTE_CLI, "oplage_devices.exe / native/device_inventory", "C11 SetupAPI and Configuration Manager read-only provider; present devices only; hard limit 4096; no driver install, load or device mutation."}
     {"inf-zip-inspection", "INF/ZIP package inspection", "Packages", FA_STATUS_HOST_ONLY, FA_ROUTE_GUI, "oplage_app.py → Packages", "Read-only metadata and hashes; no extraction or execution."},
     {"authenticode", "Authenticode inspection", "Security", FA_STATUS_PARTIAL, FA_ROUTE_CLI, "tools/authenticode.py / inspector", "Desktop wiring is incomplete; Windows provider required."},
     {"architecture-map", "Architecture mapping", "Compatibility", FA_STATUS_HOST_ONLY, FA_ROUTE_CLI, "FEATURES.md / architecture tools", "Mapping is evidence, not a driver certification."},
