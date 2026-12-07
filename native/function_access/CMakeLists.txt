@@ -19,7 +19,15 @@ else()
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow
     )
 endif()
-target_link_libraries(ivh_function_access PUBLIC oplage_device_inventory)
+if(TARGET oplage_device_inventory)
+    target_link_libraries(ivh_function_access PUBLIC oplage_device_inventory)
+else()
+    # Focused CI configures this directory alone; reuse the same C provider.
+    target_sources(ivh_function_access PRIVATE ../device_inventory/src/device_inventory.c)
+    if(WIN32)
+        target_link_libraries(ivh_function_access PUBLIC setupapi cfgmgr32)
+    endif()
+endif()
 add_executable(function_access src/main.c)
 target_link_libraries(function_access PRIVATE ivh_function_access)
 
