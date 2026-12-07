@@ -154,7 +154,7 @@ oplage_device_result oplage_device_inventory_read(
             oplage_device_record current;
 
             ZeroMemory(&device, sizeof(device));
-            device.cbSize = sizeof(device);
+            device.cbSize = (DWORD)sizeof(device);
             if (!SetupDiEnumDeviceInfo(devices, index, &device)) {
                 const DWORD last_error = GetLastError();
                 if (last_error == ERROR_NO_MORE_ITEMS) {
