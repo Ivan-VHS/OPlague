@@ -329,17 +329,14 @@ def _package_reports(paths: Sequence[str]) -> list[dict[str, Any]]:
             digest_state = _package_archive_digest(source)
             package_sha256 = None
             if digest_state is not None:
-                package_sha256, file_state = digest_state
-                # Revalidate after hashing and ensure the path still names the
-                # exact regular file whose bytes were hashed.
+                package_sha256, _file_state = digest_state
+                # Revalidate both package structure and byte identity after hashing.
+                # Windows and POSIX expose different inode/ctime semantics, so
+                # compare content digests rather than platform-specific stat tuples.
                 if inspect_package(source) != report or source.is_symlink():
                     raise ValueError("package changed between validation and hashing")
-                current = source.stat()
-                current_state = (
-                    current.st_dev, current.st_ino, current.st_size,
-                    current.st_mtime_ns, current.st_ctime_ns,
-                )
-                if current_state != file_state:
+                repeated = _package_archive_digest(source)
+                if repeated is None or repeated[0] != package_sha256:
                     raise ValueError("package archive changed after hashing")
             reports.append({
                 "file_name": report.source,
