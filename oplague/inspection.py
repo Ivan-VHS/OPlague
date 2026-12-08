@@ -192,7 +192,8 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
                     "nested_archives": nested_archives,
                     "warning_count": warning_count,
                     "limitations": [
-                        "not malware detection; metadata-only inspection does not establish package safety."
+                        "not malware detection",
+                        "metadata-only inspection does not establish package safety."
                     ],
                 },
             })
