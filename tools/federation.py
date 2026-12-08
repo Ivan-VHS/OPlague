@@ -338,6 +338,119 @@ def _package_reports(paths: Sequence[str]) -> list[dict[str, Any]]:
     return reports
 
 
+
+def _default_identity_key_path() -> Path:
+    configured = os.environ.get("OPLAGUE_IDENTITY_KEY_FILE")
+    if configured:
+        return Path(configured).expanduser()
+    base = (
+        os.environ.get("LOCALAPPDATA")
+        or os.environ.get("APPDATA")
+        or os.environ.get("XDG_CONFIG_HOME")
+        or str(Path.home() / ".config")
+    )
+    return Path(base).expanduser() / "OPlague" / "device-identity.key"
+
+
+def load_identity_key(path: str | os.PathLike[str] | None = None) -> bytes:
+    """Load or atomically create a persistent 256-bit local pseudonymization key.
+
+    The key stays on this machine and is never included in exported snapshots.
+    Existing symlinks, non-regular files, and malformed key lengths fail closed.
+    """
+    import secrets
+
+    key_path = Path(path).expanduser() if path is not None else _default_identity_key_path()
+    if key_path.is_symlink():
+        raise ValueError("device identity key must not be a symbolic link")
+    key_path.parent.mkdir(parents=True, exist_ok=True)
+
+    read_flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        descriptor = os.open(key_path, read_flags)
+    except FileNotFoundError:
+        create_flags = (
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL
+            | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+        )
+        key = secrets.token_bytes(32)
+        try:
+            descriptor = os.open(key_path, create_flags, 0o600)
+        except FileExistsError:
+            return load_identity_key(key_path)
+        try:
+            if hasattr(os, "fchmod"):
+                try:
+                    os.fchmod(descriptor, 0o600)
+                except OSError:
+                    pass
+            with os.fdopen(descriptor, "wb", closefd=True) as stream:
+                stream.write(key)
+                stream.flush()
+                os.fsync(stream.fileno())
+        except Exception:
+            try:
+                key_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+            raise
+        return key
+    except OSError as error:
+        raise ValueError(f"cannot open device identity key: {error}") from error
+
+    try:
+        info = os.fstat(descriptor)
+        if not stat.S_ISREG(info.st_mode):
+            raise ValueError("device identity key must be a regular file")
+        with os.fdopen(descriptor, "rb", closefd=True) as stream:
+            key = stream.read(33)
+        if len(key) != 32:
+            raise ValueError("device identity key must contain exactly 32 bytes")
+        return key
+    except OSError as error:
+        raise ValueError(f"cannot read device identity key: {error}") from error
+
+
+def export_device_snapshot(
+    snapshot: Mapping[str, Any], output: str | os.PathLike[str]
+) -> Path:
+    """Validate and atomically export one read-only device snapshot as UTF-8 JSON."""
+    if not isinstance(snapshot, Mapping) or snapshot.get("schema") != SNAPSHOT_SCHEMA:
+        raise ValueError(f"snapshot must use schema {SNAPSHOT_SCHEMA}")
+    _validated_metrics(snapshot, "snapshot")
+    digest = snapshot.get("snapshot_sha256")
+    payload = {key: value for key, value in snapshot.items() if key != "snapshot_sha256"}
+    canonical = json.dumps(
+        payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+        allow_nan=False,
+    ).encode("utf-8")
+    if not isinstance(digest, str) or hashlib.sha256(canonical).hexdigest() != digest:
+        raise ValueError("snapshot fingerprint does not match its content")
+
+    destination = Path(output).expanduser()
+    if destination.is_symlink():
+        raise ValueError("snapshot output must not be a symbolic link")
+    if not destination.parent.is_dir():
+        raise ValueError(f"snapshot output directory does not exist: {destination.parent}")
+    text = json.dumps(snapshot, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\\n"
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{destination.name}.", suffix=".tmp", dir=destination.parent
+    )
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8", newline="\\n") as stream:
+            stream.write(text)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary_name, destination)
+    except Exception:
+        try:
+            os.unlink(temporary_name)
+        except OSError:
+            pass
+        raise
+    return destination
+
+
 def _emit(value: Any, output: str | None) -> None:
     text = json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
     if output:
@@ -366,7 +479,10 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         if args.command == "snapshot":
-            result = build_device_snapshot(capture_pnp_devices(), packages=_package_reports(args.package))
+            result = build_device_snapshot(
+                capture_pnp_devices(), packages=_package_reports(args.package),
+                identity_key=load_identity_key(),
+            )
         else:
             result = compare_device_snapshots(
                 _read_json(args.reference), _read_json(args.candidate),
