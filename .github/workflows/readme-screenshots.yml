@@ -6,10 +6,9 @@ on:
     paths:
       - ".github/workflows/readme-screenshots.yml"
       - ".github/scripts/capture_desktop_screenshot.ps1"
-      - "oplage_app.py"
-      - "oplague_app.py"
-      - "oplague/**"
-      - "tools/**"
+      - "Cargo.toml"
+      - "apps/desktop/**"
+      - "crates/**"
       - "README.md"
   workflow_dispatch:
 
@@ -18,24 +17,18 @@ permissions:
 
 jobs:
   capture-live-workbench:
-    name: Capture the running Windows workbench
+    name: Build and capture the Rust/Slint desktop application
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Validate Python syntax
-        run: python -m compileall -q oplague_app.py oplage_app.py oplague tools
-      - name: Capture the running workbench
+      - uses: dtolnay/rust-toolchain@1.85.0
+      - name: Build OPlague desktop
+        run: cargo build -p oplague-desktop
+      - name: Capture the running Slint application
         shell: pwsh
-        run: |
-          $python = (Get-Command python).Source
-          $pythonw = $python -replace 'python.exe$', 'pythonw.exe'
-          if (-not (Test-Path $pythonw)) { throw "pythonw.exe was not found beside the configured Python runtime." }
-          .github/scripts/capture_desktop_screenshot.ps1 -FilePath $pythonw -Arguments @("oplague_app.py") -OutputPath "assets/screenshots/oplague-workbench.png" -StartupSeconds 12
+        run: .github/scripts/capture_desktop_screenshot.ps1 -FilePath "target/debug/oplague-desktop.exe" -OutputPath "assets/screenshots/oplague-workbench.png" -StartupSeconds 12
       - name: Commit fresh capture to the pull request
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         shell: pwsh
