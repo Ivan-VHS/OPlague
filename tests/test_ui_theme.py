@@ -78,7 +78,7 @@ class OPlagueThemeTests(unittest.TestCase):
             original = '{"version": 1, "mode": "light"}\\n'
             target.write_text(original, encoding="utf-8")
             with patch("ui_theme._settings_path", return_value=target):
-                with patch("ui_theme.os.replace", side_effect=OSError("simulated replace failure")):
+                with patch("tools.ui_theme.os.replace", side_effect=OSError("simulated replace failure")):
                     _save_preferred_theme("dark")
             self.assertEqual(target.read_text(encoding="utf-8"), original)
             self.assertEqual(sorted(path.name for path in Path(directory).iterdir()),
