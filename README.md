@@ -19,7 +19,7 @@ OPlague is a local device-and-driver evidence workbench for people who want a cl
 
 ## Inspection workbench visual preview
 
-<p align="center"><img src="assets/readme/screenshots/workbench-preview.jpg" alt="OPlague hardware and driver inspection design preview with device inventory and evidence details" width="100%"></p>
+<p align="center"><img src="assets/readme/screenshots/workbench-preview.svg" alt="OPlague vector inspection preview with enlarged device inventory, package and evidence details" width="100%"></p>
 
 <sub>Illustrative UI concept only. No live device inventory, hardware identifiers, package signature results or compatibility decisions are represented.</sub>
 
