@@ -3,7 +3,7 @@
 **Brand status:** existing product name retained; trust and category cues strengthened  
 **Canonical name:** OPlague  
 **Repository:** Ivan-VHS/OPlague  
-**Portfolio standard:** [Ivan=VHS Brand, Naming and Market Communication Standard v1](https://github.com/Ivan-VHS/DAK/blob/main/docs/BRAND_MARKET_STANDARD_V1.md)  
+**Portfolio standard:** [Ivan-VHS Brand, Naming and Market Communication Standard v1](https://github.com/Ivan-VHS/DAK/blob/main/docs/BRAND_MARKET_STANDARD_V1.md)  
 **Category:** read-only device and driver-evidence workbench
 
 ## Brand statement
