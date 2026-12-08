@@ -21,17 +21,28 @@ _SPEC.loader.exec_module(_THEME)
 PALETTES = _THEME.PALETTES
 apply_native_backdrop = _THEME.apply_native_backdrop
 native_backdrop_policy = _THEME.native_backdrop_policy
-_save_preferred_theme = _THEME._save_preferred_theme
+_settings_path = _THEME._settings_path
+
+def _save_preferred_theme(mode: str) -> None:
+    # Keep tests and legacy importers that patch this module's settings path
+    # attached to the canonical implementation without duplicating its writer.
+    original = _THEME._settings_path
+    _THEME._settings_path = _settings_path
+    try:
+        _THEME._save_preferred_theme(mode)
+    finally:
+        _THEME._settings_path = original
 contrast_ratio = _THEME.contrast_ratio
 load_preferred_theme = _THEME.load_preferred_theme
 palette_contrast_issues = _THEME.palette_contrast_issues
 palette_for = _THEME.palette_for
 apply_ui_theme = _THEME.apply_ui_theme
+apply_theme = _THEME.apply_ui_theme
 set_dpi_awareness = _THEME.set_dpi_awareness
 spacing_px = _THEME.spacing_px
 
 __all__ = [
-    "PALETTES", "apply_native_backdrop", "native_backdrop_policy",
+    "PALETTES", "apply_native_backdrop", "native_backdrop_policy", "_settings_path", "apply_theme",
     "_save_preferred_theme", "contrast_ratio", "load_preferred_theme",
     "palette_contrast_issues", "palette_for", "apply_ui_theme",
     "set_dpi_awareness", "spacing_px",
