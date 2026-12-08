@@ -32,7 +32,7 @@ def _file_digest(path_value: str | os.PathLike[str]) -> tuple[str, str, int]:
         raise TypeError("package archive paths must be text or path-like values")
     path = Path(path_value).expanduser()
     if path.is_symlink():
-        raise ValueError(f"package archive path must not be a symbolic link: {path.name}")
+        raise ValueError(f"symbolic-link package archive paths are not allowed: {path.name}")
 
     flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
     try:
