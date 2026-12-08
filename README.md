@@ -2,10 +2,6 @@
 
 OPlague is a read-only workbench for inspecting local hardware and analyzing selected driver-package files. It collects Windows Plug-and-Play metadata, parses bounded INF/ZIP/UDRV inputs, compares exact hardware identifiers and produces evidence-oriented reports without installing or loading drivers.
 
-[![CI](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml)
-[![Desktop Build](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml)
-[![CodeQL](https://github.com/Ivan-VHS/OPlague/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/codeql.yml)
-
 ## Primary use cases
 
 - Inspect local Plug-and-Play device identity, status and manufacturer metadata on Windows.

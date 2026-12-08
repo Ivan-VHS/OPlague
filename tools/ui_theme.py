@@ -129,7 +129,7 @@ def apply_theme(root: tk.Misc, app_key: str, theme: str | None = None) -> str:
 
     try:
         root.configure(background=palette["bg"])
-        root.option_add("*Font", ("Segoe UI", 55))
+        root.option_add("*Font", ("Segoe UI", 12))
         for key, value in {
             "*Text.background": palette["surface"],
             "*Text.foreground": palette["fg"],
@@ -154,18 +154,18 @@ def apply_theme(root: tk.Misc, app_key: str, theme: str | None = None) -> str:
     except tk.TclError:
         pass
 
-    style.configure(".", font=("Segoe UI", 55), background=palette["bg"], foreground=palette["fg"])
+    style.configure(".", font=("Segoe UI", 12), background=palette["bg"], foreground=palette["fg"])
     style.configure("TFrame", background=palette["bg"])
     style.configure("Pane.TFrame", background=palette["surface"])
     style.configure("Card.TFrame", background=palette["elevated"])
     style.configure("TLabel", background=palette["bg"], foreground=palette["fg"])
     style.configure(
         "Title.TLabel", background=palette["bg"], foreground=palette["blue"],
-        font=("Segoe UI Semibold", 95), padding=(0, 2),
+        font=("Segoe UI Semibold", 20), padding=(0, 2),
     )
     style.configure(
         "Section.TLabel", background=palette["bg"], foreground=palette["blue"],
-        font=("Segoe UI Semibold", 55), padding=(4, 5),
+        font=("Segoe UI Semibold", 12), padding=(4, 5),
     )
     style.configure("Muted.TLabel", background=palette["bg"], foreground=palette["muted"])
     style.configure(
@@ -221,7 +221,7 @@ def apply_theme(root: tk.Misc, app_key: str, theme: str | None = None) -> str:
     )
     style.configure(
         "Treeview.Heading", background=palette["elevated"], foreground=palette["fg"],
-        font=("Segoe UI Semibold", 50), padding=(9, 9), borderwidth=0,
+        font=("Segoe UI Semibold", 12), padding=(9, 9), borderwidth=0,
     )
     style.map(
         "Treeview", background=[("selected", palette["selection"])],
