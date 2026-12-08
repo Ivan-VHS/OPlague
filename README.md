@@ -85,11 +85,20 @@ Run the Python test suite:
 python -m unittest discover -s tests -v
 ```
 
+## Rust desktop preview
+
+The screenshot is captured from the Rust/Slint desktop application in `apps/desktop`. Its inventory adapter reports platform support explicitly; an unsupported adapter is shown as unavailable rather than replaced by simulated hardware records.
+
+<p align="center">
+  <img src="assets/screenshots/oplague-workbench.png" alt="OPlague Rust Slint desktop application showing the local read-only hardware inventory state" width="100%">
+</p>
+
 ## Build the Rust workspace
 
 ```sh
 cargo build --workspace
 cargo test --workspace
+cargo run -p oplague-desktop
 ```
 
 The workspace is configured with Rust edition 2024, Rust 1.85 and a policy that forbids unsafe Rust in workspace crates. The Slint desktop application is under `apps/desktop`.
