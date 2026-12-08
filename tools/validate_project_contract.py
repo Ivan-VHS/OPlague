@@ -14,6 +14,7 @@ SCHEMA_PATH = ROOT / "schemas" / "unified-project-contract.v1.schema.json"
 MANIFEST_PATH = ROOT / "project-contract.json"
 SCHEMA_ID = "urn:ivan-vhs:unified-project-contract:v1"
 CONTRACT_ID = "unified.project-contract.v1"
+SUPABASE_ADAPTER_PATH = ROOT / "federation" / "supabase-adapter.v1.json"
 REPOSITORIES = {
     "pytyliki": "Ivan-VHS/Pytyliki",
     "reaper": "Ivan-VHS/Reaper",
@@ -76,6 +77,84 @@ def _evidence(value: Any, label: str) -> None:
         _require(target.is_relative_to(ROOT.resolve()),
                  f"{label} escapes the repository: {item}")
         _require(target.is_file(), f"{label} references a missing file: {item}")
+
+
+
+def _validate_supabase_adapter(project_id: str) -> dict[str, Any]:
+    """Validate the local-first Supabase adapter boundary without network access."""
+    _require(project_id == "oplague", "Supabase adapter is only registered for OPlague")
+    adapter = _load(SUPABASE_ADAPTER_PATH)
+    _require(isinstance(adapter, dict), "Supabase adapter root must be an object")
+    required = {
+        "schema", "project", "repository", "role", "status", "default_mode",
+        "supabase", "network_policy", "local_first", "contracts",
+        "data_domains", "excluded_data", "security",
+    }
+    _require(set(adapter) == required, "Supabase adapter fields do not match contract v1")
+    _require(adapter["schema"] == "ivan-vhs.supabase-adapter.v1", "unexpected Supabase adapter schema")
+    _require(adapter["project"] == project_id, "Supabase adapter project does not match its owner")
+    _require(adapter["repository"] == "Ivan-VHS/OPlague", "Supabase adapter repository does not match its owner")
+    _require(adapter["role"] == "producer", "OPlague Supabase adapter role must be producer")
+    _require(adapter["status"] == "contract-only", "Supabase adapter must remain contract-only until hosted verification is authorized")
+    _require(adapter["default_mode"] == "offline-only", "Supabase adapter must default to offline-only")
+
+    supabase = adapter["supabase"]
+    _require(isinstance(supabase, dict), "supabase must be an object")
+    _require(set(supabase) == {"deployment", "url_env", "publishable_key_env", "service_role_key_in_client"},
+             "supabase fields do not match contract v1")
+    _require(supabase["deployment"] in {"not-configured", "local-ci-only", "hosted"},
+             "supabase.deployment is invalid")
+    _require(supabase["url_env"] == "SUPABASE_URL", "supabase.url_env is invalid")
+    _require(supabase["publishable_key_env"] == "SUPABASE_PUBLISHABLE_KEY",
+             "supabase.publishable_key_env is invalid")
+    _require(supabase["service_role_key_in_client"] is False,
+             "service-role keys must never be present in a client")
+
+    network = adapter["network_policy"]
+    _require(isinstance(network, dict), "network_policy must be an object")
+    _require(set(network) == {"enabled_by_default", "background_sync", "requires_user_action"},
+             "network_policy fields do not match contract v1")
+    _require(network["enabled_by_default"] is False, "network access must remain disabled by default")
+    _require(network["background_sync"] is False, "background sync must remain disabled")
+    _require(network["requires_user_action"] is True, "network operations must require explicit user action")
+
+    local_first = adapter["local_first"]
+    _require(isinstance(local_first, dict), "local_first must be an object")
+    _require(set(local_first) == {"local_data_authoritative", "sync_model", "conflict_resolution"},
+             "local_first fields do not match contract v1")
+    _require(local_first["local_data_authoritative"] is True, "local data must remain authoritative")
+    _require(local_first["sync_model"] == "append-only-event-log", "local_first.sync_model is invalid")
+    _require(local_first["conflict_resolution"] == "domain-specific-versioned",
+             "local_first.conflict_resolution is invalid")
+
+    contracts = adapter["contracts"]
+    _require(isinstance(contracts, dict), "contracts must be an object")
+    _require(set(contracts) == {"event_envelope", "artifact_manifest"}, "contracts fields do not match contract v1")
+    _require(contracts["event_envelope"] == "ivan-vhs.ecosystem-event.v1", "event envelope contract is invalid")
+    _require(contracts["artifact_manifest"] == "ivan-vhs.ecosystem-artifact.v1", "artifact manifest contract is invalid")
+
+    _strings(adapter["data_domains"], "data_domains", minimum=1)
+    _strings(adapter["excluded_data"], "excluded_data", minimum=1)
+
+    security = adapter["security"]
+    _require(isinstance(security, dict), "security must be an object")
+    _require(set(security) == {
+        "rls_required", "service_role_key_never_in_client",
+        "explicit_upload_consent", "telemetry_default",
+    }, "security fields do not match contract v1")
+    _require(security["rls_required"] is True, "row-level security must be required")
+    _require(security["service_role_key_never_in_client"] is True,
+             "service-role keys must never be exposed to clients")
+    _require(security["explicit_upload_consent"] is True, "uploads must require explicit user consent")
+    _require(security["telemetry_default"] == "disabled", "telemetry must default to disabled")
+
+    return {
+        "valid": True,
+        "schema": adapter["schema"],
+        "project": project_id,
+        "status": adapter["status"],
+        "network_enabled_by_default": False,
+    }
 
 
 def validate() -> dict[str, Any]:
