@@ -1,9 +1,9 @@
 //! Shared, platform-independent domain model for OPlague.
 
+#![forbid(unsafe_code)]
+
 pub mod preservation;
 pub mod sensors;
-
-#![forbid(unsafe_code)]
 
 /// Hardware bus used to discover a device.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

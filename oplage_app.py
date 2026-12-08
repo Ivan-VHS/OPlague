@@ -5,6 +5,7 @@ import os
 import platform
 import subprocess
 import tkinter as tk
+from tkinter import font as tkfont
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 from tkinter.scrolledtext import ScrolledText
