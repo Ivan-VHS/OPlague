@@ -123,3 +123,8 @@ The generated result is evidence for review; it does not perform a rollback or c
 ## Contributing and license
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing parsers, schemas, matching or evidence semantics. OPlague is distributed under [Apache-2.0](LICENSE).
+
+
+## Native C11 + Swift archive preflight
+
+[`native/`](native/README.md) contains a bounded C11 archive-entry policy and a Swift 6 typed facade. It rejects traversal, absolute and drive-qualified paths, forbidden path bytes, and entry/aggregate size overruns. It is metadata preflight only: it does not extract archives or install/load drivers. Run `swift test --package-path native`.
