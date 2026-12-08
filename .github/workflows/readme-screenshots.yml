@@ -1,4 +1,5 @@
 name: README live desktop screenshot
+
 on:
   pull_request:
     branches: [main]
@@ -7,41 +8,53 @@ on:
       - ".github/scripts/capture_desktop_screenshot.ps1"
       - "oplage_app.py"
       - "oplague_app.py"
+      - "oplague/**"
       - "tools/**"
-      - "README*"
+      - "README.md"
   workflow_dispatch:
+
 permissions:
-  contents: read
+  contents: write
+
 jobs:
   capture-live-workbench:
-    name: OPlague live Windows workbench capture
+    name: Validate and capture the Windows workbench
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Verify OPlague sources and tests
+      - name: Validate Python sources and tests
         run: |
-          python -m compileall -q oplague_app.py oplage_app.py tools
+          python -m compileall -q oplague_app.py oplage_app.py oplague tools
           python -m unittest discover -s tests -v
-      - name: Capture running OPlague workbench
+      - name: Capture the running workbench
         shell: pwsh
         run: |
           $python = (Get-Command python).Source
-          $pythonw = $python -replace 'python.exe
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: readme-screenshot-oplage
-          path: assets/screenshots/oplague-workbench.png
-          if-no-files-found: error
-          retention-days: 30
-, 'pythonw.exe'
+          $pythonw = $python -replace 'python.exe$', 'pythonw.exe'
           if (-not (Test-Path $pythonw)) { throw "pythonw.exe was not found beside the configured Python runtime." }
           .github/scripts/capture_desktop_screenshot.ps1 -FilePath $pythonw -Arguments @("oplague_app.py") -OutputPath "assets/screenshots/oplague-workbench.png" -StartupSeconds 12
+      - name: Commit fresh capture to the pull request
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        shell: pwsh
+        env:
+          TARGET_BRANCH: ${{ github.head_ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/screenshots/oplague-workbench.png
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "docs(readme): refresh live OPlague screenshot"
+            git push origin "HEAD:$env:TARGET_BRANCH"
+          }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: readme-screenshot-oplage
+          name: oplague-live-workbench
           path: assets/screenshots/oplague-workbench.png
           if-no-files-found: error
           retention-days: 30
