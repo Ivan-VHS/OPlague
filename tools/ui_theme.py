@@ -6,6 +6,7 @@ keeps legacy tools-first import paths on that same implementation.
 from __future__ import annotations
 
 import importlib.util
+import os
 from pathlib import Path
 import sys
 
@@ -38,6 +39,12 @@ palette_contrast_issues = _THEME.palette_contrast_issues
 palette_for = _THEME.palette_for
 apply_ui_theme = _THEME.apply_ui_theme
 apply_theme = _THEME.apply_ui_theme
+
+def toggle_theme(root, mode: str = "dak") -> str:
+    """Apply the canonical DAK palette and return its persisted mode."""
+    apply_theme(root, mode)
+    _save_preferred_theme("dak")
+    return "dak"
 set_dpi_awareness = _THEME.set_dpi_awareness
 spacing_px = _THEME.spacing_px
 
@@ -45,5 +52,5 @@ __all__ = [
     "PALETTES", "apply_native_backdrop", "native_backdrop_policy", "_settings_path", "apply_theme",
     "_save_preferred_theme", "contrast_ratio", "load_preferred_theme",
     "palette_contrast_issues", "palette_for", "apply_ui_theme",
-    "set_dpi_awareness", "spacing_px",
+    "set_dpi_awareness", "spacing_px", "toggle_theme", "os",
 ]
