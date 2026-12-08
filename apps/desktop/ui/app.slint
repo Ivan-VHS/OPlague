@@ -277,7 +277,9 @@ export component MainWindow inherits Window {
                                 }
                             }
                         }
-                    } else: VerticalLayout {
+                    }
+
+                    if root.current-page != "Обзор и пульс": VerticalLayout {
                         spacing: 12px;
                         Rectangle {
                             height: 130px;
