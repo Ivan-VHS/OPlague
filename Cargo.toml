@@ -14,7 +14,7 @@ license = "Apache-2.0"
 repository = "https://github.com/Ivan-VHS/OPlague"
 
 [workspace.lints.rust]
-unsafe_code = "forbid"
+unsafe_code = "deny"
 missing_docs = "warn"
 
 [workspace.lints.clippy]
