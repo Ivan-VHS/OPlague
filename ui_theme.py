@@ -73,6 +73,9 @@ def contrast_ratio(foreground: str, background: str) -> float:
 def _install_semantic_status_tokens() -> None:
     """Use Mora's teal, purple and danger roles; labels keep status meaning explicit."""
     for theme_name, palette in PALETTES.items():
+        if theme_name == "dak":
+            # The canonical DAK tokens are authored with their own contrast-safe hues.
+            continue
         if theme_name == "mora":
             palette.update({
                 "success": "#9EC39A", "warning": "#F0BE73",
@@ -139,7 +142,7 @@ def load_preferred_theme() -> str:
 def _save_preferred_theme(mode: str) -> None:
     """Persist the fixed DAK palette with same-directory atomic replacement."""
     if str(mode or "").casefold() not in {"system", "light", "dark", "amber", "dak"}:
-        raise ValueError("Theme must be one of the legacy modes or 'dak'")
+        raise ValueError("Theme must be one of 'system', 'light', 'dark', 'amber' or 'dak'")
 
     temporary: Path | None = None
     try:
