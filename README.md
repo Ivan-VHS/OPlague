@@ -49,17 +49,12 @@ Inspect a selected UDRV package:
 python tools/udrv_inspector.py path/to/package.udrv --json
 ~~~
 
-Validate and run the included OPL example:
+OPL plans can be validated and run with python -m oplague.lang check examples/config-audit.opl and python -m oplague.lang run examples/config-audit.opl. Run the offline unit suite with python -m unittest discover -s tests -v.
+
+Create and verify an evidence rollback comparison:
 
 ~~~sh
-python -m oplague.lang check examples/config-audit.opl
-python -m oplague.lang run examples/config-audit.opl
-~~~
-
-Run the offline unit suite:
-
-~~~sh
-python -m unittest discover -s tests -v
+python -m tools.rollback_evidence --snapshot path/to/before-change.snapshot.json --package archive/previous-driver.udrv
 ~~~
 
 ## Explore the workbench
