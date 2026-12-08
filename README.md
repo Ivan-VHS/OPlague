@@ -85,13 +85,9 @@ Run the Python test suite:
 python -m unittest discover -s tests -v
 ```
 
-## Rust desktop preview
+## Desktop screenshot generation
 
-The screenshot is captured from the Rust/Slint desktop application in `apps/desktop`. Its inventory adapter reports platform support explicitly; an unsupported adapter is shown as unavailable rather than replaced by simulated hardware records.
-
-<p align="center">
-  <img src="assets/screenshots/oplague-workbench.png" alt="OPlague Rust Slint desktop application showing the local read-only hardware inventory state" width="100%">
-</p>
+The Windows capture workflow builds the Slint desktop target with `cargo build -p oplague-desktop`, launches the compiled application and writes `assets/screenshots/oplague-workbench.png`. The image is added to the documentation only after a successful build and visible-window capture.
 
 ## Build the Rust workspace
 
