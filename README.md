@@ -17,6 +17,12 @@ OPlague is a local device-and-driver evidence workbench for people who want a cl
 
 <p align="center"><img src="assets/oplague-workbench-preview.svg" alt="Illustrative OPlague native inspection workbench layout; no live device scan data or identifiers are shown" width="100%"></p>
 
+## Inspection workbench visual preview
+
+<p align="center"><img src="assets/readme/screenshots/workbench-preview.svg" alt="OPlague vector inspection preview with enlarged device inventory, package and evidence details" width="100%"></p>
+
+<sub>Illustrative UI concept only. No live device inventory, hardware identifiers, package signature results or compatibility decisions are represented.</sub>
+
 
 
 - **Inventory devices.** Read Windows Plug-and-Play identifiers, status and manufacturer metadata without changing device configuration.
