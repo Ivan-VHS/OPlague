@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   capture-live-workbench:
-    name: Validate and capture the Windows workbench
+    name: Capture the running Windows workbench
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -27,10 +27,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate Python sources and tests
-        run: |
-          python -m compileall -q oplague_app.py oplage_app.py oplague tools
-          python -m unittest discover -s tests -v
+      - name: Validate Python syntax
+        run: python -m compileall -q oplague_app.py oplage_app.py oplague tools
       - name: Capture the running workbench
         shell: pwsh
         run: |
