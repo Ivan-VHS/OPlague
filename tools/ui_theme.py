@@ -129,7 +129,7 @@ def apply_theme(root: tk.Misc, app_key: str, theme: str | None = None) -> str:
 
     try:
         root.configure(background=palette["bg"])
-        root.option_add("*Font", ("Segoe UI", 22))
+        root.option_add("*Font", ("Segoe UI", 55))
         for key, value in {
             "*Text.background": palette["surface"],
             "*Text.foreground": palette["fg"],
@@ -154,18 +154,18 @@ def apply_theme(root: tk.Misc, app_key: str, theme: str | None = None) -> str:
     except tk.TclError:
         pass
 
-    style.configure(".", font=("Segoe UI", 22), background=palette["bg"], foreground=palette["fg"])
+    style.configure(".", font=("Segoe UI", 55), background=palette["bg"], foreground=palette["fg"])
     style.configure("TFrame", background=palette["bg"])
     style.configure("Pane.TFrame", background=palette["surface"])
     style.configure("Card.TFrame", background=palette["elevated"])
     style.configure("TLabel", background=palette["bg"], foreground=palette["fg"])
     style.configure(
         "Title.TLabel", background=palette["bg"], foreground=palette["blue"],
-        font=("Segoe UI Semibold", 38), padding=(0, 2),
+        font=("Segoe UI Semibold", 95), padding=(0, 2),
     )
     style.configure(
         "Section.TLabel", background=palette["bg"], foreground=palette["blue"],
-        font=("Segoe UI Semibold", 22), padding=(4, 5),
+        font=("Segoe UI Semibold", 55), padding=(4, 5),
     )
     style.configure("Muted.TLabel", background=palette["bg"], foreground=palette["muted"])
     style.configure(
@@ -221,14 +221,14 @@ def apply_theme(root: tk.Misc, app_key: str, theme: str | None = None) -> str:
     )
     style.configure(
         "Treeview.Heading", background=palette["elevated"], foreground=palette["fg"],
-        font=("Segoe UI Semibold", 20), padding=(9, 9), borderwidth=0,
+        font=("Segoe UI Semibold", 50), padding=(9, 9), borderwidth=0,
     )
     style.map(
         "Treeview", background=[("selected", palette["selection"])],
         foreground=[("selected", palette["selection_fg"])],
     )
     style.configure("TLabelFrame", background=palette["bg"], foreground=palette["fg"], bordercolor=palette["border"])
-    style.configure("TLabelFrame.Label", background=palette["bg"], foreground=palette["blue"], font=("Segoe UI Semibold", 10))
+    style.configure("TLabelFrame.Label", background=palette["bg"], foreground=palette["blue"], font=("Segoe UI Semibold", 25))
     style.configure("TSeparator", background=palette["border"])
     style.configure("Horizontal.TProgressbar", background=palette["blue"], troughcolor=palette["elevated"])
     style.configure("Vertical.TScrollbar", background=palette["elevated"], troughcolor=palette["bg"], arrowcolor=palette["blue"])
