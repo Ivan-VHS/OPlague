@@ -211,6 +211,18 @@ def build_device_snapshot(
 def _validated_metrics(snapshot: Any, label: str) -> Mapping[str, Any]:
     if not isinstance(snapshot, Mapping) or snapshot.get("schema") != SNAPSHOT_SCHEMA:
         raise ValueError(f"{label} must use schema {SNAPSHOT_SCHEMA}")
+    supplied_digest = snapshot.get("snapshot_sha256")
+    if not isinstance(supplied_digest, str) or len(supplied_digest) != 64:
+        raise ValueError(f"{label} snapshot fingerprint is missing or malformed")
+    if any(character not in "0123456789abcdef" for character in supplied_digest):
+        raise ValueError(f"{label} snapshot fingerprint is not lowercase SHA-256")
+    canonical = json.dumps(
+        {key: value for key, value in snapshot.items() if key != "snapshot_sha256"},
+        ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False,
+    ).encode("utf-8")
+    actual_digest = hashlib.sha256(canonical).hexdigest()
+    if not hmac.compare_digest(supplied_digest, actual_digest):
+        raise ValueError(f"{label} snapshot fingerprint does not match its content")
     metrics = snapshot.get("metrics")
     if not isinstance(metrics, Mapping) or not 1 <= len(metrics) <= 128:
         raise ValueError(f"{label}.metrics must contain 1..128 normalized metrics")
