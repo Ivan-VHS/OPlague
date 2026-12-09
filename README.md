@@ -112,6 +112,10 @@ The workspace uses Rust edition 2024 and forbids unsafe Rust in workspace crates
 
 Review input provenance, parser warnings, unknown fields and resource-limit outcomes before acting on a report. A candidate match is not a compatibility decision. A hash chain provides integrity linkage, not a digital signature.
 
+## Folder Command Deck
+
+See [apps/desktop/COMMAND_DECK.md](../apps/desktop/COMMAND_DECK.md) for the app-specific Capability Index, Context Workbench and Live State / Schema / Execution Log contract. The deck preserves the current implementation and adapter boundaries.
+
 ## Documentation and license
 
 - [Architecture](docs/ARCHITECTURE.md)
