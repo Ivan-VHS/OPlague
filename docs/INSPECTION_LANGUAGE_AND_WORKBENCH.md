@@ -150,7 +150,9 @@ The language separates pure analysis from access to the outside world.
 | Capture Windows PnP inventory | Explicit optional read capability; Windows only |
 | Write inspection report | Explicit destination and user confirmation |
 | Network access | Not available in OPQ v0.1 |
-| Run a separately selected user-mode executable or test target | Outside the OPQ DSL; only through a separate, explicitly requested and qualified supervised runner when available |\n| Execute driver, installer or firmware payload; load a kernel driver | Forbidden |\n| Execute shell commands from an OPQ plan | Forbidden; OPQ remains a declarative inspection language, not a general command runner |
+| Run a separately selected user-mode executable or test target | Outside the OPQ DSL; only through a separate, explicitly requested and qualified supervised runner when available |
+| Execute driver, installer or firmware payload; load a kernel driver | Forbidden |
+| Execute shell commands from an OPQ plan | Forbidden; OPQ remains a declarative inspection language, not a general command runner |
 | Install, load, unload or remove driver | Forbidden |
 | Modify registry, services, firmware or device state | Forbidden |
 
