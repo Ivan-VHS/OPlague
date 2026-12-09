@@ -1,54 +1,34 @@
-component NavButton inherits Rectangle {
+import { Button } from "std-widgets.slint";
+
+// Use the platform-standard Button primitive so navigation participates in
+// Tab order, Enter/Space activation and native accessibility APIs.
+component NavButton inherits Button {
     in property <string> label;
     in property <bool> active: false;
     callback activated();
 
+    text: root.label;
+    primary: root.active;
     height: 44px;
-    border-radius: 3px;
-    background: active ? #332A00 : #111315;
-
-    Text {
-        x: 14px;
-        y: 0px;
-        height: parent.height;
-        vertical-alignment: center;
-        text: root.label;
-        color: root.active ? #FFD700 : #FFFFFF;
-        font-size: 14px;
-    }
-
-    TouchArea {
-        clicked => { root.activated(); }
-    }
+    clicked => { root.activated(); }
 }
 
-component PrimaryAction inherits Rectangle {
+component PrimaryAction inherits Button {
     in property <string> label;
     callback activated();
 
+    text: root.label;
+    primary: true;
     height: 44px;
-    border-radius: 3px;
-    background: #FFD700;
-
-    Text {
-        width: parent.width;
-        height: parent.height;
-        horizontal-alignment: center;
-        vertical-alignment: center;
-        text: root.label;
-        color: #070707;
-        font-size: 14px;
-    }
-
-    TouchArea {
-        clicked => { root.activated(); }
-    }
+    clicked => { root.activated(); }
 }
 
 export component MainWindow inherits Window {
     title: "OPlague — DAK Driver Core";
-    width: 1440px;
-    height: 900px;
+    preferred-width: 1440px;
+    preferred-height: 900px;
+    min-width: 1024px;
+    min-height: 640px;
     background: #070707;
 
     in-out property <string> current-page: "Обзор и пульс";
