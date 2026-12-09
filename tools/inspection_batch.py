@@ -35,7 +35,9 @@ class BatchInspectionBudget:
 
 def _source_identity(path: Path) -> tuple[int, int, int, int, int]:
     info = path.lstat()
-    if stat.S_ISLNK(info.st_mode) or not stat.S_ISREG(info.st_mode):
+    if stat.S_ISLNK(info.st_mode):
+        raise ValueError(f"package source must not be a symbolic-link; a regular file is required: {path}")
+    if not stat.S_ISREG(info.st_mode):
         raise ValueError(f"package source is no longer a regular file: {path}")
     return (
         int(info.st_dev),

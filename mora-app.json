@@ -5,7 +5,7 @@
   "summary": "Проверка устройств и драйверов",
   "description": "Read-only инвентаризация устройств, инспекция INF/ZIP и PE/COFF, сопоставление hardware ID и evidence reports.",
   "category": "system",
-  "accent": "#C52A45",
+  "accent": "#FFD400",
   "capabilities": ["PnP inventory", "INF / ZIP inspection", "PE / COFF inspection", "Compatibility review", "Evidence reports"],
   "entrypoint": {
     "kind": "python",

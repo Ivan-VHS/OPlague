@@ -34,49 +34,25 @@ def spacing_px(index: int) -> int:
 
 PALETTES: dict[str, dict[str, str]] = {
     "dak": {
-        "bg": "#070707", "surface": "#151515", "elevated": "#242424",
-        "fg": "#FFFFFF", "secondary": "#E5E5E5", "muted": "#A6A6A6",
-        "heading": "#FFFFFF", "blue": "#FFD400", "blue_hover": "#FFE45C", "on_blue": "#070707",
-        "red": "#C43A45", "red_hover": "#D64C57", "on_red": "#FFFFFF",
-        "border": "#3A3A3A", "focus": "#FFE45C", "selection": "#3A3100",
-        "selection_fg": "#FFFFFF", "disabled": "#A6A6A6", "log": "#070707",
+        "bg": "#050505", "surface": "#141414", "elevated": "#1F1F1F",
+        "fg": "#FFFFFF", "secondary": "#F5EED6", "muted": "#D4D4D4",
+        "heading": "#FFFFFF", "blue": "#FFE600", "blue_hover": "#E09F00", "on_blue": "#0A0A0A",
+        "red": "#FFC400", "red_hover": "#E09F00", "on_red": "#0A0A0A",
+        "border": "#4A4A4A", "focus": "#F7FF00", "selection": "#2E2E2E",
+        "selection_fg": "#FFFFFF", "disabled": "#737373", "log": "#050505",
         "log_text": "#FFFFFF", "mode": "dak",
-        "success": "#2EAD68", "warning": "#FFD400", "error": "#FF6B72", "info": "#6CA8FF",
-        "brand": "#FFD400", "brand_hover": "#FFE45C", "on_brand": "#070707",
-        "brand_secondary": "#FFD400", "on_brand_secondary": "#070707",
-        "page": "#070707", "surface_alt": "#242424", "text": "#FFFFFF",
-        "accent": "#FFD400", "accent_hover": "#FFE45C", "danger": "#C43A45",
-        "editor": "#151515", "editor_text": "#FFFFFF",
+        "success": "#CCA000", "warning": "#FFC400", "error": "#A66A00", "info": "#F5EED6",
+        "brand": "#FFE600", "brand_hover": "#E09F00", "on_brand": "#0A0A0A",
+        "brand_secondary": "#CCA000", "on_brand_secondary": "#0A0A0A",
+        "page": "#050505", "surface_alt": "#1F1F1F", "text": "#FFFFFF",
+        "accent": "#FFE600", "accent_hover": "#E09F00", "danger": "#A66A00",
+        "editor": "#141414", "editor_text": "#FFFFFF",
+        "glass": "#141414", "glass_elevated": "#1F1F1F",
+        "glass_border": "#4A4A4A", "gold_glint": "#FFE600",
+        "gold_soft": "#2E2E2E", "progress_track": "#2E2E2E",
     },
 }
 
-
-PALETTES.update({
-    "dawn": {
-        "bg": "#F3F6FA", "surface": "#FFFFFF", "elevated": "#EAF0F8",
-        "fg": "#10243A", "secondary": "#365A83", "muted": "#526A82",
-        "heading": "#0039A6", "blue": "#0039A6", "blue_hover": "#0A1E46", "on_blue": "#FFFFFF",
-        "red": "#B51A10", "red_hover": "#D52B1E", "on_red": "#FFFFFF",
-        "border": "#CBD6E4", "focus": "#D52B1E", "selection": "#0039A6",
-        "selection_fg": "#FFFFFF", "disabled": "#74849A", "log": "#0C1F33", "log_text": "#FFFFFF", "mode": "dawn",
-    },
-    "sunset": {
-        "bg": "#F5EFE8", "surface": "#FFF9F2", "elevated": "#EDE2D5",
-        "fg": "#322B2A", "secondary": "#68564F", "muted": "#78685F",
-        "heading": "#0039A6", "blue": "#0039A6", "blue_hover": "#0A1E46", "on_blue": "#FFFFFF",
-        "red": "#B51A10", "red_hover": "#D52B1E", "on_red": "#FFFFFF",
-        "border": "#D8C5B5", "focus": "#D52B1E", "selection": "#0039A6",
-        "selection_fg": "#FFFFFF", "disabled": "#887D74", "log": "#29263A", "log_text": "#FFFFFF", "mode": "sunset",
-    },
-    "night": {
-        "bg": "#081522", "surface": "#10263B", "elevated": "#17344D",
-        "fg": "#EDF4FA", "secondary": "#C4D5E4", "muted": "#A9C0D4",
-        "heading": "#EAF3FF", "blue": "#73B7FF", "blue_hover": "#9ACBFF", "on_blue": "#081522",
-        "red": "#FF7D78", "red_hover": "#FFA39B", "on_red": "#190B0B",
-        "border": "#31536B", "focus": "#FF8E86", "selection": "#174C7D",
-        "selection_fg": "#FFFFFF", "disabled": "#71899B", "log": "#06101B", "log_text": "#EDF4FA", "mode": "night",
-    },
-})
 
 def contrast_ratio(foreground: str, background: str) -> float:
     """Return WCAG contrast ratio for two #RRGGBB colors."""
@@ -100,6 +76,9 @@ def contrast_ratio(foreground: str, background: str) -> float:
 def _install_semantic_status_tokens() -> None:
     """Use Mora's teal, purple and danger roles; labels keep status meaning explicit."""
     for theme_name, palette in PALETTES.items():
+        if theme_name == "dak":
+            # The canonical DAK tokens are authored with their own contrast-safe hues.
+            continue
         if theme_name == "mora":
             palette.update({
                 "success": "#9EC39A", "warning": "#F0BE73",
@@ -166,7 +145,7 @@ def load_preferred_theme() -> str:
 def _save_preferred_theme(mode: str) -> None:
     """Persist the fixed DAK palette with same-directory atomic replacement."""
     if str(mode or "").casefold() not in {"system", "light", "dark", "amber", "dak"}:
-        raise ValueError("Theme must be one of the legacy modes or 'dak'")
+        raise ValueError("Theme must be one of 'system', 'light', 'dark', 'amber' or 'dak'")
 
     temporary: Path | None = None
     try:
@@ -288,7 +267,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
 
     try:
         root.configure(background=colors["bg"])
-        root.option_add("*Font", (ui_font, 20))
+        root.option_add("*Font", (ui_font, 50))
         root.option_add("*Text.background", colors["surface"])
         root.option_add("*Text.foreground", colors["fg"])
         root.option_add("*Text.insertBackground", colors["fg"])
@@ -297,13 +276,13 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     except tk.TclError:
         pass
 
-    style.configure(".", font=(ui_font, 20), background=colors["bg"], foreground=colors["fg"])
+    style.configure(".", font=(ui_font, 50), background=colors["bg"], foreground=colors["fg"])
     style.configure("TFrame", background=colors["bg"])
     style.configure("Panel.TFrame", background=colors["surface"])
     style.configure("Card.TFrame", background=colors["elevated"])
     style.configure("TLabel", background=colors["bg"], foreground=colors["fg"])
-    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, 36, "bold"))
-    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, 24, "bold"), padding=(4, 5))
+    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, 90, "bold"))
+    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, 60, "bold"), padding=(4, 5))
     style.configure("Muted.TLabel", background=colors["bg"], foreground=colors["muted"])
     for status_name in ("Success", "Warning", "Error", "Info"):
         token = status_name.lower()
@@ -359,7 +338,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
         foreground=[("selected", colors["fg"]), ("active", colors["fg"])],
     )
     style.configure("TLabelframe", background=colors["surface"], bordercolor=colors["border"])
-    style.configure("TLabelframe.Label", background=colors["surface"], foreground=colors["heading"], font=(section_font, 22, "bold"))
+    style.configure("TLabelframe.Label", background=colors["surface"], foreground=colors["heading"], font=(section_font, 55, "bold"))
     style.configure(
         "Treeview", rowheight=MINIMUM_INTERACTIVE_TARGET_PX, background=colors["surface"],
         fieldbackground=colors["surface"], foreground=colors["fg"],
@@ -372,7 +351,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     )
     style.configure(
         "Treeview.Heading", padding=(9, 9), background=colors["elevated"],
-        foreground=colors["fg"], relief="flat", font=(ui_font, 20, "bold"),
+        foreground=colors["fg"], relief="flat", font=(ui_font, 50, "bold"),
     )
     style.configure("TSeparator", background=colors["border"])
     style.configure("Horizontal.TProgressbar", background=colors["brand"], troughcolor=colors["elevated"])
@@ -385,7 +364,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
                     insertbackground=colors["editor_text"], selectbackground=colors["selection"],
                     selectforeground=colors["selection_fg"], highlightbackground=colors["border"],
                     highlightcolor=colors["focus"], highlightthickness=1, relief="flat", borderwidth=1,
-                    font=(mono_font, 20),
+                    font=(mono_font, 50),
                 )
             elif isinstance(widget, tk.Listbox):
                 widget.configure(
@@ -393,7 +372,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
                     selectbackground=colors["selection"], selectforeground=colors["selection_fg"],
                     highlightbackground=colors["border"], highlightcolor=colors["focus"],
                     highlightthickness=1, relief="flat", borderwidth=1,
-                    font=(mono_font, 10),
+                    font=(mono_font, 25),
                 )
             elif isinstance(widget, tk.Entry):
                 widget.configure(

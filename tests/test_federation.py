@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import tempfile
 import unittest
@@ -89,8 +90,20 @@ class FederationSnapshotTests(unittest.TestCase):
         result = compare_device_snapshots(reference, candidate)
         self.assertEqual(result["schema"], "oplage.device-audit.v1")
         self.assertIn("euclidean_distance", result["comparison"])
+        incompatible = build_device_snapshot(self.devices)
+        incompatible["metrics"] = {"different": 0.5}
+        canonical = {
+            key: value for key, value in incompatible.items()
+            if key != "snapshot_sha256"
+        }
+        incompatible["snapshot_sha256"] = hashlib.sha256(
+            json.dumps(
+                canonical, ensure_ascii=False, sort_keys=True,
+                separators=(",", ":"), allow_nan=False,
+            ).encode("utf-8")
+        ).hexdigest()
         with self.assertRaisesRegex(ValueError, "dimensions differ"):
-            compare_device_snapshots(reference, {"schema": SNAPSHOT_SCHEMA, "metrics": {"different": 0.5}})
+            compare_device_snapshots(reference, incompatible)
 
     def test_native_cross_check_is_opt_in(self) -> None:
         reference = build_device_snapshot(self.devices)
