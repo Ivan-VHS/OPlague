@@ -114,6 +114,9 @@ Review input provenance, parser warnings, unknown fields and resource-limit outc
 
 ## Documentation and license
 
+- [Documentation index](docs/README.md) — complete topic catalog and implementation boundaries.
+- [Documentation control](docs/DOCUMENTATION_CONTROL.md) — evidence, maturity, safety and localization gates.
+- [Compression and integrity standard](docs/DOCUMENTATION_COMPRESSION_STANDARD.md) — lossless documentation maintenance.
 - [Architecture](docs/ARCHITECTURE.md)
 - [Feature matrix](docs/FEATURES.md)
 - [UDRV v1 format](docs/UDRV_FORMAT_V1.md)
