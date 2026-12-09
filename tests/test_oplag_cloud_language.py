@@ -42,7 +42,7 @@ class OplagCloudLanguageTests(unittest.TestCase):
         self.assertEqual(manifest["language"]["version"], "2.0.0")
         self.assertEqual(manifest["language"]["extensions"], ["oplag.cloud.v2"])
         self.assertEqual(manifest["cloud"]["providers"][0]["provider"], "generic")
-        self.assertEqual(len(manifest["cloud"]["resources"]), 10)
+        self.assertEqual(len(manifest["cloud"]["resources"]), 11)
         self.assertEqual(len(manifest["cloud"]["language_features"]), 20)
         feature_ids = {item["id"] for item in manifest["cloud"]["language_features"]}
         self.assertEqual(feature_ids, FEATURE_IDS)
@@ -146,7 +146,7 @@ class OplagCloudLanguageTests(unittest.TestCase):
             build_manifest(source)
 
     def test_dependency_cycles_are_rejected(self) -> None:
-        source = self.source + "depends inspection_api on evidence_worker\n"
+        source = self.source + "depends inspection_api on evidence_worker\ndepends evidence_worker on inspection_api\n"
         with self.assertRaisesRegex(OplagError, "OPLAG-E0060"):
             build_manifest(source)
 
