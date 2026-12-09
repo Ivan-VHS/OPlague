@@ -339,7 +339,8 @@
                 ]
               }
             }
-          }
+          },
+          "maxItems": 128
         },
         "resources": {
           "type": "array",
