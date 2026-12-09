@@ -132,8 +132,8 @@ mod tests {
         )
         .expect_err("replacing a directory with a file must fail");
 
-        assert_ne!(error.kind(), std::io::ErrorKind::AlreadyExists);
         assert!(!temporary.exists());
+        assert!(destination.is_dir());
         fs::remove_dir_all(&root).expect("remove test directory");
     }
 
