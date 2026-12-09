@@ -73,6 +73,20 @@ class OplagCloudLanguageTests(unittest.TestCase):
         ):
             self.assertFalse(manifest["execution"][field])
 
+    def test_public_parser_shape_remains_compatible_with_v1(self) -> None:
+        source = (
+            'oplag 1\n'
+            'project legacy.platform version "1.0.0" target "x86_64-test"\n'
+            'config device.settings path "config/settings.json" format json\n'
+        )
+        parsed = parse_source(source)
+        self.assertEqual(set(parsed), {"project", "resources", "requirements", "policy"})
+
+    def test_v2_parser_exposes_cloud_model_without_internal_version_field(self) -> None:
+        parsed = parse_source(self.source)
+        self.assertIn("cloud", parsed)
+        self.assertNotIn("language_version", parsed)
+
     def test_v1_manifest_contract_is_unchanged(self) -> None:
         source = (
             'oplag 1\n'
