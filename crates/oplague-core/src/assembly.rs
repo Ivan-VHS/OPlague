@@ -277,11 +277,7 @@ fn classify_architecture(
         }) {
         scores[2] = scores[2].saturating_add(2);
     }
-    if has_any_marker(&lower_mnemonic, &lower_operands, RISCV_MARKERS) ||
-        lower_operands.split(|c: char| !c.is_ascii_alphanumeric()).any(|token| {
-            token.len() > 1 && token.starts_with('x') &&
-                token[1..].bytes().all(|byte| byte.is_ascii_digit())
-        }) {
+    if has_any_marker(&lower_mnemonic, &lower_operands, RISCV_MARKERS) {
         scores[4] = scores[4].saturating_add(3);
     }
 
@@ -460,12 +456,16 @@ pub fn inspect_assembly_source(
                 } else {
                     report.findings_truncated = true;
                 }
-                if duplicate && report.diagnostics.len() < MAX_RETAINED_FINDINGS {
-                    report.diagnostics.push(AssemblyDiagnostic {
-                        line: line_number as u32,
-                        code: "OPL-ASM-E001",
-                        message: format!("label {candidate:?} is defined more than once"),
-                    });
+                if duplicate {
+                    if report.diagnostics.len() < MAX_RETAINED_FINDINGS {
+                        report.diagnostics.push(AssemblyDiagnostic {
+                            line: line_number as u32,
+                            code: "OPL-ASM-E001",
+                            message: format!("label {candidate:?} is defined more than once"),
+                        });
+                    } else {
+                        report.findings_truncated = true;
+                    }
                 }
                 let consumed = colon + 1;
                 statement = statement[consumed..].trim_start();
@@ -525,14 +525,18 @@ pub fn inspect_assembly_source(
         } else {
             report.findings_truncated = true;
         }
-        if sensitive && report.diagnostics.len() < MAX_RETAINED_FINDINGS {
-            report.diagnostics.push(AssemblyDiagnostic {
-                line: line_number as u32,
-                code: "OPL-ASM-W001",
-                message: format!(
-                    "instruction {lower:?} may require privileged execution context; this report does not execute or validate it"
-                ),
-            });
+        if sensitive {
+            if report.diagnostics.len() < MAX_RETAINED_FINDINGS {
+                report.diagnostics.push(AssemblyDiagnostic {
+                    line: line_number as u32,
+                    code: "OPL-ASM-W001",
+                    message: format!(
+                        "instruction {lower:?} may require privileged execution context; this report does not execute or validate it"
+                    ),
+                });
+            } else {
+                report.findings_truncated = true;
+            }
         }
     }
 
