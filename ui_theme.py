@@ -34,19 +34,22 @@ def spacing_px(index: int) -> int:
 
 PALETTES: dict[str, dict[str, str]] = {
     "dak": {
-        "bg": "#070707", "surface": "#151515", "elevated": "#242424",
+        "bg": "#070707", "surface": "#111315", "elevated": "#1A1C20",
         "fg": "#FFFFFF", "secondary": "#E5E5E5", "muted": "#A6A6A6",
         "heading": "#FFFFFF", "blue": "#FFD400", "blue_hover": "#FFE45C", "on_blue": "#070707",
         "red": "#C43A45", "red_hover": "#D64C57", "on_red": "#FFFFFF",
-        "border": "#3A3A3A", "focus": "#FFE45C", "selection": "#3A3100",
+        "border": "#34373D", "focus": "#FFE36A", "selection": "#332A00",
         "selection_fg": "#FFFFFF", "disabled": "#A6A6A6", "log": "#070707",
         "log_text": "#FFFFFF", "mode": "dak",
         "success": "#2EAD68", "warning": "#FFD400", "error": "#FF6B72", "info": "#6CA8FF",
         "brand": "#FFD400", "brand_hover": "#FFE45C", "on_brand": "#070707",
         "brand_secondary": "#FFD400", "on_brand_secondary": "#070707",
-        "page": "#070707", "surface_alt": "#242424", "text": "#FFFFFF",
+        "page": "#070707", "surface_alt": "#1A1C20", "text": "#FFFFFF",
         "accent": "#FFD400", "accent_hover": "#FFE45C", "danger": "#C43A45",
-        "editor": "#151515", "editor_text": "#FFFFFF",
+        "editor": "#111315", "editor_text": "#FFFFFF",
+        "glass": "#111315", "glass_elevated": "#1A1C20",
+        "glass_border": "#34373D", "gold_glint": "#FFD700",
+        "gold_soft": "#332A00", "progress_track": "#292B2F",
     },
 }
 
