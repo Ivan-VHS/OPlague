@@ -1,5 +1,9 @@
 # OPlague documentation
 
+## Shared ecosystem architecture
+
+- [Ivan-VHS ecosystem architecture v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_ECOSYSTEM_ARCHITECTURE_V1.md) — shared ownership, module boundaries, versioned contracts, compatibility and CI rules across the eight repositories.
+
 ## Executable implementation
 
 - [Executable sensor and replica evidence v1](EXECUTABLE_SENSOR_REPLICA_EVIDENCE_V1.md) — read-only Rust sensor assessment and replica-fixity comparison.
