@@ -14,5 +14,12 @@ oplague-hardware = { path = "../../crates/oplague-hardware" }
 [build-dependencies]
 slint-build = "1.19.0"
 
-[lints]
-workspace = true
+# Slint's generated component tree carries narrow allow(unsafe_code) attributes.
+# Keep first-party desktop code denied for unsafe while allowing that generated
+# expansion; the core and hardware crates continue to inherit workspace forbid.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[lints.clippy]
+all = "warn"
