@@ -12,19 +12,9 @@ OPlague is a local Windows device/driver evidence workbench with a separate, rev
 
 Use [engineering governance v1](docs/ENGINEERING_GOVERNANCE_V1.md) for the full map and test requirements. Update the source manifest/contract first and keep docs and CI aligned.
 
-## Source of truth
-
-- Product scope and supported commands: README.md.
-- Python lint configuration: pyproject.toml (tooling only, not runtime dependencies).
-- Rust ABI crate: crates/pytyliki-diagnostics-abi/Cargo.toml.
-- Data contracts: schemas/ and project-contract.json.
-- Architecture decisions: docs/adr/; matching/metrics: math/README.md.
-
-See [engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md); update the owning manifest/contract first, then keep docs and CI aligned.
-
 ## Architecture decisions and mathematical traceability
 
-Record changes to read-only guarantees, parser boundaries, platform ownership, launchers or federation in ADRs. Use `@math-ref MATH-OPLAGUE-<DOMAIN>-<NNN>` only for non-trivial matching/metric logic, with normalization semantics, resource limits, source and tests. Candidate edges never certify compatibility.
+Record changes to read-only guarantees, parser boundaries, platform ownership, launchers or federation in an ADR. Use `@math-ref MATH-OPLAGUE-<DOMAIN>-<NNN>` only for non-trivial exact-matching or metric logic. References must preserve input semantics, normalization, resource limits, edge cases, implementation source and tests. Candidate edges never certify compatibility.
 
 ## Before opening a pull request
 
@@ -47,10 +37,6 @@ git diff --check
 
 For UDRV changes, also run the relevant inspector tests and validate against the versioned schema.
 
-## Architecture decisions and mathematical traceability
-
-Record changes to read-only guarantees, parser boundaries, platform ownership, application launchers or federation in an ADR. Use `@math-ref MATH-OPLAGUE-<DOMAIN>-<NNN>` only for non-trivial exact matching or metric logic. References must point to input semantics, normalization, edge cases, source and tests. A candidate edge is never a compatibility certification.
-
 ## Pull request expectations
 
 Describe the input format, bounds, evidence source, safety implications, platform limitations and test cases. Label desktop screenshots and authored architecture illustrations accurately. Keep docs aligned with [FEATURES.md](docs/FEATURES.md) and [DOCUMENTATION_CONTROL.md](docs/DOCUMENTATION_CONTROL.md).
@@ -62,3 +48,7 @@ To wrap an existing JSON result in the common report metadata contract, run pyth
 ## Independent approval
 
 All non-trivial changes follow the [PNO independent approval protocol](docs/INDEPENDENT_APPROVAL_PROTOCOL.md). Automated CI success is not independent approval. Reviews count only when they attest the exact current head SHA, declare conflicts and identify concrete evidence. OPlague changes affecting driver manifests, device inspection, native FFI, security boundaries or integration contracts use the high-assurance path. A simulated result is not evidence of physical-device behavior.
+
+## Documentation changes
+
+Update public documentation in the same change as code, CLI, schema, configuration or build behavior. Follow [the compression and integrity standard](docs/DOCUMENTATION_COMPRESSION_STANDARD.md); verify every retained contract against its source and preserve all limits, warnings and recovery behavior.
