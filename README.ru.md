@@ -1,59 +1,90 @@
-# OPlague — проверка оборудования и пакетов драйверов только для чтения
+# OPlague
 
-OPlague — локальная рабочая станция для инвентаризации Windows-устройств и офлайн-анализа пакетов драйверов. Она читает метаданные устройств и пакетов, сопоставляет hardware ID и создаёт отчёты с происхождением данных, не устанавливая и не изменяя драйверы.
+**Инструмент read-only инвентаризации оборудования и анализа пакетов драйверов.**
 
-## Детский отдел
+OPlague собирает локальные сведения об устройствах, анализирует выбранные файлы пакетов драйверов и формирует отчёты с указанием происхождения данных. Инструмент не устанавливает, не загружает и не изменяет драйверы.
 
-OPlague показывает информацию об устройствах и пакетах драйверов. Это не установщик, не средство ремонта и не сертификатор совместимости.
+[![CI](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml)
+[![Desktop build](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml)
+[![CodeQL](https://github.com/Ivan-VHS/OPlague/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/codeql.yml)
 
-## Сначала свидетельства — потом решения
+## Основные сценарии
 
-- Инвентаризация Windows Plug-and-Play: идентификаторы, состояние и производитель.
-- Офлайн-проверка INF, ZIP и UDRV с ограничениями для путей, записей, размера и сжатия.
-- Сопоставление hardware ID создаёт кандидатов для проверки, а не сертификат совместимости.
-- Evidence cases сохраняют упорядоченные JSON-записи с provenance и hash chain.
-- Неизвестные значения telemetry остаются неизвестными.
-- OPL описывает типизированные ограниченные сценарии инспекции и создания отчётов.
+- Инвентаризация Windows Plug-and-Play: идентификаторы, состояние и сведения о производителе.
+- Ограниченный разбор INF, ZIP и UDRV.
+- Сопоставление нормализованных hardware ID с формированием кандидатов для ручной проверки.
+- Инспекция выбранных метаданных Authenticode.
+- Сохранение упорядоченных локальных JSON-свидетельств.
+- Проверка и запуск ограниченных OPL-планов инспекции.
 
-## Более безопасное исследование драйверов
+## Возможности и ограничения
 
-OPlague не устанавливает, не удаляет, не включает, не отключает, не выгружает и не изменяет драйверы. Она не запускает payload пакетов, не загружает inspected DLL и не прошивает firmware. Импортированные файлы считаются недоверенными и обрабатываются с ресурсными ограничениями. Hash идентифицирует байты, но не является подписью издателя.
+| Компонент | Назначение | Чего не доказывает |
+|---|---|---|
+| Инвентаризация устройств | Метаданные Windows PnP | Исправность драйвера |
+| Анализ пакетов | Ограничения путей, записей, размеров, хешей и метаданных | Отсутствие вредоносного ПО или гарантию безопасности |
+| Подписи | Метаданные подписи, издателя и времени | Безопасность подписанного драйвера |
+| Hardware-ID matching | Точные нормализованные идентификаторы | Полную совместимость устройства |
+| UDRV v1 | Версионированный манифест и целостность файлов | Установку или загрузку драйвера |
+| OPL v1 | Типизированные ограниченные read-only планы | Произвольное исполнение кода хоста |
+| Evidence Case v1 | Локальные JSON-записи и append-only hash chain | Цифровую подпись или неотказуемость |
+| Rust desktop | Slint-интерфейс инвентаризации | Полный паритет с Python-инструментами |
 
-Живая Plug-and-Play инвентаризация доступна только в Windows. Офлайн-анализ файлов и отчётов работает на поддерживаемых desktop-платформах.
+Живой сбор Plug-and-Play доступен только в Windows. Офлайн-анализ файлов и сохранённых отчётов рассчитан на поддерживаемые хосты. Импортированные файлы считаются недоверенными и обрабатываются с ограничениями ресурсов.
 
-## Начало работы
+OPlague не устанавливает, не удаляет, не включает, не отключает и не изменяет драйверы; не прошивает firmware; не запускает payload пакетов и не загружает проверяемые DLL. Хеш идентифицирует байты, но не является подписью издателя.
 
-**Требования:** Python 3.10+.
+## Запуск Python workbench
+
+Требуется Python 3.10+.
 
 ~~~sh
 python oplague_app.py
 ~~~
 
-Проверьте выбранный пакет UDRV:
+Инспекция пакета UDRV с выводом JSON:
 
 ~~~sh
 python tools/udrv_inspector.py path/to/package.udrv --json
 ~~~
 
-Сравнение evidence snapshot с пакетом:
+Проверка и запуск примера OPL:
 
 ~~~sh
-python -m tools.rollback_evidence --snapshot path/to/before-change.snapshot.json --package archive/previous-driver.udrv
+python -m oplague.lang check examples/config-audit.opl
+python -m oplague.lang run examples/config-audit.opl
 ~~~
 
-OPL-планы проверяются через python -m oplague.lang check examples/config-audit.opl и запускаются через python -m oplague.lang run examples/config-audit.opl. Офлайн-тесты: python -m unittest discover -s tests -v.
+Тесты Python:
 
-## Исследуйте среду
+~~~sh
+python -m unittest discover -s tests -v
+~~~
 
-- [Матрица функций](docs/FEATURES.md) · [Архитектура](docs/ARCHITECTURE.md)
-- [Формат UDRV](docs/UDRV_FORMAT_V1.md) · [Язык OPL](docs/OPL_LANGUAGE_V1.md)
-- [Evidence Case v1](docs/OPLAGUE_EVIDENCE_CASE_V1.md) · [Граф совместимости устройств](docs/DEVICE_COMPATIBILITY_GRAPH.md)
-- [Мост GPU telemetry](docs/GPU_TELEMETRY_BRIDGE_V1.md) · [Политика безопасности](SECURITY.md)
+## Сборка Rust workspace
 
-Текущие CI и Windows desktop badges показывают состояние workflow. В проверенном mainline запуске 2026-12-08 CI и desktop build завершились ошибкой, тогда как CodeQL прошёл успешно. Обновление скриншота также завершилось ошибкой.
+Требуются Rust 1.85+ и Cargo.
 
-## Принцип OPlague
+~~~sh
+cargo build --workspace
+cargo test --workspace
+cargo run -p oplague-desktop
+~~~
 
-Проверяйте локально. Сохраняйте provenance. Ограничивайте каждый parser. Отделяйте кандидатов от выводов. Не выполняйте изменения оборудования в инструменте инспекции.
+Workspace использует Rust edition 2024 и запрещает unsafe Rust в его crates. Slint desktop — отдельная поверхность приложения; она не делает Windows-only инвентаризацию переносимой.
 
-Перед изменением parser, schema, matching или telemetry прочитайте [CONTRIBUTING.md](CONTRIBUTING.md). Лицензия OPlague — [Apache-2.0](LICENSE).
+## Работа со свидетельствами
+
+Перед выводами проверяйте источник, предупреждения парсера, неизвестные поля и ограничения ресурсов. Совпадение hardware ID — кандидат для анализа, а не решение о совместимости. Hash chain связывает целостность записей, но не заменяет цифровую подпись.
+
+## Документация и лицензия
+
+- [Архитектура](docs/ARCHITECTURE.md)
+- [Матрица функций](docs/FEATURES.md)
+- [Формат UDRV v1](docs/UDRV_FORMAT_V1.md)
+- [Язык OPL](docs/OPL_LANGUAGE_V1.md)
+- [Evidence Case v1](docs/OPLAGUE_EVIDENCE_CASE_V1.md)
+- [Безопасность](SECURITY.md)
+- [Участие](CONTRIBUTING.md)
+
+Лицензия: [Apache-2.0](LICENSE).
