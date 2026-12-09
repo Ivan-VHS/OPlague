@@ -8,11 +8,11 @@ from tools.review_pipeline import build_device_review
 class DeviceReviewPipelineTests(unittest.TestCase):
     def test_review_composes_graph_plan_and_coverage_without_side_effects(self):
         devices = [
-            {"device_id": "net-1", "pnp_id": "PCI\\\\VEN_1234&DEV_ABCD"},
-            {"device_id": "net-2", "pnp_id": "PCI\\\\VEN_9999&DEV_BEEF"},
+            {"device_id": "net-1", "pnp_id": "PCI\\VEN_1234&DEV_ABCD"},
+            {"device_id": "net-2", "pnp_id": "PCI\\VEN_9999&DEV_BEEF"},
         ]
         drivers = [
-            {"driver_id": "driver-a", "hardware_ids": ["PCI\\\\VEN_1234&DEV_ABCD"]},
+            {"driver_id": "driver-a", "hardware_ids": ["PCI\\VEN_1234&DEV_ABCD"]},
         ]
         report = build_device_review(devices, drivers, host_architecture="x64")
         self.assertEqual(report["schema"], "oplague.device-review.v1")
