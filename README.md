@@ -8,11 +8,11 @@ OPlague collects local device metadata, inspects selected driver-package files a
 [![Desktop build](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml)
 [![CodeQL](https://github.com/Ivan-VHS/OPlague/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/codeql.yml)
 
-## Desktop application
+## Desktop build and release
 
-[**Download OPlague Workbench — Windows x64**](https://github.com/Ivan-VHS/OPlague/releases)
+[**Windows x64 desktop build workflow**](.github/workflows/desktop-build.yml) · [GitHub Releases](https://github.com/Ivan-VHS/OPlague/releases)
 
-The portable release contains the Windows desktop workbench packaged with its Python runtime. Version tags (v*) build and attach OPlague-windows-x64.zip. The Rust/Slint desktop remains separately buildable with `cargo run -p oplague-desktop`.
+The desktop workflow tests and packages the Windows workbench and publishes `OPlague-windows-x64.zip` on `v*` tags. The separately buildable Rust/Slint desktop remains available from source with `cargo run -p oplague-desktop`. As of 2026-12-09, the published Releases page contains only a source-only preview and no attached Windows binary; the source archive is not the packaged Workbench download.
 
 
 ## Primary workflows
