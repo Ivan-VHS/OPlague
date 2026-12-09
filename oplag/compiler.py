@@ -584,7 +584,7 @@ def _read_source(path: Path) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="oplag", description="Static OPLAG v1 manifest compiler")
+    parser = argparse.ArgumentParser(prog="oplag", description="Static OPLAG v1/v2 manifest compiler")
     commands = parser.add_subparsers(dest="command", required=True)
 
     check = commands.add_parser("check", help="parse and validate an OPLAG source file")
