@@ -44,6 +44,8 @@ jobs:
             # The capture process can leave Windows display-side files dirty.
             # Keep only the committed screenshot before rebasing onto concurrent PR updates.
             git reset --hard HEAD
+            # The disposable screenshot runner must also drop untracked capture/build outputs.
+            git clean -fd
             git fetch origin "$env:TARGET_BRANCH"
           if ($LASTEXITCODE -ne 0) { throw "Could not fetch the current PR branch before adding the screenshot." }
           git rebase "origin/$env:TARGET_BRANCH"
