@@ -87,6 +87,13 @@ python -m oplague.lang check examples/config-audit.opl
 python -m oplague.lang run examples/config-audit.opl
 ~~~
 
+Check and compile a provider-neutral OPLAG v2 cloud plan:
+
+~~~sh
+python -m oplag check examples/cloud-platform.oplag
+python -m oplag build examples/cloud-platform.oplag --output build/cloud-platform.manifest.json
+~~~
+
 Run Python tests:
 
 ~~~sh
