@@ -545,6 +545,8 @@ def parse_cloud_source(source: str, existing_ids: set[str]) -> dict[str, Any]:
 
     if not providers:
         _fail("OPLAG-E0050", "OPLAG v2 requires at least one cloud provider declaration", 1, 1, 0)
+    if not resources:
+        _fail("OPLAG-E0050", "OPLAG v2 requires at least one cloud resource declaration", 1, 1, 0)
 
     for record in resources:
         source = record["_source"]
