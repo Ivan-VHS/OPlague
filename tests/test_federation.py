@@ -83,6 +83,44 @@ class FederationSnapshotTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate PnP identity"):
             build_device_snapshot([self.devices[0], self.devices[0]])
 
+    def test_keyed_identity_fingerprints_are_private_and_deterministic(self) -> None:
+        first = build_device_snapshot(self.devices, identity_key=b"a" * 32)
+        repeated = build_device_snapshot(self.devices, identity_key=b"a" * 32)
+        other_key = build_device_snapshot(self.devices, identity_key=b"b" * 32)
+        self.assertEqual(first["devices"][0]["identity_sha256"], repeated["devices"][0]["identity_sha256"])
+        self.assertNotEqual(first["devices"][0]["identity_sha256"], other_key["devices"][0]["identity_sha256"])
+        self.assertNotIn("SERIAL-A", json.dumps(first))
+        self.assertNotIn("VEN_1234", json.dumps(first))
+
+    def test_identity_key_is_validated_before_snapshot_creation(self) -> None:
+        with self.assertRaisesRegex(ValueError, "at least 32 bytes"):
+            build_device_snapshot(self.devices, identity_key=b"short")
+        with self.assertRaisesRegex(TypeError, "must be bytes"):
+            build_device_snapshot(self.devices, identity_key="x" * 32)  # type: ignore[arg-type]
+
+    def test_identity_key_loader_reads_only_existing_32_byte_regular_files(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "identity.key"
+            key = b"k" * 32
+            path.write_bytes(key)
+            self.assertEqual(load_identity_key(path), key)
+            path.write_bytes(b"short")
+            with self.assertRaisesRegex(ValueError, "exactly 32 bytes"):
+                load_identity_key(path)
+
+    def test_identity_key_loader_rejects_symbolic_links(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / "target.key"
+            target.write_bytes(b"k" * 32)
+            link = root / "identity.key"
+            try:
+                link.symlink_to(target)
+            except (OSError, NotImplementedError):
+                self.skipTest("symlinks are unavailable")
+            with self.assertRaisesRegex(ValueError, "symbolic link"):
+                load_identity_key(link)
+
     def test_comparison_requires_same_snapshot_dimensions(self) -> None:
         reference = build_device_snapshot(self.devices)
         candidate = build_device_snapshot([self.devices[0]])
