@@ -34,6 +34,7 @@ CLOUD_DECLARATIONS = frozenset(
     }
 )
 
+MAX_CLOUD_PROVIDERS = 128
 MAX_CLOUD_RESOURCES = 1024
 MAX_CLOUD_DEPENDENCIES = 4096
 _REGION_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
@@ -346,6 +347,8 @@ def parse_cloud_source(source: str, existing_ids: set[str]) -> dict[str, Any]:
                 "topology": topology,
                 "_source": _source_of(command_token),
             }
+            if len(providers) > MAX_CLOUD_PROVIDERS:
+                _fail("OPLAG-E0062", "cloud provider count exceeds the 128-scope limit", command_token.line, command_token.column, command_token.start)
             continue
 
         if command == "compute":
