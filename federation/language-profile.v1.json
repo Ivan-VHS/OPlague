@@ -9,7 +9,7 @@
       "source_extensions": [
         ".oplag"
       ],
-      "domain": "declarative platform configuration, driver package and native-library metadata language",
+      "domain": "declarative platform, cloud topology, workload and driver-package metadata language",
       "maturity": "bootstrap",
       "frontend": {
         "lexer": "implemented",
@@ -22,13 +22,18 @@
         "modules": "partial"
       },
       "ir": {
-        "name": "oplag.manifest.v1",
+        "name": "oplag.manifest.v1+v2",
         "status": "implemented",
         "source_spans": "utf8-byte-half-open"
       },
       "backends": [
         {
           "id": "oplag-static-json-manifest",
+          "kind": "static-manifest",
+          "status": "implemented"
+        },
+        {
+          "id": "oplag-cloud-plan-static-json-v2",
           "kind": "static-manifest",
           "status": "implemented"
         }
@@ -49,7 +54,9 @@
       "ownership": [
         "OPLAG grammar, static parser and declaration validation",
         "configuration/driver/library resource declarations and requirement references",
-        "deterministic static JSON manifest generation; no native or device execution"
+        "deterministic static JSON manifest generation; no native or device execution",
+        "OPLAG v2 cloud provider/region scopes, bounded workload declarations and deterministic data-only cloud plans",
+        "Twenty named English cloud-language capabilities with static semantic and dependency validation; no provider execution"
       ]
     }
   ],
