@@ -48,7 +48,10 @@ jobs:
             git clean -fd
             git fetch origin "$env:TARGET_BRANCH"
           if ($LASTEXITCODE -ne 0) { throw "Could not fetch the current PR branch before adding the screenshot." }
-          git rebase "origin/$env:TARGET_BRANCH"
+            # Re-clean after fetch; capture may touch generated files during the build.
+            git reset --hard HEAD
+            git clean -fd
+          git rebase --autostash "origin/$env:TARGET_BRANCH"
           if ($LASTEXITCODE -ne 0) { throw "Screenshot commit conflicts with newer PR changes; refusing to force-push." }
           git push origin "HEAD:$env:TARGET_BRANCH"
           }
