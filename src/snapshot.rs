@@ -125,7 +125,7 @@ mod tests {
         let destination = root.join("existing-directory");
         fs::create_dir(&destination).expect("create destination directory");
 
-        let error = write_temporary_and_replace(
+        write_temporary_and_replace(
             &temporary,
             &destination,
             b"partial report",
