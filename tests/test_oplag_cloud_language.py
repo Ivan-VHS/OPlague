@@ -49,7 +49,9 @@ class OplagCloudLanguageTests(unittest.TestCase):
         self.assertEqual(manifest["cloud"]["dependency_order"].index("evidence_events") < manifest["cloud"]["dependency_order"].index("evidence_worker"), True)
 
     def test_cloud_manifest_is_deterministic(self) -> None:
-        self.assertEqual(manifest_json(self.source), manifest_json(self.source))
+        first = manifest_json(self.source)
+        second = manifest_json(self.source)
+        self.assertEqual(first.encode("utf-8"), second.encode("utf-8"))
 
     def test_cloud_execution_and_privilege_escalation_remain_disabled(self) -> None:
         manifest = build_manifest(self.source)
