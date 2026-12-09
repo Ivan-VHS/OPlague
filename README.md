@@ -8,6 +8,13 @@ OPlague collects local device metadata, inspects selected driver-package files a
 [![Desktop build](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml)
 [![CodeQL](https://github.com/Ivan-VHS/OPlague/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/codeql.yml)
 
+## Desktop application
+
+[**Download OPlague Workbench — Windows x64**](https://github.com/Ivan-VHS/OPlague/releases)
+
+The portable release contains the Windows desktop workbench packaged with its Python runtime. Version tags (v*) build and attach OPlague-windows-x64.zip. The Rust/Slint desktop remains separately buildable with `cargo run -p oplague-desktop`.
+
+
 ## Primary workflows
 
 - Inspect Windows Plug-and-Play device identity, status and manufacturer metadata.
