@@ -129,12 +129,6 @@ def _make_triad_palette(dominant: str, structure: str, cta: str) -> dict[str, st
     }
 
 
-PALETTES.update({
-    name: _make_triad_palette(*colors)
-    for name, colors in NATURAL_TRIADS.items()
-})
-
-
 def contrast_ratio(foreground: str, background: str) -> float:
     """Return WCAG contrast ratio for two #RRGGBB colors."""
     def luminance(value: str) -> float:
@@ -153,10 +147,18 @@ def contrast_ratio(foreground: str, background: str) -> float:
     return (first + 0.05) / (second + 0.05)
 
 
+PALETTES.update({
+    name: _make_triad_palette(*colors)
+    for name, colors in NATURAL_TRIADS.items()
+})
+
+
 
 def _install_semantic_status_tokens() -> None:
     """Use Mora's teal, purple and danger roles; labels keep status meaning explicit."""
     for theme_name, palette in PALETTES.items():
+        if theme_name in NATURAL_TRIADS:
+            continue
         if theme_name == "dak":
             # The canonical DAK tokens are authored with their own contrast-safe hues.
             continue
