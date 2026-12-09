@@ -30,3 +30,19 @@
 ## Publication checklist
 
 Update the feature matrix and owning technical contract when behavior changes. Do not convert a candidate match, hash, heuristic or passing test into a broad safety claim. Preserve the distinction between package inspection and the separate gaming power-plan session.
+
+## Compression without semantic loss
+
+Follow [Documentation Compression and Integrity Standard](DOCUMENTATION_COMPRESSION_STANDARD.md). Remove repeated wording and navigation noise only after mapping the facts in the original page. Preserve exact identifiers, syntax, defaults, units, limits, prerequisites, ordering, side effects, error behavior, rollback, safety boundaries and evidence qualifiers. Keep one canonical definition per topic; summaries and indexes link to the owner page.
+
+For every documentation change:
+- [ ] Check claims against the owning source, build configuration, schema, test or CI evidence.
+- [ ] Retain all unique inputs, outputs, edge cases, warnings, failure paths and recovery instructions.
+- [ ] Keep implemented, partial, specified, planned, simulated and verified states distinct.
+- [ ] Check commands, relative paths, anchors, examples, locale parity and the complete diff.
+- [ ] Update the topic hub and documentation index when a page is added, renamed or removed.
+
+
+### Repository-specific details that must not be compressed away
+
+Preserve parser and archive limits, trust levels, read-only versus explicitly reversible actions, privacy constraints, signature/authenticity distinctions and physical-device authorization boundaries.
