@@ -1,4 +1,11 @@
-slint::include_modules!();
+mod ui {
+    // Slint generates a narrow FFI adapter that carries its own unsafe lint allowances.
+    // Keep that generated module isolated; authored application code remains denied.
+    #![allow(unsafe_code)]
+    slint::include_modules!();
+}
+
+use ui::MainWindow;
 
 use oplague_core::InventorySnapshot;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -83,6 +90,7 @@ fn request_inventory_refresh(
                     "Адаптер неожиданно завершился. Системные настройки не изменялись.".to_owned(),
                 ),
             };
+            let callback_gate = Arc::clone(&worker_gate);
 
             if slint::invoke_from_event_loop(move || {
                 if let Some(ui) = worker_window.upgrade() {
@@ -90,7 +98,7 @@ fn request_inventory_refresh(
                     ui.set_status_message(detail.into());
                     ui.set_scan_busy(false);
                 }
-                finish_scan(&worker_gate);
+                finish_scan(&callback_gate);
             })
             .is_err()
             {
