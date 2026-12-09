@@ -116,3 +116,7 @@ Review input provenance, parser warnings, unknown fields and resource-limit outc
 - [Contributing](CONTRIBUTING.md)
 
 OPlague is distributed under [Apache-2.0](LICENSE).
+
+## Sovereign repository operations
+
+See [Sovereign repository operations](.ivhs/README.md) for origin auditing, verified offline Git bundles, guarded internal mirroring, and Forgejo migration procedures.
