@@ -6,6 +6,7 @@ mod ui {
 }
 
 use ui::MainWindow;
+use slint::ComponentHandle;
 
 use oplague_core::InventorySnapshot;
 use std::sync::atomic::{AtomicBool, Ordering};
