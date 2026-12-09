@@ -33,6 +33,16 @@ _POLICY_DEFAULTS: dict[str, bool | int] = {
     "static_inspection_only": True,
     "max_file_bytes": MAX_FILE_BYTES,
 }
+_CLOUD_POLICY_DEFAULTS: dict[str, bool] = {
+    "allow_cloud_provisioning": False,
+    "allow_remote_execution": False,
+    "allow_public_network": False,
+    "allow_secret_export": False,
+}
+_CLOUD_DECLARATIONS = {
+    "cloud", "compute", "storage", "queue", "network", "identity",
+    "service", "autoscale", "replica", "slo", "depends",
+}
 
 
 @dataclass(frozen=True)
@@ -251,6 +261,7 @@ def parse_source(source: str) -> dict[str, Any]:
         _fail("OPLAG-E0001", "UTF-8 BOM is not part of the canonical source format", 1, 1, 0)
 
     header_seen = False
+    language_version = 0
     project: dict[str, str] | None = None
     resources: list[dict[str, Any]] = []
     requirements: list[str] = []
@@ -287,13 +298,25 @@ def parse_source(source: str) -> dict[str, Any]:
             if header_seen:
                 _fail("OPLAG-E0009", "duplicate language header", command_token.line, command_token.column, command_token.start)
             version = _value(tokens, 1, "integer", "language version 1")
-            if version != 1:
-                _fail("OPLAG-E0009", "only OPLAG language version 1 is supported", tokens[1].line, tokens[1].column, tokens[1].start)
+            if version not in {1, 2}:
+                _fail("OPLAG-E0009", "only OPLAG language versions 1 and 2 are supported", tokens[1].line, tokens[1].column, tokens[1].start)
+            language_version = int(version)
             header_seen = True
             continue
 
         if not header_seen:
             _fail("OPLAG-E0008", "language header must precede declarations", command_token.line, command_token.column, command_token.start)
+
+        if command in _CLOUD_DECLARATIONS:
+            if language_version != 2:
+                _fail(
+                    "OPLAG-E0050",
+                    "cloud declarations require the 'oplag 2' language header",
+                    command_token.line,
+                    command_token.column,
+                    command_token.start,
+                )
+            continue
 
         if command == "project":
             _expect_count(tokens, {6}, "project")
@@ -400,14 +423,19 @@ def parse_source(source: str) -> dict[str, Any]:
         if command == "policy":
             _expect_count(tokens, {3}, "policy")
             policy_name = _validate_id(str(_value(tokens, 1, "identifier", "policy name")), tokens[1])
-            if policy_name not in _POLICY_DEFAULTS:
+            policy_defaults = (
+                _POLICY_DEFAULTS
+                if language_version == 1
+                else {**_POLICY_DEFAULTS, **_CLOUD_POLICY_DEFAULTS}
+            )
+            if policy_name not in policy_defaults:
                 _fail("OPLAG-E0027", f"unknown policy {policy_name!r}", tokens[1].line, tokens[1].column, tokens[1].start)
             if policy_name in policies:
                 _fail("OPLAG-E0028", f"duplicate policy {policy_name!r}", tokens[1].line, tokens[1].column, tokens[1].start)
             if tokens[2].kind not in {"boolean", "integer"}:
                 _fail("OPLAG-E0029", "policy values must be boolean or integer literals", tokens[2].line, tokens[2].column, tokens[2].start)
             value = tokens[2].value
-            expected = _POLICY_DEFAULTS[policy_name]
+            expected = policy_defaults[policy_name]
             if isinstance(expected, bool):
                 if type(value) is not bool:
                     _fail("OPLAG-E0029", f"policy {policy_name!r} requires a boolean", tokens[2].line, tokens[2].column, tokens[2].start)
@@ -432,15 +460,26 @@ def parse_source(source: str) -> dict[str, Any]:
     if missing:
         _fail("OPLAG-E0034", f"require references undeclared resource(s): {', '.join(missing)}", 1, 1, 0)
 
-    policy = dict(_POLICY_DEFAULTS)
+    policy_defaults = (
+        _POLICY_DEFAULTS
+        if language_version == 1
+        else {**_POLICY_DEFAULTS, **_CLOUD_POLICY_DEFAULTS}
+    )
+    policy = dict(policy_defaults)
     policy.update(policies)
     resources.sort(key=lambda item: item["id"])
-    return {
+    result = {
+        "language_version": language_version,
         "project": project,
         "resources": resources,
         "requirements": sorted(requirements),
         "policy": policy,
     }
+    if language_version == 2:
+        from .cloud import parse_cloud_source
+
+        result["cloud"] = parse_cloud_source(source, resource_ids)
+    return result
 
 
 def validate_references(program: dict[str, Any], root: str | os.PathLike[str]) -> None:
@@ -474,23 +513,50 @@ def build_manifest(source: str) -> dict[str, Any]:
         {key: value for key, value in resource.items() if not key.startswith("_")}
         for resource in program["resources"]
     ]
+    if program["language_version"] == 1:
+        return {
+            "schema": "oplag.manifest.v1",
+            "language": {
+                "id": "oplag",
+                "version": LANGUAGE_VERSION,
+                "source_sha256": hashlib.sha256(source.encode("utf-8")).hexdigest(),
+            },
+            "project": program["project"],
+            "resources": clean_resources,
+            "requirements": program["requirements"],
+            "policy": program["policy"],
+            "execution": {
+                "mode": "static_inspection_only",
+                "driver_install_attempted": False,
+                "native_library_loaded": False,
+                "payload_executed": False,
+                "network_accessed": False,
+            },
+        }
+
     return {
-        "schema": "oplag.manifest.v1",
+        "schema": "oplag.manifest.v2",
         "language": {
             "id": "oplag",
-            "version": LANGUAGE_VERSION,
+            "version": "2.0.0",
             "source_sha256": hashlib.sha256(source.encode("utf-8")).hexdigest(),
+            "extensions": ["oplag.cloud.v2"],
         },
         "project": program["project"],
         "resources": clean_resources,
         "requirements": program["requirements"],
+        "cloud": program["cloud"],
         "policy": program["policy"],
         "execution": {
-            "mode": "static_inspection_only",
+            "mode": "static_cloud_plan_only",
             "driver_install_attempted": False,
             "native_library_loaded": False,
             "payload_executed": False,
             "network_accessed": False,
+            "cloud_api_calls": False,
+            "cloud_resources_provisioned": False,
+            "remote_workload_executed": False,
+            "secrets_resolved": False,
         },
     }
 
