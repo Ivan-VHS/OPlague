@@ -250,7 +250,7 @@ def _safe_relative_path(value: str, token: Token, label: str) -> str:
     return value
 
 
-def parse_source(source: str) -> dict[str, Any]:
+def _parse_source_versioned(source: str) -> dict[str, Any]:
     """Parse the supported line-oriented OPLAG v1 declaration subset."""
     if not isinstance(source, str):
         raise TypeError("source must be text")
@@ -286,7 +286,7 @@ def parse_source(source: str) -> dict[str, Any]:
             if command_token.value != "oplag":
                 _fail(
                     "OPLAG-E0008",
-                    "the first declaration must be 'oplag 1'",
+                    "the first declaration must be an OPLAG language-version header",
                     command_token.line,
                     command_token.column,
                     command_token.start,
@@ -297,7 +297,7 @@ def parse_source(source: str) -> dict[str, Any]:
             _expect_count(tokens, {2}, "oplag")
             if header_seen:
                 _fail("OPLAG-E0009", "duplicate language header", command_token.line, command_token.column, command_token.start)
-            version = _value(tokens, 1, "integer", "language version 1")
+            version = _value(tokens, 1, "integer", "language version")
             if version not in {1, 2}:
                 _fail("OPLAG-E0009", "only OPLAG language versions 1 and 2 are supported", tokens[1].line, tokens[1].column, tokens[1].start)
             language_version = int(version)
@@ -440,7 +440,7 @@ def parse_source(source: str) -> dict[str, Any]:
                 if type(value) is not bool:
                     _fail("OPLAG-E0029", f"policy {policy_name!r} requires a boolean", tokens[2].line, tokens[2].column, tokens[2].start)
                 if value != expected:
-                    _fail("OPLAG-E0030", f"policy {policy_name!r} is fixed to {str(expected).lower()} in OPLAG v1", tokens[2].line, tokens[2].column, tokens[2].start)
+                    _fail("OPLAG-E0030", f"policy {policy_name!r} is fixed to {str(expected).lower()} in OPLAG {language_version}", tokens[2].line, tokens[2].column, tokens[2].start)
             else:
                 if type(value) is not int or value < 1 or value > MAX_FILE_BYTES:
                     _fail("OPLAG-E0031", f"policy {policy_name!r} must be 1..{MAX_FILE_BYTES}", tokens[2].line, tokens[2].column, tokens[2].start)
@@ -450,7 +450,7 @@ def parse_source(source: str) -> dict[str, Any]:
         _fail("OPLAG-E0032", f"unknown declaration {command!r}", command_token.line, command_token.column, command_token.start)
 
     if not header_seen:
-        _fail("OPLAG-E0008", "missing required 'oplag 1' header", 1, 1, 0)
+        _fail("OPLAG-E0008", "missing required OPLAG language-version header", 1, 1, 0)
     if project is None:
         _fail("OPLAG-E0012", "exactly one project declaration is required", 1, 1, 0)
     if len(requirements) != len(set(requirements)):
@@ -482,6 +482,12 @@ def parse_source(source: str) -> dict[str, Any]:
     return result
 
 
+def parse_source(source: str) -> dict[str, Any]:
+    """Parse OPLAG source while preserving the public v1 return shape."""
+    program = _parse_source_versioned(source)
+    return {key: value for key, value in program.items() if key != "language_version"}
+
+
 def validate_references(program: dict[str, Any], root: str | os.PathLike[str]) -> None:
     """Check declared resource files without opening or executing their contents."""
     root_path = Path(root).resolve(strict=True)
@@ -508,7 +514,7 @@ def validate_references(program: dict[str, Any], root: str | os.PathLike[str]) -
 
 def build_manifest(source: str) -> dict[str, Any]:
     """Compile source into a deterministic, data-only OPLAG manifest."""
-    program = parse_source(source)
+    program = _parse_source_versioned(source)
     clean_resources = [
         {key: value for key, value in resource.items() if not key.startswith("_")}
         for resource in program["resources"]
