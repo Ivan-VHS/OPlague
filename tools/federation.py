@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import hmac
 import json
 import math
 import os
@@ -122,7 +123,41 @@ def _problem_code(value: Any) -> tuple[int | None, bool]:
     return None, True
 
 
-def _normalize_devices(devices: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+def load_identity_key(path: str | os.PathLike[str]) -> bytes:
+    """Read an existing 32-byte local identity key without following symlinks.
+
+    Key creation and rotation remain explicit operator actions. The loader never
+    silently generates a new key, which would break cross-snapshot identity.
+    """
+    source = Path(path)
+    if source.is_symlink():
+        raise ValueError("identity key must not be a symbolic link")
+
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        descriptor = os.open(source, flags)
+    except OSError as error:
+        raise ValueError(f"cannot open identity key: {error}") from error
+
+    try:
+        metadata = os.fstat(descriptor)
+        if not stat.S_ISREG(metadata.st_mode):
+            raise ValueError("identity key must be a regular file")
+        if metadata.st_size != 32:
+            raise ValueError("identity key must contain exactly 32 bytes")
+        with os.fdopen(descriptor, "rb", closefd=False) as stream:
+            key = stream.read(33)
+        if len(key) != 32:
+            raise ValueError("identity key must contain exactly 32 bytes")
+        return key
+    finally:
+        os.close(descriptor)
+
+
+def _normalize_devices(
+    devices: Sequence[Mapping[str, Any]],
+    identity_key: bytes | None = None,
+) -> list[dict[str, Any]]:
     if not isinstance(devices, (list, tuple)) or len(devices) > MAX_DEVICES:
         raise ValueError(f"devices must be a list of at most {MAX_DEVICES} records")
     normalized: list[dict[str, Any]] = []
@@ -131,7 +166,15 @@ def _normalize_devices(devices: Sequence[Mapping[str, Any]]) -> list[dict[str, A
         if not isinstance(raw, Mapping):
             raise TypeError(f"devices[{index}] must be an object")
         instance_id = _safe_text(raw.get("InstanceId", raw.get("instance_id")), 2048)
-        fingerprint = hashlib.sha256(instance_id.encode("utf-8")).hexdigest() if instance_id else ""
+        if instance_id:
+            identity_bytes = instance_id.encode("utf-8")
+            fingerprint = (
+                hmac.new(identity_key, identity_bytes, hashlib.sha256).hexdigest()
+                if identity_key is not None
+                else hashlib.sha256(identity_bytes).hexdigest()
+            )
+        else:
+            fingerprint = ""
         if fingerprint and fingerprint in seen_ids:
             raise ValueError(f"duplicate PnP identity at devices[{index}]")
         if fingerprint:
@@ -151,9 +194,20 @@ def _normalize_devices(devices: Sequence[Mapping[str, Any]]) -> list[dict[str, A
 def build_device_snapshot(
     devices: Sequence[Mapping[str, Any]], *, packages: Sequence[Mapping[str, Any]] = (),
     captured_utc: str | None = None, provider: str = "windows-pnp",
+    identity_key: bytes | None = None,
 ) -> dict[str, Any]:
-    """Build a normalized, deterministic snapshot from an already-read inventory."""
-    normalized = _normalize_devices(devices)
+    """Build a normalized, deterministic snapshot from an already-read inventory.
+
+    Supplying a stable secret key changes device fingerprints to HMAC-SHA256,
+    preventing cross-installation correlation from public, unkeyed device hashes.
+    The key is never copied into the snapshot or its digest.
+    """
+    if identity_key is not None:
+        if not isinstance(identity_key, bytes):
+            raise TypeError("identity_key must be bytes")
+        if not 32 <= len(identity_key) <= 4096:
+            raise ValueError("identity_key must contain at least 32 bytes")
+    normalized = _normalize_devices(devices, identity_key)
     if not isinstance(packages, (list, tuple)) or len(packages) > 256:
         raise ValueError("packages must contain at most 256 object records")
     if any(not isinstance(item, Mapping) for item in packages):
