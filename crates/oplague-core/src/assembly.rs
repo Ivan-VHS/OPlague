@@ -167,7 +167,7 @@ const ARM32_MARKERS: &[&str] = &[
     "ldmia", "stmia", "ldmfd", "stmfd", "bx", "blx", "rfe", "swi",
 ];
 const AARCH64_MARKERS: &[&str] = &[
-    "adrp", "stp", "ldp", "blr", "cbz", "cbnz", "tbz", "tbnz", "csel",
+    "adrp", "stp", "ldp", "blr", "br", "cbz", "cbnz", "tbz", "tbnz", "csel",
     "cset", "eret", "mrs", "msr", "svc",
 ];
 const RISCV_MARKERS: &[&str] = &[
