@@ -20,6 +20,7 @@ sys.modules.setdefault(_SPEC.name, _THEME)
 _SPEC.loader.exec_module(_THEME)
 
 PALETTES = _THEME.PALETTES
+NATURAL_TRIADS = _THEME.NATURAL_TRIADS
 apply_native_backdrop = _THEME.apply_native_backdrop
 native_backdrop_policy = _THEME.native_backdrop_policy
 _settings_path = _THEME._settings_path
@@ -40,16 +41,24 @@ palette_for = _THEME.palette_for
 apply_ui_theme = _THEME.apply_ui_theme
 apply_theme = _THEME.apply_ui_theme
 
-def toggle_theme(root, mode: str = "dak") -> str:
-    """Apply the canonical DAK palette and return its persisted mode."""
-    apply_theme(root, mode)
-    _save_preferred_theme("dak")
-    return "dak"
+def toggle_theme(root, mode: str | None = None) -> str:
+    """Cycle through all natural triads while preserving legacy call compatibility."""
+    current = getattr(root, "_oplague_theme_mode", None) or load_preferred_theme()
+    order = tuple(NATURAL_TRIADS)
+    if mode in NATURAL_TRIADS:
+        selected = mode
+    else:
+        if current not in NATURAL_TRIADS:
+            current = order[0]
+        selected = order[(order.index(current) + 1) % len(order)]
+    apply_theme(root, selected)
+    _save_preferred_theme(selected)
+    return selected
 set_dpi_awareness = _THEME.set_dpi_awareness
 spacing_px = _THEME.spacing_px
 
 __all__ = [
-    "PALETTES", "apply_native_backdrop", "native_backdrop_policy", "_settings_path", "apply_theme",
+    "PALETTES", "NATURAL_TRIADS", "apply_native_backdrop", "native_backdrop_policy", "_settings_path", "apply_theme",
     "_save_preferred_theme", "contrast_ratio", "load_preferred_theme",
     "palette_contrast_issues", "palette_for", "apply_ui_theme",
     "set_dpi_awareness", "spacing_px", "toggle_theme", "os",
