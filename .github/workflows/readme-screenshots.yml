@@ -41,6 +41,52 @@ jobs:
           git diff --cached --quiet
           if ($LASTEXITCODE -ne 0) {
             git commit -m "docs(readme): refresh live OPlague screenshot"
+            # Push normally. If the PR branch advanced after checkout, Git rejects
+            # the non-fast-forward update; the screenshot artifact remains available
+            # and a fresh run can capture against the newer head. Never rewrite PR history.
+            git push origin "HEAD:$env:TARGET_BRANCH"
+            if ($LASTEXITCODE -ne 0) {
+              throw "The PR branch advanced during capture; rerun the screenshot workflow on the latest head."
+            }quest:
+    branches: [main]
+    paths:
+      - ".github/workflows/readme-screenshots.yml"
+      - ".github/scripts/capture_desktop_screenshot.ps1"
+      - "Cargo.toml"
+      - "apps/desktop/**"
+      - "crates/**"
+      - "README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  capture-live-workbench:
+    name: Build and capture the Rust/Slint desktop application
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+      - uses: dtolnay/rust-toolchain@1.85.0
+      - name: Build OPlague desktop
+        run: cargo build -p oplague-desktop
+      - name: Capture the running Slint application
+        shell: pwsh
+        run: .github/scripts/capture_desktop_screenshot.ps1 -FilePath "target/debug/oplague-desktop.exe" -OutputPath "assets/screenshots/oplague-workbench.png" -StartupSeconds 12
+      - name: Commit fresh capture to the pull request
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        shell: pwsh
+        env:
+          TARGET_BRANCH: ${{ github.head_ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/screenshots/oplague-workbench.png
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "docs(readme): refresh live OPlague screenshot"
             # The capture process can leave Windows display-side files dirty.
             # Keep only the committed screenshot before rebasing onto concurrent PR updates.
             git reset --hard HEAD
