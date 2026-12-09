@@ -78,6 +78,96 @@ def _evidence(value: Any, label: str) -> None:
         _require(target.is_file(), f"{label} references a missing file: {item}")
 
 
+def _validate_supabase_adapter(project_id: str) -> dict[str, Any]:
+    """Fail closed on Supabase policy drift; this adapter remains contract-only."""
+    schema = _load(ROOT / "federation" / "schemas" / "supabase-adapter.v1.schema.json")
+    _require(isinstance(schema, dict), "Supabase adapter schema root must be an object")
+    _require(schema.get("$schema") == "https://json-schema.org/draft/2020-12/schema",
+             "Supabase adapter schema must use JSON Schema 2020-12")
+    _require(schema.get("title") == "Ivan-VHS Supabase Adapter Contract v1",
+             "unexpected Supabase adapter schema title")
+
+    adapter = _load(ROOT / "federation" / "supabase-adapter.v1.json")
+    _require(isinstance(adapter, dict), "Supabase adapter root must be an object")
+    expected_fields = {
+        "schema", "project", "repository", "role", "status", "default_mode",
+        "supabase", "network_policy", "local_first", "contracts",
+        "data_domains", "excluded_data", "security",
+    }
+    _require(set(adapter) == expected_fields, "Supabase adapter contains unknown or missing fields")
+    _require(adapter["schema"] == "ivan-vhs.supabase-adapter.v1",
+             "unexpected Supabase adapter schema")
+    _require(adapter["project"] == project_id,
+             "Supabase adapter project does not match the project contract")
+    _require(adapter["repository"] == REPOSITORIES.get(project_id),
+             "Supabase adapter repository does not match the project owner")
+    _require(adapter["role"] in {"control-plane", "producer", "consumer", "producer-consumer"},
+             "Supabase adapter role is invalid")
+    _require(adapter["status"] == "contract-only",
+             "Supabase adapter must remain contract-only until hosted verification evidence exists")
+    _require(adapter["default_mode"] == "offline-only",
+             "Supabase adapter must remain offline-only by default")
+
+    supabase = adapter["supabase"]
+    _require(isinstance(supabase, dict) and set(supabase) == {
+        "deployment", "url_env", "publishable_key_env", "service_role_key_in_client"
+    }, "Supabase deployment fields do not match contract v1")
+    _require(supabase["deployment"] == "not-configured",
+             "Supabase deployment must remain not-configured until independently verified")
+    _require(supabase["url_env"] == "SUPABASE_URL" and
+             supabase["publishable_key_env"] == "SUPABASE_PUBLISHABLE_KEY",
+             "Supabase client environment variable names are invalid")
+    _require(supabase["service_role_key_in_client"] is False,
+             "service-role keys must never be present in a client")
+
+    network = adapter["network_policy"]
+    _require(isinstance(network, dict) and set(network) == {
+        "enabled_by_default", "background_sync", "requires_user_action"
+    }, "Supabase network policy fields do not match contract v1")
+    _require(network["enabled_by_default"] is False and
+             network["background_sync"] is False and
+             network["requires_user_action"] is True,
+             "Supabase network access must remain explicit and user-initiated")
+
+    local_first = adapter["local_first"]
+    _require(isinstance(local_first, dict) and set(local_first) == {
+        "local_data_authoritative", "sync_model", "conflict_resolution"
+    }, "Supabase local-first fields do not match contract v1")
+    _require(local_first["local_data_authoritative"] is True and
+             local_first["sync_model"] == "append-only-event-log" and
+             local_first["conflict_resolution"] == "domain-specific-versioned",
+             "Supabase adapter violates the local-first event contract")
+
+    contracts = adapter["contracts"]
+    _require(isinstance(contracts, dict) and set(contracts) == {
+        "event_envelope", "artifact_manifest"
+    }, "Supabase event contract fields do not match contract v1")
+    _require(contracts["event_envelope"] == "ivan-vhs.ecosystem-event.v1" and
+             contracts["artifact_manifest"] == "ivan-vhs.ecosystem-artifact.v1",
+             "Supabase adapter references an unsupported event contract")
+
+    _strings(adapter["data_domains"], "Supabase data_domains", minimum=1)
+    _strings(adapter["excluded_data"], "Supabase excluded_data", minimum=1)
+    required_exclusions = {
+        "raw_pnp_instance_ids", "device_serial_numbers", "driver_binaries",
+        "inf_zip_udrv_payloads", "executable_content", "credentials", "service_role_keys",
+    }
+    _require(required_exclusions.issubset(set(adapter["excluded_data"])),
+             "Supabase adapter must explicitly exclude raw device identifiers, binaries and credentials")
+
+    security = adapter["security"]
+    _require(isinstance(security, dict) and set(security) == {
+        "rls_required", "service_role_key_never_in_client",
+        "explicit_upload_consent", "telemetry_default"
+    }, "Supabase security fields do not match contract v1")
+    _require(security["rls_required"] is True and
+             security["service_role_key_never_in_client"] is True and
+             security["explicit_upload_consent"] is True and
+             security["telemetry_default"] == "disabled",
+             "Supabase security defaults are not fail-closed")
+    return {"valid": True, "status": adapter["status"], "default_mode": adapter["default_mode"]}
+
+
 def validate() -> dict[str, Any]:
     schema = _load(SCHEMA_PATH)
     _require(isinstance(schema, dict), "schema root must be an object")
@@ -105,6 +195,7 @@ def validate() -> dict[str, Any]:
     _string(project["name"], "project.name")
     _require(project["repository"] == REPOSITORIES[project_id],
              "project.repository does not match project.id")
+    supabase_adapter = _validate_supabase_adapter(project_id)
     _string(project["summary"], "project.summary")
     _evidence([project["documentation"]], "project.documentation")
 
@@ -184,6 +275,7 @@ def validate() -> dict[str, Any]:
         "capabilities": len(capabilities),
         "interfaces": len(interfaces),
         "integrations": len(integrations),
+        "supabase_adapter": supabase_adapter["status"],
     }
 
 
