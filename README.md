@@ -114,7 +114,7 @@ Review input provenance, parser warnings, unknown fields and resource-limit outc
 
 ## Folder Command Deck
 
-See [apps/desktop/COMMAND_DECK.md](../apps/desktop/COMMAND_DECK.md) for the app-specific Capability Index, Context Workbench and Live State / Schema / Execution Log contract. The deck preserves the current implementation and adapter boundaries.
+See [apps/desktop/COMMAND_DECK.md](apps/desktop/COMMAND_DECK.md) for the app-specific Capability Index, Context Workbench and Live State / Schema / Execution Log contract. The deck preserves the current implementation and adapter boundaries.
 
 ## Documentation and license
 
