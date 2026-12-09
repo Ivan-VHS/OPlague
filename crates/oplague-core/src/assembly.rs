@@ -157,7 +157,7 @@ const X86_64_MARKERS: &[&str] = &[
 ];
 const X86_MARKERS: &[&str] = &[
     "eax", "ebx", "ecx", "edx", "esi", "edi", "esp", "ebp", "eip", "pushl",
-    "popl", "movl", "retl",
+    "popl", "movl", "retl", "cli", "hlt", "in", "out",
 ];
 const AARCH64_MARKERS: &[&str] = &[
     "adrp", "stp", "ldp", "blr", "br", "cbz", "cbnz", "tbz", "tbnz",
@@ -254,17 +254,18 @@ fn classify_architecture(
     }
 
     if has_any_marker(&lower_mnemonic, &lower_operands, X86_64_MARKERS) ||
-        lower_mnemonic.ends_with('q') ||
+        matches!(lower_mnemonic.as_str(),
+            "movq" | "movabsq" | "leaq" | "addq" | "subq" | "xorq" |
+            "cmpq" | "testq" | "pushq" | "popq" | "retq") ||
         lower_mnemonic == "endbr32" {
         scores[1] = scores[1].saturating_add(3);
     }
-    if has_any_marker(&lower_mnemonic, &lower_operands, X86_MARKERS) ||
-        lower_mnemonic.ends_with('l') {
+    if has_any_marker(&lower_mnemonic, &lower_operands, X86_MARKERS) {
         scores[0] = scores[0].saturating_add(2);
     }
     if has_any_marker(&lower_mnemonic, &lower_operands, AARCH64_MARKERS) ||
         lower_operands.split(|c: char| !c.is_ascii_alphanumeric()).any(|token| {
-            token.len() > 1 && (token.starts_with('x') || token.starts_with('w')) &&
+            token.len() > 1 && token.starts_with('w') &&
                 token[1..].bytes().all(|byte| byte.is_ascii_digit())
         }) {
         scores[3] = scores[3].saturating_add(3);
@@ -382,7 +383,10 @@ fn strip_line_comment(line: &str) -> &str {
             }
         }
         if byte == b'@' && (index == 0 || bytes[index - 1].is_ascii_whitespace()) {
-            return &line[..index];
+            let previous = line[..index].trim_end().chars().last();
+            if previous.is_none() || previous != Some(',') {
+                return &line[..index];
+            }
         }
     }
     line
@@ -443,11 +447,389 @@ pub fn inspect_assembly_source(
 
         if let Some(colon) = statement.find(':') {
             let candidate = &statement[..colon];
-            if !candidate.is_empty() &&
+            let valid_label = !candidate.is_empty() &&
                 candidate.bytes().all(|byte| byte.is_ascii_alphanumeric() ||
-                    matches!(byte, b'_' | b'.' | b'$')) &&
-                candidate.as_bytes()[0].is_ascii_alphabetic(). ||
-                candidate.starts_with('_') || candidate.starts_with('.') || candidate.starts_with('$') {
+                    matches!(byte, b'_' | b'.' | b'
+                let duplicate = !defined_labels.insert(candidate.to_owned());
+                if report.labels.len() < MAX_RETAINED_FINDINGS {
+                    report.labels.push(AssemblyLabel {
+                        line: line_number as u32,
+                        name: candidate.to_owned(),
+                        duplicate,
+                    });
+                } else {
+                    report.findings_truncated = true;
+                }
+                if duplicate && report.diagnostics.len() < MAX_RETAINED_FINDINGS {
+                    report.diagnostics.push(AssemblyDiagnostic {
+                        line: line_number as u32,
+                        code: "OPL-ASM-E001",
+                        message: format!("label {candidate:?} is defined more than once"),
+                    });
+                }
+                let consumed = colon + 1;
+                statement = statement[consumed..].trim_start();
+                if statement.is_empty() {
+                    continue;
+                }
+            }
+        }
+
+        let first_end = statement.find(char::is_whitespace).unwrap_or(statement.len());
+        let token = &statement[..first_end];
+        let operands = statement[first_end..].trim();
+        let lower = token.to_ascii_lowercase();
+        let column = (leading_bytes + (visible.len() - statement.len())) as u32 + 1;
+
+        if lower.starts_with('.') || matches!(
+            lower.as_str(),
+            "section" | "segment" | "bits" | "org" | "align" | "db" | "dw" |
+            "dd" | "dq" | "dt" | "resb" | "resw" | "resd" | "resq" | "times" | "equ"
+        ) {
+            report.directive_count = report.directive_count.saturating_add(1);
+            classify_architecture(
+                &lower, operands, &mut architecture_scores,
+                &mut saw_att, &mut saw_nasm, &mut saw_gnu_intel, &mut saw_gas_directive,
+            );
+            if report.directives.len() < MAX_RETAINED_FINDINGS {
+                report.directives.push(AssemblyDirective {
+                    line: line_number as u32,
+                    name: lower,
+                });
+            } else {
+                report.findings_truncated = true;
+            }
+            continue;
+        }
+
+        if token.is_empty() || !token.bytes().all(|byte| {
+            byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'.')
+        }) {
+            continue;
+        }
+
+        report.instruction_count = report.instruction_count.saturating_add(1);
+        classify_architecture(
+            &lower, operands, &mut architecture_scores,
+            &mut saw_att, &mut saw_nasm, &mut saw_gnu_intel, &mut saw_gas_directive,
+        );
+        let sensitive = is_sensitive_instruction(&lower, operands);
+        if report.instructions.len() < MAX_RETAINED_FINDINGS {
+            report.instructions.push(AssemblyInstruction {
+                line: line_number as u32,
+                column,
+                mnemonic: lower.clone(),
+                class: instruction_class(&lower),
+                sensitive,
+            });
+        } else {
+            report.findings_truncated = true;
+        }
+        if sensitive && report.diagnostics.len() < MAX_RETAINED_FINDINGS {
+            report.diagnostics.push(AssemblyDiagnostic {
+                line: line_number as u32,
+                code: "OPL-ASM-W001",
+                message: format!(
+                    "instruction {lower:?} may require privileged execution context; this report does not execute or validate it"
+                ),
+            });
+        }
+    }
+
+    report.architecture = architecture_from_scores(architecture_scores);
+    report.dialect = dialect_from_markers(
+        report.architecture, saw_att, saw_nasm, saw_gnu_intel, saw_gas_directive,
+    );
+    if report.architecture == AssemblyArchitecture::Mixed &&
+        report.diagnostics.len() < MAX_RETAINED_FINDINGS {
+        report.diagnostics.push(AssemblyDiagnostic {
+            line: 1,
+            code: "OPL-ASM-W002",
+            message: "source contains conflicting instruction-set markers".to_owned(),
+        });
+    }
+    Ok(report)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn detects_gnu_att_x86_64_source_and_labels() {
+        let report = inspect_assembly_source(
+            ".text\n.globl entry\n.type entry, @function\nentry:\n  movq $42, %rax\n  retq\n",
+        ).expect("valid assembly source");
+        assert_eq!(report.architecture, AssemblyArchitecture::X86_64);
+        assert_eq!(report.dialect, AssemblyDialect::GnuAtt);
+        assert_eq!(report.instruction_count, 2);
+        assert_eq!(report.labels[0].name, "entry");
+        assert!(report.instructions.iter().all(|item| item.class.is_some()));
+    }
+
+    #[test]
+    fn detects_riscv_source_without_claiming_to_assemble_it() {
+        let report = inspect_assembly_source(
+            ".text\n.globl _start\n_start:\n  addi x1, x0, 7\n  ebreak\n",
+        ).expect("valid assembly source");
+        assert_eq!(report.architecture, AssemblyArchitecture::RiscV);
+        assert_eq!(report.dialect, AssemblyDialect::RiscV);
+        assert_eq!(report.instruction_count, 2);
+    }
+
+    #[test]
+    fn detects_aarch64_markers_and_privileged_instructions() {
+        let report = inspect_assembly_source(
+            "entry:\n  adrp x0, table\n  ldp x1, x2, [x0]\n  msr daifset, #2\n  ret\n",
+        ).expect("valid assembly source");
+        assert_eq!(report.architecture, AssemblyArchitecture::Aarch64);
+        assert!(report.instructions.iter().any(|item| item.mnemonic == "msr" && item.sensitive));
+        assert!(report.diagnostics.iter().any(|item| item.code == "OPL-ASM-W001"));
+    }
+
+    #[test]
+    fn flags_x86_privileged_instructions_as_static_findings() {
+        let report = inspect_assembly_source("cli\nhlt\n").expect("valid assembly source");
+        assert_eq!(report.architecture, AssemblyArchitecture::X86);
+        assert_eq!(report.instructions.iter().filter(|item| item.sensitive).count(), 2);
+        assert_eq!(report.instruction_count, 2);
+    }
+
+    #[test]
+    fn ignores_comment_text_and_preserves_arm_immediates() {
+        let report = inspect_assembly_source(
+            "start: mov r0, #1 @ comment\n  bx lr\n  # comment only\n",
+        ).expect("valid assembly source");
+        assert_eq!(report.architecture, AssemblyArchitecture::Arm32);
+        assert_eq!(report.instruction_count, 2);
+    }
+
+    #[test]
+    fn reports_duplicate_labels_without_executing_source() {
+        let report = inspect_assembly_source("entry:\nentry:\n").expect("valid source");
+        assert!(report.labels.iter().any(|item| item.duplicate));
+        assert!(report.diagnostics.iter().any(|item| item.code == "OPL-ASM-E001"));
+    }
+
+    #[test]
+    fn rejects_source_and_line_limits() {
+        assert_eq!(
+            inspect_assembly_source(&" ".repeat(MAX_ASSEMBLY_SOURCE_BYTES + 1)),
+            Err(AssemblyInspectionError::SourceTooLarge),
+        );
+        let long_line = "x".repeat(MAX_ASSEMBLY_LINE_BYTES + 1);
+        assert!(matches!(
+            inspect_assembly_source(&long_line),
+            Err(AssemblyInspectionError::LineTooLong { line: 1, .. }),
+        ));
+    }
+
+    #[test]
+    fn rejects_embedded_nul_and_excessive_lines() {
+        assert_eq!(
+            inspect_assembly_source("nop\0ret"),
+            Err(AssemblyInspectionError::EmbeddedNul),
+        );
+        let too_many_lines = "nop\n".repeat(MAX_ASSEMBLY_LINES + 1);
+        assert_eq!(
+            inspect_assembly_source(&too_many_lines),
+            Err(AssemblyInspectionError::TooManyLines),
+        );
+    }
+}
+)) &&
+                (candidate.as_bytes()[0].is_ascii_alphabetic() ||
+                    candidate.starts_with('_') || candidate.starts_with('.') ||
+                    candidate.starts_with('
+                let duplicate = !defined_labels.insert(candidate.to_owned());
+                if report.labels.len() < MAX_RETAINED_FINDINGS {
+                    report.labels.push(AssemblyLabel {
+                        line: line_number as u32,
+                        name: candidate.to_owned(),
+                        duplicate,
+                    });
+                } else {
+                    report.findings_truncated = true;
+                }
+                if duplicate && report.diagnostics.len() < MAX_RETAINED_FINDINGS {
+                    report.diagnostics.push(AssemblyDiagnostic {
+                        line: line_number as u32,
+                        code: "OPL-ASM-E001",
+                        message: format!("label {candidate:?} is defined more than once"),
+                    });
+                }
+                let consumed = colon + 1;
+                statement = statement[consumed..].trim_start();
+                if statement.is_empty() {
+                    continue;
+                }
+            }
+        }
+
+        let first_end = statement.find(char::is_whitespace).unwrap_or(statement.len());
+        let token = &statement[..first_end];
+        let operands = statement[first_end..].trim();
+        let lower = token.to_ascii_lowercase();
+        let column = (leading_bytes + (visible.len() - statement.len())) as u32 + 1;
+
+        if lower.starts_with('.') || matches!(
+            lower.as_str(),
+            "section" | "segment" | "bits" | "org" | "align" | "db" | "dw" |
+            "dd" | "dq" | "dt" | "resb" | "resw" | "resd" | "resq" | "times" | "equ"
+        ) {
+            report.directive_count = report.directive_count.saturating_add(1);
+            classify_architecture(
+                &lower, operands, &mut architecture_scores,
+                &mut saw_att, &mut saw_nasm, &mut saw_gnu_intel, &mut saw_gas_directive,
+            );
+            if report.directives.len() < MAX_RETAINED_FINDINGS {
+                report.directives.push(AssemblyDirective {
+                    line: line_number as u32,
+                    name: lower,
+                });
+            } else {
+                report.findings_truncated = true;
+            }
+            continue;
+        }
+
+        if token.is_empty() || !token.bytes().all(|byte| {
+            byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'.')
+        }) {
+            continue;
+        }
+
+        report.instruction_count = report.instruction_count.saturating_add(1);
+        classify_architecture(
+            &lower, operands, &mut architecture_scores,
+            &mut saw_att, &mut saw_nasm, &mut saw_gnu_intel, &mut saw_gas_directive,
+        );
+        let sensitive = is_sensitive_instruction(&lower, operands);
+        if report.instructions.len() < MAX_RETAINED_FINDINGS {
+            report.instructions.push(AssemblyInstruction {
+                line: line_number as u32,
+                column,
+                mnemonic: lower.clone(),
+                class: instruction_class(&lower),
+                sensitive,
+            });
+        } else {
+            report.findings_truncated = true;
+        }
+        if sensitive && report.diagnostics.len() < MAX_RETAINED_FINDINGS {
+            report.diagnostics.push(AssemblyDiagnostic {
+                line: line_number as u32,
+                code: "OPL-ASM-W001",
+                message: format!(
+                    "instruction {lower:?} may require privileged execution context; this report does not execute or validate it"
+                ),
+            });
+        }
+    }
+
+    report.architecture = architecture_from_scores(architecture_scores);
+    report.dialect = dialect_from_markers(
+        report.architecture, saw_att, saw_nasm, saw_gnu_intel, saw_gas_directive,
+    );
+    if report.architecture == AssemblyArchitecture::Mixed &&
+        report.diagnostics.len() < MAX_RETAINED_FINDINGS {
+        report.diagnostics.push(AssemblyDiagnostic {
+            line: 1,
+            code: "OPL-ASM-W002",
+            message: "source contains conflicting instruction-set markers".to_owned(),
+        });
+    }
+    Ok(report)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn detects_gnu_att_x86_64_source_and_labels() {
+        let report = inspect_assembly_source(
+            ".text\n.globl entry\n.type entry, @function\nentry:\n  movq $42, %rax\n  retq\n",
+        ).expect("valid assembly source");
+        assert_eq!(report.architecture, AssemblyArchitecture::X86_64);
+        assert_eq!(report.dialect, AssemblyDialect::GnuAtt);
+        assert_eq!(report.instruction_count, 2);
+        assert_eq!(report.labels[0].name, "entry");
+        assert!(report.instructions.iter().all(|item| item.class.is_some()));
+    }
+
+    #[test]
+    fn detects_riscv_source_without_claiming_to_assemble_it() {
+        let report = inspect_assembly_source(
+            ".text\n.globl _start\n_start:\n  addi x1, x0, 7\n  ebreak\n",
+        ).expect("valid assembly source");
+        assert_eq!(report.architecture, AssemblyArchitecture::RiscV);
+        assert_eq!(report.dialect, AssemblyDialect::RiscV);
+        assert_eq!(report.instruction_count, 2);
+    }
+
+    #[test]
+    fn detects_aarch64_markers_and_privileged_instructions() {
+        let report = inspect_assembly_source(
+            "entry:\n  adrp x0, table\n  ldp x1, x2, [x0]\n  msr daifset, #2\n  ret\n",
+        ).expect("valid assembly source");
+        assert_eq!(report.architecture, AssemblyArchitecture::Aarch64);
+        assert!(report.instructions.iter().any(|item| item.mnemonic == "msr" && item.sensitive));
+        assert!(report.diagnostics.iter().any(|item| item.code == "OPL-ASM-W001"));
+    }
+
+    #[test]
+    fn flags_x86_privileged_instructions_as_static_findings() {
+        let report = inspect_assembly_source("cli\nhlt\n").expect("valid assembly source");
+        assert_eq!(report.architecture, AssemblyArchitecture::X86);
+        assert_eq!(report.instructions.iter().filter(|item| item.sensitive).count(), 2);
+        assert_eq!(report.instruction_count, 2);
+    }
+
+    #[test]
+    fn ignores_comment_text_and_preserves_arm_immediates() {
+        let report = inspect_assembly_source(
+            "start: mov r0, #1 @ comment\n  bx lr\n  # comment only\n",
+        ).expect("valid assembly source");
+        assert_eq!(report.architecture, AssemblyArchitecture::Arm32);
+        assert_eq!(report.instruction_count, 2);
+    }
+
+    #[test]
+    fn reports_duplicate_labels_without_executing_source() {
+        let report = inspect_assembly_source("entry:\nentry:\n").expect("valid source");
+        assert!(report.labels.iter().any(|item| item.duplicate));
+        assert!(report.diagnostics.iter().any(|item| item.code == "OPL-ASM-E001"));
+    }
+
+    #[test]
+    fn rejects_source_and_line_limits() {
+        assert_eq!(
+            inspect_assembly_source(&" ".repeat(MAX_ASSEMBLY_SOURCE_BYTES + 1)),
+            Err(AssemblyInspectionError::SourceTooLarge),
+        );
+        let long_line = "x".repeat(MAX_ASSEMBLY_LINE_BYTES + 1);
+        assert!(matches!(
+            inspect_assembly_source(&long_line),
+            Err(AssemblyInspectionError::LineTooLong { line: 1, .. }),
+        ));
+    }
+
+    #[test]
+    fn rejects_embedded_nul_and_excessive_lines() {
+        assert_eq!(
+            inspect_assembly_source("nop\0ret"),
+            Err(AssemblyInspectionError::EmbeddedNul),
+        );
+        let too_many_lines = "nop\n".repeat(MAX_ASSEMBLY_LINES + 1);
+        assert_eq!(
+            inspect_assembly_source(&too_many_lines),
+            Err(AssemblyInspectionError::TooManyLines),
+        );
+    }
+}
+));
+            if valid_label {
                 let duplicate = !defined_labels.insert(candidate.to_owned());
                 if report.labels.len() < MAX_RETAINED_FINDINGS {
                     report.labels.push(AssemblyLabel {
