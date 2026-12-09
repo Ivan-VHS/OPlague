@@ -136,22 +136,47 @@ export component MainWindow inherits Window {
                     activated => { root.current-page = "Журнал"; }
                 }
                 MenuButton {
-                    label: "Изменить";
+                    label: "Вид";
+                    active: root.current-page == "Обзор и пульс";
+                    activated => { root.current-page = "Обзор и пульс"; }
+                }
+                MenuButton {
+                    label: "Структура";
+                    active: root.current-page == "Топология шин";
+                    activated => { root.current-page = "Топология шин"; }
+                }
+                MenuButton {
+                    label: "Выполнение";
                     active: false;
                     activated => {
-                        root.current-page = "Обзор и пульс";
-                        root.status-message = "OPlague работает в режиме чтения: изменения оборудования и драйверов отключены.";
+                        root.status-message = "Запрошено сканирование оборудования.";
+                        root.scan-requested();
                     }
                 }
                 MenuButton {
-                    label: "Профиль";
+                    label: "Диагностика";
+                    active: root.current-page == "Диагностика" || root.current-page == "Лаборатория задержек";
+                    activated => { root.current-page = "Диагностика"; }
+                }
+                MenuButton {
+                    label: "Устройства";
+                    active: root.current-page == "Унификатор UDB" || root.current-page == "Пакеты драйверов";
+                    activated => { root.current-page = "Унификатор UDB"; }
+                }
+                MenuButton {
+                    label: "Профили";
                     active: root.current-page == "Профили";
                     activated => { root.current-page = "Профили"; }
                 }
                 MenuButton {
-                    label: "Настройки";
+                    label: "Настройка";
                     active: root.current-page == "Настройки";
                     activated => { root.current-page = "Настройки"; }
+                }
+                MenuButton {
+                    label: "Система";
+                    active: root.current-page == "Time DAK";
+                    activated => { root.current-page = "Time DAK"; }
                 }
                 Rectangle { horizontal-stretch: 1; background: transparent; }
                 Text {
