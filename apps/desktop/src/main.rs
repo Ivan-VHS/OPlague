@@ -8,9 +8,7 @@ mod ui {
 use ui::MainWindow;
 use slint::ComponentHandle;
 
-use oplague_core::{
-    BusType, DeviceStatus, DriverBinding, HardwareDevice, InventorySnapshot,
-};
+use oplague_core::{BusType, InventorySnapshot};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::thread;
@@ -293,6 +291,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use oplague_core::{DeviceStatus, DriverBinding, HardwareDevice};
 
     fn device(name: &str, id: &str, bus: BusType) -> HardwareDevice {
         HardwareDevice {
