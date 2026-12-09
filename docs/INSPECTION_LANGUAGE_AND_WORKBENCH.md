@@ -19,7 +19,7 @@ The following are non-negotiable invariants:
 
 - Device inventory is read-only. Live Plug-and-Play capture is Windows-only and must be represented as an explicit read capability.
 - Package content is untrusted. UDRV/INF/ZIP processing remains bounded and metadata-oriented.
-- No payload is extracted, loaded, executed, installed, removed or modified.
+- OPQ never extracts, loads or executes package payloads as part of inspection. A separate user-selected runner may execute eligible user-mode code after review when that runner is implemented and qualified; driver, installer, firmware and device operations remain outside that path.
 - No registry, service, firmware, device-state or driver-store mutation is expressible.
 - No network access is implicit. Offline local analysis is the default.
 - A hardware-ID match creates a candidate, not a compatibility or safety verdict.
@@ -150,7 +150,7 @@ The language separates pure analysis from access to the outside world.
 | Capture Windows PnP inventory | Explicit optional read capability; Windows only |
 | Write inspection report | Explicit destination and user confirmation |
 | Network access | Not available in OPQ v0.1 |
-| Execute payload or shell command | Forbidden |
+| Run a separately selected user-mode executable or test target | Outside the OPQ DSL; only through a separate, explicitly requested and qualified supervised runner when available |\n| Execute driver, installer or firmware payload; load a kernel driver | Forbidden |\n| Execute shell commands from an OPQ plan | Forbidden; OPQ remains a declarative inspection language, not a general command runner |
 | Install, load, unload or remove driver | Forbidden |
 | Modify registry, services, firmware or device state | Forbidden |
 
