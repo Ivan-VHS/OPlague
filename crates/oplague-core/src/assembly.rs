@@ -1,68 +1,67 @@
 //! Bounded, read-only inspection of assembly source text.
 //!
-//! This module classifies likely syntax and records source facts. It does not
-//! validate complete instruction encodings, assemble, link, load, or execute code.
+//! This inventory records source facts and heuristic hints. It does not parse
+//! complete instruction grammars, assemble, link, load, or execute code.
 
 use std::collections::HashSet;
 
-/// Maximum UTF-8 source size accepted by the inspector.
+/// Maximum UTF-8 source size accepted by one inspection.
 pub const MAX_ASSEMBLY_SOURCE_BYTES: usize = 1024 * 1024;
-/// Maximum number of logical lines accepted by one inspection.
+/// Maximum source lines accepted by one inspection.
 pub const MAX_ASSEMBLY_LINES: usize = 65_536;
-/// Maximum UTF-8 bytes in one source line.
+/// Maximum UTF-8 byte length of a source line.
 pub const MAX_ASSEMBLY_LINE_BYTES: usize = 4096;
-/// Per-category retained finding limit. Counts remain exact after truncation.
+/// Maximum retained records in each report category.
 pub const MAX_RETAINED_FINDINGS: usize = 2048;
 
-/// Likely instruction-set family inferred from syntax markers.
+/// Best-effort instruction-set family inferred from source markers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AssemblyArchitecture {
-    /// Intel x86 32-bit instruction set.
+    /// Intel x86.
     X86,
-    /// Intel x86-64 instruction set.
+    /// Intel x86-64.
     X86_64,
-    /// 32-bit ARM instruction set.
+    /// 32-bit ARM.
     Arm32,
-    /// AArch64 instruction set.
+    /// AArch64.
     Aarch64,
-    /// RISC-V integer or extension mnemonics.
+    /// RISC-V.
     RiscV,
-    /// Conflicting architecture evidence in one source.
+    /// Conflicting source markers.
     Mixed,
-    /// Not enough evidence to classify the input.
+    /// Insufficient evidence.
     Unknown,
 }
 
-/// Likely source dialect inferred from directives and operand spelling.
+/// Best-effort source syntax style.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AssemblyDialect {
-    /// GNU assembler using AT&T operand/register spelling.
+    /// GNU assembler with AT&T operand spelling.
     GnuAtt,
-    /// GNU assembler using Intel operand spelling.
+    /// GNU assembler with Intel syntax directive.
     GnuIntel,
-    /// NASM/YASM-style Intel syntax.
+    /// NASM/YASM-like Intel syntax.
     NasmIntel,
-    /// ARM unified assembler syntax.
+    /// ARM unified syntax.
     ArmUnified,
-    /// RISC-V assembly syntax.
+    /// RISC-V syntax.
     RiscV,
-    /// Syntax markers are insufficient to select a dialect.
+    /// No reliable syntax marker.
     Unknown,
 }
 
-/// A source label found at the start of a statement.
+/// A label definition found in the source.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AssemblyLabel {
     /// One-based source line.
     pub line: u32,
-    /// Label spelling without the trailing colon.
+    /// Label name, without the colon.
     pub name: String,
-    /// True when this name was already defined earlier in the source.
+    /// Whether this definition duplicates an earlier one.
     pub duplicate: bool,
 }
 
-/// A candidate instruction mnemonic. The inspector records source spelling;
-/// a recognised class is descriptive only and is not an opcode validation.
+/// A candidate instruction mnemonic.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AssemblyInstruction {
     /// One-based source line.
@@ -71,13 +70,13 @@ pub struct AssemblyInstruction {
     pub column: u32,
     /// Lowercase mnemonic spelling.
     pub mnemonic: String,
-    /// Broad descriptive class, when recognised.
+    /// Broad instruction class, when recognised.
     pub class: Option<&'static str>,
-    /// True when the mnemonic may alter privileged/system execution state.
+    /// Whether the mnemonic/operands match a sensitive system operation.
     pub sensitive: bool,
 }
 
-/// A directive or data-definition token found in source.
+/// A directive or data declaration.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AssemblyDirective {
     /// One-based source line.
@@ -86,7 +85,7 @@ pub struct AssemblyDirective {
     pub name: String,
 }
 
-/// Non-fatal source observations.
+/// A non-fatal observation about the input.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AssemblyDiagnostic {
     /// One-based source line.
@@ -97,42 +96,47 @@ pub struct AssemblyDiagnostic {
     pub message: String,
 }
 
-/// Read-only assembly source inventory.
+/// Read-only source inventory and heuristic classification.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AssemblyReport {
     /// Best-effort architecture classification.
     pub architecture: AssemblyArchitecture,
     /// Best-effort source dialect classification.
     pub dialect: AssemblyDialect,
-    /// Number of source lines.
+    /// Number of logical source lines.
     pub line_count: usize,
     /// Exact number of candidate instructions seen.
     pub instruction_count: usize,
     /// Exact number of directives seen.
     pub directive_count: usize,
-    /// Retained labels, up to the bounded finding limit.
+    /// Retained labels.
     pub labels: Vec<AssemblyLabel>,
-    /// Retained instructions, up to the bounded finding limit.
+    /// Retained instructions.
     pub instructions: Vec<AssemblyInstruction>,
-    /// Retained directives, up to the bounded finding limit.
+    /// Retained directives.
     pub directives: Vec<AssemblyDirective>,
-    /// Duplicate-label and mixed-architecture observations.
+    /// Retained non-fatal diagnostics.
     pub diagnostics: Vec<AssemblyDiagnostic>,
-    /// True when a retained finding category reached its configured cap.
+    /// True when one or more retained-record limits were reached.
     pub findings_truncated: bool,
 }
 
-/// Input rejected before inspection due to resource or encoding constraints.
+/// Input rejected before source inspection.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AssemblyInspectionError {
     /// Source exceeds the configured byte limit.
     SourceTooLarge,
-    /// Source contains an embedded NUL byte.
+    /// Source contains a NUL byte.
     EmbeddedNul,
-    /// Source contains more lines than the configured limit.
+    /// Source has too many logical lines.
     TooManyLines,
     /// A line exceeds the configured byte limit.
-    LineTooLong { line: usize, bytes: usize },
+    LineTooLong {
+        /// One-based source line.
+        line: usize,
+        /// Measured UTF-8 byte length.
+        bytes: usize,
+    },
 }
 
 impl std::fmt::Display for AssemblyInspectionError {
@@ -159,12 +163,12 @@ const X86_MARKERS: &[&str] = &[
     "eax", "ebx", "ecx", "edx", "esi", "edi", "esp", "ebp", "eip", "pushl",
     "popl", "movl", "retl", "cli", "hlt", "in", "out",
 ];
-const AARCH64_MARKERS: &[&str] = &[
-    "adrp", "stp", "ldp", "blr", "br", "cbz", "cbnz", "tbz", "tbnz",
-    "csel", "cset", "eret", "mrs", "msr", "svc",
-];
 const ARM32_MARKERS: &[&str] = &[
     "ldmia", "stmia", "ldmfd", "stmfd", "bx", "blx", "rfe", "swi",
+];
+const AARCH64_MARKERS: &[&str] = &[
+    "adrp", "stp", "ldp", "blr", "cbz", "cbnz", "tbz", "tbnz", "csel",
+    "cset", "eret", "mrs", "msr", "svc",
 ];
 const RISCV_MARKERS: &[&str] = &[
     "addi", "slti", "sltiu", "xori", "ori", "andi", "slli", "srli", "srai",
@@ -173,15 +177,69 @@ const RISCV_MARKERS: &[&str] = &[
     "ebreak", "fence", "fence.i", "mret", "sret", "wfi", "sfence.vma",
 ];
 
-fn contains_register_marker(operands: &str, marker: &str) -> bool {
-    operands.split(|character: char| {
+fn is_identifier_start(byte: u8) -> bool {
+    byte.is_ascii_alphabetic() || matches!(byte, b'_' | b'.' | b'$')
+}
+
+fn is_identifier_continue(byte: u8) -> bool {
+    byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'.' | b'$')
+}
+
+fn is_valid_label(name: &str) -> bool {
+    let bytes = name.as_bytes();
+    !bytes.is_empty()
+        && is_identifier_start(bytes[0])
+        && bytes[1..].iter().copied().all(is_identifier_continue)
+}
+
+fn strip_line_comment(line: &str) -> &str {
+    let bytes = line.as_bytes();
+    let mut quoted = false;
+    let mut escaped = false;
+
+    for index in 0..bytes.len() {
+        let byte = bytes[index];
+        if quoted {
+            if escaped {
+                escaped = false;
+            } else if byte == b'\\' {
+                escaped = true;
+            } else if byte == b'"' {
+                quoted = false;
+            }
+            continue;
+        }
+
+        if byte == b'"' {
+            quoted = true;
+        } else if byte == b';' || (byte == b'/' && bytes.get(index + 1) == Some(&b'/')) {
+            return &line[..index];
+        } else if byte == b'#' {
+            let previous = line[..index].trim_end().chars().last();
+            if previous != Some(',') {
+                return &line[..index];
+            }
+        } else if byte == b'@' && (index == 0 || bytes[index - 1].is_ascii_whitespace()) {
+            let previous = line[..index].trim_end().chars().last();
+            if previous != Some(',') {
+                return &line[..index];
+            }
+        }
+    }
+
+    line
+}
+
+fn contains_marker(text: &str, marker: &str) -> bool {
+    text.split(|character: char| {
         !(character.is_ascii_alphanumeric() || character == '_')
-    }).any(|token| token.eq_ignore_ascii_case(marker))
+    })
+    .any(|token| token.eq_ignore_ascii_case(marker))
 }
 
 fn has_any_marker(mnemonic: &str, operands: &str, markers: &[&str]) -> bool {
     markers.iter().any(|marker| {
-        mnemonic.eq_ignore_ascii_case(marker) || contains_register_marker(operands, marker)
+        mnemonic.eq_ignore_ascii_case(marker) || contains_marker(operands, marker)
     })
 }
 
@@ -200,120 +258,135 @@ fn instruction_class(mnemonic: &str) -> Option<&'static str> {
         | "bltu" | "bgeu" | "br" | "blr" | "cbz" | "cbnz" | "b" | "bl"
         | "ret" | "retq" | "bx" | "blx" => Some("control-flow"),
         "syscall" | "sysenter" | "int" | "int3" | "ud2" | "ecall" | "ebreak"
-        | "svc" | "hvc" | "smc" | "mret" | "sret" | "wfi" | "wfe"
-        | "sfence.vma" | "fence" | "fence.i" | "eret" | "cli" | "sti" | "hlt"
-        | "rdmsr" | "wrmsr" | "lgdt" | "lidt" | "invlpg" | "dsb" | "isb"
-        | "tlbi" | "mrs" | "msr" => Some("system"),
+        | "svc" | "hvc" | "smc" | "mret" | "sret" | "wfi" | "wfe" | "sfence.vma"
+        | "fence" | "fence.i" | "eret" | "cli" | "sti" | "hlt" | "rdmsr" | "wrmsr"
+        | "lgdt" | "lidt" | "invlpg" | "dsb" | "isb" | "tlbi" | "mrs" | "msr" => {
+            Some("system")
+        }
         "nop" | "nopw" | "nopq" | "leave" | "leaveq" | "cld" | "std" => Some("other"),
         _ => None,
     }
 }
 
 fn is_sensitive_instruction(mnemonic: &str, operands: &str) -> bool {
-    let name = mnemonic.to_ascii_lowercase();
     let fixed = [
         "cli", "sti", "hlt", "in", "out", "rdmsr", "wrmsr", "lgdt", "lidt",
         "lldt", "ltr", "lmsw", "invlpg", "wbinvd", "clts", "mret", "sret",
         "wfi", "wfe", "sfence.vma", "hfence.vvma", "hfence.gvma", "eret",
         "dsb", "isb", "tlbi", "smc", "hvc",
     ];
-    fixed.contains(&name.as_str()) ||
-        (name == "mov" && (
-            operands.contains("cr") || operands.contains("Cr") ||
-            operands.contains("dr") || operands.contains("Dr") ||
-            operands.contains("msr") || operands.contains("MSR")
-        ))
+
+    fixed.contains(&mnemonic)
+        || (mnemonic == "mov"
+            && ["cr", "Cr", "dr", "Dr", "msr", "MSR"]
+                .iter()
+                .any(|marker| operands.contains(marker)))
 }
 
 fn classify_architecture(
     mnemonic: &str,
     operands: &str,
-    scores: &mut [u32; 6],
-    saw_att: &mut bool,
-    saw_nasm: &mut bool,
-    saw_gnu_intel: &mut bool,
-    saw_gas_directive: &mut bool,
+    scores: &mut [u32; 5],
+    syntax: &mut SyntaxMarkers,
 ) {
     let lower_mnemonic = mnemonic.to_ascii_lowercase();
     let lower_operands = operands.to_ascii_lowercase();
+
     if operands.contains('%') {
-        *saw_att = true;
+        syntax.gnu_att = true;
     }
     if lower_mnemonic == ".intel_syntax" {
-        *saw_gnu_intel = true;
+        syntax.gnu_intel = true;
     }
-    if lower_mnemonic == "bits" || lower_mnemonic == "section" ||
-        lower_mnemonic == "global" || lower_mnemonic == "extern" {
+    if matches!(lower_mnemonic.as_str(), "bits" | "section" | "global" | "extern") {
         if lower_operands.contains(".text") || lower_mnemonic != "extern" {
-            *saw_nasm = true;
+            syntax.nasm = true;
         }
     }
-    if lower_mnemonic == ".globl" || lower_mnemonic == ".type" ||
-        lower_mnemonic == ".section" || lower_mnemonic == ".cfi_startproc" {
-        *saw_gas_directive = true;
+    if matches!(
+        lower_mnemonic.as_str(),
+        ".globl" | ".global" | ".type" | ".section" | ".cfi_startproc"
+    ) {
+        syntax.gas_directive = true;
     }
 
-    if has_any_marker(&lower_mnemonic, &lower_operands, X86_64_MARKERS) ||
-        matches!(lower_mnemonic.as_str(),
-            "movq" | "movabsq" | "leaq" | "addq" | "subq" | "xorq" |
-            "cmpq" | "testq" | "pushq" | "popq" | "retq") ||
-        lower_mnemonic == "endbr32" {
+    if has_any_marker(&lower_mnemonic, &lower_operands, X86_64_MARKERS)
+        || matches!(
+            lower_mnemonic.as_str(),
+            "movq" | "movabsq" | "leaq" | "addq" | "subq" | "xorq"
+                | "cmpq" | "testq" | "pushq" | "popq" | "retq"
+        )
+    {
         scores[1] = scores[1].saturating_add(3);
     }
     if has_any_marker(&lower_mnemonic, &lower_operands, X86_MARKERS) {
         scores[0] = scores[0].saturating_add(2);
     }
-    if has_any_marker(&lower_mnemonic, &lower_operands, AARCH64_MARKERS) ||
-        lower_operands.split(|c: char| !c.is_ascii_alphanumeric()).any(|token| {
-            token.len() > 1 && token.starts_with('w') &&
-                token[1..].bytes().all(|byte| byte.is_ascii_digit())
-        }) {
-        scores[3] = scores[3].saturating_add(3);
-    }
-    if has_any_marker(&lower_mnemonic, &lower_operands, ARM32_MARKERS) ||
-        lower_operands.split(|c: char| !c.is_ascii_alphanumeric()).any(|token| {
-            token.len() > 1 && token.starts_with('r') &&
-                token[1..].bytes().all(|byte| byte.is_ascii_digit())
-        }) {
+    if has_any_marker(&lower_mnemonic, &lower_operands, ARM32_MARKERS)
+        || lower_operands.split(|character: char| !character.is_ascii_alphanumeric()).any(
+            |token| {
+                token.len() > 1
+                    && token.starts_with('r')
+                    && token[1..].bytes().all(|byte| byte.is_ascii_digit())
+            },
+        )
+    {
         scores[2] = scores[2].saturating_add(2);
+    }
+    if has_any_marker(&lower_mnemonic, &lower_operands, AARCH64_MARKERS)
+        || lower_operands.split(|character: char| !character.is_ascii_alphanumeric()).any(
+            |token| {
+                token.len() > 1
+                    && token.starts_with('w')
+                    && token[1..].bytes().all(|byte| byte.is_ascii_digit())
+            },
+        )
+    {
+        scores[3] = scores[3].saturating_add(3);
     }
     if has_any_marker(&lower_mnemonic, &lower_operands, RISCV_MARKERS) {
         scores[4] = scores[4].saturating_add(3);
     }
 
-    if lower_mnemonic == ".option" || lower_mnemonic == ".attribute" ||
-        lower_mnemonic == ".insn" {
+    if matches!(lower_mnemonic.as_str(), ".option" | ".attribute" | ".insn") {
         scores[4] = scores[4].saturating_add(1);
     }
 }
 
-fn architecture_from_scores(scores: [u32; 6]) -> AssemblyArchitecture {
-    let mut best_index = 5usize;
+#[derive(Default)]
+struct SyntaxMarkers {
+    gnu_att: bool,
+    gnu_intel: bool,
+    nasm: bool,
+    gas_directive: bool,
+}
+
+fn architecture_from_scores(scores: [u32; 5]) -> AssemblyArchitecture {
+    let mut best_index = 0usize;
     let mut best_score = 0u32;
-    let mut active = 0usize;
+    let mut second_score = 0u32;
+    let mut active_architectures = 0usize;
+
     for (index, score) in scores.iter().copied().enumerate() {
         if score > 0 {
-            active += 1;
+            active_architectures += 1;
         }
         if score > best_score {
+            second_score = best_score;
             best_score = score;
             best_index = index;
+        } else if score > second_score {
+            second_score = score;
         }
     }
+
     if best_score == 0 {
         return AssemblyArchitecture::Unknown;
     }
-    if active > 1 {
-        let mut second = 0u32;
-        for (index, score) in scores.iter().copied().enumerate() {
-            if index != best_index {
-                second = second.max(score);
-            }
-        }
-        if second >= best_score / 2 && second >= 3 {
-            return AssemblyArchitecture::Mixed;
-        }
+    if active_architectures > 1 && second_score >= 3 && second_score.saturating_mul(2) >= best_score {
+        return AssemblyArchitecture::Mixed;
     }
+
     match best_index {
         0 => AssemblyArchitecture::X86,
         1 => AssemblyArchitecture::X86_64,
@@ -326,72 +399,51 @@ fn architecture_from_scores(scores: [u32; 6]) -> AssemblyArchitecture {
 
 fn dialect_from_markers(
     architecture: AssemblyArchitecture,
-    saw_att: bool,
-    saw_nasm: bool,
-    saw_gnu_intel: bool,
-    saw_gas_directive: bool,
+    markers: &SyntaxMarkers,
 ) -> AssemblyDialect {
-    if saw_att {
+    if markers.gnu_att {
         AssemblyDialect::GnuAtt
-    } else if saw_gnu_intel {
+    } else if markers.gnu_intel {
         AssemblyDialect::GnuIntel
-    } else if saw_nasm {
+    } else if markers.nasm {
         AssemblyDialect::NasmIntel
     } else {
         match architecture {
-            AssemblyArchitecture::Arm32 | AssemblyArchitecture::Aarch64 =>
-                AssemblyDialect::ArmUnified,
+            AssemblyArchitecture::Arm32 | AssemblyArchitecture::Aarch64 => {
+                AssemblyDialect::ArmUnified
+            }
             AssemblyArchitecture::RiscV => AssemblyDialect::RiscV,
-            AssemblyArchitecture::X86 | AssemblyArchitecture::X86_64 if saw_gas_directive =>
-                AssemblyDialect::GnuIntel,
+            AssemblyArchitecture::X86 | AssemblyArchitecture::X86_64
+                if markers.gas_directive =>
+            {
+                AssemblyDialect::GnuIntel
+            }
             _ => AssemblyDialect::Unknown,
         }
     }
 }
 
-fn strip_line_comment(line: &str) -> &str {
-    let bytes = line.as_bytes();
-    let mut quoted = false;
-    let mut escaped = false;
-    for index in 0..bytes.len() {
-        let byte = bytes[index];
-        if quoted {
-            if escaped {
-                escaped = false;
-            } else if byte == b'\\' {
-                escaped = true;
-            } else if byte == b'"' {
-                quoted = false;
-            }
-            continue;
-        }
-        if byte == b'"' {
-            quoted = true;
-            continue;
-        }
-        if byte == b';' || (byte == b'/' && bytes.get(index + 1) == Some(&b'/')) {
-            return &line[..index];
-        }
-        if byte == b'#' {
-            let previous = line[..index].trim_end().chars().last();
-            if previous.is_none() || !matches!(previous, Some(',' | '(' | '+' | '-')) {
-                return &line[..index];
-            }
-        }
-        if byte == b'@' && (index == 0 || bytes[index - 1].is_ascii_whitespace()) {
-            let previous = line[..index].trim_end().chars().last();
-            if previous.is_none() || previous != Some(',') {
-                return &line[..index];
-            }
-        }
+fn push_diagnostic(
+    report: &mut AssemblyReport,
+    line: usize,
+    code: &'static str,
+    message: String,
+) {
+    if report.diagnostics.len() < MAX_RETAINED_FINDINGS {
+        report.diagnostics.push(AssemblyDiagnostic {
+            line: line as u32,
+            code,
+            message,
+        });
+    } else {
+        report.findings_truncated = true;
     }
-    line
 }
 
-/// Inspect source text without invoking an assembler, linker, loader or host tool.
+/// Inventory assembly source without invoking an assembler, linker, loader or host tool.
 ///
-/// This is an inventory, not a complete parser: operand validity and exact
-/// instruction encodings are intentionally left to a trusted offline toolchain.
+/// This is not a complete grammar or opcode validator. It never opens paths or
+/// executes source; the caller supplies the UTF-8 source string.
 pub fn inspect_assembly_source(
     source: &str,
 ) -> Result<AssemblyReport, AssemblyInspectionError> {
@@ -401,6 +453,7 @@ pub fn inspect_assembly_source(
     if source.as_bytes().contains(&0) {
         return Err(AssemblyInspectionError::EmbeddedNul);
     }
+
     let line_count = source.lines().count();
     if line_count > MAX_ASSEMBLY_LINES {
         return Err(AssemblyInspectionError::TooManyLines);
@@ -419,11 +472,8 @@ pub fn inspect_assembly_source(
         findings_truncated: false,
     };
     let mut defined_labels = HashSet::new();
-    let mut architecture_scores = [0u32; 6];
-    let mut saw_att = false;
-    let mut saw_nasm = false;
-    let mut saw_gnu_intel = false;
-    let mut saw_gas_directive = false;
+    let mut architecture_scores = [0u32; 5];
+    let mut syntax = SyntaxMarkers::default();
 
     for (line_index, raw_line) in source.lines().enumerate() {
         let line_number = line_index + 1;
@@ -434,6 +484,7 @@ pub fn inspect_assembly_source(
                 bytes: line.len(),
             });
         }
+
         let visible = strip_line_comment(line);
         let mut statement = visible.trim_start();
         if statement.is_empty() {
@@ -443,9 +494,7 @@ pub fn inspect_assembly_source(
 
         if let Some(colon) = statement.find(':') {
             let candidate = &statement[..colon];
-            let valid_label = !candidate.is_empty() &&
-                candidate.bytes().all(|byte| byte.is_ascii_alphanumeric() ||
-                    matches!(byte, b'_' | b'.' | b'
+            if is_valid_label(candidate) {
                 let duplicate = !defined_labels.insert(candidate.to_owned());
                 if report.labels.len() < MAX_RETAINED_FINDINGS {
                     report.labels.push(AssemblyLabel {
@@ -457,44 +506,41 @@ pub fn inspect_assembly_source(
                     report.findings_truncated = true;
                 }
                 if duplicate {
-                    if report.diagnostics.len() < MAX_RETAINED_FINDINGS {
-                        report.diagnostics.push(AssemblyDiagnostic {
-                            line: line_number as u32,
-                            code: "OPL-ASM-E001",
-                            message: format!("label {candidate:?} is defined more than once"),
-                        });
-                    } else {
-                        report.findings_truncated = true;
-                    }
+                    push_diagnostic(
+                        &mut report,
+                        line_number,
+                        "OPL-ASM-E001",
+                        format!("label {candidate:?} is defined more than once"),
+                    );
                 }
-                let consumed = colon + 1;
-                statement = statement[consumed..].trim_start();
+
+                statement = statement[colon + 1..].trim_start();
                 if statement.is_empty() {
                     continue;
                 }
             }
         }
 
-        let first_end = statement.find(char::is_whitespace).unwrap_or(statement.len());
-        let token = &statement[..first_end];
-        let operands = statement[first_end..].trim();
-        let lower = token.to_ascii_lowercase();
-        let column = (leading_bytes + (visible.len() - statement.len())) as u32 + 1;
+        let token_end = statement.find(char::is_whitespace).unwrap_or(statement.len());
+        let token = &statement[..token_end];
+        let operands = statement[token_end..].trim();
+        let mnemonic = token.to_ascii_lowercase();
+        let column = (leading_bytes + visible.len() - statement.len()) as u32 + 1;
 
-        if lower.starts_with('.') || matches!(
-            lower.as_str(),
-            "section" | "segment" | "bits" | "org" | "align" | "db" | "dw" |
-            "dd" | "dq" | "dt" | "resb" | "resw" | "resd" | "resq" | "times" | "equ"
-        ) {
+        if mnemonic.starts_with('.')
+            || matches!(
+                mnemonic.as_str(),
+                "section" | "segment" | "bits" | "org" | "align" | "db" | "dw"
+                    | "dd" | "dq" | "dt" | "resb" | "resw" | "resd" | "resq"
+                    | "times" | "equ"
+            )
+        {
             report.directive_count = report.directive_count.saturating_add(1);
-            classify_architecture(
-                &lower, operands, &mut architecture_scores,
-                &mut saw_att, &mut saw_nasm, &mut saw_gnu_intel, &mut saw_gas_directive,
-            );
+            classify_architecture(&mnemonic, operands, &mut architecture_scores, &mut syntax);
             if report.directives.len() < MAX_RETAINED_FINDINGS {
                 report.directives.push(AssemblyDirective {
                     line: line_number as u32,
-                    name: lower,
+                    name: mnemonic,
                 });
             } else {
                 report.findings_truncated = true;
@@ -502,436 +548,51 @@ pub fn inspect_assembly_source(
             continue;
         }
 
-        if token.is_empty() || !token.bytes().all(|byte| {
-            byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'.')
-        }) {
+        if token.is_empty()
+            || !token.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'.'))
+        {
             continue;
         }
 
         report.instruction_count = report.instruction_count.saturating_add(1);
-        classify_architecture(
-            &lower, operands, &mut architecture_scores,
-            &mut saw_att, &mut saw_nasm, &mut saw_gnu_intel, &mut saw_gas_directive,
-        );
-        let sensitive = is_sensitive_instruction(&lower, operands);
+        classify_architecture(&mnemonic, operands, &mut architecture_scores, &mut syntax);
+
+        let sensitive = is_sensitive_instruction(&mnemonic, operands);
         if report.instructions.len() < MAX_RETAINED_FINDINGS {
             report.instructions.push(AssemblyInstruction {
                 line: line_number as u32,
                 column,
-                mnemonic: lower.clone(),
-                class: instruction_class(&lower),
+                mnemonic: mnemonic.clone(),
+                class: instruction_class(&mnemonic),
                 sensitive,
             });
         } else {
             report.findings_truncated = true;
         }
+
         if sensitive {
-            if report.diagnostics.len() < MAX_RETAINED_FINDINGS {
-                report.diagnostics.push(AssemblyDiagnostic {
-                    line: line_number as u32,
-                    code: "OPL-ASM-W001",
-                    message: format!(
-                        "instruction {lower:?} may require privileged execution context; this report does not execute or validate it"
-                    ),
-                });
-            } else {
-                report.findings_truncated = true;
-            }
-        }
-    }
-
-    report.architecture = architecture_from_scores(architecture_scores);
-    report.dialect = dialect_from_markers(
-        report.architecture, saw_att, saw_nasm, saw_gnu_intel, saw_gas_directive,
-    );
-    if report.architecture == AssemblyArchitecture::Mixed &&
-        report.diagnostics.len() < MAX_RETAINED_FINDINGS {
-        report.diagnostics.push(AssemblyDiagnostic {
-            line: 1,
-            code: "OPL-ASM-W002",
-            message: "source contains conflicting instruction-set markers".to_owned(),
-        });
-    }
-    Ok(report)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn detects_gnu_att_x86_64_source_and_labels() {
-        let report = inspect_assembly_source(
-            ".text\n.globl entry\n.type entry, @function\nentry:\n  movq $42, %rax\n  retq\n",
-        ).expect("valid assembly source");
-        assert_eq!(report.architecture, AssemblyArchitecture::X86_64);
-        assert_eq!(report.dialect, AssemblyDialect::GnuAtt);
-        assert_eq!(report.instruction_count, 2);
-        assert_eq!(report.labels[0].name, "entry");
-        assert!(report.instructions.iter().all(|item| item.class.is_some()));
-    }
-
-    #[test]
-    fn detects_riscv_source_without_claiming_to_assemble_it() {
-        let report = inspect_assembly_source(
-            ".text\n.globl _start\n_start:\n  addi x1, x0, 7\n  ebreak\n",
-        ).expect("valid assembly source");
-        assert_eq!(report.architecture, AssemblyArchitecture::RiscV);
-        assert_eq!(report.dialect, AssemblyDialect::RiscV);
-        assert_eq!(report.instruction_count, 2);
-    }
-
-    #[test]
-    fn detects_aarch64_markers_and_privileged_instructions() {
-        let report = inspect_assembly_source(
-            "entry:\n  adrp x0, table\n  ldp x1, x2, [x0]\n  msr daifset, #2\n  ret\n",
-        ).expect("valid assembly source");
-        assert_eq!(report.architecture, AssemblyArchitecture::Aarch64);
-        assert!(report.instructions.iter().any(|item| item.mnemonic == "msr" && item.sensitive));
-        assert!(report.diagnostics.iter().any(|item| item.code == "OPL-ASM-W001"));
-    }
-
-    #[test]
-    fn flags_x86_privileged_instructions_as_static_findings() {
-        let report = inspect_assembly_source("cli\nhlt\n").expect("valid assembly source");
-        assert_eq!(report.architecture, AssemblyArchitecture::X86);
-        assert_eq!(report.instructions.iter().filter(|item| item.sensitive).count(), 2);
-        assert_eq!(report.instruction_count, 2);
-    }
-
-    #[test]
-    fn ignores_comment_text_and_preserves_arm_immediates() {
-        let report = inspect_assembly_source(
-            "start: mov r0, #1 @ comment\n  bx lr\n  # comment only\n",
-        ).expect("valid assembly source");
-        assert_eq!(report.architecture, AssemblyArchitecture::Arm32);
-        assert_eq!(report.instruction_count, 2);
-    }
-
-    #[test]
-    fn reports_duplicate_labels_without_executing_source() {
-        let report = inspect_assembly_source("entry:\nentry:\n").expect("valid source");
-        assert!(report.labels.iter().any(|item| item.duplicate));
-        assert!(report.diagnostics.iter().any(|item| item.code == "OPL-ASM-E001"));
-    }
-
-    #[test]
-    fn rejects_source_and_line_limits() {
-        assert_eq!(
-            inspect_assembly_source(&" ".repeat(MAX_ASSEMBLY_SOURCE_BYTES + 1)),
-            Err(AssemblyInspectionError::SourceTooLarge),
-        );
-        let long_line = "x".repeat(MAX_ASSEMBLY_LINE_BYTES + 1);
-        assert!(matches!(
-            inspect_assembly_source(&long_line),
-            Err(AssemblyInspectionError::LineTooLong { line: 1, .. }),
-        ));
-    }
-
-    #[test]
-    fn rejects_embedded_nul_and_excessive_lines() {
-        assert_eq!(
-            inspect_assembly_source("nop\0ret"),
-            Err(AssemblyInspectionError::EmbeddedNul),
-        );
-        let too_many_lines = "nop\n".repeat(MAX_ASSEMBLY_LINES + 1);
-        assert_eq!(
-            inspect_assembly_source(&too_many_lines),
-            Err(AssemblyInspectionError::TooManyLines),
-        );
-    }
-}
-)) &&
-                (candidate.as_bytes()[0].is_ascii_alphabetic() ||
-                    candidate.starts_with('_') || candidate.starts_with('.') ||
-                    candidate.starts_with('
-                let duplicate = !defined_labels.insert(candidate.to_owned());
-                if report.labels.len() < MAX_RETAINED_FINDINGS {
-                    report.labels.push(AssemblyLabel {
-                        line: line_number as u32,
-                        name: candidate.to_owned(),
-                        duplicate,
-                    });
-                } else {
-                    report.findings_truncated = true;
-                }
-                if duplicate && report.diagnostics.len() < MAX_RETAINED_FINDINGS {
-                    report.diagnostics.push(AssemblyDiagnostic {
-                        line: line_number as u32,
-                        code: "OPL-ASM-E001",
-                        message: format!("label {candidate:?} is defined more than once"),
-                    });
-                }
-                let consumed = colon + 1;
-                statement = statement[consumed..].trim_start();
-                if statement.is_empty() {
-                    continue;
-                }
-            }
-        }
-
-        let first_end = statement.find(char::is_whitespace).unwrap_or(statement.len());
-        let token = &statement[..first_end];
-        let operands = statement[first_end..].trim();
-        let lower = token.to_ascii_lowercase();
-        let column = (leading_bytes + (visible.len() - statement.len())) as u32 + 1;
-
-        if lower.starts_with('.') || matches!(
-            lower.as_str(),
-            "section" | "segment" | "bits" | "org" | "align" | "db" | "dw" |
-            "dd" | "dq" | "dt" | "resb" | "resw" | "resd" | "resq" | "times" | "equ"
-        ) {
-            report.directive_count = report.directive_count.saturating_add(1);
-            classify_architecture(
-                &lower, operands, &mut architecture_scores,
-                &mut saw_att, &mut saw_nasm, &mut saw_gnu_intel, &mut saw_gas_directive,
-            );
-            if report.directives.len() < MAX_RETAINED_FINDINGS {
-                report.directives.push(AssemblyDirective {
-                    line: line_number as u32,
-                    name: lower,
-                });
-            } else {
-                report.findings_truncated = true;
-            }
-            continue;
-        }
-
-        if token.is_empty() || !token.bytes().all(|byte| {
-            byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'.')
-        }) {
-            continue;
-        }
-
-        report.instruction_count = report.instruction_count.saturating_add(1);
-        classify_architecture(
-            &lower, operands, &mut architecture_scores,
-            &mut saw_att, &mut saw_nasm, &mut saw_gnu_intel, &mut saw_gas_directive,
-        );
-        let sensitive = is_sensitive_instruction(&lower, operands);
-        if report.instructions.len() < MAX_RETAINED_FINDINGS {
-            report.instructions.push(AssemblyInstruction {
-                line: line_number as u32,
-                column,
-                mnemonic: lower.clone(),
-                class: instruction_class(&lower),
-                sensitive,
-            });
-        } else {
-            report.findings_truncated = true;
-        }
-        if sensitive && report.diagnostics.len() < MAX_RETAINED_FINDINGS {
-            report.diagnostics.push(AssemblyDiagnostic {
-                line: line_number as u32,
-                code: "OPL-ASM-W001",
-                message: format!(
-                    "instruction {lower:?} may require privileged execution context; this report does not execute or validate it"
+            push_diagnostic(
+                &mut report,
+                line_number,
+                "OPL-ASM-W001",
+                format!(
+                    "instruction {mnemonic:?} may require privileged execution context; this report does not execute or validate it"
                 ),
-            });
-        }
-    }
-
-    report.architecture = architecture_from_scores(architecture_scores);
-    report.dialect = dialect_from_markers(
-        report.architecture, saw_att, saw_nasm, saw_gnu_intel, saw_gas_directive,
-    );
-    if report.architecture == AssemblyArchitecture::Mixed &&
-        report.diagnostics.len() < MAX_RETAINED_FINDINGS {
-        report.diagnostics.push(AssemblyDiagnostic {
-            line: 1,
-            code: "OPL-ASM-W002",
-            message: "source contains conflicting instruction-set markers".to_owned(),
-        });
-    }
-    Ok(report)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn detects_gnu_att_x86_64_source_and_labels() {
-        let report = inspect_assembly_source(
-            ".text\n.globl entry\n.type entry, @function\nentry:\n  movq $42, %rax\n  retq\n",
-        ).expect("valid assembly source");
-        assert_eq!(report.architecture, AssemblyArchitecture::X86_64);
-        assert_eq!(report.dialect, AssemblyDialect::GnuAtt);
-        assert_eq!(report.instruction_count, 2);
-        assert_eq!(report.labels[0].name, "entry");
-        assert!(report.instructions.iter().all(|item| item.class.is_some()));
-    }
-
-    #[test]
-    fn detects_riscv_source_without_claiming_to_assemble_it() {
-        let report = inspect_assembly_source(
-            ".text\n.globl _start\n_start:\n  addi x1, x0, 7\n  ebreak\n",
-        ).expect("valid assembly source");
-        assert_eq!(report.architecture, AssemblyArchitecture::RiscV);
-        assert_eq!(report.dialect, AssemblyDialect::RiscV);
-        assert_eq!(report.instruction_count, 2);
-    }
-
-    #[test]
-    fn detects_aarch64_markers_and_privileged_instructions() {
-        let report = inspect_assembly_source(
-            "entry:\n  adrp x0, table\n  ldp x1, x2, [x0]\n  msr daifset, #2\n  ret\n",
-        ).expect("valid assembly source");
-        assert_eq!(report.architecture, AssemblyArchitecture::Aarch64);
-        assert!(report.instructions.iter().any(|item| item.mnemonic == "msr" && item.sensitive));
-        assert!(report.diagnostics.iter().any(|item| item.code == "OPL-ASM-W001"));
-    }
-
-    #[test]
-    fn flags_x86_privileged_instructions_as_static_findings() {
-        let report = inspect_assembly_source("cli\nhlt\n").expect("valid assembly source");
-        assert_eq!(report.architecture, AssemblyArchitecture::X86);
-        assert_eq!(report.instructions.iter().filter(|item| item.sensitive).count(), 2);
-        assert_eq!(report.instruction_count, 2);
-    }
-
-    #[test]
-    fn ignores_comment_text_and_preserves_arm_immediates() {
-        let report = inspect_assembly_source(
-            "start: mov r0, #1 @ comment\n  bx lr\n  # comment only\n",
-        ).expect("valid assembly source");
-        assert_eq!(report.architecture, AssemblyArchitecture::Arm32);
-        assert_eq!(report.instruction_count, 2);
-    }
-
-    #[test]
-    fn reports_duplicate_labels_without_executing_source() {
-        let report = inspect_assembly_source("entry:\nentry:\n").expect("valid source");
-        assert!(report.labels.iter().any(|item| item.duplicate));
-        assert!(report.diagnostics.iter().any(|item| item.code == "OPL-ASM-E001"));
-    }
-
-    #[test]
-    fn rejects_source_and_line_limits() {
-        assert_eq!(
-            inspect_assembly_source(&" ".repeat(MAX_ASSEMBLY_SOURCE_BYTES + 1)),
-            Err(AssemblyInspectionError::SourceTooLarge),
-        );
-        let long_line = "x".repeat(MAX_ASSEMBLY_LINE_BYTES + 1);
-        assert!(matches!(
-            inspect_assembly_source(&long_line),
-            Err(AssemblyInspectionError::LineTooLong { line: 1, .. }),
-        ));
-    }
-
-    #[test]
-    fn rejects_embedded_nul_and_excessive_lines() {
-        assert_eq!(
-            inspect_assembly_source("nop\0ret"),
-            Err(AssemblyInspectionError::EmbeddedNul),
-        );
-        let too_many_lines = "nop\n".repeat(MAX_ASSEMBLY_LINES + 1);
-        assert_eq!(
-            inspect_assembly_source(&too_many_lines),
-            Err(AssemblyInspectionError::TooManyLines),
-        );
-    }
-}
-));
-            if valid_label {
-                let duplicate = !defined_labels.insert(candidate.to_owned());
-                if report.labels.len() < MAX_RETAINED_FINDINGS {
-                    report.labels.push(AssemblyLabel {
-                        line: line_number as u32,
-                        name: candidate.to_owned(),
-                        duplicate,
-                    });
-                } else {
-                    report.findings_truncated = true;
-                }
-                if duplicate && report.diagnostics.len() < MAX_RETAINED_FINDINGS {
-                    report.diagnostics.push(AssemblyDiagnostic {
-                        line: line_number as u32,
-                        code: "OPL-ASM-E001",
-                        message: format!("label {candidate:?} is defined more than once"),
-                    });
-                }
-                let consumed = colon + 1;
-                statement = statement[consumed..].trim_start();
-                if statement.is_empty() {
-                    continue;
-                }
-            }
-        }
-
-        let first_end = statement.find(char::is_whitespace).unwrap_or(statement.len());
-        let token = &statement[..first_end];
-        let operands = statement[first_end..].trim();
-        let lower = token.to_ascii_lowercase();
-        let column = (leading_bytes + (visible.len() - statement.len())) as u32 + 1;
-
-        if lower.starts_with('.') || matches!(
-            lower.as_str(),
-            "section" | "segment" | "bits" | "org" | "align" | "db" | "dw" |
-            "dd" | "dq" | "dt" | "resb" | "resw" | "resd" | "resq" | "times" | "equ"
-        ) {
-            report.directive_count = report.directive_count.saturating_add(1);
-            classify_architecture(
-                &lower, operands, &mut architecture_scores,
-                &mut saw_att, &mut saw_nasm, &mut saw_gnu_intel, &mut saw_gas_directive,
             );
-            if report.directives.len() < MAX_RETAINED_FINDINGS {
-                report.directives.push(AssemblyDirective {
-                    line: line_number as u32,
-                    name: lower,
-                });
-            } else {
-                report.findings_truncated = true;
-            }
-            continue;
-        }
-
-        if token.is_empty() || !token.bytes().all(|byte| {
-            byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'.')
-        }) {
-            continue;
-        }
-
-        report.instruction_count = report.instruction_count.saturating_add(1);
-        classify_architecture(
-            &lower, operands, &mut architecture_scores,
-            &mut saw_att, &mut saw_nasm, &mut saw_gnu_intel, &mut saw_gas_directive,
-        );
-        let sensitive = is_sensitive_instruction(&lower, operands);
-        if report.instructions.len() < MAX_RETAINED_FINDINGS {
-            report.instructions.push(AssemblyInstruction {
-                line: line_number as u32,
-                column,
-                mnemonic: lower.clone(),
-                class: instruction_class(&lower),
-                sensitive,
-            });
-        } else {
-            report.findings_truncated = true;
-        }
-        if sensitive && report.diagnostics.len() < MAX_RETAINED_FINDINGS {
-            report.diagnostics.push(AssemblyDiagnostic {
-                line: line_number as u32,
-                code: "OPL-ASM-W001",
-                message: format!(
-                    "instruction {lower:?} may require privileged execution context; this report does not execute or validate it"
-                ),
-            });
         }
     }
 
     report.architecture = architecture_from_scores(architecture_scores);
-    report.dialect = dialect_from_markers(
-        report.architecture, saw_att, saw_nasm, saw_gnu_intel, saw_gas_directive,
-    );
-    if report.architecture == AssemblyArchitecture::Mixed &&
-        report.diagnostics.len() < MAX_RETAINED_FINDINGS {
-        report.diagnostics.push(AssemblyDiagnostic {
-            line: 1,
-            code: "OPL-ASM-W002",
-            message: "source contains conflicting instruction-set markers".to_owned(),
-        });
+    report.dialect = dialect_from_markers(report.architecture, &syntax);
+    if report.architecture == AssemblyArchitecture::Mixed {
+        push_diagnostic(
+            &mut report,
+            1,
+            "OPL-ASM-W002",
+            "source contains conflicting instruction-set markers".to_owned(),
+        );
     }
+
     Ok(report)
 }
 
@@ -943,7 +604,8 @@ mod tests {
     fn detects_gnu_att_x86_64_source_and_labels() {
         let report = inspect_assembly_source(
             ".text\n.globl entry\n.type entry, @function\nentry:\n  movq $42, %rax\n  retq\n",
-        ).expect("valid assembly source");
+        )
+        .expect("valid source");
         assert_eq!(report.architecture, AssemblyArchitecture::X86_64);
         assert_eq!(report.dialect, AssemblyDialect::GnuAtt);
         assert_eq!(report.instruction_count, 2);
@@ -955,17 +617,19 @@ mod tests {
     fn detects_riscv_source_without_claiming_to_assemble_it() {
         let report = inspect_assembly_source(
             ".text\n.globl _start\n_start:\n  addi x1, x0, 7\n  ebreak\n",
-        ).expect("valid assembly source");
+        )
+        .expect("valid source");
         assert_eq!(report.architecture, AssemblyArchitecture::RiscV);
         assert_eq!(report.dialect, AssemblyDialect::RiscV);
         assert_eq!(report.instruction_count, 2);
     }
 
     #[test]
-    fn detects_aarch64_markers_and_privileged_instructions() {
+    fn detects_aarch64_markers_and_sensitive_instructions() {
         let report = inspect_assembly_source(
             "entry:\n  adrp x0, table\n  ldp x1, x2, [x0]\n  msr daifset, #2\n  ret\n",
-        ).expect("valid assembly source");
+        )
+        .expect("valid source");
         assert_eq!(report.architecture, AssemblyArchitecture::Aarch64);
         assert!(report.instructions.iter().any(|item| item.mnemonic == "msr" && item.sensitive));
         assert!(report.diagnostics.iter().any(|item| item.code == "OPL-ASM-W001"));
@@ -973,26 +637,44 @@ mod tests {
 
     #[test]
     fn flags_x86_privileged_instructions_as_static_findings() {
-        let report = inspect_assembly_source("cli\nhlt\n").expect("valid assembly source");
+        let report = inspect_assembly_source("cli\nhlt\n").expect("valid source");
         assert_eq!(report.architecture, AssemblyArchitecture::X86);
         assert_eq!(report.instructions.iter().filter(|item| item.sensitive).count(), 2);
         assert_eq!(report.instruction_count, 2);
     }
 
     #[test]
-    fn ignores_comment_text_and_preserves_arm_immediates() {
+    fn ignores_comments_and_preserves_arm_immediates() {
         let report = inspect_assembly_source(
             "start: mov r0, #1 @ comment\n  bx lr\n  # comment only\n",
-        ).expect("valid assembly source");
+        )
+        .expect("valid source");
         assert_eq!(report.architecture, AssemblyArchitecture::Arm32);
         assert_eq!(report.instruction_count, 2);
     }
 
     #[test]
-    fn reports_duplicate_labels_without_executing_source() {
+    fn reports_duplicate_labels() {
         let report = inspect_assembly_source("entry:\nentry:\n").expect("valid source");
         assert!(report.labels.iter().any(|item| item.duplicate));
         assert!(report.diagnostics.iter().any(|item| item.code == "OPL-ASM-E001"));
+    }
+
+    #[test]
+    fn detects_mixed_architecture_markers() {
+        let report = inspect_assembly_source("movq %rax, %rbx\naddi x1, x0, 1\n")
+            .expect("valid source");
+        assert_eq!(report.architecture, AssemblyArchitecture::Mixed);
+        assert!(report.diagnostics.iter().any(|item| item.code == "OPL-ASM-W002"));
+    }
+
+    #[test]
+    fn reports_exact_counts_when_findings_are_truncated() {
+        let source = "nop\n".repeat(MAX_RETAINED_FINDINGS + 10);
+        let report = inspect_assembly_source(&source).expect("bounded source");
+        assert_eq!(report.instruction_count, MAX_RETAINED_FINDINGS + 10);
+        assert_eq!(report.instructions.len(), MAX_RETAINED_FINDINGS);
+        assert!(report.findings_truncated);
     }
 
     #[test]
