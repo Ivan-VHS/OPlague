@@ -272,32 +272,36 @@ def _raise_reference(message: str, source: dict[str, int], code: str = "OPLAG-E0
 def _validate_acyclic(
     dependencies: list[dict[str, str]],
     entities: dict[str, dict[str, Any]],
-) -> None:
-    graph: dict[str, list[str]] = {}
+) -> list[str]:
+    remaining = {identifier: 0 for identifier in entities}
+    dependents: dict[str, list[str]] = {}
     for dependency in dependencies:
-        graph.setdefault(dependency["from"], []).append(dependency["to"])
+        source_id = dependency["from"]
+        target_id = dependency["to"]
+        remaining[source_id] += 1
+        dependents.setdefault(target_id, []).append(source_id)
 
-    state: dict[str, int] = {}
+    ready = [identifier for identifier, count in remaining.items() if count == 0]
+    import heapq
 
-    def visit(identifier: str) -> None:
-        current_state = state.get(identifier, 0)
-        if current_state == 1:
-            source = entities[identifier]["_source"]
-            _raise_reference(
-                f"cloud dependency graph contains a cycle at {identifier!r}",
-                source,
-                "OPLAG-E0060",
-            )
-        if current_state == 2:
-            return
-        state[identifier] = 1
-        for target in sorted(graph.get(identifier, [])):
-            visit(target)
-        state[identifier] = 2
+    heapq.heapify(ready)
+    ordered: list[str] = []
+    while ready:
+        identifier = heapq.heappop(ready)
+        ordered.append(identifier)
+        for dependent in dependents.get(identifier, []):
+            remaining[dependent] -= 1
+            if remaining[dependent] == 0:
+                heapq.heappush(ready, dependent)
 
-    for identifier in sorted(entities):
-        if state.get(identifier, 0) == 0:
-            visit(identifier)
+    if len(ordered) != len(entities):
+        offender = min(identifier for identifier, count in remaining.items() if count > 0)
+        _raise_reference(
+            f"cloud dependency graph contains a cycle at {offender!r}",
+            entities[offender]["_source"],
+            "OPLAG-E0060",
+        )
+    return ordered
 
 
 def parse_cloud_source(source: str, existing_ids: set[str]) -> dict[str, Any]:
@@ -596,10 +600,16 @@ def parse_cloud_source(source: str, existing_ids: set[str]) -> dict[str, Any]:
         if source is None or target is None:
             missing = dependency["from"] if source is None else dependency["to"]
             _fail("OPLAG-E0056", f"cloud dependency references undeclared resource {missing!r}", 1, 1, 0)
+        dependency_kinds = {"compute", "storage", "queue", "network", "identity", "service"}
+        if source["kind"] not in dependency_kinds or target["kind"] not in dependency_kinds:
+            _raise_reference(
+                "depends edges may connect compute, storage, queue, network, identity or service resources only",
+                source["_source"],
+            )
         if source["cloud"] != target["cloud"]:
             _raise_reference("cloud dependencies must remain within one provider scope", source["_source"], "OPLAG-E0057")
 
-    _validate_acyclic(dependencies, entities)
+    dependency_order = _validate_acyclic(dependencies, entities)
 
     clean_providers = [
         {key: value for key, value in record.items() if not key.startswith("_")}
@@ -615,5 +625,6 @@ def parse_cloud_source(source: str, existing_ids: set[str]) -> dict[str, Any]:
         "providers": sorted(clean_providers, key=lambda item: item["id"]),
         "resources": sorted(clean_resources, key=lambda item: item["id"]),
         "dependencies": clean_dependencies,
+        "dependency_order": dependency_order,
         "language_features": [dict(feature) for feature in CLOUD_LANGUAGE_FEATURES],
     }
