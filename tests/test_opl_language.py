@@ -14,7 +14,7 @@ from oplague.lang import compile_source
 from oplague.lang.cli import main
 from oplague.lang.ir import RequireInstruction
 from oplague.lang.diagnostics import OplDiagnostic
-from oplague.lang.lexer import tokenize
+from oplague.lang.lexer import MAX_TOKENS, tokenize
 from oplague.lang.parser import parse
 from oplague.lang.runtime import _canonical_architecture, run_file
 from test_opl_pe_symbols import make_pe_with_symbols
@@ -58,6 +58,14 @@ class OplLexerTests(unittest.TestCase):
     def test_rejects_oversized_source(self) -> None:
         with self.assertRaisesRegex(OplDiagnostic, "source exceeds"):
             tokenize(" " * (1024 * 1024 + 1))
+
+    def test_token_budget_includes_eof(self) -> None:
+        accepted = tokenize("x " * (MAX_TOKENS - 1))
+        self.assertEqual(len(accepted), MAX_TOKENS)
+        self.assertEqual(accepted[-1].kind, "EOF")
+
+        with self.assertRaisesRegex(OplDiagnostic, "token count exceeds"):
+            tokenize("x " * MAX_TOKENS)
 
     def test_tokenizes_negative_integer_literals(self) -> None:
         ir = compile_source("oplague 1; require -42 < 0;")
