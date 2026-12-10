@@ -26,7 +26,8 @@ CREATE TABLE IF NOT EXISTS oplague_frameworks.evidence_entries (
     entry_hash           char(64) NOT NULL CHECK (entry_hash ~ '^[0-9a-f]{64}$'),
     recorded_at          timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (case_id, sequence_no),
-    CHECK (payload_canonical::jsonb = payload)
+    CHECK (payload_canonical::jsonb = payload),
+    CHECK (payload ->> 'schema' = 'oplague.frameworks.v1')
 );
 
 CREATE OR REPLACE FUNCTION oplague_frameworks.guard_evidence_append()
@@ -114,6 +115,10 @@ DROP TRIGGER IF EXISTS evidence_entries_no_update
 CREATE TRIGGER evidence_entries_no_update
 BEFORE UPDATE OR DELETE ON oplague_frameworks.evidence_entries
 FOR EACH ROW EXECUTE FUNCTION oplague_frameworks.reject_evidence_mutation();
+
+CREATE TRIGGER evidence_entries_no_truncate
+BEFORE TRUNCATE ON oplague_frameworks.evidence_entries
+FOR EACH STATEMENT EXECUTE FUNCTION oplague_frameworks.reject_evidence_mutation();
 
 CREATE INDEX IF NOT EXISTS evidence_entries_recorded_at_idx
     ON oplague_frameworks.evidence_entries (recorded_at DESC);
