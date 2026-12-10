@@ -1,9 +1,11 @@
 cmake_minimum_required(VERSION 3.20)
 project(oplage_pytyliki_frameworks VERSION 1.0.0 LANGUAGES C)
 
-add_library(oplage_pytyliki_frameworks STATIC src/oplage_frameworks.c)
+add_library(oplage_pytyliki_frameworks SHARED src/oplage_frameworks.c)
 target_include_directories(oplage_pytyliki_frameworks PUBLIC include)
-set_target_properties(oplage_pytyliki_frameworks PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
+set_target_properties(oplage_pytyliki_frameworks PROPERTIES
+  C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO
+  WINDOWS_EXPORT_ALL_SYMBOLS ON)
 
 if(MSVC)
   target_compile_options(oplage_pytyliki_frameworks PRIVATE /W4 /WX)
