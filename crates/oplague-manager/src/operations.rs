@@ -3,21 +3,33 @@
 
 /// Requested maintenance action.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum RequestedAction { /// Prepare a package update.
-    Install, /// Prepare package removal.
-    Remove, /// Prepare restoration of a prior state.
-    Rollback }
+pub enum RequestedAction {
+    /// Prepare a package update.
+    Install,
+    /// Prepare package removal.
+    Remove,
+    /// Prepare restoration of a prior state.
+    Rollback,
+}
 
 /// Criticality of the target device.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum DeviceCriticality { /// Ordinary peripheral.
-    Ordinary, /// Active network path.
-    Network, /// Boot or storage controller.
-    BootStorage, /// Display/graphics subsystem.
-    Graphics, /// Power-management subsystem.
-    Power, /// Audio subsystem.
-    Audio, /// The device class is not known.
-    Unknown }
+pub enum DeviceCriticality {
+    /// Ordinary peripheral.
+    Ordinary,
+    /// Active network path.
+    Network,
+    /// Boot or storage controller.
+    BootStorage,
+    /// Display or graphics subsystem.
+    Graphics,
+    /// Power-management subsystem.
+    Power,
+    /// Audio subsystem.
+    Audio,
+    /// Device class is unknown.
+    Unknown,
+}
 
 /// Facts that a privileged service must revalidate immediately before any future mutation.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -46,8 +58,10 @@ pub struct PreflightContext {
     pub artifact_available_offline: bool,
     /// Another route exists if the network interface is interrupted.
     pub alternate_network_path: bool,
-    /// Power conditions and maintenance window are acceptable.
+    /// Power conditions and maintenance-window conditions are acceptable.
     pub power_and_window_safe: bool,
+    /// This operation is expected to require an OS reboot.
+    pub requires_reboot: bool,
 }
 
 /// Stable preflight finding code.
@@ -55,6 +69,8 @@ pub struct PreflightContext {
 pub enum PreflightCode {
     /// Operation ID is malformed.
     InvalidPlanId,
+    /// Device criticality is unknown.
+    DeviceCriticalityUnknown,
     /// Local service authentication is missing.
     ServiceNotAuthenticated,
     /// Required elevation is missing.
@@ -77,8 +93,6 @@ pub enum PreflightCode {
     OfflineArtifactMissing,
     /// Updating the active network path has no alternative route.
     NetworkRecoveryPathMissing,
-    /// Device criticality is unknown, so the operation cannot be safely classified.
-    DeviceCriticalityUnknown,
     /// Power or maintenance-window condition is unsafe.
     MaintenanceWindowUnsafe,
 }
@@ -99,26 +113,67 @@ pub fn evaluate_preflight(
     context: &PreflightContext,
 ) -> Vec<PreflightCheck> {
     let mut checks = vec![
-        PreflightCheck { code: PreflightCode::DeviceCriticalityUnknown, passed: criticality != DeviceCriticality::Unknown },
-        PreflightCheck { code: PreflightCode::InvalidPlanId, passed: valid_token(plan_id) },
-        PreflightCheck { code: PreflightCode::ServiceNotAuthenticated, passed: context.service_authenticated },
-        PreflightCheck { code: PreflightCode::ElevationRequired, passed: context.elevated },
-        PreflightCheck { code: PreflightCode::UserConfirmationRequired, passed: context.exact_user_confirmation },
-        PreflightCheck { code: PreflightCode::RecoveryPointRequired, passed: context.recovery_point_verified },
-        PreflightCheck { code: PreflightCode::ArtifactHashUnverified, passed: context.artifact_hash_verified },
-        PreflightCheck { code: PreflightCode::PackageSignatureUnverified, passed: context.package_signature_verified },
-        PreflightCheck { code: PreflightCode::CompatibilityUnverified, passed: context.compatibility_evidence_matches },
-        PreflightCheck { code: PreflightCode::InsufficientDiskSpace, passed: context.free_bytes >= context.required_free_bytes },
-        PreflightCheck { code: PreflightCode::TargetFilesLocked, passed: context.target_files_unlocked },
-        PreflightCheck { code: PreflightCode::OfflineArtifactMissing, passed: context.artifact_available_offline },
-        PreflightCheck { code: PreflightCode::MaintenanceWindowUnsafe, passed: context.power_and_window_safe },
+        PreflightCheck {
+            code: PreflightCode::InvalidPlanId,
+            passed: valid_token(plan_id),
+        },
+        PreflightCheck {
+            code: PreflightCode::DeviceCriticalityUnknown,
+            passed: criticality != DeviceCriticality::Unknown,
+        },
+        PreflightCheck {
+            code: PreflightCode::ServiceNotAuthenticated,
+            passed: context.service_authenticated,
+        },
+        PreflightCheck {
+            code: PreflightCode::ElevationRequired,
+            passed: context.elevated,
+        },
+        PreflightCheck {
+            code: PreflightCode::UserConfirmationRequired,
+            passed: context.exact_user_confirmation,
+        },
+        PreflightCheck {
+            code: PreflightCode::RecoveryPointRequired,
+            passed: context.recovery_point_verified,
+        },
+        PreflightCheck {
+            code: PreflightCode::ArtifactHashUnverified,
+            passed: context.artifact_hash_verified,
+        },
+        PreflightCheck {
+            code: PreflightCode::PackageSignatureUnverified,
+            passed: context.package_signature_verified,
+        },
+        PreflightCheck {
+            code: PreflightCode::CompatibilityUnverified,
+            passed: context.compatibility_evidence_matches,
+        },
+        PreflightCheck {
+            code: PreflightCode::InsufficientDiskSpace,
+            passed: context.free_bytes >= context.required_free_bytes,
+        },
+        PreflightCheck {
+            code: PreflightCode::TargetFilesLocked,
+            passed: context.target_files_unlocked,
+        },
+        PreflightCheck {
+            code: PreflightCode::OfflineArtifactMissing,
+            passed: context.artifact_available_offline,
+        },
+        PreflightCheck {
+            code: PreflightCode::MaintenanceWindowUnsafe,
+            passed: context.power_and_window_safe,
+        },
     ];
+
     if criticality == DeviceCriticality::Network {
         checks.push(PreflightCheck {
             code: PreflightCode::NetworkRecoveryPathMissing,
             passed: context.alternate_network_path,
         });
     }
+
     checks
 }
 
@@ -169,9 +224,11 @@ pub struct OperationPlan {
     pub action: RequestedAction,
     /// Device criticality.
     pub criticality: DeviceCriticality,
+    /// Whether a reboot is expected.
+    pub requires_reboot: bool,
     /// Preflight checks.
     pub checks: Vec<PreflightCheck>,
-    /// Explicitly ordered stages for a future host service.
+    /// Ordered state path for a future host service.
     pub stages: Vec<TransactionState>,
     /// Disposition; this version never executes the plan.
     pub disposition: PlanDisposition,
@@ -187,6 +244,7 @@ pub fn create_operation_plan(
     let plan_id = plan_id.into();
     let checks = evaluate_preflight(&plan_id, criticality, context);
     let passed = checks.iter().all(|check| check.passed);
+
     let mut stages = vec![
         TransactionState::Planned,
         TransactionState::Preflight,
@@ -195,35 +253,50 @@ pub fn create_operation_plan(
         TransactionState::Applying,
         TransactionState::Verifying,
     ];
-    if context.requires_reboot { stages.push(TransactionState::RebootRequired); }
+
+    if context.requires_reboot {
+        stages.push(TransactionState::RebootRequired);
+        stages.push(TransactionState::Verifying);
+    }
     stages.push(TransactionState::Completed);
+
     OperationPlan {
         plan_id,
         action,
         criticality,
+        requires_reboot: context.requires_reboot,
         checks,
         stages,
-        disposition: if passed { PlanDisposition::PlanOnlyAwaitingNativeService } else { PlanDisposition::Blocked },
+        disposition: if passed {
+            PlanDisposition::PlanOnlyAwaitingNativeService
+        } else {
+            PlanDisposition::Blocked
+        },
     }
 }
 
 fn valid_token(value: &str) -> bool {
-    !value.is_empty() && value.len() <= 96
-        && value.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
+    !value.is_empty()
+        && value.len() <= 96
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || b"._-".contains(&byte))
 }
 
 /// Whether a state transition is permitted by the driver-operation state machine.
 pub fn transition_allowed(from: TransactionState, to: TransactionState) -> bool {
     use TransactionState::*;
-    matches!((from, to),
+
+    matches!(
+        (from, to),
         (Planned, Preflight | Failed)
-        | (Preflight, SnapshotCreating | Failed)
-        | (SnapshotCreating, Staging | Failed)
-        | (Staging, Applying | RollingBack | Failed)
-        | (Applying, Verifying | RollingBack | Failed)
-        | (Verifying, RebootRequired | Completed | RollingBack | Failed)
-        | (RebootRequired, Verifying | RollingBack | Failed)
-        | (RollingBack, RolledBack | FailedPartial)
+            | (Preflight, SnapshotCreating | Failed)
+            | (SnapshotCreating, Staging | Failed)
+            | (Staging, Applying | RollingBack | Failed)
+            | (Applying, Verifying | RollingBack | Failed)
+            | (Verifying, RebootRequired | Completed | RollingBack | Failed)
+            | (RebootRequired, Verifying | RollingBack | Failed)
+            | (RollingBack, RolledBack | FailedPartial)
     )
 }
 
@@ -266,18 +339,32 @@ impl TransactionJournal {
     /// Create an empty journal in Planned state.
     pub fn new(transaction_id: impl Into<String>) -> Result<Self, JournalError> {
         let transaction_id = transaction_id.into();
-        if !valid_token(&transaction_id) { return Err(JournalError::InvalidIdentity); }
-        Ok(Self { transaction_id, current: TransactionState::Planned, last_elapsed_ms: None, entries: Vec::new() })
+        if !valid_token(&transaction_id) {
+            return Err(JournalError::InvalidIdentity);
+        }
+
+        Ok(Self {
+            transaction_id,
+            current: TransactionState::Planned,
+            last_elapsed_ms: None,
+            entries: Vec::new(),
+        })
     }
 
     /// Stable transaction identity.
-    pub fn transaction_id(&self) -> &str { &self.transaction_id }
+    pub fn transaction_id(&self) -> &str {
+        &self.transaction_id
+    }
 
     /// Current transaction state.
-    pub fn current_state(&self) -> TransactionState { self.current }
+    pub fn current_state(&self) -> TransactionState {
+        self.current
+    }
 
     /// Read-only journal entries.
-    pub fn entries(&self) -> &[JournalEntry] { &self.entries }
+    pub fn entries(&self) -> &[JournalEntry] {
+        &self.entries
+    }
 
     /// Append one legal state transition using host-supplied monotonic elapsed time.
     pub fn record(
@@ -286,12 +373,28 @@ impl TransactionJournal {
         elapsed_ms: u64,
         reason_code: impl Into<String>,
     ) -> Result<(), JournalError> {
-        if !transition_allowed(self.current, next) { return Err(JournalError::InvalidTransition); }
-        if self.last_elapsed_ms.is_some_and(|last| elapsed_ms <= last) { return Err(JournalError::NonMonotonicTime); }
+        if !transition_allowed(self.current, next) {
+            return Err(JournalError::InvalidTransition);
+        }
+        if self
+            .last_elapsed_ms
+            .is_some_and(|last| elapsed_ms <= last)
+        {
+            return Err(JournalError::NonMonotonicTime);
+        }
+
         let reason_code = reason_code.into();
-        if !valid_token(&reason_code) { return Err(JournalError::InvalidReasonCode); }
+        if !valid_token(&reason_code) {
+            return Err(JournalError::InvalidReasonCode);
+        }
+
         let sequence = self.entries.len() as u64 + 1;
-        self.entries.push(JournalEntry { sequence, elapsed_ms, state: next, reason_code });
+        self.entries.push(JournalEntry {
+            sequence,
+            elapsed_ms,
+            state: next,
+            reason_code,
+        });
         self.current = next;
         self.last_elapsed_ms = Some(elapsed_ms);
         Ok(())
@@ -325,37 +428,110 @@ mod tests {
     fn network_operation_requires_an_alternate_path() {
         let mut context = safe_context();
         context.alternate_network_path = false;
+
         let checks = evaluate_preflight("plan-1", DeviceCriticality::Network, &context);
-        assert!(checks.iter().any(|check| check.code == PreflightCode::NetworkRecoveryPathMissing && !check.passed));
+        assert!(checks.iter().any(|check| {
+            check.code == PreflightCode::NetworkRecoveryPathMissing && !check.passed
+        }));
+    }
+
+    #[test]
+    fn unknown_device_class_blocks_preflight() {
+        let plan = create_operation_plan(
+            "plan-unknown",
+            RequestedAction::Install,
+            DeviceCriticality::Unknown,
+            &safe_context(),
+        );
+        assert_eq!(plan.disposition, PlanDisposition::Blocked);
     }
 
     #[test]
     fn even_a_clean_plan_never_executes() {
-        let plan = create_operation_plan("plan-2", RequestedAction::Install, DeviceCriticality::Ordinary, &safe_context());
-        assert_eq!(plan.disposition, PlanDisposition::PlanOnlyAwaitingNativeService);
+        let plan = create_operation_plan(
+            "plan-2",
+            RequestedAction::Install,
+            DeviceCriticality::Ordinary,
+            &safe_context(),
+        );
+        assert_eq!(
+            plan.disposition,
+            PlanDisposition::PlanOnlyAwaitingNativeService
+        );
+    }
+
+    #[test]
+    fn reboot_stage_is_included_only_when_requested() {
+        let mut context = safe_context();
+        context.requires_reboot = true;
+
+        let plan = create_operation_plan(
+            "plan-reboot",
+            RequestedAction::Install,
+            DeviceCriticality::Ordinary,
+            &context,
+        );
+
+        assert!(plan.requires_reboot);
+        assert_eq!(
+            plan.stages
+                .iter()
+                .filter(|stage| **stage == TransactionState::RebootRequired)
+                .count(),
+            1
+        );
+        assert_eq!(
+            plan.stages
+                .iter()
+                .filter(|stage| **stage == TransactionState::Verifying)
+                .count(),
+            2
+        );
     }
 
     #[test]
     fn unknown_signature_blocks_preflight() {
         let mut context = safe_context();
         context.package_signature_verified = false;
-        let plan = create_operation_plan("plan-3", RequestedAction::Install, DeviceCriticality::Ordinary, &context);
+
+        let plan = create_operation_plan(
+            "plan-3",
+            RequestedAction::Install,
+            DeviceCriticality::Ordinary,
+            &context,
+        );
         assert_eq!(plan.disposition, PlanDisposition::Blocked);
     }
 
     #[test]
     fn state_machine_rejects_skipped_stages() {
-        assert!(!transition_allowed(TransactionState::Planned, TransactionState::Applying));
-        assert!(transition_allowed(TransactionState::Applying, TransactionState::RollingBack));
-        assert!(!transition_allowed(TransactionState::Completed, TransactionState::RollingBack));
+        assert!(!transition_allowed(
+            TransactionState::Planned,
+            TransactionState::Applying
+        ));
+        assert!(transition_allowed(
+            TransactionState::Applying,
+            TransactionState::RollingBack
+        ));
+        assert!(!transition_allowed(
+            TransactionState::Completed,
+            TransactionState::RollingBack
+        ));
     }
 
     #[test]
     fn journal_checks_order_and_monotonic_time() {
         let mut journal = TransactionJournal::new("tx-42").unwrap();
-        journal.record(TransactionState::Preflight, 5, "preflight.begin").unwrap();
-        assert_eq!(journal.record(TransactionState::SnapshotCreating, 5, "snapshot.begin"), Err(JournalError::NonMonotonicTime));
-        journal.record(TransactionState::SnapshotCreating, 6, "snapshot.begin").unwrap();
+        journal
+            .record(TransactionState::Preflight, 5, "preflight.begin")
+            .unwrap();
+        assert_eq!(
+            journal.record(TransactionState::SnapshotCreating, 5, "snapshot.begin"),
+            Err(JournalError::NonMonotonicTime)
+        );
+        journal
+            .record(TransactionState::SnapshotCreating, 6, "snapshot.begin")
+            .unwrap();
         assert_eq!(journal.entries()[1].sequence, 2);
     }
 }
