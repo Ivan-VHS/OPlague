@@ -22,7 +22,8 @@ class FakeBackend:
         self.events: list[tuple[str, object]] = []
         self.device = {
             "instance_id": r"PCI\VEN_1234&DEV_5678",
-            "name": "Network Adapter",
+            "name": "USB Audio Adapter",
+            "class": "MEDIA",
             "status": "OK",
             "hardware_ids": [r"PCI\VEN_1234&DEV_5678"],
             "compatible_ids": [],
@@ -80,7 +81,8 @@ class DriverOperationTests(unittest.TestCase):
         self.backups = self.root / "backups"
         self.device = {
             "instance_id": r"PCI\VEN_1234&DEV_5678",
-            "name": "Network Adapter",
+            "name": "USB Audio Adapter",
+            "class": "MEDIA",
             "hardware_ids": [r"PCI\VEN_1234&DEV_5678"],
             "compatible_ids": [],
         }
@@ -199,6 +201,18 @@ class DriverOperationTests(unittest.TestCase):
         )
         self.assertEqual(result["status"], "rolled_back")
         self.assertTrue(any(name == "rollback" for name, _ in backend.events))
+
+    def test_unsupported_device_class_is_rejected_before_mutation(self):
+        backend = FakeBackend()
+        backend.device["class"] = "Net"
+        with self.assertRaisesRegex(DriverOperationError, "peripheral allow-list"):
+            execute_device_action(
+                "disable",
+                self.device["instance_id"],
+                confirmation=CONFIRMATION_PHRASE,
+                backend=backend,
+            )
+        self.assertFalse(any(name == "device_action" for name, _ in backend.events))
 
     def test_device_lifecycle_action_requires_confirmation_and_exact_target(self):
         backend = FakeBackend()
