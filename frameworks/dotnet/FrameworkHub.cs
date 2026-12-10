@@ -86,7 +86,7 @@ public static class Soba
         if (item.ValidationState is not ("valid" or "invalid" or "unknown" or "unavailable"))
             throw new FrameworkException("OPF-E2006", "Unknown validation state.");
         if (item.HardwareId is not null &&
-            (item.HardwareId.Length > FrameworkContract.MaxHardwareIdChars ||
+            (item.HardwareId.Length is 0 or > FrameworkContract.MaxHardwareIdChars ||
              item.HardwareId.Any(c => c <= ' ' || c > '~')))
             throw new FrameworkException("OPF-E2007", "Evidence hardware ID must be printable ASCII without whitespace.");
         if (item.Subject is { Length: > 256 } ||
@@ -182,12 +182,15 @@ public static class Hgp
         }
 
         var edges = new List<CandidateEdge>();
+        var inspectedHardwareIds = 0;
         foreach (var package in packageRows)
         {
             if (!UtilaiViop.IsToken(package.PackageId))
                 throw new FrameworkException("OPF-E6002", "Invalid package identifier.");
             foreach (var rawId in package.HardwareIds.Take(4097))
             {
+                if (++inspectedHardwareIds > 65_536)
+                    throw new FrameworkException("OPF-E6004", "Total hardware-ID input exceeds the limit.");
                 var id = UtilaiViop.NormalizeHardwareId(rawId);
                 if (!index.TryGetValue(id, out var matched)) continue;
                 foreach (var device in matched)
