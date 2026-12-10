@@ -8,11 +8,12 @@ static void Check(bool condition, string message)
 var evidence = new EvidenceObservation(
     FrameworkContract.Schema, "OPlague", "pnp.inventory", "device.snapshot",
     DateTimeOffset.Parse("2026-12-10T08:00:00Z"), 64, new string('a', 64), "valid",
-    "PCI\\VEN_1234&DEV_5678", "fixture");
+    null, "fixture");
 
 Soba.Validate(evidence);
 Pen7.Demand("inspect");
 Check(!Pen7.IsAllowed("install-driver"), "write action must be rejected");
+Check(HeightGg.Summarize([new DeviceFact("dev-a", null, "Vendor", null, "pnp.inventory")])["devices"] == 1, "Height GG inventory summary");
 
 var retrieval = Retriver.Search([evidence], "snapshot");
 Check(retrieval.Count == 1, "Retriver should find caller-supplied evidence");
@@ -34,6 +35,7 @@ Check(telemetry.Value is null, "unknown telemetry must remain unknown");
 var chain = new Gfar();
 chain.Append(evidence);
 Check(chain.Verify(), "GFAR chain should verify");
+Check(chain.Head == "298038977306ffea35513829290b99f58b2caf56e8136c70df37c7beaa37e87c", "GFAR canonical vector must match PHP and SQL");
 
 var systems = JuniorPodsystems.Summarize([
     new SubsystemDescriptor("inventory", "device.read", "ready", true),
