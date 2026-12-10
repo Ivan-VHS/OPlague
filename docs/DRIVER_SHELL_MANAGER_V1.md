@@ -25,7 +25,7 @@ No untrusted catalog, package manifest, UI request or cloud response is authorit
 | shell | Quiet defaults, notification deferral during fullscreen/presentation/call/recording and hot-plug event grouping | No tray icon, context-menu registration or notification API |
 | DashboardStatus | Honest local/offline status supplied to the desktop | Reports missing providers rather than fabricating connectivity |
 
-The workspace continues to forbid unsafe Rust. oplague-manager depends only on oplague-core and the standard library.
+The workspace continues to forbid unsafe Rust. oplague-manager depends only on oplague-core and the standard library. Reaper adds a second deterministic admission policy in integrations/reaper/driver_operation_preflight.rpr; its only positive result is PLAN_ONLY_READY.
 
 ## 3. Candidate assessment
 
@@ -112,6 +112,13 @@ Peer repositories are not copied into OPlague or pulled automatically. Integrati
 Until these gates have independent integration and security tests, all driver-changing controls remain unavailable.
 
 ## 10. Verification
+
+Check and run the Reaper policy with the Reaper reference runtime:
+
+~~~sh
+python -m reaper --check integrations/reaper/driver_operation_preflight.rpr
+python -m reaper integrations/reaper/driver_operation_preflight.rpr
+~~~
 
 Run the Rust workspace tests and quality checks:
 
