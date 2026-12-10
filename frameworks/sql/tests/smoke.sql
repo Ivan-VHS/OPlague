@@ -26,6 +26,7 @@ BEGIN
         FROM oplague_frameworks.evidence_cases
         WHERE case_id = 'framework-smoke'
           AND last_sequence = 1
+          AND head_hash = '298038977306ffea35513829290b99f58b2caf56e8136c70df37c7beaa37e87c'
           AND head_hash = (
               SELECT entry_hash::text
               FROM oplague_frameworks.evidence_entries
