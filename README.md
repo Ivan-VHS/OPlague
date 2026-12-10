@@ -1,8 +1,8 @@
 # OPlague
 
-**Read-only hardware inventory and driver-package analysis.**
+**Hardware inventory and driver-package analysis with a read-only inspection path.**
 
-OPlague collects local device metadata, inspects selected driver-package files and produces source-attributed evidence. Its inspection path is read-only: it does not install, load or modify drivers.
+OPlague collects local device metadata, inspects selected driver-package files and produces source-attributed evidence. Inspection is read-only and never launches imported input as a side effect. Separately reviewed user-mode code may be run only through an explicit, isolated test workflow when a qualified runner is available; this does not authorize driver, installer or firmware execution.
 
 [![CI](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml)
 [![Desktop build](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml)
@@ -33,13 +33,13 @@ The portable release contains the Windows desktop workbench packaged with its Py
 | Signature inspection | Signer, signature and timestamp metadata | That a signed driver is safe |
 | Hardware-ID matching | Exact normalized identifiers and candidate relations | Complete hardware compatibility |
 | UDRV v1 | Versioned manifest and file-integrity metadata | Driver installation or loading |
-| OPL v1 | Typed, bounded, workspace-confined inspection plans | Arbitrary host-code execution |
+| OPL v1 | Typed, bounded, workspace-confined inspection plans | General-purpose scripting or implicit host-code execution; a separate supervised user-mode run is outside the OPL plan runtime |
 | Evidence Case v1 | Local JSON records and append-only hash chain | Digital signature or non-repudiation |
 | Rust desktop workspace | Slint-based inventory front end | Full parity with every Python inspection path |
 
 Live Plug-and-Play collection is Windows-specific. Offline package and saved-report workflows can run on supported hosts. Imported files are untrusted input and remain subject to parser and resource limits.
 
-OPlague does not install, remove, enable, disable or modify drivers; flash firmware; execute package payloads; load inspected DLLs; or certify device compatibility. A hash identifies bytes; it is not a publisher signature.
+OPlague does not install, remove, enable, disable or modify drivers; flash firmware; execute driver/installer payloads; load inspected DLLs; or certify device compatibility. Inspection does not prevent a separately selected user-mode executable or test from being launched through an isolated runner when that capability is implemented. A hash identifies bytes; it is not a publisher signature.
 
 ## Architecture
 
