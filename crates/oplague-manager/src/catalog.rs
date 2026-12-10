@@ -5,24 +5,36 @@ use oplague_core::SignatureState;
 
 /// Catalog release channel.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ReleaseChannel { /// Stable vendor/OS release.
-    Stable, /// Preview or beta release.
-    Beta }
+pub enum ReleaseChannel {
+    /// Stable vendor or operating-system release.
+    Stable,
+    /// Preview or beta release.
+    Beta,
+}
 
 /// Catalog update priority.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum UpdatePriority { /// Security/stability correction.
-    Critical, /// Recommended maintenance.
-    Recommended, /// Optional or preview update.
-    Optional }
+pub enum UpdatePriority {
+    /// Security or stability correction.
+    Critical,
+    /// Recommended maintenance.
+    Recommended,
+    /// Optional or preview update.
+    Optional,
+}
 
 /// Package provenance class.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum PackageSource { /// Official vendor catalog.
-    OfficialVendor, /// Operating-system catalog.
-    OperatingSystem, /// Previously verified local cache.
-    VerifiedLocalCache, /// Source cannot be established.
-    Unknown }
+pub enum PackageSource {
+    /// Official vendor catalog.
+    OfficialVendor,
+    /// Operating-system catalog.
+    OperatingSystem,
+    /// Previously verified local cache.
+    VerifiedLocalCache,
+    /// Source cannot be established.
+    Unknown,
+}
 
 /// Aggregated outcomes for comparable package installations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -37,14 +49,20 @@ pub struct StabilityEvidence {
 
 impl StabilityEvidence {
     /// Return a conservative 0..=20 ordering weight after ten observations.
+    ///
     /// This is not a probability or a safety guarantee.
     pub fn ordering_weight(self) -> Option<u8> {
-        let observed = self.successful_installs
+        let observed = self
+            .successful_installs
             .saturating_add(self.failed_installs)
             .saturating_add(self.rollbacks);
-        if observed < 10 { return None; }
-        Some(((u64::from(self.successful_installs.min(observed)) * 20)
-            / u64::from(observed)) as u8)
+        if observed < 10 {
+            return None;
+        }
+        Some(
+            ((u64::from(self.successful_installs.min(observed)) * 20) / u64::from(observed))
+                as u8,
+        )
     }
 }
 
@@ -121,21 +139,31 @@ pub struct CandidateAssessment {
 }
 
 fn valid_token(value: &str) -> bool {
-    !value.is_empty() && value.len() <= 128
-        && value.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
+    !value.is_empty()
+        && value.len() <= 128
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || b"._-".contains(&byte))
 }
 
 fn valid_sha256(value: &str) -> bool {
     value.len() == 64
-        && value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
 }
 
 /// Normalize a hardware ID for exact, case-insensitive comparison.
 pub fn normalize_hardware_id(value: &str) -> Option<String> {
     let normalized = value.trim().to_ascii_uppercase();
-    if normalized.is_empty() || normalized.len() > 512
-        || !normalized.bytes().all(|b| b.is_ascii_alphanumeric() || b"\\&._-*#{}".contains(&b))
-    { return None; }
+    if normalized.is_empty()
+        || normalized.len() > 512
+        || !normalized
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || b"\\&._-*#{}".contains(&byte))
+    {
+        return None;
+    }
     Some(normalized)
 }
 
@@ -157,6 +185,7 @@ pub fn evaluate_candidate(
             (left == right).then_some(right)
         })
     });
+
     if let Some(id) = matched_id {
         score += 100;
         reasons.push(format!("Точное совпадение аппаратного ID: {id}"));
@@ -165,12 +194,15 @@ pub fn evaluate_candidate(
         reasons.push("Нет точного совпадения аппаратного ID".to_owned());
     }
 
-    if !valid_token(&candidate.package_id) || candidate.version.trim().is_empty()
-        || candidate.version.len() > 128 || candidate.version.chars().any(char::is_whitespace)
+    if !valid_token(&candidate.package_id)
+        || candidate.version.trim().is_empty()
+        || candidate.version.len() > 128
+        || candidate.version.chars().any(char::is_whitespace)
     {
         blocked = true;
         reasons.push("Некорректный идентификатор пакета или версия".to_owned());
     }
+
     if !valid_sha256(&candidate.sha256) {
         blocked = true;
         reasons.push("SHA-256 отсутствует или имеет неверный формат".to_owned());
@@ -182,20 +214,34 @@ pub fn evaluate_candidate(
             reasons.push(format!("Версия закреплена: {pinned}"));
         }
     }
+
     if candidate.channel == ReleaseChannel::Beta && !context.allow_beta {
         blocked = true;
         reasons.push("Beta-канал запрещён локальной политикой".to_owned());
     }
 
     match candidate.signature {
-        SignatureState::Verified => { score += 100; reasons.push("Подпись подтверждена".to_owned()); }
-        SignatureState::Unknown => { review = true; reasons.push("Статус подписи неизвестен".to_owned()); }
-        SignatureState::Invalid => { blocked = true; reasons.push("Подпись недействительна".to_owned()); }
+        SignatureState::Verified => {
+            score += 100;
+            reasons.push("Подпись подтверждена".to_owned());
+        }
+        SignatureState::Unknown => {
+            review = true;
+            reasons.push("Статус подписи неизвестен".to_owned());
+        }
+        SignatureState::Invalid => {
+            blocked = true;
+            reasons.push("Подпись недействительна".to_owned());
+        }
     }
+
     match candidate.source {
         PackageSource::OfficialVendor | PackageSource::OperatingSystem => score += 50,
         PackageSource::VerifiedLocalCache => score += 25,
-        PackageSource::Unknown => { review = true; reasons.push("Источник пакета не подтверждён".to_owned()); }
+        PackageSource::Unknown => {
+            review = true;
+            reasons.push("Источник пакета не подтверждён".to_owned());
+        }
     }
 
     match candidate.min_os_build {
@@ -204,8 +250,12 @@ pub fn evaluate_candidate(
             reasons.push(format!("Требуется сборка ОС не ниже {minimum}"));
         }
         Some(_) => score += 25,
-        None => { review = true; reasons.push("Минимальная сборка ОС не указана".to_owned()); }
+        None => {
+            review = true;
+            reasons.push("Минимальная сборка ОС не указана".to_owned());
+        }
     }
+
     if let Some(maximum) = candidate.max_os_build {
         if context.os_build > maximum {
             blocked = true;
@@ -216,25 +266,41 @@ pub fn evaluate_candidate(
     if candidate.architectures.is_empty() {
         review = true;
         reasons.push("Архитектура пакета не указана".to_owned());
-    } else if candidate.architectures.iter().any(|a| a.eq_ignore_ascii_case(&context.architecture)) {
+    } else if candidate
+        .architectures
+        .iter()
+        .any(|architecture| architecture.eq_ignore_ascii_case(&context.architecture))
+    {
         score += 25;
     } else {
         blocked = true;
         reasons.push("Архитектура пакета не совпадает".to_owned());
     }
+
     score += match candidate.priority {
         UpdatePriority::Critical => 30,
         UpdatePriority::Recommended => 15,
         UpdatePriority::Optional => 0,
     };
-    if candidate.channel == ReleaseChannel::Stable { score += 10; }
-    if let Some(weight) = candidate.stability.and_then(StabilityEvidence::ordering_weight) {
+
+    if candidate.channel == ReleaseChannel::Stable {
+        score += 10;
+    }
+
+    if let Some(weight) = candidate
+        .stability
+        .and_then(StabilityEvidence::ordering_weight)
+    {
         score += u16::from(weight);
     }
 
-    let disposition = if blocked { CandidateDisposition::Blocked }
-        else if review { CandidateDisposition::ManualReview }
-        else { CandidateDisposition::Eligible };
+    let disposition = if blocked {
+        CandidateDisposition::Blocked
+    } else if review {
+        CandidateDisposition::ManualReview
+    } else {
+        CandidateDisposition::Eligible
+    };
 
     CandidateAssessment {
         package_id: candidate.package_id.clone(),
@@ -251,20 +317,25 @@ pub fn rank_candidates(
     device_hardware_ids: &[String],
     context: &MatchingContext,
 ) -> Vec<CandidateAssessment> {
-    let mut ranked: Vec<_> = candidates.iter()
+    let mut ranked: Vec<_> = candidates
+        .iter()
         .map(|item| evaluate_candidate(item, device_hardware_ids, context))
         .collect();
-    ranked.sort_by(|a, b| {
+
+    ranked.sort_by(|left, right| {
         let rank = |value| match value {
             CandidateDisposition::Eligible => 0_u8,
             CandidateDisposition::ManualReview => 1,
             CandidateDisposition::Blocked => 2,
         };
-        rank(a.disposition).cmp(&rank(b.disposition))
-            .then_with(|| b.ordering_score.cmp(&a.ordering_score))
-            .then_with(|| a.package_id.cmp(&b.package_id))
-            .then_with(|| a.version.cmp(&b.version))
+
+        rank(left.disposition)
+            .cmp(&rank(right.disposition))
+            .then_with(|| right.ordering_score.cmp(&left.ordering_score))
+            .then_with(|| left.package_id.cmp(&right.package_id))
+            .then_with(|| left.version.cmp(&right.version))
     });
+
     ranked
 }
 
@@ -285,47 +356,83 @@ mod tests {
             source: PackageSource::OfficialVendor,
             channel: ReleaseChannel::Stable,
             priority: UpdatePriority::Recommended,
-            stability: Some(StabilityEvidence { successful_installs: 95, failed_installs: 3, rollbacks: 2 }),
+            stability: Some(StabilityEvidence {
+                successful_installs: 95,
+                failed_installs: 3,
+                rollbacks: 2,
+            }),
             requires_reboot: false,
             may_reset_network: true,
         }
     }
+
     fn context() -> MatchingContext {
-        MatchingContext { os_build: 22631, architecture: "x86_64".to_owned(), allow_beta: false, pinned_version: None }
+        MatchingContext {
+            os_build: 22631,
+            architecture: "x86_64".to_owned(),
+            allow_beta: false,
+            pinned_version: None,
+        }
     }
 
     #[test]
     fn exact_id_and_verified_metadata_are_eligible() {
-        let result = evaluate_candidate(&candidate(), &["pci\\ven_1234&dev_abcd".to_owned()], &context());
+        let result = evaluate_candidate(
+            &candidate(),
+            &["pci\\ven_1234&dev_abcd".to_owned()],
+            &context(),
+        );
         assert_eq!(result.disposition, CandidateDisposition::Eligible);
     }
+
     #[test]
     fn substring_match_is_not_accepted() {
-        let result = evaluate_candidate(&candidate(), &["PCI\\VEN_1234".to_owned()], &context());
+        let result = evaluate_candidate(
+            &candidate(),
+            &["PCI\\VEN_1234".to_owned()],
+            &context(),
+        );
         assert_eq!(result.disposition, CandidateDisposition::Blocked);
     }
+
     #[test]
     fn invalid_signature_and_pinned_version_block() {
         let mut item = candidate();
         item.signature = SignatureState::Invalid;
         let mut host = context();
         host.pinned_version = Some("1.9.0".to_owned());
-        let result = evaluate_candidate(&item, &["PCI\\VEN_1234&DEV_ABCD".to_owned()], &host);
+
+        let result = evaluate_candidate(
+            &item,
+            &["PCI\\VEN_1234&DEV_ABCD".to_owned()],
+            &host,
+        );
         assert_eq!(result.disposition, CandidateDisposition::Blocked);
     }
+
     #[test]
     fn unknown_signature_requires_review() {
         let mut item = candidate();
         item.signature = SignatureState::Unknown;
-        let result = evaluate_candidate(&item, &["PCI\\VEN_1234&DEV_ABCD".to_owned()], &context());
+        let result = evaluate_candidate(
+            &item,
+            &["PCI\\VEN_1234&DEV_ABCD".to_owned()],
+            &context(),
+        );
         assert_eq!(result.disposition, CandidateDisposition::ManualReview);
     }
+
     #[test]
     fn ranking_is_stable_and_prefers_eligible() {
         let mut uncertain = candidate();
         uncertain.package_id = "vendor.unknown".to_owned();
         uncertain.signature = SignatureState::Unknown;
-        let ranked = rank_candidates(&[uncertain, candidate()], &["PCI\\VEN_1234&DEV_ABCD".to_owned()], &context());
+
+        let ranked = rank_candidates(
+            &[uncertain, candidate()],
+            &["PCI\\VEN_1234&DEV_ABCD".to_owned()],
+            &context(),
+        );
         assert_eq!(ranked[0].disposition, CandidateDisposition::Eligible);
         assert_eq!(ranked[1].disposition, CandidateDisposition::ManualReview);
     }
