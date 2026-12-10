@@ -3,7 +3,7 @@ VALUES ('framework-smoke');
 
 WITH evidence AS (
     SELECT
-      '{"capturedAt":"2026-12-10T08:00:00+00:00","hardwareId":null,"kind":"device.snapshot","payloadBytes":64,"provider":"OPlague","schema":"oplague.frameworks.v1","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","sourceId":"pnp.inventory","subject":"fixture","validationState":"valid"}'::text AS canonical
+      '{"capturedAt":"2026-12-10T08:00:00.0000000+00:00","hardwareId":null,"kind":"device.snapshot","payloadBytes":64,"provider":"OPlague","schema":"oplague.frameworks.v1","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","sourceId":"pnp.inventory","subject":"fixture","validationState":"valid"}'::text AS canonical
 ),
 hashed AS (
     SELECT canonical,
@@ -26,7 +26,7 @@ BEGIN
         FROM oplague_frameworks.evidence_cases
         WHERE case_id = 'framework-smoke'
           AND last_sequence = 1
-          AND head_hash = '298038977306ffea35513829290b99f58b2caf56e8136c70df37c7beaa37e87c'
+          AND head_hash = '836e648c8ce71d641b42e1d2b7093f1e49817fc5feecde04b07ca2dd930a4cbe'
           AND head_hash = (
               SELECT entry_hash::text
               FROM oplague_frameworks.evidence_entries
