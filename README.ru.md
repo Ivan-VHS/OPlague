@@ -88,3 +88,8 @@ Workspace использует Rust edition 2024 и запрещает unsafe Ru
 - [Участие](CONTRIBUTING.md)
 
 Лицензия: [Apache-2.0](LICENSE).
+
+## Материалы для новых участников
+
+- [Начало работы](GETTING_STARTED.ru.md)
+- [Частые вопросы](FAQ.ru.md)
