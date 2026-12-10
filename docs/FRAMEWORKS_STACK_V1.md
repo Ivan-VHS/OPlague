@@ -38,6 +38,7 @@ Retriver operates only over a supplied finite evidence set. Junior Podsystems re
 1. No framework installs, removes, enables, disables or loads drivers; writes firmware/registers; edits the registry; executes package payloads; or extracts-and-runs archives.
 2. A hardware-ID edge means exact identifier equality after documented normalization. It is a candidate, never a compatibility or safety verdict.
 3. SHA-256 establishes byte identity/integrity only. It is not a publisher signature, trusted timestamp or proof of safety.
+4. GFAR v1 hashes the UTF-8 canonical JSON observation (object keys sorted by ordinal text order, arrays kept in input order, no insignificant whitespace, slash and Unicode characters unescaped) as sequence + LF + previous lowercase digest + LF + payload. The PHP, C# and SQL adapters use this same framing.
 4. Missing fields remain unknown; no synthetic default may be presented as a measured value.
 5. Native libraries are not discovered through PATH, the current directory or implicit plugin folders.
 6. Every public boundary has fixed size/count limits and stable error categories.
