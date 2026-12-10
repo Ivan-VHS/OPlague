@@ -149,6 +149,7 @@ implemented. A successful preflight is not an execution authorization.
 - [ADR-0003: plan-only driver operation boundary](docs/adr/0003-driver-manager-plan-only-boundary.md)
 - Rust crate: crates/oplague-manager/
 
-The existing Reaper UDRV admission policy remains a deterministic resource-budget
-check; Pytyliki processor evidence and MEMENTO local-first records are optional peer
+Reaper now supplies both the bounded UDRV resource-budget policy and a fail-closed
+operation-preflight contract that can only admit a plan for display;
+ Pytyliki processor evidence and MEMENTO local-first records are optional peer
 contracts, not implicit runtime dependencies.
