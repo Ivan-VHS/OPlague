@@ -44,6 +44,11 @@ final class OplagueFrameworks
 
     public static function validateObservation(array $item): void
     {
+        foreach (['schema', 'provider', 'sourceId', 'kind', 'capturedAt', 'payloadBytes', 'sha256', 'validationState', 'hardwareId', 'subject'] as $requiredField) {
+            if (!array_key_exists($requiredField, $item)) {
+                throw new FrameworkError('OPF-P009', 'Missing canonical observation field: ' . $requiredField);
+            }
+        }
         if (($item['schema'] ?? null) !== self::SCHEMA) {
             throw new FrameworkError('OPF-P010', 'Unsupported evidence schema.');
         }
@@ -65,11 +70,9 @@ final class OplagueFrameworks
         if (!is_string($capturedAt) || $capturedAt === '') {
             throw new FrameworkError('OPF-P015', 'Capture timestamp must be explicit.');
         }
-        foreach (['hardwareId', 'subject'] as $optionalField) {
-            if (array_key_exists($optionalField, $item) &&
-                $item[$optionalField] !== null && !is_string($item[$optionalField])) {
-                throw new FrameworkError('OPF-P016', 'Optional evidence fields must be text or null.');
-            }
+        if (($item['hardwareId'] !== null && (!is_string($item['hardwareId']) || strlen($item['hardwareId']) > 512)) ||
+            ($item['subject'] !== null && (!is_string($item['subject']) || strlen($item['subject']) > 256))) {
+            throw new FrameworkError('OPF-P016', 'Optional evidence fields must be bounded text or null.');
         }
         $state = $item['validationState'] ?? null;
         if (!in_array($state, ['valid', 'invalid', 'unknown', 'unavailable'], true)) {
