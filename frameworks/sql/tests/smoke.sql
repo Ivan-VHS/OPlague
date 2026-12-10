@@ -37,3 +37,33 @@ BEGIN
     END IF;
 END;
 $$;
+
+
+-- Entry rows reject all destructive mutation paths.
+DO $$
+BEGIN
+    BEGIN
+        UPDATE oplague_frameworks.evidence_entries
+           SET payload = payload
+         WHERE case_id = 'framework-smoke' AND sequence_no = 1;
+        RAISE EXCEPTION 'evidence UPDATE unexpectedly succeeded';
+    EXCEPTION WHEN SQLSTATE '25006' THEN
+        NULL;
+    END;
+
+    BEGIN
+        DELETE FROM oplague_frameworks.evidence_entries
+         WHERE case_id = 'framework-smoke' AND sequence_no = 1;
+        RAISE EXCEPTION 'evidence DELETE unexpectedly succeeded';
+    EXCEPTION WHEN SQLSTATE '25006' THEN
+        NULL;
+    END;
+
+    BEGIN
+        TRUNCATE TABLE oplague_frameworks.evidence_entries;
+        RAISE EXCEPTION 'evidence TRUNCATE unexpectedly succeeded';
+    EXCEPTION WHEN SQLSTATE '25006' THEN
+        NULL;
+    END;
+END;
+$$;
