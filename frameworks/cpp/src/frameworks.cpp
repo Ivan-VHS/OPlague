@@ -6,6 +6,7 @@
 #include <set>
 #include <stdexcept>
 #include <tuple>
+#include <unordered_map>
 
 namespace oplague::frameworks {
 namespace {
@@ -77,31 +78,35 @@ std::vector<CandidateEdge> build_exact_candidates(
     if (devices.size() > max_evidence_items || packages.size() > max_evidence_items)
         throw std::length_error("graph input exceeds record limit");
 
+    std::unordered_map<std::string, std::vector<std::string>> device_index;
+    device_index.reserve(devices.size());
+    for (const auto& device : devices) {
+        if (!is_bounded_token(device.device_key) || device.hardware_id.empty()) continue;
+        const auto id = normalize_hardware_id(device.hardware_id);
+        device_index[id].emplace_back(device.device_key);
+    }
+
     std::vector<CandidateEdge> output;
     std::set<std::tuple<std::string, std::string, std::string>> unique;
+    std::size_t inspected_hardware_ids = 0;
 
     for (const auto& package : packages) {
         if (!is_bounded_token(package.package_id))
             throw std::invalid_argument("invalid package identifier");
-        if (package.hardware_ids.size() > max_evidence_items)
+        if (package.hardware_ids.size() > max_hardware_ids)
             throw std::length_error("package hardware ID count exceeds limit");
 
         for (const auto raw_id : package.hardware_ids) {
+            if (++inspected_hardware_ids > max_hardware_ids)
+                throw std::length_error("total hardware ID input exceeds limit");
             const auto wanted = normalize_hardware_id(raw_id);
-            for (const auto& device : devices) {
-                if (!is_bounded_token(device.device_key)) continue;
-                if (device.hardware_id.empty()) continue;
-                if (normalize_hardware_id(device.hardware_id) != wanted) continue;
+            const auto matched = device_index.find(wanted);
+            if (matched == device_index.end()) continue;
 
-                auto key = std::make_tuple(std::string{device.device_key},
-                                           std::string{package.package_id}, wanted);
-                if (unique.insert(key).second) {
-                    output.push_back(CandidateEdge{
-                        std::string{device.device_key},
-                        std::string{package.package_id},
-                        wanted
-                    });
-                }
+            for (const auto& device_key : matched->second) {
+                auto key = std::make_tuple(device_key, std::string{package.package_id}, wanted);
+                if (!unique.insert(key).second) continue;
+                output.push_back(CandidateEdge{device_key, std::string{package.package_id}, wanted});
                 if (output.size() > max_evidence_items)
                     throw std::length_error("candidate edge count exceeds limit");
             }
