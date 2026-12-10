@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS oplague_frameworks.evidence_cases (
     schema_id        text NOT NULL DEFAULT 'oplague.gfar-case.v1'
                      CHECK (schema_id = 'oplague.gfar-case.v1'),
     created_at       timestamptz NOT NULL DEFAULT now(),
-    last_sequence    bigint NOT NULL DEFAULT 0 CHECK (last_sequence >= 0),
+    last_sequence    bigint NOT NULL DEFAULT 0 CHECK (last_sequence BETWEEN 0 AND 4096),
     head_hash        char(64) NOT NULL DEFAULT repeat('0', 64)
                      CHECK (head_hash ~ '^[0-9a-f]{64}$'),
     CHECK (case_id ~ '^[A-Za-z0-9._-]{1,96}$')
