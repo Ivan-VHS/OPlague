@@ -26,6 +26,7 @@ CONFIRMATION_PHRASE = "APPLY OPLAGUE DRIVER CHANGE"
 MAX_PACKAGE_FILES = 4096
 MAX_PACKAGE_FILE_BYTES = 512 * 1024 * 1024
 MAX_PACKAGE_TOTAL_BYTES = 2 * 1024 * 1024 * 1024
+MAX_INF_BYTES = 2 * 1024 * 1024
 MAX_JOURNAL_BYTES = 16 *  1024 * 1024
 _PUBLISHED_INF = re.compile(r"^oem[0-9]+\.inf$", re.IGNORECASE)
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -515,6 +516,8 @@ class WindowsPnpUtilBackend:
 
 
 def _read_inf(path: Path) -> str:
+    if path.stat().st_size > MAX_INF_BYTES:
+        raise DriverOperationError("INF exceeds the supported 2 MiB input limit")
     raw = path.read_bytes()
     if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
         return raw.decode("utf-16")
