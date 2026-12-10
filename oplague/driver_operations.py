@@ -499,7 +499,7 @@ class WindowsPnpUtilBackend:
         device = self.find_device(instance_id)
         if device is None:
             raise DriverOperationError("target device disappeared before its driver backup")
-        published_inf = str(device.get("driver_inf_name") or "").strip()
+        published_inf = Path(str(device.get("driver_inf_name") or "")).name.strip()
         if not published_inf:
             return None
         if not _PUBLISHED_INF.fullmatch(published_inf):
