@@ -154,6 +154,19 @@ class DriverOperationTests(unittest.TestCase):
             )
         self.assertFalse(any(name in {"backup", "apply"} for name, _ in denied.events))
 
+    def test_compatible_id_only_plan_is_not_executable(self):
+        compatible = dict(self.plan)
+        compatible["compatibility_evidence"] = {
+            "matched": True,
+            "match_type": "compatible-id",
+            "matched_device_id": r"PCI\\VEN_1234",
+            "matched_inf_id": r"PCI\\VEN_1234",
+        }
+        from tools.driver_operations import _canonical
+        compatible["plan_sha256"] = hashlib.sha256(_canonical({k: v for k, v in compatible.items() if k != "plan_sha256"})).hexdigest()
+        with self.assertRaisesRegex(DriverOperationError, "Hardware ID"):
+            execute_driver_plan(compatible, backup_dir=self.backups, confirmation=CONFIRMATION_PHRASE, backend=FakeBackend())
+
     def test_changed_package_or_tampered_plan_is_rejected(self):
         backend = FakeBackend()
         (self.package / "driver.sys").write_bytes(b"changed")
