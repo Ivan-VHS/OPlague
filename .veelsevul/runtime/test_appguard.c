@@ -1,6 +1,7 @@
 #include "appguard.h"
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 typedef struct audit_state { unsigned count, denied, degraded; } audit_state;
 static void capture_audit(const vee_finding *f, void *context) {
     audit_state *s=(audit_state *)context;
@@ -28,7 +29,32 @@ int main(void) {
     assert(vee_guard_authorize(&g,223U,"Я-03","driver-install",1)==VEEELZEVUL_ALLOW);
     assert(vee_guard_authorize(&g,223U,"Я-03","driver-install",0)==VEEELZEVUL_DENY);
     assert(vee_guard_authorize(&g,223U,"Я-03","driver-install",-1)==VEEELZEVUL_DENY);
-    assert(a.count==12U && a.denied>=5U && a.degraded==1U);
+
+    {
+        char max_identifier[65];
+        char overlong_identifier[66];
+        char max_path[129];
+        char overlong_path[130];
+
+        memset(max_identifier, 'a', sizeof max_identifier - 1U);
+        max_identifier[sizeof max_identifier - 1U] = '\0';
+        memset(overlong_identifier, 'b', sizeof overlong_identifier - 1U);
+        overlong_identifier[sizeof overlong_identifier - 1U] = '\0';
+        memset(max_path, 'c', sizeof max_path - 1U);
+        max_path[sizeof max_path - 1U] = '\0';
+        memset(overlong_path, 'd', sizeof overlong_path - 1U);
+        overlong_path[sizeof overlong_path - 1U] = '\0';
+
+        assert(vee_guard_check_identifier(
+            &g, 223U, "M-03", "identifier-max", max_identifier) == VEEELZEVUL_ALLOW);
+        assert(vee_guard_check_identifier(
+            &g, 223U, "M-03", "identifier-over", overlong_identifier) == VEEELZEVUL_DENY);
+        assert(vee_guard_check_relative_path(
+            &g, 445U, "A-12", "path-max", max_path) == VEEELZEVUL_ALLOW);
+        assert(vee_guard_check_relative_path(
+            &g, 445U, "A-12", "path-over", overlong_path) == VEEELZEVUL_DENY);
+    }
+    assert(a.count==16U && a.denied>=7U && a.degraded==1U);
     puts("Veelsevul AppGuard runtime smoke tests: PASS");
     return 0;
 }
