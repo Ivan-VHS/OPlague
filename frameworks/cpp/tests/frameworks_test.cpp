@@ -28,6 +28,6 @@ int main() {
     const auto edges = build_exact_candidates(devices, packages);
     assert(edges.size() == 1);
     assert(edges.front().device_key == "dev-1");
-    assert(edges.front().meaning == ""); // Candidate semantics are carried by the contract, not a verdict field.
+    assert(edges.front().hardware_id == "PCI\\VEN_1234&DEV_5678");
     return 0;
 }
