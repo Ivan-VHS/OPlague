@@ -7,23 +7,33 @@ use OPlague\Frameworks\OplagueFrameworks;
 
 $observation = [
     'schema' => OplagueFrameworks::SCHEMA,
+    'capturedAt' => '2026-12-10T08:00:00+00:00',
+    'hardwareId' => null,
     'provider' => 'OPlague',
     'sourceId' => 'pnp.inventory',
     'kind' => 'device.snapshot',
     'payloadBytes' => 64,
     'sha256' => str_repeat('a', 64),
     'validationState' => 'valid',
+    'subject' => 'fixture',
 ];
 
+$check = static function (bool $condition, string $message): void {
+    if (!$condition) {
+        throw new RuntimeException($message);
+    }
+};
+
 $summary = OplagueFrameworks::summarize([$observation]);
-assert($summary['count'] === 1);
-assert($summary['driverMutationAllowed'] === false);
-assert(OplagueFrameworks::isAllowedAction('inspect'));
-assert(!OplagueFrameworks::isAllowedAction('install-driver'));
+$check($summary['count'] === 1, 'summary count');
+$check($summary['driverMutationAllowed'] === false, 'mutation invariant');
+$check(OplagueFrameworks::isAllowedAction('inspect'), 'inspect allowlist');
+$check(!OplagueFrameworks::isAllowedAction('install-driver'), 'driver operation denied');
 
 $chain = OplagueFrameworks::auditChain([$observation]);
-assert(count($chain['entries']) === 1);
-assert(strlen($chain['head']) === 64);
-assert($chain['isDigitalSignature'] === false);
+$check(count($chain['entries']) === 1, 'chain entry count');
+$check(strlen($chain['head']) === 64, 'chain head length');
+$check($chain['isDigitalSignature'] === false, 'chain is not a signature');
+$check(OplagueFrameworks::verifyAuditChain($chain), 'chain verification');
 
 echo "OPLAGUE_PHP_FRAMEWORKS:PASS\n";
