@@ -7,7 +7,7 @@ use OPlague\Frameworks\OplagueFrameworks;
 
 $observation = [
     'schema' => OplagueFrameworks::SCHEMA,
-    'capturedAt' => '2026-12-10T08:00:00+00:00',
+    'capturedAt' => '2026-12-10T08:00:00.0000000+00:00',
     'hardwareId' => null,
     'provider' => 'OPlague',
     'sourceId' => 'pnp.inventory',
@@ -35,6 +35,6 @@ $check(count($chain['entries']) === 1, 'chain entry count');
 $check(strlen($chain['head']) === 64, 'chain head length');
 $check($chain['isDigitalSignature'] === false, 'chain is not a signature');
 $check(OplagueFrameworks::verifyAuditChain($chain), 'chain verification');
-$check($chain['head'] === '298038977306ffea35513829290b99f58b2caf56e8136c70df37c7beaa37e87c', 'GFAR canonical vector must match C# and SQL');
+$check($chain['head'] === '836e648c8ce71d641b42e1d2b7093f1e49817fc5feecde04b07ca2dd930a4cbe', 'GFAR canonical vector must match C# and SQL');
 
 echo "OPLAGUE_PHP_FRAMEWORKS:PASS\n";
