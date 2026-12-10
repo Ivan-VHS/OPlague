@@ -67,6 +67,27 @@ OPL cannot install, load, unload, start, stop, execute, patch or mutate a driver
 
 The runtime resolves input paths within the declared workspace and rejects absolute paths, traversal, symbolic links and non-regular files. It enforces source, file-count, per-file and aggregate byte limits. Configuration input is limited to JSON and INI and 1 MiB. JSON duplicate keys are rejected; INI interpolation is disabled.
 
+### Normative v1 resource ceilings
+
+The workspace declaration may lower its file-count and per-file limits, but it cannot raise the runtime ceilings below.
+
+| Boundary | v1 limit | Enforcement |
+|---|---:|---|
+| OPL source | 1 MiB | Source reader and lexer |
+| Tokens per source | 100,000 | Lexer |
+| One token | 65,536 characters | Lexer |
+| Statements | 1,024 | Parser |
+| Expression nesting | 128 levels | Parser |
+| Inspect instructions | 1–128; default 128 | Workspace declaration and runtime |
+| One regular artifact | 1–512 MiB; default 512 MiB | Workspace declaration and runtime |
+| Aggregate regular-file bytes per program | 2 GiB | Runtime, including declared UDRV member bytes |
+| JSON/INI configuration | 1 MiB | Config adapter |
+| INF metadata input | 2 MiB | INF adapter |
+
+The separate INF/ZIP package-inspection adapter has its own ceilings: 512 MiB per package, 10,000 archive entries, 2 GiB total expanded size, a 2 MiB INF member and a maximum per-entry compression ratio of 200:1. These are adapter limits, not additional workspace permissions.
+
+The runtime checks the running aggregate after each regular-file size and after adding the declared UDRV member total. For a UDRV archive file, the container bytes and declared member bytes may both contribute conservatively to the same budget. A workspace setting is a narrowing control, never an override for a hard parser or adapter cap.
+
 The report is emitted to stdout. A report file is created only when the CLI is given an explicit --output argument. This option writes the report only; it does not authorize mutations to inspected artifacts.
 
 require_signature true uses the Windows Authenticode inspection adapter for PE images. It fails closed on unsupported platforms and reports only Windows signature evidence. A valid signature does not establish that the file is safe, compatible or appropriate for a device.
