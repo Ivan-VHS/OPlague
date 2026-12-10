@@ -67,8 +67,9 @@ final class OplagueFrameworks
             throw new FrameworkError('OPF-P013', 'SHA-256 must be 64 lowercase hexadecimal characters.');
         }
         $capturedAt = $item['capturedAt'] ?? null;
-        if (!is_string($capturedAt) || $capturedAt === '') {
-            throw new FrameworkError('OPF-P015', 'Capture timestamp must be explicit.');
+        if (!is_string($capturedAt) ||
+            preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,7})?(?:Z|[+-]\d{2}:\d{2})$/D', $capturedAt) !== 1) {
+            throw new FrameworkError('OPF-P015', 'Capture timestamp must use the bounded RFC3339 profile.');
         }
         if (($item['hardwareId'] !== null &&
                 (!is_string($item['hardwareId']) || preg_match('/^[\x21-\x7E]{1,512}$/D', $item['hardwareId']) !== 1)) ||
