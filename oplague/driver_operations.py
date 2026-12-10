@@ -198,11 +198,26 @@ def execute_driver_plan(
     package_ids = target.get("package_device_ids")
     if not isinstance(match, dict) or not isinstance(package_ids, list) or not package_ids:
         raise DriverOperationError("plan is missing its device-to-INF compatibility evidence")
-    current_device = _fresh_target(backend, instance_id, package_ids)
-    actual_match = match_device_to_inf(current_device, {"device_ids": package_ids})
-    if not actual_match.get("matched") or actual_match.get("matched_device_id", "").casefold() != str(
-        match.get("matched_device_id") or ""
-    ).casefold():
+    inf_evidence = parse_inf_document(_read_inf(inf_path))
+    actual_package_ids = inf_evidence.get("device_ids")
+    if not isinstance(actual_package_ids, list) or not actual_package_ids:
+        raise DriverOperationError("selected INF has no directly parsed hardware IDs")
+    if match.get("match_type") != "hardware-id":
+        raise DriverOperationError("driver installation requires a direct Hardware ID match; Compatible ID evidence is preview-only")
+    planned_device_id = str(match.get("matched_device_id") or "")
+    planned_inf_id = str(match.get("matched_inf_id") or "")
+    if planned_device_id.casefold() != planned_inf_id.casefold() or not any(
+        value.casefold() == planned_inf_id.casefold() for value in actual_package_ids
+    ):
+        raise DriverOperationError("approved Hardware ID is not present in the current INF contents")
+    current_device = _fresh_target(backend, instance_id, actual_package_ids)
+    actual_match = match_device_to_inf(current_device, inf_evidence)
+    if (
+        not actual_match.get("matched")
+        or actual_match.get("match_type") != "hardware-id"
+        or str(actual_match.get("matched_device_id") or "").casefold() != planned_device_id.casefold()
+        or str(actual_match.get("matched_inf_id") or "").casefold() != planned_inf_id.casefold()
+    ):
         raise DriverOperationError("current hardware ID evidence differs from the approved plan")
 
     verify_package = getattr(backend, "verify_package", None)
@@ -217,7 +232,7 @@ def execute_driver_plan(
     matcher = getattr(backend, "find_devices_for_ids", None)
     if matcher is None:
         raise DriverOperationError("backend cannot prove the exact affected-device set")
-    affected = matcher(package_ids)
+    affected = matcher(actual_package_ids)
     if not isinstance(affected, list) or len(affected) != 1:
         raise DriverOperationError("package matches multiple or unverified devices; narrow the target first")
     if affected[0].get("instance_id", "").casefold() != instance_id.casefold():
