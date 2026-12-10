@@ -105,13 +105,17 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
         "operation": operation,
         "status": status,
         "will_modify_system": False,
-        "execution_supported": False,
+        "execution_supported": True,
         "target": {
             "device_instance_id": instance_id,
             "device_name": str(device.get("name") or "")[:1024],
+            "device_class": str(device.get("class") or "")[:256],
             "package_id": package_name,
             "package_sha256": digest,
             "package_version": str(package.get("version") or ""),
+            "package_path": str(package.get("path") or ""),
+            "inf_path": str(package.get("inf_path") or ""),
+            "package_device_ids": list(declared_ids),
         },
         "compatibility_evidence": dict(match),
         "security_evidence": {
@@ -128,13 +132,18 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
         "actions": [
             {"stage": "validate-target", "description": "Verify target device identity and current PnP state", "mutates_system": False},
             {"stage": "verify-package", "description": "Recompute SHA-256 and re-check package audit/signature evidence", "mutates_system": False},
-            {"stage": "review", "description": "Require explicit human approval in a future deployment implementation", "mutates_system": False},
+            {"stage": "review", "description": "Require exact operator confirmation in an elevated session", "mutates_system": False},
+            {"stage": "backup", "description": "Export the current driver package before changing an existing binding", "mutates_system": True},
+            {"stage": "apply", "description": "Apply the selected INF through the platform driver-management API", "mutates_system": True},
+            {"stage": "verify", "description": "Re-query the target device and expected driver state", "mutates_system": False},
+            {"stage": "rollback", "description": "Restore the exported package when post-apply verification fails", "mutates_system": True},
         ],
         "warnings": warnings,
         "blockers": blockers,
         "limitations": [
-            "This is a planning document, not an installer",
-            "No SetupAPI, pnputil, DISM, service, registry, or kernel operation is invoked",
+            "This document is a reviewed preview; execution occurs only through the separate managed operation broker",
+            "The Windows backend uses PnPUtil without shell interpolation or force flags",
+            "Physical device reset, firmware flashing, and arbitrary registry editing are not part of this driver workflow",
             "Direct ID equality is not a Windows SetupAPI rank or compatibility guarantee",
         ],
     }
@@ -159,8 +168,8 @@ def check_plan_freshness(plan: Mapping[str, Any], *, current_package_sha256: str
         reasons.append("operation plan content digest is invalid or the plan was modified")
     if plan.get("status") != "ready-for-review":
         reasons.append("operation plan is blocked or has not passed review gates")
-    if plan.get("will_modify_system") is not False or plan.get("execution_supported") is not False:
-        reasons.append("operation plan violates the non-applying dry-run contract")
+    if plan.get("will_modify_system") is not False or plan.get("execution_supported") is not True:
+        reasons.append("operation plan violates the non-applying preview contract")
     if not isinstance(plan.get("blockers"), list) or plan.get("blockers"):
         reasons.append("operation plan contains blocking policy findings")
     if not isinstance(current_device_instance_id, str) or not current_device_instance_id.strip():

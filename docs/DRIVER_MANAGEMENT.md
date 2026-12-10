@@ -61,3 +61,29 @@ EXE — исполняемый файл. По умолчанию он не за�
 Discovered → CandidateFound → PackageVerified → CompatibilityChecked → PlanPrepared → SnapshotVerified → AwaitingConfirmation → Applying → Verifying → Completed.
 
 При отказе: Rejected, Failed, RollbackRequired, RolledBack или ManualRecoveryRequired. Все переходы сопровождаются структурированным событием.
+
+
+## 8. Supported Windows operation path
+
+The Python workbench now exposes a managed Windows operation executor in `oplague/driver_operations.py` and the `driver` CLI group.
+
+| Operation | Entry point | Required checks |
+|---|---|---|
+| Install/update INF | `driver apply` | package tree digest, INF/catalogue signature, exact live Hardware ID, single affected-device scope, administrator token, exported previous package when updating |
+| Enable/disable device | `driver device enable|disable` | exact instance ID, administrator token, explicit confirmation |
+| Restart device | `driver device restart` | exact instance ID, administrator token, explicit confirmation |
+| Remove device instance | `driver device remove` | exact instance ID, administrator token, explicit confirmation |
+| Recovery | automatic on failed post-install verification | exported prior INF is reapplied; outcome is journaled as rolled back or recovery required |
+
+The confirmation phrase is `APPLY OPLAGUE DRIVER CHANGE`. Commands use an argument vector with `shell=False`; the executor never passes `/force` or a wildcard to PnPUtil. Driver updates fail closed when the existing package cannot be exported. Package installation is scoped to a single enumerated device because PnPUtil's `/install` applies to matching devices rather than accepting a single instance ID.
+
+The local JSONL journal is stored under the user's local OPlague application directory unless an explicit journal path is injected by a test or host integration. The journal contains transaction identity, time, target, state, outcome and recovery path. The exported prior package is retained for operator-controlled recovery.
+
+The Windows backend uses the documented PnPUtil `/add-driver`, `/export-driver`, `/enable-device`, `/disable-device`, `/restart-device` and `/remove-device` commands. Other platforms currently provide evidence and analysis only; no Windows behavior is silently emulated elsewhere.
+
+## 9. Verification and qualification
+
+- Cross-platform fake-backend tests cover confirmation, elevation, package tampering, plan tampering, target matching, successful commit and rollback after failed verification.
+- The normal Python suite covers the existing parser, report and registry behavior.
+- Windows VM qualification must exercise signed packages, update from a known previous package, failed post-install verification, offline device removal, recovery after reboot and interrupted transactions.
+- A successful PnPUtil exit code is not sufficient: the operation commits only after the requested device state is observed.

@@ -19,7 +19,7 @@ class DryRunTests(unittest.TestCase):
                                   audit_status="passed", signature_status="trusted", inventory_revision=8)
         self.assertEqual(plan["status"], "ready-for-review")
         self.assertFalse(plan["will_modify_system"])
-        self.assertFalse(plan["execution_supported"])
+        self.assertTrue(plan["execution_supported"])
         self.assertEqual(len(plan["plan_sha256"]), 64)
 
     def test_unknown_or_unsigned_signature_is_blocked_by_default(self):
