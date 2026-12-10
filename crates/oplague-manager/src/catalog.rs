@@ -222,6 +222,11 @@ pub fn evaluate_candidate(
         blocked = true;
         reasons.push("Архитектура пакета не совпадает".to_owned());
     }
+    score += match candidate.priority {
+        UpdatePriority::Critical => 30,
+        UpdatePriority::Recommended => 15,
+        UpdatePriority::Optional => 0,
+    };
     if candidate.channel == ReleaseChannel::Stable { score += 10; }
     if let Some(weight) = candidate.stability.and_then(StabilityEvidence::ordering_weight) {
         score += u16::from(weight);
