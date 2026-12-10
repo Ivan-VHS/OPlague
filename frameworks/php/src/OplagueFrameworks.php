@@ -30,6 +30,7 @@ final class OplagueFrameworks
             throw new FrameworkError('OPF-P001', 'Input exceeds 16 MiB.');
         }
 
+        self::assertNoDuplicateKeys($json);
         try {
             $value = json_decode($json, true, 32, JSON_THROW_ON_ERROR);
         } catch (JsonException $error) {
@@ -90,8 +91,8 @@ final class OplagueFrameworks
 
     public static function summarize(array $observations): array
     {
-        if (count($observations) > self::MAX_ITEMS) {
-            throw new FrameworkError('OPF-P020', 'Evidence count exceeds 4096.');
+        if (!array_is_list($observations) || count($observations) > self::MAX_ITEMS) {
+            throw new FrameworkError('OPF-P020', 'Evidence must be a list containing at most 4096 entries.');
         }
 
         $providers = [];
@@ -118,8 +119,8 @@ final class OplagueFrameworks
 
     public static function auditChain(array $observations): array
     {
-        if (count($observations) > self::MAX_ITEMS) {
-            throw new FrameworkError('OPF-P030', 'Audit chain exceeds 4096 entries.');
+        if (!array_is_list($observations) || count($observations) > self::MAX_ITEMS) {
+            throw new FrameworkError('OPF-P030', 'Audit input must be a list containing at most 4096 entries.');
         }
 
         $previous = str_repeat('0', 64);
@@ -153,6 +154,7 @@ final class OplagueFrameworks
     {
         if (($chain['schema'] ?? null) !== 'oplague.gfar-chain.v1' ||
             !is_array($chain['entries'] ?? null) ||
+            !array_is_list($chain['entries']) ||
             count($chain['entries']) > self::MAX_ITEMS) {
             return false;
         }
@@ -189,6 +191,156 @@ final class OplagueFrameworks
 
         return is_string($chain['head'] ?? null) &&
             hash_equals($previous, $chain['head']);
+    }
+
+    private static function assertNoDuplicateKeys(string $json): void
+    {
+        $offset = 0;
+        self::skipJsonWhitespace($json, $offset);
+        self::scanJsonValue($json, $offset, 0);
+        self::skipJsonWhitespace($json, $offset);
+        if ($offset !== strlen($json)) {
+            throw new FrameworkError('OPF-P004', 'Trailing data follows the JSON value.');
+        }
+    }
+
+    private static function skipJsonWhitespace(string $json, int &$offset): void
+    {
+        $length = strlen($json);
+        while ($offset < $length && str_contains(" \t\r\n", $json[$offset])) {
+            ++$offset;
+        }
+    }
+
+    private static function scanJsonValue(string $json, int &$offset, int $depth): void
+    {
+        if ($depth > 32) {
+            throw new FrameworkError('OPF-P005', 'JSON nesting exceeds the depth limit.');
+        }
+        self::skipJsonWhitespace($json, $offset);
+        $character = $json[$offset] ?? '';
+        if ($character === '{') {
+            self::scanJsonObject($json, $offset, $depth + 1);
+            return;
+        }
+        if ($character === '[') {
+            self::scanJsonArray($json, $offset, $depth + 1);
+            return;
+        }
+        if ($character === '"') {
+            self::scanJsonString($json, $offset);
+            return;
+        }
+
+        $length = strlen($json);
+        $start = $offset;
+        while ($offset < $length &&
+            !str_contains(",]} \t\r\n", $json[$offset])) {
+            ++$offset;
+        }
+        if ($offset === $start) {
+            throw new FrameworkError('OPF-P006', 'Malformed JSON value.');
+        }
+    }
+
+    private static function scanJsonObject(string $json, int &$offset, int $depth): void
+    {
+        ++$offset; // opening brace
+        self::skipJsonWhitespace($json, $offset);
+        if (($json[$offset] ?? '') === '}') {
+            ++$offset;
+            return;
+        }
+
+        $seen = [];
+        while (true) {
+            self::skipJsonWhitespace($json, $offset);
+            if (($json[$offset] ?? '') !== '"') {
+                throw new FrameworkError('OPF-P007', 'JSON object key must be a string.');
+            }
+            $key = self::scanJsonString($json, $offset);
+            $marker = 'key:' . $key;
+            if (isset($seen[$marker])) {
+                throw new FrameworkError('OPF-P008', 'Duplicate JSON object key detected.');
+            }
+            $seen[$marker] = true;
+
+            self::skipJsonWhitespace($json, $offset);
+            if (($json[$offset] ?? '') !== ':') {
+                throw new FrameworkError('OPF-P006', 'JSON object key is missing a colon.');
+            }
+            ++$offset;
+            self::scanJsonValue($json, $offset, $depth);
+
+            self::skipJsonWhitespace($json, $offset);
+            $separator = $json[$offset] ?? '';
+            if ($separator === '}') {
+                ++$offset;
+                return;
+            }
+            if ($separator !== ',') {
+                throw new FrameworkError('OPF-P006', 'Malformed JSON object separator.');
+            }
+            ++$offset;
+        }
+    }
+
+    private static function scanJsonArray(string $json, int &$offset, int $depth): void
+    {
+        ++$offset; // opening bracket
+        self::skipJsonWhitespace($json, $offset);
+        if (($json[$offset] ?? '') === ']') {
+            ++$offset;
+            return;
+        }
+
+        while (true) {
+            self::scanJsonValue($json, $offset, $depth);
+            self::skipJsonWhitespace($json, $offset);
+            $separator = $json[$offset] ?? '';
+            if ($separator === ']') {
+                ++$offset;
+                return;
+            }
+            if ($separator !== ',') {
+                throw new FrameworkError('OPF-P006', 'Malformed JSON array separator.');
+            }
+            ++$offset;
+        }
+    }
+
+    private static function scanJsonString(string $json, int &$offset): string
+    {
+        $length = strlen($json);
+        $start = $offset;
+        if (($json[$offset] ?? '') !== '"') {
+            throw new FrameworkError('OPF-P006', 'Expected JSON string.');
+        }
+        ++$offset;
+        while ($offset < $length) {
+            $character = $json[$offset];
+            if ($character === '\\') {
+                $offset += 2;
+                continue;
+            }
+            if ($character === '"') {
+                ++$offset;
+                try {
+                    $decoded = json_decode(substr($json, $start, $offset - $start), true, 2, JSON_THROW_ON_ERROR);
+                } catch (JsonException $error) {
+                    throw new FrameworkError('OPF-P006', 'Malformed JSON string.');
+                }
+                if (!is_string($decoded)) {
+                    throw new FrameworkError('OPF-P006', 'Malformed JSON string.');
+                }
+                return $decoded;
+            }
+            if (ord($character) < 0x20) {
+                throw new FrameworkError('OPF-P006', 'Control character inside JSON string.');
+            }
+            ++$offset;
+        }
+        throw new FrameworkError('OPF-P006', 'Unterminated JSON string.');
     }
 
     private static function validToken(string $value, int $maxLength): bool
