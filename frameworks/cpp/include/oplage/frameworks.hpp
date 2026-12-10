@@ -12,6 +12,7 @@ namespace oplague::frameworks {
 inline constexpr std::uint32_t contract_version = 1;
 inline constexpr std::size_t max_evidence_items = 4096;
 inline constexpr std::size_t max_payload_bytes = 1U << 20U;
+inline constexpr std::size_t max_hardware_ids = 65'536;
 
 enum class ValidationState : std::uint8_t {
     valid = 0,
