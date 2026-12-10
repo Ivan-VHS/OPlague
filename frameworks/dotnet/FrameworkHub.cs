@@ -244,7 +244,7 @@ public sealed class Gfar
     {
         using var document = JsonDocument.Parse(JsonSerializer.Serialize(value, CanonicalOptions));
         using var stream = new MemoryStream();
-        using (var writer = new Utf8JsonWriter(stream))
+        using (var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }))
         {
             WriteCanonical(document.RootElement, writer);
         }
