@@ -143,6 +143,21 @@ def _require_backend(backend: Any) -> None:
         raise DriverOperationError("this operation requires an elevated administrator session")
 
 
+
+_SAFE_DEVICE_CLASSES = {"media", "bluetooth", "image"}
+_HID_CONTROLLER_TOKENS = ("gamepad", "game pad", "controller", "joystick", "xbox", "dualsense", "dualshock")
+
+
+def _is_manageable_device(device: Mapping[str, Any]) -> bool:
+    device_class = str(device.get("class") or "").strip().casefold()
+    if device_class in _SAFE_DEVICE_CLASSES:
+        return True
+    if device_class == "hidclass":
+        name = str(device.get("name") or "").casefold()
+        return any(token in name for token in _HID_CONTROLLER_TOKENS)
+    return False
+
+
 def _fresh_target(backend: Any, instance_id: str, expected_ids: list[str]) -> dict[str, Any]:
     current = backend.find_device(instance_id)
     if not isinstance(current, dict) or current.get("instance_id", "").casefold() != instance_id.casefold():
@@ -211,6 +226,8 @@ def execute_driver_plan(
     ):
         raise DriverOperationError("approved Hardware ID is not present in the current INF contents")
     current_device = _fresh_target(backend, instance_id, actual_package_ids)
+    if not _is_manageable_device(current_device):
+        raise DriverOperationError("this device class is outside the managed peripheral allow-list")
     actual_match = match_device_to_inf(current_device, inf_evidence)
     if (
         not actual_match.get("matched")
@@ -344,7 +361,9 @@ def execute_device_action(
         raise DriverOperationError("a non-empty exact device instance ID is required")
     _require_confirmation(confirmation)
     _require_backend(backend)
-    _fresh_target(backend, instance_id, [])
+    target = _fresh_target(backend, instance_id, [])
+    if not _is_manageable_device(target):
+        raise DriverOperationError("this device class is outside the managed peripheral allow-list")
     transaction_id = str(uuid.uuid4())
     _event(backend, transaction_id, "preflighted", operation, instance_id)
     _event(backend, transaction_id, "applying", operation, instance_id)
