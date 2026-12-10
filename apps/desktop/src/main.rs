@@ -44,13 +44,18 @@ fn inventory_text(snapshot: &oplague_core::InventorySnapshot) -> (String, String
     (summary, detail)
 }
 
+fn dashboard_message(detail: String) -> String {
+    let manager = oplague_manager::DashboardStatus::local_defaults();
+    format!("{detail}\n\n{}", manager.summary())
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let window = MainWindow::new()?;
 
     let initial = oplague_hardware::discover();
     let (summary, detail) = inventory_text(&initial);
     window.set_devices_summary(summary.into());
-    window.set_status_message(detail.into());
+    window.set_status_message(dashboard_message(detail).into());
 
     let weak_window = window.as_weak();
     window.on_scan_requested(move || {
