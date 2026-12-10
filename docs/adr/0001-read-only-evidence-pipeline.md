@@ -1,21 +1,27 @@
-# ADR-0001: Read-only evidence pipeline
+# ADR-0001: Device evidence pipeline
 
-- **Status:** Accepted
+- **Status:** Superseded by [managed driver operations v2](../DRIVER_TRANSACTION_ARCHITECTURE_V2.md)
 - **Date:** 2026-12-02
-- **Scope:** OPlague inspection and reporting
+- **Scope:** OPlague evidence collection and operation admission
 
 ## Context
 
-OPlague observes device and package metadata. Imported packages are untrusted, and a metadata match can be mistaken for a safety or compatibility verdict if collection, analysis and action are coupled.
+OPlague originally separated device/package observations from any operation that could change host state. That separation prevented metadata from being mistaken for compatibility or safety approval, but it also left the product without a supported device lifecycle workflow.
 
 ## Decision
 
-The pipeline is separated into domain records, bounded inspection use cases, platform acquisition adapters, pure analysis, deterministic reporting and presentation. Platform adapters provide observations; they do not decide compatibility. Candidate graphs and metric comparisons remain advisory evidence. Package payloads are never installed, extracted or executed.
+Keep evidence collection and mutation as distinct effect classes, not as a product-wide capability ceiling. Parsers, package inspection and compatibility analysis remain deterministic evidence producers. Explicit driver/device changes use the managed transaction executor in `oplague/driver_operations.py`.
+
+The executor requires a reviewed plan, an elevated operator session and the exact confirmation phrase. It rechecks package bytes, catalogue signature, exact target identity and the set of affected devices; exports the current package where one exists; invokes the platform adapter without a shell; verifies the result; and records commit, failure, rollback or recovery-required state.
 
 ## Consequences
 
-Core parser/analysis/report tests must run without a Windows device or GUI session. Unknown, malformed and unsupported data remain explicit. Any device-changing capability remains out of scope and cannot be added as a hidden side effect.
+- Evidence remains local, attributable and independently testable.
+- A parser or compatibility match cannot trigger a host change.
+- Windows PnP operations are available through the supported CLI.
+- Other platform backends remain unavailable until implemented and tested; they are not simulated as working.
+- Firmware writes and package-payload execution remain outside this transaction service.
 
 ## Verification
 
-Run the offline unittest suite, parser-specific negative fixtures, schema validators and platform-gated Windows inventory tests separately.
+Run `python -m unittest discover -s tests -v`. Windows integration and rollback qualification must run on disposable Windows VMs before a release claims production recovery coverage.
