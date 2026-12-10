@@ -1,0 +1,17 @@
+cmake_minimum_required(VERSION 3.20)
+project(oplage_pytyliki_frameworks VERSION 1.0.0 LANGUAGES C)
+
+add_library(oplage_pytyliki_frameworks STATIC src/oplage_frameworks.c)
+target_include_directories(oplage_pytyliki_frameworks PUBLIC include)
+set_target_properties(oplage_pytyliki_frameworks PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
+
+if(MSVC)
+  target_compile_options(oplage_pytyliki_frameworks PRIVATE /W4 /WX)
+else()
+  target_compile_options(oplage_pytyliki_frameworks PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+
+enable_testing()
+add_executable(oplage_pytyliki_tests tests/frameworks_test.c)
+target_link_libraries(oplage_pytyliki_tests PRIVATE oplage_pytyliki_frameworks)
+add_test(NAME oplage_pytyliki_tests COMMAND oplage_pytyliki_tests)
