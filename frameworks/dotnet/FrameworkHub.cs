@@ -83,6 +83,8 @@ public static class Soba
         if (item.ValidationState is not ("valid" or "invalid" or "unknown" or "unavailable"))
             throw new FrameworkException("OPF-E2006", "Unknown validation state.");
         if (item.HardwareId is not null) _ = UtilaiViop.NormalizeHardwareId(item.HardwareId);
+        if (item.Subject is { Length: > 256 })
+            throw new FrameworkException("OPF-E2007", "Evidence subject exceeds the limit.");
     }
 }
 
