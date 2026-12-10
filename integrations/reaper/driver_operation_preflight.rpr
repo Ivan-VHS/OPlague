@@ -58,8 +58,10 @@ craft driver_plan_disposition(flags) {
     when not flags[12] {
         yield "MAINTENANCE_WINDOW_UNSAFE"
     }
-    when flags[13] and not flags[14] {
-        yield "NETWORK_RECOVERY_PATH_MISSING"
+    when flags[13] {
+        when not flags[14] {
+            yield "NETWORK_RECOVERY_PATH_MISSING"
+        }
     }
     yield "PLAN_ONLY_READY"
 }
