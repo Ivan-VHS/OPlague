@@ -61,6 +61,16 @@ final class OplagueFrameworks
         if (!is_string($digest) || !preg_match('/^[0-9a-f]{64}$/D', $digest)) {
             throw new FrameworkError('OPF-P013', 'SHA-256 must be 64 lowercase hexadecimal characters.');
         }
+        $capturedAt = $item['capturedAt'] ?? null;
+        if (!is_string($capturedAt) || $capturedAt === '') {
+            throw new FrameworkError('OPF-P015', 'Capture timestamp must be explicit.');
+        }
+        foreach (['hardwareId', 'subject'] as $optionalField) {
+            if (array_key_exists($optionalField, $item) &&
+                $item[$optionalField] !== null && !is_string($item[$optionalField])) {
+                throw new FrameworkError('OPF-P016', 'Optional evidence fields must be text or null.');
+            }
+        }
         $state = $item['validationState'] ?? null;
         if (!in_array($state, ['valid', 'invalid', 'unknown', 'unavailable'], true)) {
             throw new FrameworkError('OPF-P014', 'Unknown validation state.');
@@ -145,8 +155,7 @@ final class OplagueFrameworks
         try {
             return json_encode(
                 $normalized,
-                JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE |
-                JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR
+                JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
             );
         } catch (JsonException $error) {
             throw new FrameworkError('OPF-P032', 'Payload cannot be canonically encoded.');
