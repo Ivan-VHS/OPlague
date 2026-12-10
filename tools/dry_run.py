@@ -109,6 +109,7 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
         "target": {
             "device_instance_id": instance_id,
             "device_name": str(device.get("name") or "")[:1024],
+            "device_class": str(device.get("class") or "")[:256],
             "package_id": package_name,
             "package_sha256": digest,
             "package_version": str(package.get("version") or ""),
