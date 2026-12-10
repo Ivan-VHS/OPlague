@@ -1,0 +1,45 @@
+{
+  "schema": "vhs.application-foundation-profile.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/OPlague",
+  "product_role": "Read-only device, driver-package and hardware-evidence inspection workbench.",
+  "execution_model": "Local inspection with bounded parsing and evidence records; Windows is required for live PnP inventory.",
+  "implemented": [
+    "native.bounded_input_inspection",
+    "data.local_evidence_records",
+    "privacy.read_only_device_inventory"
+  ],
+  "partial": [
+    "data.append_only_evidence_integrity",
+    "integration.hardware_id_candidate_matching"
+  ],
+  "pending_ci": [],
+  "host_required": [
+    "identity.local_os_user_authentication",
+    "operations.platform_signature_metadata"
+  ],
+  "planned": [
+    "identity.approval_for_evidence_export",
+    "data.export_retention_controls"
+  ],
+  "not_applicable": [
+    "device.driver_mutation",
+    "device.firmware_writes",
+    "identity.passkeys_service",
+    "ai.mcp_agent_execution",
+    "network.edge_delivery",
+    "network.public_webhooks",
+    "data.remote_crdt_sync"
+  ],
+  "boundaries": [
+    "Never install, remove, enable, disable, load, mutate or execute driver/device payloads.",
+    "A hardware-ID match is a candidate and not a compatibility certification.",
+    "A hash chain is evidence of linkage/integrity, not a digital signature or non-repudiation.",
+    "Imported packages and files remain untrusted and must stay bounded."
+  ],
+  "evidence": [
+    "README.md",
+    "AGENTS.md",
+    "docs/DOCUMENTATION_CONTROL.md"
+  ]
+}
