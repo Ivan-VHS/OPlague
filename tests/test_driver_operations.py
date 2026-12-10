@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.driver_operations import (
+from oplague.driver_operations import (
     CONFIRMATION_PHRASE,
     DriverOperationError,
     execute_device_action,
@@ -164,7 +164,7 @@ class DriverOperationTests(unittest.TestCase):
             "matched_device_id": r"PCI\\VEN_1234",
             "matched_inf_id": r"PCI\\VEN_1234",
         }
-        from tools.driver_operations import _canonical
+        from oplague.driver_operations import _canonical
         compatible["plan_sha256"] = hashlib.sha256(_canonical({k: v for k, v in compatible.items() if k != "plan_sha256"})).hexdigest()
         with self.assertRaisesRegex(DriverOperationError, "Hardware ID"):
             execute_driver_plan(compatible, backup_dir=self.backups, confirmation=CONFIRMATION_PHRASE, backend=FakeBackend())
