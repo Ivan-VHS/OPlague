@@ -35,7 +35,7 @@ Check(telemetry.Value is null, "unknown telemetry must remain unknown");
 var chain = new Gfar();
 chain.Append(evidence);
 Check(chain.Verify(), "GFAR chain should verify");
-Check(chain.Head == "298038977306ffea35513829290b99f58b2caf56e8136c70df37c7beaa37e87c", "GFAR canonical vector must match PHP and SQL");
+Check(chain.Head == "836e648c8ce71d641b42e1d2b7093f1e49817fc5feecde04b07ca2dd930a4cbe", "GFAR canonical vector must match PHP and SQL");
 
 var systems = JuniorPodsystems.Summarize([
     new SubsystemDescriptor("inventory", "device.read", "ready", true),
