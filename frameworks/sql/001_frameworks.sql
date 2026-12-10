@@ -116,6 +116,8 @@ CREATE TRIGGER evidence_entries_no_update
 BEFORE UPDATE OR DELETE ON oplague_frameworks.evidence_entries
 FOR EACH ROW EXECUTE FUNCTION oplague_frameworks.reject_evidence_mutation();
 
+DROP TRIGGER IF EXISTS evidence_entries_no_truncate
+    ON oplague_frameworks.evidence_entries;
 CREATE TRIGGER evidence_entries_no_truncate
 BEFORE TRUNCATE ON oplague_frameworks.evidence_entries
 FOR EACH STATEMENT EXECUTE FUNCTION oplague_frameworks.reject_evidence_mutation();
