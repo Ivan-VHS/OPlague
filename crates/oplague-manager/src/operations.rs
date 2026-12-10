@@ -77,6 +77,8 @@ pub enum PreflightCode {
     OfflineArtifactMissing,
     /// Updating the active network path has no alternative route.
     NetworkRecoveryPathMissing,
+    /// Device criticality is unknown, so the operation cannot be safely classified.
+    DeviceCriticalityUnknown,
     /// Power or maintenance-window condition is unsafe.
     MaintenanceWindowUnsafe,
 }
@@ -97,6 +99,7 @@ pub fn evaluate_preflight(
     context: &PreflightContext,
 ) -> Vec<PreflightCheck> {
     let mut checks = vec![
+        PreflightCheck { code: PreflightCode::DeviceCriticalityUnknown, passed: criticality != DeviceCriticality::Unknown },
         PreflightCheck { code: PreflightCode::InvalidPlanId, passed: valid_token(plan_id) },
         PreflightCheck { code: PreflightCode::ServiceNotAuthenticated, passed: context.service_authenticated },
         PreflightCheck { code: PreflightCode::ElevationRequired, passed: context.elevated },
@@ -184,21 +187,22 @@ pub fn create_operation_plan(
     let plan_id = plan_id.into();
     let checks = evaluate_preflight(&plan_id, criticality, context);
     let passed = checks.iter().all(|check| check.passed);
+    let mut stages = vec![
+        TransactionState::Planned,
+        TransactionState::Preflight,
+        TransactionState::SnapshotCreating,
+        TransactionState::Staging,
+        TransactionState::Applying,
+        TransactionState::Verifying,
+    ];
+    if context.requires_reboot { stages.push(TransactionState::RebootRequired); }
+    stages.push(TransactionState::Completed);
     OperationPlan {
         plan_id,
         action,
         criticality,
         checks,
-        stages: vec![
-            TransactionState::Planned,
-            TransactionState::Preflight,
-            TransactionState::SnapshotCreating,
-            TransactionState::Staging,
-            TransactionState::Applying,
-            TransactionState::Verifying,
-            TransactionState::RebootRequired,
-            TransactionState::Completed,
-        ],
+        stages,
         disposition: if passed { PlanDisposition::PlanOnlyAwaitingNativeService } else { PlanDisposition::Blocked },
     }
 }
@@ -313,6 +317,7 @@ mod tests {
             artifact_available_offline: true,
             alternate_network_path: true,
             power_and_window_safe: true,
+            requires_reboot: false,
         }
     }
 
