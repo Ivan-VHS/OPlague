@@ -36,8 +36,14 @@ static void set_diagnostic(oplage_fw_diagnostic_v1 *diagnostic,
                            int32_t code, const char *message) {
     if (diagnostic == NULL) return;
     diagnostic->code = code;
-    (void)strncpy(diagnostic->message, message, sizeof(diagnostic->message) - 1u);
-    diagnostic->message[sizeof(diagnostic->message) - 1u] = '\0';
+    {
+        size_t i = 0u;
+        while (i + 1u < sizeof(diagnostic->message) && message[i] != '\0') {
+            diagnostic->message[i] = message[i];
+            ++i;
+        }
+        diagnostic->message[i] = '\0';
+    }
 }
 
 uint32_t oplage_fw_abi_version(void) {
