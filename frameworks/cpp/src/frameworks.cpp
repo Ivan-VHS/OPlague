@@ -81,7 +81,9 @@ std::vector<CandidateEdge> build_exact_candidates(
     std::unordered_map<std::string, std::vector<std::string>> device_index;
     device_index.reserve(devices.size());
     for (const auto& device : devices) {
-        if (!is_bounded_token(device.device_key) || device.hardware_id.empty()) continue;
+        if (!is_bounded_token(device.device_key))
+            throw std::invalid_argument("invalid device key");
+        if (device.hardware_id.empty()) continue;
         const auto id = normalize_hardware_id(device.hardware_id);
         device_index[id].emplace_back(device.device_key);
     }
