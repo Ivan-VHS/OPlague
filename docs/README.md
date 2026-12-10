@@ -46,6 +46,7 @@
 
 - [Driver & Shell Manager v1](DRIVER_SHELL_MANAGER_V1.md) — candidate policy, offline catalog, preflight, transaction state machine, telemetry and shell-notification boundaries.
 - [ADR-0003](adr/0003-driver-manager-plan-only-boundary.md) — driver operations remain plan-only until a native service passes security gates.
+- [Reaper driver preflight](../integrations/reaper/driver_operation_preflight.rpr) — deterministic validation of operation evidence; admits plan display only.
 
 ## Implementation status
 
