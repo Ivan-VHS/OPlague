@@ -20,8 +20,8 @@ The labels below are retained exactly as supplied. They are project identifiers,
 
 ## Language ownership
 
-- **C# / .NET 8:** OPlague-facing orchestration and the reference implementations for all nine contracts.
-- **Reaper (.rpr):** policy admission and deterministic workflow assertions. The program is a declarative policy consumer; it does not probe devices or invoke native code.
+- **Reaper (.rpr):** canonical OPlague policy/workflow language; it owns typed admission semantics and the Pen7 policy entry point.
+- **C# / .NET 8:** managed adapter/reference composition for .NET callers and cross-language conformance tests. It does not replace the Reaper runtime or make C# the canonical workflow language.
 - **Pytyliki (C11 ABI surface):** small, fixed-width native validation primitives. Callers choose the library explicitly and verify ABI/version/struct size before use.
 - **C++20:** native exact-ID graph and bounded evidence helpers. No OS/device calls are performed by the framework library.
 - **PHP 8.2+:** offline JSON evidence import, validation and summary rendering. No network access, file writes or driver actions.
@@ -55,4 +55,4 @@ Retriver operates only over a supplied finite evidence set. Junior Podsystems re
 
 Canonical observation schema: ../schemas/oplague.frameworks.v1.schema.json. Run the dotnet smoke project with dotnet run --project frameworks/dotnet.tests/OPlague.Frameworks.Smoke.csproj. SQL verifies the hash over the caller-supplied canonical UTF-8 text and its JSONB equivalence; it does not independently canonicalize JSON. Grant INSERT only to the trusted evidence adapter role, and keep UPDATE/DELETE/TRUNCATE unavailable to application roles.
 
-This slice adds source and smoke fixtures. Reaper syntax and host-policy conformance still require the pinned Reaper toolchain; do not treat the .rpr fixture as executed until that check passes.
+This slice adds source and smoke fixtures. The C# pipeline is a managed reference adapter, not yet connected to the existing desktop shell. Reaper syntax and host-policy conformance still require the pinned Reaper toolchain; do not treat the .rpr fixture as executed until that check passes.
