@@ -1,8 +1,8 @@
 # OPlague
 
-**Read-only hardware inventory and driver-package analysis.**
+**Windows hardware inventory, driver-package analysis and managed device lifecycle.**
 
-OPlague collects local device metadata, inspects selected driver-package files and produces source-attributed evidence. Its inspection path is read-only: it does not install, load or modify drivers.
+OPlague collects local device metadata, inspects signed driver packages and produces source-attributed evidence. On Windows, its managed operation layer installs and updates verified packages, enables/disables/restarts/removes exact PnP device instances, exports the previous driver package, verifies the resulting state and records recovery outcomes.
 
 [![CI](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml)
 [![Desktop build](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml)
@@ -20,6 +20,9 @@ The portable release contains the Windows desktop workbench packaged with its Py
 - Inspect Windows Plug-and-Play device identity, status and manufacturer metadata.
 - Parse bounded INF, ZIP and UDRV package inputs.
 - Compare normalized hardware identifiers and produce candidates for manual review.
+- Install/update a reviewed signed INF package through the Windows PnPUtil backend.
+- Enable, disable, restart or remove one exact PnP device instance.
+- Export the current driver package before updates, verify post-operation state, and attempt rollback on a failed update.
 - Inspect selected Authenticode signature metadata.
 - Preserve ordered inspection evidence in local JSON records.
 - Check and run bounded OPL inspection plans for supported inputs.
@@ -39,7 +42,7 @@ The portable release contains the Windows desktop workbench packaged with its Py
 
 Live Plug-and-Play collection is Windows-specific. Offline package and saved-report workflows can run on supported hosts. Imported files are untrusted input and remain subject to parser and resource limits.
 
-OPlague does not install, remove, enable, disable or modify drivers; flash firmware; execute package payloads; load inspected DLLs; or certify device compatibility. A hash identifies bytes; it is not a publisher signature.
+Driver/device changes require an elevated operator session and the exact confirmation phrase `APPLY OPLAGUE DRIVER CHANGE`. The executor revalidates the package hash, catalogue signature, exact hardware-ID match and affected-device set before using PnPUtil; it never uses shell interpolation or force flags. Package removal is not yet exposed as an automatic cleanup operation. Firmware flashing, executing package payloads, loading inspected DLLs and automatic compatibility certification are outside the driver workflow. A hash identifies bytes; it is not a publisher signature.
 
 ## Architecture
 
@@ -47,7 +50,7 @@ OPlague does not install, remove, enable, disable or modify drivers; flash firmw
 device / driver package / saved report
                   |
                   v
-        bounded read-only adapters
+        bounded discovery and management adapters
                   |
           +-------+-------+
           v               v
@@ -57,10 +60,10 @@ device / driver package / saved report
           candidate + evidence model
                   |
                   v
-             local JSON report
+             transaction preview + evidence
 ~~~
 
-The Python workbench is launched from oplague_app.py. The Rust workspace contains oplague-core, oplague-hardware and oplague-desktop; it is a separate application and adapter surface.
+The Python workbench is launched from oplague_app.py. The Rust workspace contains oplague-core, oplague-hardware and oplague-desktop; it is a separate application and adapter surface. The managed Windows operations are available through `tools/oplague_cli.py`; the current Rust Windows device provider is still a separate implementation milestone.
 
 ## Requirements
 
@@ -72,6 +75,19 @@ The Python workbench is launched from oplague_app.py. The Rust workspace contain
 
 ~~~sh
 python oplague_app.py
+~~~
+
+Create a reviewed install/update plan (the input JSON contains device, package path, INF path, direct-ID match, audit state and signature state):
+
+~~~sh
+python -m tools.oplague_cli dry-run plan driver-plan-input.json > driver-plan.json
+~~~
+
+Apply a reviewed plan or manage one exact PnP device (Windows, elevated terminal):
+
+~~~powershell
+python -m tools.oplague_cli driver apply driver-plan.json --backup-dir D:\\OPlagueBackups --confirm "APPLY OPLAGUE DRIVER CHANGE"
+python -m tools.oplague_cli driver device restart "PCI\\VEN_1234&DEV_5678\\INSTANCE" --confirm "APPLY OPLAGUE DRIVER CHANGE"
 ~~~
 
 Inspect a UDRV package and emit JSON:
