@@ -69,7 +69,7 @@ final class OplagueFrameworks
         }
         $capturedAt = $item['capturedAt'] ?? null;
         if (!is_string($capturedAt) ||
-            preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,7})?(?:Z|[+-]\d{2}:\d{2})$/D', $capturedAt) !== 1) {
+            preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{7}(?:Z|[+-]\d{2}:\d{2})$/D', $capturedAt) !== 1) {
             throw new FrameworkError('OPF-P015', 'Capture timestamp must use the bounded RFC3339 profile.');
         }
         if (($item['hardwareId'] !== null &&
