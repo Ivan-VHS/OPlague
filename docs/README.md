@@ -42,6 +42,11 @@
 - [OPL v1 design](superpowers/specs/2026-12-02-opl-language-design.md) — architecture decisions and acceptance criteria.
 - [OPL v1 implementation plan](superpowers/plans/2026-12-02-opl-language-v1.md) — task/file map, interfaces and verification gates.
 
+## Driver management
+
+- [Driver & Shell Manager v1](DRIVER_SHELL_MANAGER_V1.md) — candidate policy, offline catalog, preflight, transaction state machine, telemetry and shell-notification boundaries.
+- [ADR-0003](adr/0003-driver-manager-plan-only-boundary.md) — driver operations remain plan-only until a native service passes security gates.
+
 ## Implementation status
 
 - [Repository OS adapter v1](REPOSITORY_OS_ADAPTER_V1.md) — UDRV/INF/ZIP/PE evidence mapping, integrity versus authenticity, exact-ID candidate boundaries and no-install invariants.
