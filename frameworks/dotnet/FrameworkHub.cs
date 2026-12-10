@@ -58,7 +58,10 @@ public static class UtilaiViop
     {
         if (string.IsNullOrWhiteSpace(value) || value.Length > FrameworkContract.MaxHardwareIdChars)
             throw new FrameworkException("OPF-E1001", "Hardware identifier is empty or exceeds the limit.");
-        return value.Trim().ToUpperInvariant();
+        var normalized = value.Trim(' ');
+        if (normalized.Length == 0 || normalized.Any(c => c <= ' ' || c > '~'))
+            throw new FrameworkException("OPF-E1002", "Hardware identifier must be printable ASCII without embedded whitespace.");
+        return normalized.ToUpperInvariant();
     }
 
     public static bool IsFinite(double? value) => value is null || double.IsFinite(value.Value);
@@ -82,9 +85,13 @@ public static class Soba
             throw new FrameworkException("OPF-E2005", "A lowercase SHA-256 digest is required.");
         if (item.ValidationState is not ("valid" or "invalid" or "unknown" or "unavailable"))
             throw new FrameworkException("OPF-E2006", "Unknown validation state.");
-        if (item.HardwareId is not null) _ = UtilaiViop.NormalizeHardwareId(item.HardwareId);
-        if (item.Subject is { Length: > 256 })
-            throw new FrameworkException("OPF-E2007", "Evidence subject exceeds the limit.");
+        if (item.HardwareId is not null &&
+            (item.HardwareId.Length > FrameworkContract.MaxHardwareIdChars ||
+             item.HardwareId.Any(c => c <= ' ' || c > '~')))
+            throw new FrameworkException("OPF-E2007", "Evidence hardware ID must be printable ASCII without whitespace.");
+        if (item.Subject is { Length: > 256 } ||
+            (item.Subject is not null && item.Subject.Any(c => c < ' ' || c > '~')))
+            throw new FrameworkException("OPF-E2008", "Evidence subject must be bounded printable ASCII.");
     }
 }
 
