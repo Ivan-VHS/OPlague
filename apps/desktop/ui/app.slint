@@ -71,7 +71,7 @@ component PrimaryAction inherits Rectangle {
 }
 
 export component MainWindow inherits Window {
-    title: "OPlague — DAK Driver Core";
+    title: "OPlague — Driver & Shell Manager";
     width: 1440px;
     height: 900px;
     background: #070707;
@@ -105,7 +105,7 @@ export component MainWindow inherits Window {
                     vertical-alignment: center;
                 }
                 Text {
-                    text: "DAK DRIVER CORE";
+                    text: "DRIVER & SHELL MANAGER";
                     color: #FF6B72;
                     font-size: 11px;
                     vertical-alignment: center;
@@ -175,8 +175,8 @@ export component MainWindow inherits Window {
                 }
                 MenuButton {
                     label: "Система";
-                    active: root.current-page == "Time DAK";
-                    activated => { root.current-page = "Time DAK"; }
+                    active: root.current-page == "Состояние системы";
+                    activated => { root.current-page = "Состояние системы"; }
                 }
                 Rectangle { horizontal-stretch: 1; background: transparent; }
                 Text {
@@ -228,9 +228,9 @@ export component MainWindow inherits Window {
                         activated => { root.current-page = "Лаборатория задержек"; }
                     }
                     NavButton {
-                        label: "Time DAK";
-                        active: root.current-page == "Time DAK";
-                        activated => { root.current-page = "Time DAK"; }
+                        label: "Состояние системы";
+                        active: root.current-page == "Состояние системы";
+                        activated => { root.current-page = "Состояние системы"; }
                     }
                     NavButton {
                         label: "Диагностика";
@@ -422,7 +422,7 @@ export component MainWindow inherits Window {
                     Rectangle { vertical-stretch: 1; background: transparent; }
                     Rectangle { height: 1px; background: #34373D; }
                     Text {
-                        text: "OPlague · Native Desktop Hardware Orchestrator · Local-first";
+                        text: "OPlague · Driver & Shell Manager · Local-first";
                         color: #A6A6A6;
                         font-size: 11px;
                     }
