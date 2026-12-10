@@ -359,3 +359,204 @@ impl DriverCatalog {
     }
 }
 
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn version(major: u32, minor: u32, patch: u32) -> Version {
+        Version { major, minor, patch }
+    }
+
+    fn entry(
+        package_id: &str,
+        version: Version,
+        channel: ReleaseChannel,
+        hardware_ids: &[&str],
+    ) -> DriverCatalogEntry {
+        DriverCatalogEntry {
+            package_id: package_id.into(),
+            version,
+            operating_system: OperatingSystem::Duck,
+            architecture: Architecture::X86_64,
+            minimum_os: version(1, 0, 0),
+            maximum_os_exclusive: Some(version(9, 0, 0)),
+            channel,
+            signature: SignatureState::Verified,
+            sha256: format!("{:0<64}", package_id.replace('.', "a")),
+            source_ref: format!("catalog://{package_id}"),
+            hardware_ids: hardware_ids.iter().map(|item| item.to_string()).collect(),
+            device_classes: ["display".to_string()].into_iter().collect(),
+            released_at: 1_700_000_000,
+            supersedes: None,
+        }
+    }
+
+    fn target() -> DriverTarget {
+        DriverTarget {
+            operating_system: OperatingSystem::Duck,
+            architecture: Architecture::X86_64,
+            os_version: version(2, 0, 0),
+            hardware_ids: ["PCI\\VEN_1234&DEV_5678".to_string()].into_iter().collect(),
+            device_classes: ["display".to_string()].into_iter().collect(),
+        }
+    }
+
+    #[test]
+    fn parses_three_part_versions() {
+        assert_eq!(Version::parse("2.4.1").unwrap(), version(2, 4, 1));
+        assert!(Version::parse("2.4").is_err());
+        assert!(Version::parse("2.x.1").is_err());
+        assert!(Version::parse("2.4.1.9").is_err());
+    }
+
+    #[test]
+    fn validates_digest_and_identifiers() {
+        let mut candidate = entry("display.vendor", version(2, 0, 0),
+                                  ReleaseChannel::Stable,
+                                  &["PCI\\VEN_1234&DEV_5678"]);
+        assert!(candidate.validate().is_ok());
+        candidate.sha256 = "bad".into();
+        assert!(candidate.validate().is_err());
+        candidate.sha256 = "a".repeat(64);
+        candidate.package_id = "  ".into();
+        assert!(candidate.validate().is_err());
+    }
+
+    #[test]
+    fn rejects_package_without_hardware_or_class_matcher() {
+        let mut candidate = entry("empty", version(1, 0, 0), ReleaseChannel::Stable, &[]);
+        candidate.device_classes.clear();
+        assert!(candidate.validate().is_err());
+    }
+
+    #[test]
+    fn selects_highest_compatible_stable_version() {
+        let catalog = DriverCatalog::new(vec![
+            entry("display.old", version(1, 0, 0), ReleaseChannel::Stable,
+                  &["PCI\\VEN_1234&DEV_5678"]),
+            entry("display.new", version(2, 1, 0), ReleaseChannel::Stable,
+                  &["PCI\\VEN_1234&DEV_5678"]),
+        ]).unwrap();
+        let recommendation = catalog.recommend(&target(), &CompatibilityPolicy::default()).unwrap();
+        assert_eq!(recommendation.package.package_id, "display.new");
+        assert!(recommendation.hardware_match);
+    }
+
+    #[test]
+    fn prefers_lts_when_policy_requests_it() {
+        let catalog = DriverCatalog::new(vec![
+            entry("display.latest", version(5, 0, 0), ReleaseChannel::Stable,
+                  &["PCI\\VEN_1234&DEV_5678"]),
+            entry("display.lts", version(4, 0, 0), ReleaseChannel::LongTermSupport,
+                  &["PCI\\VEN_1234&DEV_5678"]),
+        ]).unwrap();
+        let recommendation = catalog.recommend(&target(), &CompatibilityPolicy::default()).unwrap();
+        assert_eq!(recommendation.package.package_id, "display.lts");
+        assert!(recommendation.lts_preferred);
+    }
+
+    #[test]
+    fn exact_hardware_match_outranks_generic_class() {
+        let mut generic = entry("display.generic", version(9, 0, 0),
+                                ReleaseChannel::Stable, &[]);
+        generic.device_classes = ["display".to_string()].into_iter().collect();
+        let exact = entry("display.exact", version(1, 0, 0), ReleaseChannel::Stable,
+                          &["PCI\\VEN_1234&DEV_5678"]);
+        let policy = CompatibilityPolicy {
+            allow_generic_class_match: true,
+            ..CompatibilityPolicy::default()
+        };
+        let catalog = DriverCatalog::new(vec![generic, exact]).unwrap();
+        assert_eq!(catalog.recommend(&target(), &policy).unwrap().package.package_id,
+                   "display.exact");
+    }
+
+    #[test]
+    fn class_match_requires_explicit_policy() {
+        let mut generic = entry("display.generic", version(1, 0, 0),
+                                ReleaseChannel::Stable, &[]);
+        generic.device_classes = ["display".to_string()].into_iter().collect();
+        let catalog = DriverCatalog::new(vec![generic]).unwrap();
+        assert_eq!(catalog.recommend(&target(), &CompatibilityPolicy::default()),
+                   Err(CatalogError::NoCompatibleDriver));
+        let policy = CompatibilityPolicy {
+            allow_generic_class_match: true,
+            ..CompatibilityPolicy::default()
+        };
+        assert!(catalog.recommend(&target(), &policy).is_ok());
+    }
+
+    #[test]
+    fn invalid_and_unknown_signatures_are_filtered() {
+        let mut invalid = entry("display.invalid", version(2, 0, 0),
+                                ReleaseChannel::Stable, &["PCI\\VEN_1234&DEV_5678"]);
+        invalid.signature = SignatureState::Invalid;
+        let mut unknown = entry("display.unknown", version(3, 0, 0),
+                                ReleaseChannel::Stable, &["PCI\\VEN_1234&DEV_5678"]);
+        unknown.signature = SignatureState::Unknown;
+        let catalog = DriverCatalog::new(vec![invalid, unknown]).unwrap();
+        assert_eq!(catalog.recommend(&target(), &CompatibilityPolicy::default()),
+                   Err(CatalogError::NoCompatibleDriver));
+    }
+
+    #[test]
+    fn beta_and_nightly_require_explicit_opt_in() {
+        let catalog = DriverCatalog::new(vec![
+            entry("display.beta", version(2, 0, 0), ReleaseChannel::Beta,
+                  &["PCI\\VEN_1234&DEV_5678"]),
+        ]).unwrap();
+        assert_eq!(catalog.recommend(&target(), &CompatibilityPolicy::default()),
+                   Err(CatalogError::NoCompatibleDriver));
+        let policy = CompatibilityPolicy {
+            allow_beta: true,
+            ..CompatibilityPolicy::default()
+        };
+        assert!(catalog.recommend(&target(), &policy).is_ok());
+    }
+
+    #[test]
+    fn operating_system_version_range_is_half_open() {
+        let mut candidate = entry("display.range", version(2, 0, 0),
+                                  ReleaseChannel::Stable, &["PCI\\VEN_1234&DEV_5678"]);
+        candidate.minimum_os = version(2, 0, 0);
+        candidate.maximum_os_exclusive = Some(version(3, 0, 0));
+        let catalog = DriverCatalog::new(vec![candidate]).unwrap();
+        assert!(catalog.recommend(&target(), &CompatibilityPolicy::default()).is_ok());
+        let mut upper_target = target();
+        upper_target.os_version = version(3, 0, 0);
+        assert_eq!(catalog.recommend(&upper_target, &CompatibilityPolicy::default()),
+                   Err(CatalogError::NoCompatibleDriver));
+    }
+
+    #[test]
+    fn rejects_duplicate_package_version() {
+        let candidate = entry("display.same", version(1, 0, 0), ReleaseChannel::Stable,
+                              &["PCI\\VEN_1234&DEV_5678"]);
+        assert!(matches!(
+            DriverCatalog::new(vec![candidate.clone(), candidate]),
+            Err(CatalogError::DuplicatePackageVersion(_))
+        ));
+    }
+
+    #[test]
+    fn equal_ranked_candidates_are_reported_as_ambiguous() {
+        let left = entry("display.left", version(2, 0, 0), ReleaseChannel::Stable,
+                         &["PCI\\VEN_1234&DEV_5678"]);
+        let right = entry("display.right", version(2, 0, 0), ReleaseChannel::Stable,
+                          &["PCI\\VEN_1234&DEV_5678"]);
+        let catalog = DriverCatalog::new(vec![left, right]).unwrap();
+        assert!(matches!(
+            catalog.recommend(&target(), &CompatibilityPolicy::default()),
+            Err(CatalogError::AmbiguousCandidates(_))
+        ));
+    }
+
+    #[test]
+    fn insert_rejects_existing_package_version() {
+        let candidate = entry("display.same", version(1, 0, 0), ReleaseChannel::Stable,
+                              &["PCI\\VEN_1234&DEV_5678"]);
+        let mut catalog = DriverCatalog::new(vec![candidate.clone()]).unwrap();
+        assert!(catalog.insert(candidate).is_err());
+    }
+}
