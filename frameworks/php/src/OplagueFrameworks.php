@@ -70,9 +70,11 @@ final class OplagueFrameworks
         if (!is_string($capturedAt) || $capturedAt === '') {
             throw new FrameworkError('OPF-P015', 'Capture timestamp must be explicit.');
         }
-        if (($item['hardwareId'] !== null && (!is_string($item['hardwareId']) || strlen($item['hardwareId']) > 512)) ||
-            ($item['subject'] !== null && (!is_string($item['subject']) || strlen($item['subject']) > 256))) {
-            throw new FrameworkError('OPF-P016', 'Optional evidence fields must be bounded text or null.');
+        if (($item['hardwareId'] !== null &&
+                (!is_string($item['hardwareId']) || preg_match('/^[\x21-\x7E]{1,512}$/D', $item['hardwareId']) !== 1)) ||
+            ($item['subject'] !== null &&
+                (!is_string($item['subject']) || preg_match('/^[\x20-\x7E]{0,256}$/D', $item['subject']) !== 1))) {
+            throw new FrameworkError('OPF-P016', 'Optional evidence fields must be bounded printable ASCII or null.');
         }
         $state = $item['validationState'] ?? null;
         if (!in_array($state, ['valid', 'invalid', 'unknown', 'unavailable'], true)) {
