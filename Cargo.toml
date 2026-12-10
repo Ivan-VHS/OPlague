@@ -3,6 +3,7 @@ members = [
     "apps/desktop",
     "crates/oplague-core",
     "crates/oplague-hardware",
+    "crates/oplague-manager",
 ]
 resolver = "3"
 
