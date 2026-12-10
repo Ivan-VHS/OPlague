@@ -44,4 +44,21 @@ var systems = JuniorPodsystems.Summarize([
 Check(systems["registered"] == 2 && systems["ready"] == 1,
     "Junior Podsystems should aggregate metadata only");
 
+var pipeline = OplagueFrameworkPipeline.Run(
+    "inspect",
+    devices,
+    [evidence],
+    [("pkg-a", (IEnumerable<string>)["pci\\ven_1234&dev_5678"])],
+    [telemetry],
+    [
+        new SubsystemDescriptor("inventory", "device.read", "ready", true),
+        new SubsystemDescriptor("signature", "signature.inspect", "partial", true)
+    ]);
+Check(pipeline.Inventory["devices"] == 2, "pipeline inventory");
+Check(pipeline.Candidates.Count == 1, "pipeline HGP candidates");
+Check(pipeline.AuditVerified, "pipeline GFAR verification");
+Check(!pipeline.Candidates.Any(x => x.Meaning != "exact_identifier_candidate_only"),
+    "HGP must not issue a compatibility verdict");
+
+
 Console.WriteLine("OPLAGUE_DOTNET_FRAMEWORKS:PASS");
