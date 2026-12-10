@@ -1,5 +1,7 @@
 # OPlague
 
+![Ivan-VHS](assets/ivan-vhs-brand.svg)
+
 **Read-only hardware inventory and driver-package analysis.**
 
 OPlague collects local device metadata, inspects selected driver-package files and produces source-attributed evidence. Its inspection path is read-only: it does not install, load or modify drivers.
