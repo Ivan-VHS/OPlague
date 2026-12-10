@@ -90,6 +90,9 @@ impl CatalogCache {
 
         match provider.fetch_delta(self.revision) {
             Ok(delta) => {
+                if delta.base_revision != self.revision {
+                    return Err("catalog base revision does not match local revision".to_owned());
+                }
                 if delta.revision == self.revision
                     && delta.packages.is_empty()
                     && delta.revoked_package_ids.is_empty()
@@ -344,6 +347,26 @@ mod tests {
             cache.refresh(Some(&EmptyProvider)).unwrap(),
             CatalogStatus::Current
         );
+        assert_eq!(cache.revision(), 0);
+    }
+
+    struct WrongBaseProvider;
+
+    impl CatalogProvider for WrongBaseProvider {
+        fn fetch_delta(&self, _since_revision: u64) -> Result<CatalogDelta, String> {
+            Ok(CatalogDelta {
+                base_revision: 7,
+                revision: 7,
+                packages: vec![],
+                revoked_package_ids: vec![],
+            })
+        }
+    }
+
+    #[test]
+    fn same_revision_with_wrong_base_is_rejected() {
+        let mut cache = CatalogCache::default();
+        assert!(cache.refresh(Some(&WrongBaseProvider)).is_err());
         assert_eq!(cache.revision(), 0);
     }
 
