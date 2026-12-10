@@ -143,6 +143,48 @@ final class OplagueFrameworks
         ];
     }
 
+    public static function verifyAuditChain(array $chain): bool
+    {
+        if (($chain['schema'] ?? null) !== 'oplague.gfar-chain.v1' ||
+            !is_array($chain['entries'] ?? null) ||
+            count($chain['entries']) > self::MAX_ITEMS) {
+            return false;
+        }
+
+        $previous = str_repeat('0', 64);
+        foreach ($chain['entries'] as $index => $entry) {
+            if (!is_array($entry) ||
+                ($entry['sequence'] ?? null) !== $index + 1 ||
+                ($entry['previousHash'] ?? null) !== $previous ||
+                !is_string($entry['payloadJson'] ?? null) ||
+                !is_string($entry['entryHash'] ?? null)) {
+                return false;
+            }
+
+            try {
+                $payload = json_decode($entry['payloadJson'], true, 32, JSON_THROW_ON_ERROR);
+            } catch (JsonException $error) {
+                return false;
+            }
+            if (!is_array($payload) || array_is_list($payload) ||
+                self::canonicalJson($payload) !== $entry['payloadJson']) {
+                return false;
+            }
+
+            $expected = hash(
+                'sha256',
+                ($index + 1) . "\n" . $previous . "\n" . $entry['payloadJson']
+            );
+            if (!hash_equals($expected, $entry['entryHash'])) {
+                return false;
+            }
+            $previous = $expected;
+        }
+
+        return is_string($chain['head'] ?? null) &&
+            hash_equals($previous, $chain['head']);
+    }
+
     private static function validToken(string $value, int $maxLength): bool
     {
         return $value !== '' && strlen($value) <= $maxLength &&
