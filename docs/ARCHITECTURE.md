@@ -33,3 +33,19 @@ executes driver content. The GUI consumes this API, while the correctly named
 `oplague_app.py` compatibility entry point imports inspection functions from
 the package directly. Existing package-inspection regression tests remain the
 acceptance suite for the unchanged parsing and archive-safety behavior.
+
+
+## Driver & Shell Manager
+
+The platform-independent manager policy crate is documented in
+[DRIVER_SHELL_MANAGER_V1.md](DRIVER_SHELL_MANAGER_V1.md). It sits after the
+existing read-only inventory and package-inspection adapters and before the
+unprivileged desktop. It ranks metadata candidates, evaluates preflight
+conditions, models a bounded transaction state machine, plans offline-cache
+retention and decides notification visibility.
+
+This layer is plan-only. It has no privileged executor, cloud transport,
+artifact downloader, persistent transaction store or installed OS shell
+extension. The desktop reports those missing providers rather than claiming
+that they are active. See [ADR-0003](adr/0003-driver-manager-plan-only-boundary.md)
+for the security boundary.
