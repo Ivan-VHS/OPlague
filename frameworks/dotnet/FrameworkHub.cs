@@ -1,7 +1,9 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Encodings.Web;
+using System.Text.Json.Serialization;
 
 namespace OPlague.Frameworks;
 
@@ -187,7 +189,9 @@ public static class Hgp
         {
             if (!UtilaiViop.IsToken(package.PackageId))
                 throw new FrameworkException("OPF-E6002", "Invalid package identifier.");
-            foreach (var rawId in package.HardwareIds.Take(4097))
+            if (package.HardwareIds is null)
+                throw new FrameworkException("OPF-E6005", "Package hardware ID collection is missing.");
+            foreach (var rawId in package.HardwareIds)
             {
                 if (++inspectedHardwareIds > 65_536)
                     throw new FrameworkException("OPF-E6004", "Total hardware-ID input exceeds the limit.");
@@ -246,11 +250,32 @@ public sealed class Gfar
         return entry;
     }
 
-    private static readonly JsonSerializerOptions CanonicalOptions = new()
+    private static readonly JsonSerializerOptions CanonicalOptions = CreateCanonicalOptions();
+
+    private static JsonSerializerOptions CreateCanonicalOptions()
     {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
-    };
+        var options = new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+        };
+        options.Converters.Add(new CanonicalDateTimeOffsetConverter());
+        return options;
+    }
+
+    private sealed class CanonicalDateTimeOffsetConverter : JsonConverter<DateTimeOffset>
+    {
+        public override DateTimeOffset Read(
+            ref Utf8JsonReader reader,
+            Type typeToConvert,
+            JsonSerializerOptions options) => reader.GetDateTimeOffset();
+
+        public override void Write(
+            Utf8JsonWriter writer,
+            DateTimeOffset value,
+            JsonSerializerOptions options) =>
+            writer.WriteStringValue(value.ToString("O", CultureInfo.InvariantCulture));
+    }
 
     private static string CanonicalJson<T>(T value)
     {
