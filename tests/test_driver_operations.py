@@ -41,7 +41,7 @@ class FakeBackend:
 
     def export_current_driver(self, instance_id: str, destination: Path):
         destination.mkdir(parents=True, exist_ok=True)
-        (destination / "previous.inf").write_text("[Version]\\n", encoding="utf-8")
+        (destination / "previous.inf").write_text("[Version]\n", encoding="utf-8")
         self.events.append(("backup", instance_id))
         return {"created": True, "path": str(destination)}
 
@@ -75,7 +75,7 @@ class DriverOperationTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.package = self.root / "package"
         self.package.mkdir()
-        (self.package / "driver.inf").write_text("[Version]\nCatalogFile=driver.cat\n[Manufacturer]\n%Vendor%=Models\n[Models]\n%Adapter%=Install, PCI\VEN_1234&DEV_5678\n", encoding="utf-8")
+        (self.package / "driver.inf").write_text("[Version]\nCatalogFile=driver.cat\n[Manufacturer]\n%Vendor%=Models\n[Models]\n%Adapter%=Install, PCI\\VEN_1234&DEV_5678\n", encoding="utf-8")
         (self.package / "driver.cat").write_bytes(b"test-catalog")
         (self.package / "driver.sys").write_bytes(b"test-driver")
         self.backups = self.root / "backups"
