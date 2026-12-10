@@ -88,3 +88,8 @@ Workspace використовує Rust edition 2024 і забороняє unsaf
 - [Участь](CONTRIBUTING.md)
 
 Ліцензія: [Apache-2.0](LICENSE).
+
+## Матеріали для нових учасників
+
+- [Початок роботи](GETTING_STARTED.uk.md)
+- [Поширені запитання](FAQ.uk.md)
