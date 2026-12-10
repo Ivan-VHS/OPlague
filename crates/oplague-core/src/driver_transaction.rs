@@ -373,7 +373,7 @@ pub fn build_plan(
     if operation == DriverOperation::Rollback {
         let old = previous.as_ref().expect("checked above");
         if let Some(candidate) = &package {
-            if candidate.sha256.eq_ignore_ascii_case(&old.sha256) == false {
+            if !candidate.sha256.eq_ignore_ascii_case(&old.sha256) {
                 return Err(TransactionError::PolicyDenied(
                     "rollback package digest does not match the captured binding".into(),
                 ));
@@ -422,7 +422,7 @@ fn stable_fingerprint(bytes: &[u8]) -> String {
     for byte in bytes {
         first ^= u64::from(*byte);
         first = first.wrapping_mul(0x100000001b3);
-        second ^= u64::from(byte.wrapping_add(0x5b));
+        second ^= u64::from((*byte).wrapping_add(0x5b));
         second = second.wrapping_mul(0x100000001b3);
     }
     format!("{first:016x}{second:016x}{:016x}{:016x}",
