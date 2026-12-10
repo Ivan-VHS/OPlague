@@ -373,3 +373,67 @@ public static class JuniorPodsystems
         };
     }
 }
+
+
+/// <summary>Stable output of one caller-authorized framework evaluation.</summary>
+public sealed record FrameworkPipelineResult(
+    IReadOnlyDictionary<string, int> Inventory,
+    IReadOnlyList<CandidateEdge> Candidates,
+    IReadOnlyList<TelemetryValue> Telemetry,
+    IReadOnlyDictionary<string, int> Subsystems,
+    IReadOnlyList<AuditEntry> AuditEntries,
+    string AuditHead,
+    bool AuditVerified);
+
+/// <summary>
+/// Composes the nine frameworks over caller-supplied data only.
+/// No platform probing, file access, network access or device mutation occurs here.
+/// </summary>
+public static class OplagueFrameworkPipeline
+{
+    public static FrameworkPipelineResult Run(
+        string action,
+        IEnumerable<DeviceFact> devices,
+        IEnumerable<EvidenceObservation> evidence,
+        IEnumerable<(string PackageId, IEnumerable<string> HardwareIds)> packages,
+        IEnumerable<TelemetryValue> telemetry,
+        IEnumerable<SubsystemDescriptor> subsystems)
+    {
+        Pen7.Demand(action);
+        ArgumentNullException.ThrowIfNull(devices);
+        ArgumentNullException.ThrowIfNull(evidence);
+        ArgumentNullException.ThrowIfNull(packages);
+        ArgumentNullException.ThrowIfNull(telemetry);
+        ArgumentNullException.ThrowIfNull(subsystems);
+
+        var deviceRows = devices.Take(FrameworkContract.MaxEvidenceItems + 1).ToArray();
+        var evidenceRows = evidence.Take(FrameworkContract.MaxEvidenceItems + 1).ToArray();
+        var telemetryRows = telemetry.Take(FrameworkContract.MaxEvidenceItems + 1).ToArray();
+        var subsystemRows = subsystems.Take(257).ToArray();
+
+        if (deviceRows.Length > FrameworkContract.MaxEvidenceItems ||
+            evidenceRows.Length > FrameworkContract.MaxEvidenceItems ||
+            telemetryRows.Length > FrameworkContract.MaxEvidenceItems)
+            throw new FrameworkException("OPF-EA001", "Pipeline input exceeds the common record limit.");
+        if (subsystemRows.Length > 256)
+            throw new FrameworkException("OPF-EA002", "Pipeline subsystem count exceeds 256.");
+
+        foreach (var item in evidenceRows) Soba.Validate(item);
+        var inventory = HeightGg.Summarize(deviceRows);
+        var candidates = Hgp.BuildCandidates(deviceRows, packages);
+        var normalizedTelemetry = telemetryRows.Select(NeTeNeTam.Normalize).ToArray();
+        var subsystemSummary = JuniorPodsystems.Summarize(subsystemRows);
+
+        var audit = new Gfar();
+        foreach (var item in evidenceRows) audit.Append(item);
+
+        return new FrameworkPipelineResult(
+            inventory,
+            candidates,
+            normalizedTelemetry,
+            subsystemSummary,
+            audit.Entries.ToArray(),
+            audit.Head,
+            audit.Verify());
+    }
+}
