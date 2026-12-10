@@ -52,6 +52,11 @@ class FakeBackend:
         self.events.append(("device_action", (operation, instance_id)))
         return {"exit_code": 0}
 
+    def find_devices_for_ids(self, device_ids: list[str]):
+        expected = {value.casefold() for value in device_ids}
+        observed = {value.casefold() for value in self.device["hardware_ids"]}
+        return [dict(self.device)] if expected.intersection(observed) else []
+
     def verify_device(self, instance_id: str):
         return {"instance_id": instance_id, "status": self.verify_status, "driver_version": "2.0"}
 
