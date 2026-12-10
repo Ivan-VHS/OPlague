@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS oplague_frameworks.evidence_entries (
     recorded_at          timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (case_id, sequence_no),
     CHECK (payload_canonical::jsonb = payload),
-    CHECK (payload ->> 'schema' = 'oplague.frameworks.v1')
+    CHECK (COALESCE(payload ->> 'schema' = 'oplague.frameworks.v1', false))
 );
 
 CREATE OR REPLACE FUNCTION oplague_frameworks.guard_evidence_append()
