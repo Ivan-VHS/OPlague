@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Encodings.Web;
 
 namespace OPlague.Frameworks;
 
@@ -223,7 +224,7 @@ public sealed class Gfar
         Soba.Validate(observation);
         if (_entries.Count >= FrameworkContract.MaxEvidenceItems)
             throw new FrameworkException("OPF-E8001", "Audit chain entry limit reached.");
-        var payload = JsonSerializer.Serialize(observation);
+        var payload = CanonicalJson(observation);
         var sequence = _entries.Count + 1;
         var previous = Head;
         var material = Encoding.UTF8.GetBytes($"{sequence}\n{previous}\n{payload}");
@@ -231,6 +232,61 @@ public sealed class Gfar
         var entry = new AuditEntry(sequence, previous, payload, digest);
         _entries.Add(entry);
         return entry;
+    }
+
+    private static readonly JsonSerializerOptions CanonicalOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
+
+    private static string CanonicalJson<T>(T value)
+    {
+        using var document = JsonDocument.Parse(JsonSerializer.Serialize(value, CanonicalOptions));
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream))
+        {
+            WriteCanonical(document.RootElement, writer);
+        }
+        return Encoding.UTF8.GetString(stream.ToArray());
+    }
+
+    private static void WriteCanonical(JsonElement element, Utf8JsonWriter writer)
+    {
+        switch (element.ValueKind)
+        {
+            case JsonValueKind.Object:
+                writer.WriteStartObject();
+                foreach (var property in element.EnumerateObject().OrderBy(x => x.Name, StringComparer.Ordinal))
+                {
+                    writer.WritePropertyName(property.Name);
+                    WriteCanonical(property.Value, writer);
+                }
+                writer.WriteEndObject();
+                break;
+            case JsonValueKind.Array:
+                writer.WriteStartArray();
+                foreach (var item in element.EnumerateArray()) WriteCanonical(item, writer);
+                writer.WriteEndArray();
+                break;
+            case JsonValueKind.String:
+                writer.WriteStringValue(element.GetString());
+                break;
+            case JsonValueKind.Number:
+                writer.WriteRawValue(element.GetRawText());
+                break;
+            case JsonValueKind.True:
+                writer.WriteBooleanValue(true);
+                break;
+            case JsonValueKind.False:
+                writer.WriteBooleanValue(false);
+                break;
+            case JsonValueKind.Null:
+                writer.WriteNullValue();
+                break;
+            default:
+                throw new FrameworkException("OPF-E8002", "Unsupported canonical JSON value.");
+        }
     }
 
     public bool Verify()
