@@ -39,10 +39,10 @@ Retriver operates only over a supplied finite evidence set. Junior Podsystems re
 2. A hardware-ID edge means exact identifier equality after documented normalization. It is a candidate, never a compatibility or safety verdict.
 3. SHA-256 establishes byte identity/integrity only. It is not a publisher signature, trusted timestamp or proof of safety.
 4. GFAR v1 hashes the UTF-8 canonical JSON observation (object keys sorted by ordinal text order, no insignificant whitespace, arrays kept in input order) as sequence + LF + previous lowercase digest + LF + payload. Observation text is restricted to the common printable-ASCII profile so C#, PHP and SQL serialize the exact same bytes.
-4. Missing fields remain unknown; no synthetic default may be presented as a measured value.
-5. Native libraries are not discovered through PATH, the current directory or implicit plugin folders.
-6. Every public boundary has fixed size/count limits and stable error categories.
-7. PHP import and SQL persistence are opt-in; the core evidence path remains local and usable without them.
+5. Missing fields remain unknown; no synthetic default may be presented as a measured value.
+6. Native libraries are not discovered through PATH, the current directory or implicit plugin folders.
+7. Every public boundary has fixed size/count limits and stable error categories.
+8. PHP import and SQL persistence are opt-in; the core evidence path remains local and usable without them.
 
 ## Build and verify
 
@@ -53,4 +53,6 @@ Retriver operates only over a supplied finite evidence set. Junior Podsystems re
 - SQL: apply frameworks/sql/001_frameworks.sql to a disposable PostgreSQL 15+ database and exercise the append-only trigger.
 - Reaper: validate and run integrations/reaper/oplage_framework_policy.rpr using the repository's pinned Reaper toolchain.
 
-This slice adds source and smoke fixtures. It is not a claim that every language toolchain or integration has already passed CI on every platform.
+Canonical observation schema: ../schemas/oplague.frameworks.v1.schema.json. Run the dotnet smoke project with dotnet run --project frameworks/dotnet.tests/OPlague.Frameworks.Smoke.csproj.
+
+This slice adds source and smoke fixtures. Reaper syntax and host-policy conformance still require the pinned Reaper toolchain; do not treat the .rpr fixture as executed until that check passes.
