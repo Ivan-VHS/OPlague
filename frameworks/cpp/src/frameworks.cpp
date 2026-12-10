@@ -23,7 +23,8 @@ bool is_lower_sha256(std::string_view value) noexcept {
 bool is_bounded_token(std::string_view value, std::size_t max_chars) noexcept {
     if (value.empty() || value.size() > max_chars) return false;
     return std::all_of(value.begin(), value.end(), [](unsigned char ch) {
-        return std::isalnum(ch) != 0 || ch == '.' || ch == '_' || ch == '-';
+        return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') ||
+               (ch >= '0' && ch <= '9') || ch == '.' || ch == '_' || ch == '-';
     });
 }
 
@@ -31,13 +32,20 @@ std::string normalize_hardware_id(std::string_view value) {
     if (value.empty() || value.size() > 512)
         throw std::invalid_argument("hardware identifier is empty or too long");
 
+    std::size_t first = 0;
+    std::size_t last = value.size();
+    while (first < last && value[first] == ' ') ++first;
+    while (last > first && value[last - 1] == ' ') --last;
+    if (first == last) throw std::invalid_argument("hardware identifier is blank");
+
     std::string normalized;
-    normalized.reserve(value.size());
-    for (const unsigned char ch : value) {
-        if (ch <= 0x20U || ch == 0x7fU) continue;
+    normalized.reserve(last - first);
+    for (std::size_t index = first; index < last; ++index) {
+        const auto ch = static_cast<unsigned char>(value[index]);
+        if (ch <= 0x20U || ch >= 0x7fU)
+            throw std::invalid_argument("hardware identifier must be printable ASCII without embedded whitespace");
         normalized.push_back(static_cast<char>(std::toupper(ch)));
     }
-    if (normalized.empty()) throw std::invalid_argument("hardware identifier is blank");
     return normalized;
 }
 
