@@ -35,5 +35,6 @@ $check(count($chain['entries']) === 1, 'chain entry count');
 $check(strlen($chain['head']) === 64, 'chain head length');
 $check($chain['isDigitalSignature'] === false, 'chain is not a signature');
 $check(OplagueFrameworks::verifyAuditChain($chain), 'chain verification');
+$check($chain['head'] === '298038977306ffea35513829290b99f58b2caf56e8136c70df37c7beaa37e87c', 'GFAR canonical vector must match C# and SQL');
 
 echo "OPLAGUE_PHP_FRAMEWORKS:PASS\n";
