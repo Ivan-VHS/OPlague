@@ -2,6 +2,8 @@
 
 ## Executable implementation
 
+- [OPlague Framework Stack v1](FRAMEWORKS_STACK_V1.md) — nine named read-only frameworks across C#, Reaper, Pytyliki C11, C++, PHP and SQL.
+
 - [Executable sensor and replica evidence v1](EXECUTABLE_SENSOR_REPLICA_EVIDENCE_V1.md) — read-only Rust sensor assessment and replica-fixity comparison.
 
 
