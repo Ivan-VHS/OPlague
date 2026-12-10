@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validate shared JSON Schema syntax
+        run: python -m json.tool schemas/oplague.frameworks.v1.schema.json > /dev/null
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
