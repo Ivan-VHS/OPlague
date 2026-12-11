@@ -63,8 +63,8 @@ class OPlagueThemeTests(unittest.TestCase):
         for token, color in expected.items():
             with self.subTest(token=token):
                 self.assertEqual(palette[token], color)
-        self.assertEqual(palette["on_blue"], "#0C0B09")
-        self.assertEqual(palette["on_red"], "#F3EDE4")
+        self.assertEqual(palette["on_blue"], "#21180F")
+        self.assertEqual(palette["on_red"], "#210F0D")
 
     def test_legacy_user_settings_are_normalized_to_dak(self):
         for old_mode in ("system", "light", "dark", "amber", "dak"):
