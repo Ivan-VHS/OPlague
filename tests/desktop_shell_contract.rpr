@@ -15,3 +15,10 @@ assert(shell["evidence_verdict"](true, true, false) == "insufficient-provenance"
 assert(shell["shell_component_valid"]("evidence-timeline"), "evidence timeline is a shell component")
 assert(not shell["shell_component_valid"]("driver-installer"), "driver installer is absent")
 emit "OPLAGUE_WORKBENCH_REAPER_SHELL:PASS"
+
+make manifest := shell["shell_manifest"]()
+assert(manifest["schema"] == "vhs.application-shell.v1", "OPlague shell manifest schema")
+assert(manifest["layout"] == "evidence-inspector", "OPlague layout is evidence-centric")
+assert(size(manifest["navigation"]) == 8, "OPlague navigation is complete")
+assert(manifest["interaction"]["driver_mutations"] == false, "OPlague renderer cannot expose driver mutation")
+assert(manifest["evidence"]["provenance_required"] == true, "OPlague requires evidence provenance")
