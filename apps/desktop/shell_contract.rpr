@@ -61,3 +61,21 @@ export craft shell_component_valid(component) {
     when kind(component) != "text" { yield false }
     yield component == "inventory-table" or component == "package-tree" or component == "signature-inspector" or component == "evidence-timeline" or component == "report-preview" or component == "filter-rail" or component == "search-field" or component == "status-strip" or component == "notification-center"
 }
+
+export craft shell_manifest() {
+    yield {
+        "schema": "vhs.application-shell.v1",
+        "product": "OPlague Inspection Workbench",
+        "layout": "evidence-inspector",
+        "navigation": ["overview", "devices", "packages", "hardware_ids", "signatures", "evidence", "reports", "settings"],
+        "chrome": ["title-bar", "navigation-rail", "filter-rail", "search-field", "notification-center", "status-strip"],
+        "panels": [
+            {"id": "inventory", "dock": "center", "role": "read-only-device-inventory"},
+            {"id": "package-inspector", "dock": "right", "role": "bounded-package-metadata"},
+            {"id": "signature-chain", "dock": "bottom", "role": "signature-evidence"},
+            {"id": "candidate-matches", "dock": "left", "role": "hardware-id-candidates"}
+        ],
+        "interaction": {"minimum_target_px": 44, "driver_mutations": false, "firmware_writes": false, "payload_execution": false},
+        "evidence": {"provenance_required": true, "candidate_is_not_installation_advice": true}
+    }
+}
