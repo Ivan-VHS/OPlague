@@ -29,7 +29,7 @@ component StatCard inherits Rectangle {
     in property <string> heading;
     in property <string> value;
     in property <string> note;
-    in property <color> accent: #0052CC;
+    in property <color> accent: #FFE600;
 
     height: 112px;
     background: #141414;
@@ -117,7 +117,7 @@ export component MainWindow inherits Window {
                 VerticalLayout {
                     spacing: 0px;
                     Text {
-                        text: "DuckDriver OmniCore";
+                        text: "DAKDriver OmniCore";
                         color: #FFE600;
                         font-size: 18px;
                         font-weight: 800;
@@ -163,7 +163,7 @@ export component MainWindow inherits Window {
                 ActionButton {
                     label: "Export snapshot";
                     action-background: #141414;
-                    action-foreground: #0052CC;
+                    action-foreground: #FFE600;
                     border-width: 1px;
                     border-color: #FFE600;
                     width: 142px;
@@ -232,7 +232,7 @@ export component MainWindow inherits Window {
                     Rectangle {
                         height: 44px;
                         background: transparent;
-                        Text { text: "◌  Снэпшоты Time Duck"; color: #FFFFFF; font-size: 12px; }
+                        Text { text: "◌  Снэпшоты системы"; color: #FFFFFF; font-size: 12px; }
                     }
 
                     Rectangle { vertical-stretch: 1; background: transparent; }
@@ -313,7 +313,7 @@ export component MainWindow inherits Window {
                             heading: "DPC / ISR LATENCY";
                             value: "N/A";
                             note: "ETW-провайдер ещё не подключён";
-                            accent: #E62E2D;
+                            accent: #FFC400;
                         }
                     }
 
@@ -397,7 +397,7 @@ export component MainWindow inherits Window {
                                     label: "Добавить папку";
                                     width: 124px;
                                     action-background: #141414;
-                                    action-foreground: #0052CC;
+                                    action-foreground: #FFE600;
                                     border-width: 1px;
                                     border-color: #FFE600;
                                     activated => { root.forge-add-folder(); }
@@ -406,7 +406,7 @@ export component MainWindow inherits Window {
                                     label: "Добавить файлы";
                                     width: 124px;
                                     action-background: #141414;
-                                    action-foreground: #0052CC;
+                                    action-foreground: #FFE600;
                                     border-width: 1px;
                                     border-color: #FFE600;
                                     activated => { root.forge-add-files(); }
@@ -414,14 +414,14 @@ export component MainWindow inherits Window {
                                 ActionButton {
                                     label: "Собрать .UDRV";
                                     width: 132px;
-                                    action-background: #E62E2D;
+                                    action-background: #FFC400;
                                     activated => { root.forge-build-requested(); }
                                 }
                                 ActionButton {
                                     label: "Проверить";
                                     width: 104px;
                                     action-background: #141414;
-                                    action-foreground: #E62E2D;
+                                    action-foreground: #FFE600;
                                     border-width: 1px;
                                     border-color: #FFC400;
                                     activated => { root.forge-verify-requested(); }
@@ -430,7 +430,7 @@ export component MainWindow inherits Window {
                                     label: "Очистить";
                                     width: 88px;
                                     action-background: #0A0A0A;
-                                    action-foreground: #0A1F44;
+                                    action-foreground: #FFFFFF;
                                     activated => { root.forge-clear-sources(); }
                                 }
                             }
