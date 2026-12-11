@@ -3,6 +3,7 @@ import "../integrations/reaper/inspection_ui_profile.rpr" as profile
 
 make model := profile["ui_profile"]()
 assert(model["theme"]["token_set"] == "ivhs-triad-22", "profile uses the shared visual tokens")
+assert(model["theme"]["token_set"] == "ivhs-triad-22", "profile uses the shared visual tokens")
 assert(profile["profile_valid"](model), "inspection profile is structurally valid")
 assert(model["visualization"]["match_semantics"] == "candidate_not_certification", "hardware matches are not compatibility certification")
 assert(profile["action_decision"]("device.inventory.read", true, false) == "dispatch-read-only-inspection-service", "inventory uses a read-only adapter")
