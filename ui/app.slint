@@ -1,13 +1,13 @@
-// DuckDriver Core — Tri-Color Duck UI foundation.
+// DAKDriver Core — IVHS Triad 22 native UI foundation.
 // The UI is compiled into the native application; it is not a web view.
 
 component ActionButton inherits Rectangle {
     in property <string> label;
-    in property <color> action-background: #0052CC;
+    in property <color> action-background: #FFE600;
     in property <color> action-foreground: #FFFFFF;
     callback activated();
 
-    height: 40px;
+    height: 44px;
     background: action-background;
     border-radius: 6px;
 
@@ -29,12 +29,12 @@ component StatCard inherits Rectangle {
     in property <string> heading;
     in property <string> value;
     in property <string> note;
-    in property <color> accent: #0052CC;
+    in property <color> accent: #FFE600;
 
     height: 112px;
-    background: #FFFFFF;
+    background: #141414;
     border-width: 1px;
-    border-color: #DCE5F2;
+    border-color: #4A4A4A;
     border-radius: 12px;
 
     VerticalLayout {
@@ -43,7 +43,7 @@ component StatCard inherits Rectangle {
 
         Text {
             text: root.heading;
-            color: #4A6085;
+            color: #D4D4D4;
             font-size: 11px;
             font-weight: 700;
         }
@@ -57,17 +57,17 @@ component StatCard inherits Rectangle {
 
         Text {
             text: root.note;
-            color: #4A6085;
+            color: #D4D4D4;
             font-size: 11px;
         }
     }
 }
 
 export component MainWindow inherits Window {
-    title: "DuckDriver OmniCore";
+    title: "DAKDriver OmniCore";
     width: 1320px;
     height: 980px;
-    background: #FFFFFF;
+    background: #141414;
 
     in-out property <string> status-text: "Ready · no system changes have been made";
     in-out property <string> device-count: "—";
@@ -89,10 +89,10 @@ export component MainWindow inherits Window {
     VerticalLayout {
         spacing: 0px;
 
-        // Header / Duck Header
+        // Header / Native Shell
         Rectangle {
             height: 66px;
-            background: #FFFFFF;
+            background: #141414;
 
             HorizontalLayout {
                 padding-left: 20px;
@@ -101,9 +101,9 @@ export component MainWindow inherits Window {
 
                 Rectangle {
                     width: 34px;
-                    height: 34px;
+                    height: 44px;
                     border-radius: 17px;
-                    background: #0052CC;
+                    background: #FFE600;
                     Text {
                         text: "D";
                         color: #FFFFFF;
@@ -117,14 +117,14 @@ export component MainWindow inherits Window {
                 VerticalLayout {
                     spacing: 0px;
                     Text {
-                        text: "DuckDriver OmniCore";
-                        color: #0052CC;
+                        text: "DAKDriver OmniCore";
+                        color: #FFE600;
                         font-size: 18px;
                         font-weight: 800;
                     }
                     Text {
                         text: "HARDWARE ABSTRACTION ORCHESTRATOR";
-                        color: #4A6085;
+                        color: #D4D4D4;
                         font-size: 10px;
                         font-weight: 700;
                     }
@@ -134,12 +134,12 @@ export component MainWindow inherits Window {
 
                 Rectangle {
                     border-radius: 6px;
-                    background: #E6F0FF;
+                    background: #2E2E2E;
                     VerticalLayout {
                         padding: 8px;
                         Text {
                             text: "UDB · READ-ONLY MVP";
-                            color: #0052CC;
+                            color: #FFE600;
                             font-size: 10px;
                             font-weight: 700;
                         }
@@ -148,12 +148,12 @@ export component MainWindow inherits Window {
 
                 Rectangle {
                     border-radius: 6px;
-                    background: #FFF1F0;
+                    background: #2E2E2E;
                     VerticalLayout {
                         padding: 8px;
                         Text {
                             text: "RING-0 BRIDGE OFF";
-                            color: #E62E2D;
+                            color: #FFC400;
                             font-size: 10px;
                             font-weight: 700;
                         }
@@ -162,10 +162,10 @@ export component MainWindow inherits Window {
 
                 ActionButton {
                     label: "Export snapshot";
-                    action-background: #FFFFFF;
-                    action-foreground: #0052CC;
+                    action-background: #141414;
+                    action-foreground: #FFE600;
                     border-width: 1px;
-                    border-color: #0052CC;
+                    border-color: #FFE600;
                     width: 142px;
                     activated => { root.export-requested(); }
                 }
@@ -174,7 +174,7 @@ export component MainWindow inherits Window {
 
         Rectangle {
             height: 1px;
-            background: #DCE5F2;
+            background: #4A4A4A;
         }
 
         HorizontalLayout {
@@ -183,8 +183,8 @@ export component MainWindow inherits Window {
             // Wing Sidebar
             Rectangle {
                 width: 220px;
-                background: #F4F7FB;
-                border-color: #DCE5F2;
+                background: #0A0A0A;
+                border-color: #4A4A4A;
                 border-width: 1px;
 
                 VerticalLayout {
@@ -193,66 +193,66 @@ export component MainWindow inherits Window {
 
                     Text {
                         text: "WORKSPACE";
-                        color: #4A6085;
+                        color: #D4D4D4;
                         font-size: 10px;
                         font-weight: 800;
                     }
 
                     Rectangle {
-                        height: 38px;
-                        background: #E6F0FF;
+                        height: 44px;
+                        background: #2E2E2E;
                         border-radius: 6px;
                         HorizontalLayout {
                             padding-left: 10px;
                             spacing: 8px;
-                            Text { text: "●"; color: #E62E2D; font-size: 12px; }
-                            Text { text: "Обзор и Пульс"; color: #0052CC; font-size: 12px; font-weight: 700; }
+                            Text { text: "●"; color: #FFC400; font-size: 12px; }
+                            Text { text: "Обзор и Пульс"; color: #FFE600; font-size: 12px; font-weight: 700; }
                         }
                     }
                     Rectangle {
-                        height: 34px;
+                        height: 44px;
                         background: transparent;
-                        Text { text: "◈  Топология шин"; color: #0A1F44; font-size: 12px; }
+                        Text { text: "◈  Топология шин"; color: #FFFFFF; font-size: 12px; }
                     }
                     Rectangle {
-                        height: 34px;
+                        height: 44px;
                         background: transparent;
-                        Text { text: "⌘  Унификатор UDB"; color: #0A1F44; font-size: 12px; }
+                        Text { text: "⌘  Унификатор UDB"; color: #FFFFFF; font-size: 12px; }
                     }
                     Rectangle {
-                        height: 34px;
+                        height: 44px;
                         background: transparent;
-                        Text { text: "▤  Пакеты и обновления"; color: #0A1F44; font-size: 12px; }
+                        Text { text: "▤  Пакеты и обновления"; color: #FFFFFF; font-size: 12px; }
                     }
                     Rectangle {
-                        height: 34px;
+                        height: 44px;
                         background: transparent;
-                        Text { text: "◷  Лаборатория задержек"; color: #0A1F44; font-size: 12px; }
+                        Text { text: "◷  Лаборатория задержек"; color: #FFFFFF; font-size: 12px; }
                     }
                     Rectangle {
-                        height: 34px;
+                        height: 44px;
                         background: transparent;
-                        Text { text: "◌  Снэпшоты Time Duck"; color: #0A1F44; font-size: 12px; }
+                        Text { text: "◌  Снэпшоты системы"; color: #FFFFFF; font-size: 12px; }
                     }
 
                     Rectangle { vertical-stretch: 1; background: transparent; }
 
                     Rectangle {
-                        background: #FFFFFF;
-                        border-color: #DCE5F2;
+                        background: #141414;
+                        border-color: #4A4A4A;
                         border-width: 1px;
                         border-radius: 8px;
                         VerticalLayout {
                             padding: 10px;
                             spacing: 5px;
-                            Text { text: "DUCK AGENT"; color: #0052CC; font-size: 10px; font-weight: 800; }
+                            Text { text: "DAK AGENT"; color: #FFE600; font-size: 10px; font-weight: 800; }
                             Text {
                                 text: "Спокойная поверхность. Никаких скрытых изменений системы.";
-                                color: #4A6085;
+                                color: #D4D4D4;
                                 font-size: 10px;
                                 wrap: word-wrap;
                             }
-                            Text { text: "● SAFE MODE"; color: #0052CC; font-size: 10px; font-weight: 700; }
+                            Text { text: "● SAFE MODE"; color: #FFE600; font-size: 10px; font-weight: 700; }
                         }
                     }
                 }
@@ -261,7 +261,7 @@ export component MainWindow inherits Window {
             // Main workspace
             Rectangle {
                 horizontal-stretch: 1;
-                background: #FFFFFF;
+                background: #141414;
 
                 VerticalLayout {
                     padding: 22px;
@@ -273,13 +273,13 @@ export component MainWindow inherits Window {
                             spacing: 3px;
                             Text {
                                 text: "Обзор и Пульс";
-                                color: #0A1F44;
+                                color: #FFFFFF;
                                 font-size: 25px;
                                 font-weight: 800;
                             }
                             Text {
                                 text: "Единая карта оборудования и проверяемое состояние драйверного стека";
-                                color: #4A6085;
+                                color: #D4D4D4;
                                 font-size: 12px;
                             }
                         }
@@ -313,13 +313,13 @@ export component MainWindow inherits Window {
                             heading: "DPC / ISR LATENCY";
                             value: "N/A";
                             note: "ETW-провайдер ещё не подключён";
-                            accent: #E62E2D;
+                            accent: #FFC400;
                         }
                     }
 
                     Rectangle {
-                        background: #FFFFFF;
-                        border-color: #DCE5F2;
+                        background: #141414;
+                        border-color: #4A4A4A;
                         border-width: 1px;
                         border-radius: 12px;
 
@@ -330,32 +330,32 @@ export component MainWindow inherits Window {
                                 spacing: 8px;
                                 Text {
                                     text: "Инвентаризация оборудования";
-                                    color: #0A1F44;
+                                    color: #FFFFFF;
                                     font-size: 16px;
                                     font-weight: 700;
                                 }
                                 Rectangle { horizontal-stretch: 1; background: transparent; }
                                 Text {
                                     text: "READ-ONLY";
-                                    color: #0052CC;
+                                    color: #FFE600;
                                     font-size: 10px;
                                     font-weight: 800;
                                 }
                             }
                             Text {
                                 text: root.scan-summary;
-                                color: #4A6085;
+                                color: #D4D4D4;
                                 font-size: 11px;
                             }
                             Rectangle {
-                                background: #F4F7FB;
+                                background: #0A0A0A;
                                 border-radius: 8px;
                                 height: 235px;
                                 VerticalLayout {
                                     padding: 12px;
                                     Text {
                                         text: root.device-list;
-                                        color: #0A1F44;
+                                        color: #FFFFFF;
                                         font-size: 11px;
                                         font-family: "monospace";
                                         wrap: word-wrap;
@@ -367,8 +367,8 @@ export component MainWindow inherits Window {
 
                     // Omni-Forge: safe, data-only UDRV v1 packaging.
                     Rectangle {
-                        background: #FFFFFF;
-                        border-color: #DCE5F2;
+                        background: #141414;
+                        border-color: #4A4A4A;
                         border-width: 1px;
                         border-radius: 12px;
                         VerticalLayout {
@@ -378,59 +378,59 @@ export component MainWindow inherits Window {
                                 spacing: 8px;
                                 Text {
                                     text: "Omni-Forge · Универсальный контейнер .UDRV";
-                                    color: #0A1F44;
+                                    color: #FFFFFF;
                                     font-size: 15px;
                                     font-weight: 800;
                                 }
                                 Rectangle { horizontal-stretch: 1; background: transparent; }
-                                Text { text: "ZSTD · BLAKE3 · READ-ONLY"; color: #0052CC; font-size: 10px; font-weight: 800; }
+                                Text { text: "ZSTD · BLAKE3 · READ-ONLY"; color: #FFE600; font-size: 10px; font-weight: 800; }
                             }
                             HorizontalLayout {
                                 spacing: 8px;
                                 VerticalLayout {
                                     horizontal-stretch: 1;
                                     spacing: 4px;
-                                    Text { text: root.source-summary; color: #4A6085; font-size: 11px; }
-                                    Text { text: root.bundle-summary; color: #0A1F44; font-size: 11px; wrap: word-wrap; }
+                                    Text { text: root.source-summary; color: #D4D4D4; font-size: 11px; }
+                                    Text { text: root.bundle-summary; color: #FFFFFF; font-size: 11px; wrap: word-wrap; }
                                 }
                                 ActionButton {
                                     label: "Добавить папку";
                                     width: 124px;
-                                    action-background: #FFFFFF;
-                                    action-foreground: #0052CC;
+                                    action-background: #141414;
+                                    action-foreground: #FFE600;
                                     border-width: 1px;
-                                    border-color: #0052CC;
+                                    border-color: #FFE600;
                                     activated => { root.forge-add-folder(); }
                                 }
                                 ActionButton {
                                     label: "Добавить файлы";
                                     width: 124px;
-                                    action-background: #FFFFFF;
-                                    action-foreground: #0052CC;
+                                    action-background: #141414;
+                                    action-foreground: #FFE600;
                                     border-width: 1px;
-                                    border-color: #0052CC;
+                                    border-color: #FFE600;
                                     activated => { root.forge-add-files(); }
                                 }
                                 ActionButton {
                                     label: "Собрать .UDRV";
                                     width: 132px;
-                                    action-background: #E62E2D;
+                                    action-background: #FFC400;
                                     activated => { root.forge-build-requested(); }
                                 }
                                 ActionButton {
                                     label: "Проверить";
                                     width: 104px;
-                                    action-background: #FFFFFF;
-                                    action-foreground: #E62E2D;
+                                    action-background: #141414;
+                                    action-foreground: #FFE600;
                                     border-width: 1px;
-                                    border-color: #E62E2D;
+                                    border-color: #FFC400;
                                     activated => { root.forge-verify-requested(); }
                                 }
                                 ActionButton {
                                     label: "Очистить";
                                     width: 88px;
-                                    action-background: #F4F7FB;
-                                    action-foreground: #0A1F44;
+                                    action-background: #0A0A0A;
+                                    action-foreground: #FFFFFF;
                                     activated => { root.forge-clear-sources(); }
                                 }
                             }
@@ -442,17 +442,17 @@ export component MainWindow inherits Window {
 
                         Rectangle {
                             horizontal-stretch: 1;
-                            background: #FFFFFF;
-                            border-color: #DCE5F2;
+                            background: #141414;
+                            border-color: #4A4A4A;
                             border-width: 1px;
                             border-radius: 12px;
                             VerticalLayout {
                                 padding: 14px;
                                 spacing: 7px;
-                                Text { text: "UDB · Единая шина"; color: #0052CC; font-size: 13px; font-weight: 800; }
+                                Text { text: "UDB · Единая шина"; color: #FFE600; font-size: 13px; font-weight: 800; }
                                 Text {
                                     text: "Контракт адаптеров и нормализованная модель устройств готовы к расширению. Управляющие операции пока отключены.";
-                                    color: #4A6085;
+                                    color: #D4D4D4;
                                     font-size: 11px;
                                     wrap: word-wrap;
                                 }
@@ -460,17 +460,17 @@ export component MainWindow inherits Window {
                         }
                         Rectangle {
                             horizontal-stretch: 1;
-                            background: #FFFFFF;
-                            border-color: #DCE5F2;
+                            background: #141414;
+                            border-color: #4A4A4A;
                             border-width: 1px;
                             border-radius: 12px;
                             VerticalLayout {
                                 padding: 14px;
                                 spacing: 7px;
-                                Text { text: "Time Duck · Снимки"; color: #0052CC; font-size: 13px; font-weight: 800; }
+                                Text { text: "Системные снимки"; color: #FFE600; font-size: 13px; font-weight: 800; }
                                 Text {
                                     text: "Доступен экспорт JSON-инвентаризации. Это не точка восстановления ОС и не копия Driver Store.";
-                                    color: #4A6085;
+                                    color: #D4D4D4;
                                     font-size: 11px;
                                     wrap: word-wrap;
                                 }
@@ -478,17 +478,17 @@ export component MainWindow inherits Window {
                         }
                         Rectangle {
                             horizontal-stretch: 1;
-                            background: #FFFFFF;
-                            border-color: #DCE5F2;
+                            background: #141414;
+                            border-color: #4A4A4A;
                             border-width: 1px;
                             border-radius: 12px;
                             VerticalLayout {
                                 padding: 14px;
                                 spacing: 7px;
-                                Text { text: "Clean-Extract · Карантин"; color: #0052CC; font-size: 13px; font-weight: 800; }
+                                Text { text: "Clean-Extract · Карантин"; color: #FFE600; font-size: 13px; font-weight: 800; }
                                 Text {
                                     text: "Архивы и подписи не меняются. Проверка пакетов будет добавлена отдельным недеструктивным этапом.";
-                                    color: #4A6085;
+                                    color: #D4D4D4;
                                     font-size: 11px;
                                     wrap: word-wrap;
                                 }
@@ -497,17 +497,17 @@ export component MainWindow inherits Window {
                     }
 
                     Rectangle {
-                        background: #FFF1F0;
-                        border-color: #FFD6D2;
+                        background: #2E2E2E;
+                        border-color: #4A4A4A;
                         border-width: 1px;
                         border-radius: 8px;
                         VerticalLayout {
                             padding: 12px;
                             spacing: 5px;
-                            Text { text: "ДИАГНОСТИКА И ОГРАНИЧЕНИЯ"; color: #E62E2D; font-size: 11px; font-weight: 800; }
+                            Text { text: "ДИАГНОСТИКА И ОГРАНИЧЕНИЯ"; color: #FFC400; font-size: 11px; font-weight: 800; }
                             Text {
                                 text: root.warnings-text;
-                                color: #0A1F44;
+                                color: #FFFFFF;
                                 font-size: 10px;
                                 wrap: word-wrap;
                             }
@@ -517,13 +517,13 @@ export component MainWindow inherits Window {
                     Rectangle { vertical-stretch: 1; background: transparent; }
 
                     Rectangle {
-                        background: #F4F7FB;
+                        background: #0A0A0A;
                         border-radius: 6px;
                         VerticalLayout {
                             padding: 9px;
                             Text {
                                 text: root.status-text;
-                                color: #4A6085;
+                                color: #D4D4D4;
                                 font-size: 10px;
                                 wrap: word-wrap;
                             }
