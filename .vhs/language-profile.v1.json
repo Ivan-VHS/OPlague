@@ -6,7 +6,9 @@
   "language_ownership": {
     "control_language": "reaper",
     "native_mechanism_language": "pytyliki",
-    "existing_domain_languages": [],
+    "existing_domain_languages": [
+      "oplag"
+    ],
     "bootstrap_compatibility_languages": [
       "python",
       "rust",

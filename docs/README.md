@@ -37,6 +37,7 @@
 
 - [Source decomposition v1](SOURCE_DECOMPOSITION_V1.md) — Rust diagnostics ABI module split and read-only workbench ownership boundaries.
 - [OPL Language v1](OPL_LANGUAGE_V1.md) — grammar, types, typed IR, CLI, artifact fields and execution boundaries.
+- [OPLAG Cloud Language v2](OPLAG_CLOUD_LANGUAGE_V2.md) — English cloud-planning grammar, twenty named language capabilities, bounded semantics and data-only manifest contract.
 - [OPL Language roadmap](OPL_LANGUAGE_ROADMAP.md) — staged PE, driver-package, configuration, tooling and native-backend evolution.
 - [OPL / OPQ language evolution v2 proposal](OPL_LANGUAGE_EVOLUTION_V2_PROPOSAL.md) — safe adaptation of workflow constructs to declarative, read-only inspection; no OPL v1 syntax change.
 - [OPL v1 design](superpowers/specs/2026-12-02-opl-language-design.md) — architecture decisions and acceptance criteria.
