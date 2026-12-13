@@ -68,6 +68,16 @@ The Python workbench is launched from oplague_app.py. The Rust workspace contain
 - Rust 1.85 or newer and Cargo for the Rust workspace.
 - Windows for live Plug-and-Play collection.
 
+## Unified build and test entry point
+
+The Python inspection workbench and Rust/Slint desktop workspace have separate runtime boundaries, but are verified together with one repository command:
+
+~~~sh
+make check
+~~~
+
+This runs the Python CLI/workbench tests and verification commands, Rust formatting, workspace tests, Clippy and the Slint desktop build. The Windows portable Python package continues to receive its separate Windows packaging and smoke-test workflow.
+
 ## Run the Python workbench
 
 ~~~sh
