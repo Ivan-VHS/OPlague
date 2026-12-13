@@ -42,6 +42,9 @@ static int valid_device_instance(const char *value) {
     }
     for (index = 0U; value[index] != '\0'; ++index) {
         unsigned char ch = (unsigned char)value[index];
+        if (isspace(ch)) {
+            return 0;
+        }
         if (ch == '\\') {
             ++separators;
             continue;
