@@ -109,7 +109,7 @@
   "interaction": {
     "minimumTargetPx": 44,
     "focusRingPx": 2,
-    "focusColor": "#612D22"
+    "focusColor": "#FFE36A"
   },
   "motion": {
     "fastMs": 120,
@@ -124,5 +124,5 @@
     "code": "JetBrains Mono",
     "fallback": "Segoe UI, SF Pro Display, system-ui"
   },
-  "defaultPalette": "light"
+  "defaultPalette": "dak"
 }
