@@ -23,7 +23,7 @@ python -m oplag check examples/backend-audit.oplag
 python -m oplag check examples/backend-audit.oplag --root examples
 ```
 
-The second command verifies that the declared files exist beneath the selected root. OPLAG does not open their contents as an executable program, start a listener, perform outbound requests, load native libraries, install drivers or execute payloads. Its policy deliberately fixes network, native loading and driver installation to `false`.
+The second command verifies that the declared files exist beneath the selected root. OPLAG does not open their contents as an executable program, start a listener, perform outbound requests, load native libraries, install drivers or execute payloads. Its policy deliberately fixes network, native loading and driver installation to `false`. The `python -m oplag` examples are the repository's current bootstrap validation entrypoint only; they are not a target runtime or a recommendation to add Python server logic. Reaper-owned CLI dispatch is a later migration gate and is not claimed as implemented here.
 
 ## Integration boundary
 
