@@ -20,22 +20,22 @@ class OPlagueThemeTests(unittest.TestCase):
     def test_only_the_dak_palette_is_available(self):
         self.assertEqual(set(PALETTES), {"dak"})
         palette = palette_for("dak")
-        self.assertEqual(palette["bg"], "#070707")
-        self.assertEqual(palette["surface"], "#111315")
-        self.assertEqual(palette["elevated"], "#1A1C20")
+        self.assertEqual(palette["bg"], "#050505")
+        self.assertEqual(palette["surface"], "#141414")
+        self.assertEqual(palette["elevated"], "#1F1F1F")
         self.assertEqual(palette["fg"], "#FFFFFF")
-        self.assertEqual(palette["secondary"], "#E5E5E5")
-        self.assertEqual(palette["muted"], "#A6A6A6")
-        self.assertEqual(palette["brand"], "#FFD400")
-        self.assertEqual(palette["brand_hover"], "#FFE45C")
-        self.assertEqual(palette["border"], "#34373D")
-        self.assertEqual(palette["selection"], "#332A00")
-        self.assertEqual(palette["glass"], "#111315")
-        self.assertEqual(palette["glass_elevated"], "#1A1C20")
-        self.assertEqual(palette["glass_border"], "#34373D")
-        self.assertEqual(palette["gold_glint"], "#FFD700")
-        self.assertEqual(palette["gold_soft"], "#332A00")
-        self.assertEqual(palette["progress_track"], "#292B2F")
+        self.assertEqual(palette["secondary"], "#F5EED6")
+        self.assertEqual(palette["muted"], "#D4D4D4")
+        self.assertEqual(palette["brand"], "#FFE600")
+        self.assertEqual(palette["brand_hover"], "#E09F00")
+        self.assertEqual(palette["border"], "#4A4A4A")
+        self.assertEqual(palette["selection"], "#2E2E2E")
+        self.assertEqual(palette["glass"], "#141414")
+        self.assertEqual(palette["glass_elevated"], "#1F1F1F")
+        self.assertEqual(palette["glass_border"], "#4A4A4A")
+        self.assertEqual(palette["gold_glint"], "#FFE600")
+        self.assertEqual(palette["gold_soft"], "#2E2E2E")
+        self.assertEqual(palette["progress_track"], "#2E2E2E")
 
     def test_legacy_modes_all_resolve_to_the_same_dak_palette(self):
         expected = palette_for("dak")
@@ -49,22 +49,22 @@ class OPlagueThemeTests(unittest.TestCase):
         for name, palette in PALETTES.items():
             self.assertEqual(palette_contrast_issues(palette), [], name)
 
-    def test_semantic_statuses_use_distinct_hues_and_explicit_labels(self):
+    def test_semantic_statuses_use_canonical_tokens_and_explicit_labels(self):
         palette = palette_for()
         expected = {
-            "success": "#2EAD68",
-            "warning": "#FFD400",
-            "error": "#FF6B72",
-            "info": "#6CA8FF",
-            "brand": "#FFD400",
-            "blue": "#FFD400",
-            "red": "#C43A45",
+            "success": "#CCA000",
+            "warning": "#FFC400",
+            "error": "#A66A00",
+            "info": "#F5EED6",
+            "brand": "#FFE600",
+            "blue": "#FFE600",
+            "red": "#FFC400",
         }
         for token, color in expected.items():
             with self.subTest(token=token):
                 self.assertEqual(palette[token], color)
-        self.assertEqual(palette["on_blue"], "#070707")
-        self.assertEqual(palette["on_red"], "#FFFFFF")
+        self.assertEqual(palette["on_blue"], "#0A0A0A")
+        self.assertEqual(palette["on_red"], "#0A0A0A")
 
     def test_legacy_user_settings_are_normalized_to_dak(self):
         for old_mode in ("system", "light", "dark", "amber", "dak"):
