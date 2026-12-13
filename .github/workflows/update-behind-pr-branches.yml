@@ -108,6 +108,7 @@ jobs:
               echo "UPDATE PR #$number: branch is behind main by $behind_by commit(s) (ahead=$ahead_by, compare=$compare_status, mergeable_state=$state)."
               gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$number/update-branch" \
                 -f "expected_head_sha=$current_sha" >/dev/null
+              dispatch_required_workflows "$number" "$head_branch"
               return 0
             fi
 
