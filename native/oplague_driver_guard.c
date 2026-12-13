@@ -101,7 +101,8 @@ static int valid_inf_path(const char *value) {
 static int valid_published_inf(const char *value) {
     size_t index;
     size_t digits = 0U;
-    if (!has_text(value, 32U) || tolower((unsigned char)value[0]) != 'o' ||
+    if (!has_text(value, 32U) || strlen(value) < 8U ||
+        tolower((unsigned char)value[0]) != 'o' ||
         tolower((unsigned char)value[1]) != 'e' ||
         tolower((unsigned char)value[2]) != 'm') {
         return 0;
