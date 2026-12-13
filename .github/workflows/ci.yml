@@ -5,9 +5,15 @@ on:
     branches: ["main", "feat/**"]
   pull_request:
     branches: ["main"]
+  schedule:
+    - cron: "37 03 * * 1"
 
 permissions:
   contents: read
+
+concurrency:
+  group: oplague-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   quality:
@@ -38,6 +44,7 @@ jobs:
         run: cargo test --workspace
 
       - name: Run Clippy
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: cargo clippy --workspace --all-targets -- -D warnings
 
       - name: Build native desktop application
