@@ -5,76 +5,85 @@ from pathlib import Path
 from unittest.mock import patch
 
 from ui_theme import (
-    PALETTES,
-    apply_native_backdrop,
-    native_backdrop_policy,
-    _save_preferred_theme,
-    contrast_ratio,
-    load_preferred_theme,
-    palette_contrast_issues,
-    palette_for,
+    NATURAL_TRIADS, PALETTES, apply_native_backdrop,
+    native_backdrop_policy, _save_preferred_theme, contrast_ratio,
+    load_preferred_theme, palette_contrast_issues, palette_for,
 )
 
 
 class OPlagueThemeTests(unittest.TestCase):
-    def test_only_the_dak_palette_is_available(self):
-        self.assertEqual(set(PALETTES), {"dak"})
-        palette = palette_for("dak")
-        self.assertEqual(palette["bg"], "#070707")
-        self.assertEqual(palette["surface"], "#111315")
-        self.assertEqual(palette["elevated"], "#1A1C20")
-        self.assertEqual(palette["fg"], "#FFFFFF")
-        self.assertEqual(palette["secondary"], "#E5E5E5")
-        self.assertEqual(palette["muted"], "#A6A6A6")
-        self.assertEqual(palette["brand"], "#FFD400")
-        self.assertEqual(palette["brand_hover"], "#FFE45C")
-        self.assertEqual(palette["border"], "#34373D")
-        self.assertEqual(palette["selection"], "#332A00")
-        self.assertEqual(palette["glass"], "#111315")
-        self.assertEqual(palette["glass_elevated"], "#1A1C20")
-        self.assertEqual(palette["glass_border"], "#34373D")
-        self.assertEqual(palette["gold_glint"], "#FFD700")
-        self.assertEqual(palette["gold_soft"], "#332A00")
-        self.assertEqual(palette["progress_track"], "#292B2F")
-
-    def test_legacy_modes_all_resolve_to_the_same_dak_palette(self):
-        expected = palette_for("dak")
-        for mode in ("system", "light", "dark", "amber"):
+    def test_nine_natural_triads_are_registered(self):
+        self.assertEqual(
+            {key for key in PALETTES if key.startswith("triad-")},
+            set(NATURAL_TRIADS),
+        )
+        self.assertEqual(len(NATURAL_TRIADS), 9)
+        for mode, (dominant, structure, cta) in NATURAL_TRIADS.items():
             with self.subTest(mode=mode):
-                self.assertEqual(palette_for(mode), expected)
-        self.assertEqual(palette_for("system", system_dark=True), expected)
-        self.assertEqual(palette_for("system", system_dark=False), expected)
+                palette = palette_for(mode)
+                self.assertEqual(palette["bg"], dominant)
+                self.assertEqual(palette["dominant"], dominant)
+                self.assertEqual(palette["structure"], structure)
+                self.assertEqual(palette["cta"], cta)
+                self.assertEqual(palette["mode"], mode)
+                self.assertEqual(palette["surface"], palette["glass"])
+                self.assertEqual(palette["elevated"], palette["glass_elevated"])
+                self.assertEqual(palette_contrast_issues(palette), [])
+                self.assertGreaterEqual(contrast_ratio(palette["on_brand"], palette["brand"]), 4.5)
+                self.assertGreaterEqual(contrast_ratio(palette["muted"], palette["bg"]), 4.5)
 
-    def test_every_palette_meets_ui_ux_40026_text_contrast(self):
-        for name, palette in PALETTES.items():
-            self.assertEqual(palette_contrast_issues(palette), [], name)
+    def test_legacy_identifiers_map_to_stable_natural_profiles(self):
+        self.assertEqual(palette_for("dak")["mode"], "triad-1-volcanic-amber")
+        self.assertEqual(palette_for("system")["mode"], "triad-1-volcanic-amber")
+        self.assertEqual(palette_for("dark")["mode"], "triad-1-volcanic-amber")
+        self.assertEqual(palette_for("amber")["mode"], "triad-1-volcanic-amber")
+        self.assertEqual(palette_for("light")["mode"], "triad-4-alpine-cobalt")
 
-    def test_semantic_statuses_use_distinct_hues_and_explicit_labels(self):
-        palette = palette_for()
-        expected = {
-            "success": "#2EAD68",
-            "warning": "#FFD400",
-            "error": "#FF6B72",
-            "info": "#6CA8FF",
-            "brand": "#FFD400",
-            "blue": "#FFD400",
-            "red": "#C43A45",
-        }
-        for token, color in expected.items():
-            with self.subTest(token=token):
-                self.assertEqual(palette[token], color)
-        self.assertEqual(palette["on_blue"], "#070707")
-        self.assertEqual(palette["on_red"], "#FFFFFF")
+    def test_all_nine_profiles_meet_ui_ux_40026_text_contrast(self):
+        for name in NATURAL_TRIADS:
+            with self.subTest(name=name):
+                self.assertEqual(palette_contrast_issues(palette_for(name)), [])
 
-    def test_legacy_user_settings_are_normalized_to_dak(self):
-        for old_mode in ("system", "light", "dark", "amber", "dak"):
+    def test_semantic_statuses_remain_distinct_from_the_cta(self):
+        for name in NATURAL_TRIADS:
+            palette = palette_for(name)
+            with self.subTest(name=name):
+                self.assertNotEqual(palette["brand"], palette["red"])
+                self.assertGreaterEqual(contrast_ratio(palette["on_red"], palette["red"]), 4.5)
+                self.assertGreaterEqual(contrast_ratio(palette["success"], palette["bg"]), 4.5)
+                self.assertGreaterEqual(contrast_ratio(palette["warning"], palette["bg"]), 4.5)
+                self.assertGreaterEqual(contrast_ratio(palette["error"], palette["bg"]), 4.5)
+                self.assertGreaterEqual(contrast_ratio(palette["info"], palette["bg"]), 4.5)
+
+    def test_settings_round_trip_preserves_selected_triad(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "ui-settings.json"
+            with patch("ui_theme._settings_path", return_value=target):
+                _save_preferred_theme("triad-7-ocean-bioluminescence")
+                self.assertEqual(load_preferred_theme(), "triad-7-ocean-bioluminescence")
+                _save_preferred_theme("light")
+                self.assertEqual(load_preferred_theme(), "triad-4-alpine-cobalt")
+                self.assertEqual(
+                    json.loads(target.read_text(encoding="utf-8"))["mode"],
+                    "triad-4-alpine-cobalt",
+                )
+                self.assertEqual(sorted(path.name for path in Path(directory).iterdir()),
+                                 ["ui-settings.json"])
+
+    def test_legacy_settings_are_migrated_without_extra_files(self):
+        for old_mode, expected in (
+            ("system", "triad-1-volcanic-amber"),
+            ("dark", "triad-1-volcanic-amber"),
+            ("amber", "triad-1-volcanic-amber"),
+            ("dak", "triad-1-volcanic-amber"),
+            ("light", "triad-4-alpine-cobalt"),
+        ):
             with tempfile.TemporaryDirectory() as directory:
                 target = Path(directory) / "ui-settings.json"
                 target.write_text(json.dumps({"version": 1, "mode": old_mode}), encoding="utf-8")
                 with patch("ui_theme._settings_path", return_value=target):
                     _save_preferred_theme(old_mode)
-                self.assertEqual(json.loads(target.read_text(encoding="utf-8"))["mode"], "dak")
-                self.assertEqual(load_preferred_theme(), "dak")
+                    self.assertEqual(load_preferred_theme(), expected)
                 self.assertEqual(sorted(path.name for path in Path(directory).iterdir()),
                                  ["ui-settings.json"])
 
@@ -90,44 +99,17 @@ class OPlagueThemeTests(unittest.TestCase):
             self.assertEqual(sorted(path.name for path in Path(directory).iterdir()),
                              ["ui-settings.json"])
 
-    def test_theme_saver_rejects_unknown_mode(self):
-        with self.assertRaisesRegex(ValueError, "system"):
+    def test_unknown_theme_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "triad"):
+            palette_for("neon")
+        with self.assertRaisesRegex(ValueError, "triad"):
             _save_preferred_theme("neon")
 
     def test_preferred_theme_loader_returns_supported_mode(self):
-        self.assertEqual(load_preferred_theme(), "dak")
-
-    def test_mora_brand_tokens_are_available_and_contrast_safe(self):
-        for name, palette in PALETTES.items():
-            self.assertIn('brand', palette, name)
-            self.assertIn('brand_hover', palette, name)
-            self.assertIn('on_brand', palette, name)
-            self.assertIn('brand_secondary', palette, name)
-            self.assertGreaterEqual(contrast_ratio(palette['on_brand'], palette['brand']), 4.5, name)
-            self.assertGreaterEqual(
-                contrast_ratio(palette['on_brand_secondary'], palette['brand_secondary']), 4.5, name
-            )
-    def test_legacy_modes_keep_the_canonical_dak_tokens(self):
-        expected = palette_for("dak")
-        for mode in ("system", "light", "dark", "amber"):
-            with self.subTest(mode=mode):
-                palette = palette_for(mode)
-                for token in ("bg", "surface", "elevated", "fg", "secondary",
-                              "muted", "blue", "brand", "success", "warning",
-                              "error", "info", "red"):
-                    self.assertEqual(palette[token], expected[token])
-
-    def test_focus_and_supporting_text_have_semantic_contrast(self):
-        for palette in PALETTES.values():
-            self.assertGreaterEqual(contrast_ratio(palette["focus"], palette["bg"]), 3.0)
-            self.assertGreaterEqual(contrast_ratio(palette["muted"], palette["bg"]), 4.5)
-            self.assertNotEqual(palette["blue"], palette["red"])
-
-    def test_unknown_theme_is_rejected(self):
-        with self.assertRaisesRegex(ValueError, "dak"):
-            palette_for("neon")
-
-
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "missing.json"
+            with patch("ui_theme._settings_path", return_value=target):
+                self.assertEqual(load_preferred_theme(), "triad-1-volcanic-amber")
 
     def test_native_backdrop_uses_windows_mica_with_portable_fallback(self):
         self.assertEqual(native_backdrop_policy("win32"), "mica")
@@ -139,5 +121,3 @@ class OPlagueThemeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-

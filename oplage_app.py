@@ -15,7 +15,7 @@ from tools.i18n import LocaleContext
 from ui_motion import MotionController, MotionPreferences, fade_in_window
 from budget_planner import open_budget_planner
 from typing import Any
-from tools.ui_theme import apply_theme, set_dpi_awareness, toggle_theme
+from tools.ui_theme import apply_theme, set_dpi_awareness, toggle_theme, load_preferred_theme
 
 import oplague.inspection as package_inspection
 
@@ -36,6 +36,18 @@ from tools.authenticode import inspect_authenticode_files
 
 TEXT_SIZE_MIN = 9
 TEXT_SIZE_MAX = 18
+
+NATURAL_THEME_OPTIONS = {
+    "01 · Вулканический янтарь": "triad-1-volcanic-amber",
+    "02 · Фьорд и медь": "triad-2-fjord-copper",
+    "03 · Хвоя и шафран": "triad-3-pine-saffron",
+    "04 · Альпийский кобальт": "triad-4-alpine-cobalt",
+    "05 · Дюна и терракота": "triad-5-dune-terracotta",
+    "06 · Эвкалипт и коралл": "triad-6-eucalyptus-coral",
+    "07 · Океанская биолюминесценция": "triad-7-ocean-bioluminescence",
+    "08 · Инжир и нектар": "triad-8-fig-nectar",
+    "09 · Базальт и мох": "triad-9-basalt-moss",
+}
 
 
 def bounded_text_size(current: int, delta: int) -> int:
@@ -104,7 +116,7 @@ class OPlagueApp(tk.Tk):
         self.title(self.locale.message("oplague.window.title") + " · Ivan-VHS")
         self.geometry("1120x720")
         self.minsize(760, 520)
-        self._theme_mode = "dak"
+        self._theme_mode = load_preferred_theme()
         self._text_size = 10
         self._mono_font = tkfont.Font(self, family="Consolas", size=self._text_size)
         self._device_sort_state: dict[str, bool] = {}
@@ -112,6 +124,17 @@ class OPlagueApp(tk.Tk):
         ttk.Label(header, text="OPLAGUE", style="Title.TLabel").pack(side="left")
         ttk.Label(header, text=self.locale.message("oplague.header.subtitle"), style="Muted.TLabel").pack(side="left", padx=16)
         ttk.Label(header, text="DAK", style="Brand.TLabel").pack(side="right")
+        self.theme_choice = ttk.Combobox(
+            header, state="readonly", width=27, values=tuple(NATURAL_THEME_OPTIONS),
+        )
+        selected_label = next(
+            (label for label, theme_id in NATURAL_THEME_OPTIONS.items()
+             if theme_id == self._theme_mode),
+            next(iter(NATURAL_THEME_OPTIONS)),
+        )
+        self.theme_choice.set(selected_label)
+        self.theme_choice.pack(side="right", padx=(0, 8))
+        self.theme_choice.bind("<<ComboboxSelected>>", lambda _event: self.apply_visual_theme())
         self.motion_button = ttk.Button(header, text="Движение · Ctrl+,", command=self.show_motion_settings)
         ttk.Button(header, text="Профиль качества", command=self.show_project_quality).pack(side="right", padx=(0, 8))
         self.motion_button.pack(side="right", padx=(0, 8))
@@ -304,8 +327,10 @@ class OPlagueApp(tk.Tk):
         window.geometry(f"+{self.winfo_rootx() + 120}+{self.winfo_rooty() + 100}")
 
     def apply_visual_theme(self) -> None:
-        """Apply the fixed DAK palette to tabs, tables and report editors."""
-        apply_ui_theme(self, "dak")
+        """Apply the selected natural triad across ttk and native Tk data widgets."""
+        label = self.theme_choice.get() if hasattr(self, "theme_choice") else ""
+        self._theme_mode = NATURAL_THEME_OPTIONS.get(label, self._theme_mode)
+        apply_ui_theme(self, self._theme_mode)
 
     def _layout_metric_inputs(self, event: tk.Event | None = None) -> None:
         width = int(getattr(event, "width", 0) or self.winfo_width())
