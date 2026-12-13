@@ -37,11 +37,12 @@
     },
     "hardware-native-engineering": {
       "role": "supporting",
-      "owner": "OPlague read-only inspection and evidence only",
+      "owner": "OPlague owns Windows PnP and Driver Store transaction orchestration; delegate bounded generic native primitives to Pytyliki.",
       "scope": [
-        "Device inventory and hardware-ID evidence",
-        "INF, UDRV, PE, SYS and package metadata inspection",
-        "Telemetry snapshots with provenance"
+        "Windows PnP device lifecycle operations through the guarded transaction service",
+        "Driver Store staging, controlled installation/update, unused package removal and constrained rollback",
+        "Device inventory, Hardware/Compatible ID evidence and package metadata inspection",
+        "Transaction plans, explicit authorization, backup, post-state verification and recovery evidence"
       ],
       "path_anchors": [
         "crates/",
@@ -57,8 +58,8 @@
       "role": "primary",
       "owner": "OPlague",
       "scope": [
-        "Read-only device/driver inspection workbench",
-        "Evidence cases, reports, package comparison and local inspection UX"
+        "Device and driver management workbench and explicit user workflows",
+        "Evidence cases, reports, package comparison, transaction preview, audit navigation and recovery UX"
       ],
       "path_anchors": [
         "apps/",
@@ -75,16 +76,19 @@
   "hardware_intent_route": {
     "default_primary_repository": "Ivan-VHS/Pytyliki",
     "default_primary_language": "pytyliki",
-    "local_role": "OPlague is selected only when the hardware task requires read-only inventory, package inspection or evidence; it is not the generic hardware implementation owner.",
+    "local_role": "OPlague owns Windows user-mode PnP and Driver Store transaction workflows in addition to inventory and evidence; it is not the generic kernel/native hardware implementation owner.",
     "handoff_conditions": [
-      "For CPU, memory, ISA, ABI or native implementation, delegate to Pytyliki.",
-      "For OS kernel, boot or driver lifecycle, route the target to DAK and native mechanisms to Pytyliki.",
-      "Never perform driver/device mutation, payload execution or installation."
+      "For CPU, memory, ISA, ABI or generic native primitives, delegate to Pytyliki.",
+      "For OS kernel, boot, firmware or kernel-driver development, route the OS target to DAK and bounded native mechanisms to Pytyliki.",
+      "For Windows user-mode device enable/disable/restart and guarded Driver Store staging/install/update/removal, OPlague is the product owner.",
+      "Keep firmware writes, forced package removal and arbitrary device IOCTLs outside the OPlague management contract."
     ]
   },
   "guardrails": [
-    "Remain read-only: never install, remove, enable, unload, mutate or execute driver/device payloads.",
-    "A hardware-ID match is a candidate, not a compatibility certificate; unavailable telemetry remains unknown.",
-    "Keep OPL .opl and OPLAG .oplag source formats and maturity statuses distinct."
+    "Inventory and package inspection remain non-mutating; system changes must use the dedicated OPlague transaction service.",
+    "Every write requires an exact target, fresh state, expiring plan, typed user confirmation, already elevated session, native request validation and post-state audit.",
+    "Never use wildcard targets, force deletion, signature-enforcement weakening or arbitrary payload execution.",
+    "A hardware-ID match is a candidate, not compatibility certification; unavailable telemetry remains unknown.",
+    "Keep OPL .opl and OPLAG .oplag source formats and maturity statuses distinct; neither language adapter receives ambient device-write capability."
   ]
 }
