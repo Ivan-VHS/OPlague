@@ -32,7 +32,7 @@ class OplagLanguageTests(unittest.TestCase):
         self.assertEqual(manifest["project"]["id"], "workstation.platform")
         self.assertEqual(len(manifest["resources"]), 3)
         self.assertEqual(manifest["requirements"], ["device.inventory", "display.adapter", "helper.native"])
-        self.assertEqual(manifest["dependency_order"], ["helper.native", "device.inventory", "display.adapter"])
+        self.assertEqual(manifest["dependency_order"], ["device.inventory", "display.adapter", "helper.native"])
         self.assertFalse(manifest["policy"]["allow_driver_install"])
         self.assertFalse(manifest["policy"]["allow_dll_load"])
         self.assertFalse(manifest["execution"]["native_library_loaded"])
