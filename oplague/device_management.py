@@ -383,7 +383,12 @@ class DeviceManagementService:
                 or metadata.get("catalogfile.nt")
                 or ""
             ).strip().strip('"')
-        if not catalog_name or Path(catalog_name).name != catalog_name:
+        if (
+            not catalog_name or Path(catalog_name).name != catalog_name
+            or "/" in catalog_name or "\\" in catalog_name
+            or catalog_name in {".", ".."}
+            or any(ord(character) < 32 for character in catalog_name)
+        ):
             raise DeviceManagementError("INF does not declare a simple, package-local CatalogFile")
         catalog_path = resolved.parent / catalog_name
         if catalog_path.is_symlink() or not catalog_path.is_file():
@@ -581,6 +586,8 @@ class DeviceManagementService:
         self.state_dir.mkdir(parents=True, exist_ok=True)
         if self.state_dir.is_symlink():
             raise DeviceManagementError("Transaction state directory must not be a symbolic link")
+        if not self.state_dir.is_absolute():
+            raise DeviceManagementError("Transaction state directory must be absolute")
         journal = self.state_dir / "transactions.jsonl"
         if journal.is_symlink():
             raise DeviceManagementError("Transaction journal must not be a symbolic link")
