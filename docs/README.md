@@ -38,7 +38,7 @@
 **Little dictionary:** index = a table of contents; evidence = information we can check; limit = what a tool does not do.
 
 
-**Documentation baseline:** 2026-11-26 · **Project status:** development / Windows-first read-only workbench.
+**Documentation baseline:** 2026-12-13 · **Project status:** development / Windows-first device and driver management workbench (guarded transactions; physical-device qualification pending).
 
 [English README](../README.md) · [Українська](../README.uk.md) · [Русский](../README.ru.md) · [简体中文](../README.zh-CN.md)
 
@@ -62,7 +62,7 @@
 
 - [Early Mathematics Content Assurance v1](EARLY_MATHEMATICS_CONTENT_ASSURANCE_V1.md) — proposed bounded, read-only inspection profile for declarative educational content packs.
 
-- [Feature matrix](FEATURES.md) — implemented inspection and reporting capabilities.
+- [Feature matrix](FEATURES.md) — inventory, inspection, guarded device/driver transactions and reporting capabilities.
 - [Architecture](ARCHITECTURE.md) — bounded evidence flow and trust boundaries.
 - [UDRV format v1](UDRV_FORMAT_V1.md) — package manifest and resource constraints.
 - [Device compatibility graph](DEVICE_COMPATIBILITY_GRAPH.md) — exact-ID candidate semantics.
@@ -78,7 +78,9 @@
 
 ## Browse by topic
 
-- [Device, driver and package inspection](clusters/device-driver-inspection.md)
+- [Device, driver and package management](clusters/device-driver-inspection.md)
+- [Device and driver transaction architecture](DRIVER_TRANSACTION_ARCHITECTURE_V1.md)
+- [Driver lifecycle and Driver Store management](DRIVER_MANAGEMENT.md)
 - [Security, safety and evidence](clusters/security-evidence.md)
 - [Architecture and system contracts](clusters/architecture-systems.md)
 - [UI and workbench visuals](clusters/ui-workbench.md)
@@ -96,7 +98,7 @@
 
 ## Contribution and security
 
-Read-only inspection is not installation or remediation. Hardware-ID matches are candidates, metadata checks are not certifications, SHA-256 is not a signature, and a static repository scanner is not endpoint protection.
+Inspection remains non-mutating; device/driver changes use a separate, explicit transaction path. Hardware-ID matches are candidates, metadata checks are not certifications, SHA-256 is not a signature, and a static repository scanner is not endpoint protection.
 
 ## Repository structure
 

@@ -1,8 +1,8 @@
 # OPlague
 
-**Read-only hardware inventory and driver-package analysis.**
+**Windows device inventory, driver analysis and controlled device/driver management.**
 
-OPlague collects local device metadata, inspects selected driver-package files and produces source-attributed evidence. Its inspection path is read-only: it does not install, load or modify drivers.
+OPlague collects local device metadata, inspects driver packages and produces source-attributed evidence. It also provides a separate, explicitly approved Windows management path for PnP devices and the Driver Store.
 
 [![CI](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml)
 [![Desktop build](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml)
@@ -14,6 +14,15 @@ OPlague collects local device metadata, inspects selected driver-package files a
 
 The portable release contains the Windows desktop workbench packaged with its Python runtime. Version tags (v*) build and attach OPlague-windows-x64.zip. The Rust/Slint desktop remains separately buildable with `cargo run -p oplague-desktop`.
 
+
+
+## Device and driver management
+
+The desktop includes a dedicated management tab. It supports enabling, disabling or restarting one selected PnP device; staging a signed INF package; installing/updating a package for one evidence-matched device; and removing an unused, non-boot-critical OEM package.
+
+Each change is previewed, revalidated and confirmed with a typed challenge. The user must launch OPlague in an elevated Windows session; the application does not elevate itself. Previous driver packages are exported before update/removal. Automatic rollback is limited to the verified single-device update case.
+
+Read-only inventory and package inspection remain available as evidence workflows. The separate management path is Windows-only; firmware flashing, forced package removal, raw device IOCTLs and arbitrary registry edits are not supported.
 
 ## Primary workflows
 
@@ -29,6 +38,8 @@ The portable release contains the Windows desktop workbench packaged with its Py
 | Component | Responsibility | Does not establish |
 |---|---|---|
 | Device inventory | Windows PnP metadata | Driver health certification |
+| Device management | Enable, disable and restart one PnP instance | Explicit plan, confirmation and elevation |
+| Driver Store management | Stage/install signed INF packages; remove unused OEM packages | Backup, audit, no force removal; Windows ranking still applies |
 | Package inspection | Bounded paths, entries, sizes, hashes and metadata | Malware verdict or safety guarantee |
 | Signature inspection | Signer, signature and timestamp metadata | That a signed driver is safe |
 | Hardware-ID matching | Exact normalized identifiers and candidate relations | Complete hardware compatibility |
@@ -39,7 +50,7 @@ The portable release contains the Windows desktop workbench packaged with its Py
 
 Live Plug-and-Play collection is Windows-specific. Offline package and saved-report workflows can run on supported hosts. Imported files are untrusted input and remain subject to parser and resource limits.
 
-OPlague does not install, remove, enable, disable or modify drivers; flash firmware; execute package payloads; load inspected DLLs; or certify device compatibility. A hash identifies bytes; it is not a publisher signature.
+Inspection remains non-mutating. Device and Driver Store changes require an exact target, an expiring plan, typed confirmation, an already elevated Windows session, package/signature checks, post-state verification and a local audit record. OPlague does not flash firmware, execute package payloads, load inspected DLLs, force-delete active drivers or certify device compatibility. A hash identifies bytes; it is not a publisher signature.
 
 ## Architecture
 
@@ -47,7 +58,7 @@ OPlague does not install, remove, enable, disable or modify drivers; flash firmw
 device / driver package / saved report
                   |
                   v
-        bounded read-only adapters
+        bounded inspection adapters
                   |
           +-------+-------+
           v               v
@@ -58,6 +69,11 @@ device / driver package / saved report
                   |
                   v
              local JSON report
+                  |
+                  v
+       approved transaction plan
+                  |
+        PnPUtil + audit + verify
 ~~~
 
 The Python workbench is launched from oplague_app.py. The Rust workspace contains oplague-core, oplague-hardware and oplague-desktop; it is a separate application and adapter surface.
