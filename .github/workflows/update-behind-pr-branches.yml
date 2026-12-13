@@ -117,9 +117,20 @@ jobs:
 
             if (( behind_by > 0 )); then
               echo "UPDATE PR #$number: branch is behind main by $behind_by commit(s) (ahead=$ahead_by, compare=$compare_status, mergeable_state=$state)."
-              gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$number/update-branch" \
-                -f "expected_head_sha=$current_sha" >/dev/null
-              dispatch_required_workflows "$number" "$head_branch"
+              local update_output update_status
+              if update_output="$(gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$number/update-branch" \
+                -f "expected_head_sha=$current_sha" 2>&1)"; then
+                echo "Updated PR #$number; dispatching required validation workflows."
+                dispatch_required_workflows "$number" "$head_branch"
+              else
+                update_status=$?
+                if grep -Fq "HTTP 422" <<< "$update_output"; then
+                  echo "::notice::PR #$number could not be updated automatically because GitHub reported a merge conflict; leaving it for maintainer resolution."
+                  return 0
+                fi
+                echo "::error::PR #$number branch update failed: $update_output" >&2
+                return "$update_status"
+              fi
               return 0
             fi
 
