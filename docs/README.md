@@ -1,5 +1,9 @@
 # OPlague documentation
 
+## Controlled architecture
+
+- [Controlled Implosion Standard v1](CONTROLLED_IMPLOSION_V1.md) — provenance-preserving convergence of bounded read-only evidence.
+
 ## Documentation governance
 
 - [Unified documentation standard](UNIFIED_DOCUMENTATION_STANDARD.md) — shared vocabulary, evidence and consolidation rules.
