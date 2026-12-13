@@ -1043,9 +1043,24 @@ class DeviceManagementService:
             "created_utc": _utc_text(self.clock()),
         }
         self._append_audit(pending)
-        self._run_pnputil(["/delete-driver", new_inf, "/uninstall"])
-        self._run_pnputil(["/add-driver", str(backup_inf), "/install"])
-        restored = self._driver_state()
+        try:
+            self._run_pnputil(["/delete-driver", new_inf, "/uninstall"])
+            self._run_pnputil(["/add-driver", str(backup_inf), "/install"])
+            restored = self._driver_state()
+        except Exception as error:
+            failed = {
+                **pending,
+                "status": "rollback_failed_or_interrupted",
+                "error": str(error)[:2048],
+                "recovery_note": (
+                    "Re-query the device binding and Driver Store before retrying. "
+                    "The current driver state may be between removal and restoration."
+                ),
+                "completed_utc": _utc_text(self.clock()),
+            }
+            self._append_audit(failed)
+            self._transactions[pending["transaction_id"]] = failed
+            raise
         binding = next(
             (row for row in restored["bindings"]
              if str(row.get("device_id") or "").casefold() == target.casefold()),
