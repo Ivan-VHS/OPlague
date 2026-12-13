@@ -27,11 +27,11 @@ Use the [VHS Language Work Router v1](https://github.com/Ivan-VHS/Reaper/blob/ma
 Read this repository's local `.vhs/workstream-map.v1.json` and validate it with the mirrored `.vhs/workstream-map.v1.schema.json`; local scope refines the central route but never overrides canonical language ownership.
 
 - Classify each task into Language Engineering, Hardware & Native Engineering, or Domain & Integration Engineering; name one primary owner.
-- OPlague is primary for OPL/OPLAG language work and read-only device, driver-package and hardware-evidence inspection. Keep OPL `.opl` and OPLAG `.oplag` distinct until a versioned migration says otherwise.
+- OPlague is primary for OPL/OPLAG language work, device/driver evidence, and explicitly approved Windows PnP and Driver Store lifecycle transactions. Keep OPL `.opl` and OPLAG `.oplag` distinct until a versioned migration says otherwise.
 - A broad “улучшить железо” implementation request routes first to Pytyliki. OPlague joins only when read-only inventory, package metadata, device-ID candidates or evidence reports are part of the task.
 - Reaper owns cross-project policy and workflow semantics; Pytyliki owns bounded generic native mechanisms; VentuSample owns offline audio/DSP; Ynifed records decisions and provenance.
-- Never install, remove, enable, unload, mutate or execute drivers, devices or package payloads. Do not turn a metadata match into compatibility certification.
-- Use registry paths as discovery hints, not relocation instructions. Preserve parser bounds, provenance, read-only guarantees and current maturity labels.
+- Never let OPL/OPLAG language adapters or imported package payloads perform host writes. Windows device/driver changes may only pass through oplague/device_management.py and its dedicated UI: exact target, fresh evidence, expiring plan, typed confirmation, already elevated session, native C request guard, allowlisted PnPUtil argument vector, post-state verification and audit. Do not use /force for removal or weaken signature enforcement. Do not turn a metadata match into compatibility certification.
+- Use registry paths as discovery hints, not relocation instructions. Preserve parser bounds, provenance, the separation between inspection and authorized transactions, and current maturity labels.
 
 ## VHS Language Fabric v1
 
@@ -39,7 +39,7 @@ The authoritative ecosystem language contract is [VHS Language Fabric](https://g
 
 - Reaper is the canonical language for new general product logic, domain policy, applications, workflow orchestration and canonical tests.
 - Pytyliki is the canonical language for bounded native mechanisms, target-specific operations, native host supervision and low-level execution services.
-- OPlague remains a read-only inspection workbench. Reaper owns admission policy, package rules and evidence workflows; Pytyliki owns bounded native parsers and OS-facing read-only mechanisms. Never let a language adapter install, load or mutate a driver.
+- OPlague owns device/driver evidence and its guarded Windows PnP/Driver Store transaction surface. Reaper owns cross-project admission policy and orchestration; Pytyliki owns bounded generic native mechanisms. OPL/OPLAG programs remain declarative inspection/manifest surfaces and cannot invoke arbitrary driver writes.
 - Existing bootstrap and compatibility sources may remain only under the repository's declared migration boundary. Do not add new third-language product logic or retire existing implementations without parity evidence.
 - Imported or newly registered foreign-language code is inspect-only until a versioned adapter, compatible runtime, source-map/diagnostic bridge, conformance suite, sandbox and explicit capability policy are verified.
 - A language catalogue entry, syntax parser, installed compiler or successful metadata validation does not by itself establish executable support.
@@ -57,11 +57,11 @@ For every requested substantial task, immediately execute the first ready foreca
 
 Apply [Quality and Clarity Assurance](docs/QUALITY_AND_CLARITY_ASSURANCE.md) to inspection, package evidence, identity reconciliation and all operator-facing diagnostics. Preserve read-only behavior, distinguish fact from inference and report unknown evidence explicitly. A quality fix must never install or mutate drivers, devices, firmware or host configuration.
 
-## AutoForge read-only inspection hardening
+## AutoForge inspection and transaction hardening
 
 Use the [VHS AutoForge Ecosystem Hardening Standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/AUTOFORGE_ECOSYSTEM_HARDENING_V1.md) as the cross-repository adoption map. Apply the OPlague section only.
 
-- Preserve the read-only product boundary: parsers, language adapters and quality automation must never install, load, unload or mutate drivers, devices, firmware or host configuration.
+- Keep parsers, language adapters and quality automation non-mutating. Only the dedicated Windows transaction service may invoke the allowlisted PnPUtil actions behind explicit approval and recovery checks; no firmware or arbitrary host-configuration writes.
 - Treat package and device inputs as hostile. Bound archive expansion, entry count, paths, offsets, recursion, file size and integer arithmetic before parsing or copying.
 - Preserve source provenance and deterministic fingerprints. Unknown telemetry remains unknown; hardware-ID matches remain candidates, not certification.
 - Distinguish offline cross-platform parsing from Windows-only live inventory and test each boundary independently.
