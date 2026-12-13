@@ -5,7 +5,7 @@ component NavButton inherits Rectangle {
 
     height: 44px;
     border-radius: 3px;
-    background: active ? #332A00 : #111315;
+    background: active ? #DCE4FF : #F5F3ED;
 
     Text {
         x: 14px;
@@ -13,7 +13,7 @@ component NavButton inherits Rectangle {
         height: parent.height;
         vertical-alignment: center;
         text: root.label;
-        color: root.active ? #FFD700 : #FFFFFF;
+        color: root.active ? #2452FF : #0A0A0A;
         font-size: 14px;
     }
 
@@ -30,7 +30,7 @@ component MenuButton inherits Rectangle {
     width: 108px;
     height: 36px;
     border-radius: 3px;
-    background: active ? #332A00 : #17191C;
+    background: active ? #DCE4FF : #DAD8D1;
 
     Text {
         x: 12px;
@@ -38,7 +38,7 @@ component MenuButton inherits Rectangle {
         height: parent.height;
         vertical-alignment: center;
         text: root.label;
-        color: root.active ? #FFD700 : #E4E4E4;
+        color: root.active ? #2452FF : #333333;
         font-size: 13px;
     }
 
@@ -53,7 +53,7 @@ component PrimaryAction inherits Rectangle {
 
     height: 44px;
     border-radius: 3px;
-    background: #FFD700;
+    background: #2452FF;
 
     Text {
         width: parent.width;
@@ -61,7 +61,7 @@ component PrimaryAction inherits Rectangle {
         horizontal-alignment: center;
         vertical-alignment: center;
         text: root.label;
-        color: #070707;
+        color: #E5E3DC;
         font-size: 14px;
     }
 
@@ -74,7 +74,7 @@ export component MainWindow inherits Window {
     title: "OPlague — DAK Driver Core";
     width: 1440px;
     height: 900px;
-    background: #070707;
+    background: #E5E3DC;
 
     in-out property <string> current-page: "Обзор и пульс";
     in-out property <string> devices-summary: "Инвентаризация…";
@@ -86,7 +86,7 @@ export component MainWindow inherits Window {
 
         Rectangle {
             height: 64px;
-            background: #070707;
+            background: #E5E3DC;
             HorizontalLayout {
                 padding-left: 24px;
                 padding-right: 24px;
@@ -94,37 +94,37 @@ export component MainWindow inherits Window {
 
                 Text {
                     text: "●";
-                    color: #FF6B72;
+                    color: #E52337;
                     font-size: 28px;
                     vertical-alignment: center;
                 }
                 Text {
                     text: "OPlague";
-                    color: #FFD700;
+                    color: #2452FF;
                     font-size: 23px;
                     vertical-alignment: center;
                 }
                 Text {
                     text: "DAK DRIVER CORE";
-                    color: #FF6B72;
+                    color: #E52337;
                     font-size: 11px;
                     vertical-alignment: center;
                 }
                 Rectangle { horizontal-stretch: 1; background: transparent; }
                 Text {
                     text: "LOCAL · READ ONLY";
-                    color: #A6A6A6;
+                    color: #555555;
                     font-size: 11px;
                     vertical-alignment: center;
                 }
             }
         }
 
-        Rectangle { height: 1px; background: #34373D; }
+        Rectangle { height: 1px; background: #0A0A0A; }
 
         Rectangle {
             height: 44px;
-            background: #0D0F11;
+            background: #E5E3DC;
             HorizontalLayout {
                 padding-left: 24px;
                 padding-right: 24px;
@@ -181,26 +181,26 @@ export component MainWindow inherits Window {
                 Rectangle { horizontal-stretch: 1; background: transparent; }
                 Text {
                     text: "READ-ONLY CONTROL";
-                    color: #747A82;
+                    color: #444444;
                     font-size: 10px;
                     vertical-alignment: center;
                 }
             }
         }
 
-        Rectangle { height: 1px; background: #34373D; }
+        Rectangle { height: 1px; background: #0A0A0A; }
 
         HorizontalLayout {
             spacing: 0px;
 
             Rectangle {
                 width: 220px;
-                background: #111315;
+                background: #F5F3ED;
                 VerticalLayout {
                     padding: 16px;
                     spacing: 8px;
 
-                    Text { text: "WORKSPACE"; color: #A6A6A6; font-size: 10px; }
+                    Text { text: "WORKSPACE"; color: #555555; font-size: 10px; }
 
                     NavButton {
                         label: "Обзор и пульс";
@@ -249,21 +249,21 @@ export component MainWindow inherits Window {
                     }
 
                     Rectangle { vertical-stretch: 1; background: transparent; }
-                    Text { text: "READ-ONLY INSPECTION UI"; color: #A6A6A6; font-size: 10px; }
-                    Text { text: "Preview 0.1.0"; color: #A6A6A6; font-size: 11px; }
+                    Text { text: "READ-ONLY EVIDENCE DESK"; color: #555555; font-size: 10px; }
+                    Text { text: "Preview 0.1.0"; color: #555555; font-size: 11px; }
                 }
             }
 
             Rectangle {
                 horizontal-stretch: 1;
-                background: #070707;
+                background: #E5E3DC;
                 VerticalLayout {
                     padding: 28px;
                     spacing: 18px;
 
                     Text {
                         text: root.current-page;
-                        color: #FFFFFF;
+                        color: #0A0A0A;
                         font-size: 28px;
                     }
 
@@ -272,18 +272,18 @@ export component MainWindow inherits Window {
 
                         Rectangle {
                             height: 148px;
-                            background: #111315;
+                            background: #F5F3ED;
                             border-width: 1px;
-                            border-color: #34373D;
+                            border-color: #0A0A0A;
                             border-radius: 5px;
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 8px;
-                                Text { text: "УТИНЫЙ РАДАР ЗДОРОВЬЯ"; color: #FFD700; font-size: 11px; }
-                                Text { text: "Индекс здоровья пока не рассчитан"; color: #FFFFFF; font-size: 23px; }
+                                Text { text: "УТИНЫЙ РАДАР ЗДОРОВЬЯ"; color: #2452FF; font-size: 11px; }
+                                Text { text: "Индекс здоровья пока не рассчитан"; color: #0A0A0A; font-size: 23px; }
                                 Text {
                                     text: "Оценка появится только после получения полного набора проверяемых данных.";
-                                    color: #A6A6A6;
+                                    color: #555555;
                                     font-size: 13px;
                                 }
                             }
@@ -295,58 +295,58 @@ export component MainWindow inherits Window {
 
                             Rectangle {
                                 horizontal-stretch: 1;
-                                background: #070707;
+                                background: #E5E3DC;
                                 border-width: 1px;
-                                border-color: #34373D;
+                                border-color: #0A0A0A;
                                 border-radius: 5px;
                                 VerticalLayout {
                                     padding: 16px;
                                     spacing: 8px;
-                                    Text { text: "ОБОРУДОВАНИЕ"; color: #A6A6A6; font-size: 11px; }
-                                    Text { text: root.devices-summary; color: #FFFFFF; font-size: 18px; }
-                                    Text { text: "PCI · USB · локальная инвентаризация"; color: #A6A6A6; font-size: 11px; }
+                                    Text { text: "ОБОРУДОВАНИЕ"; color: #555555; font-size: 11px; }
+                                    Text { text: root.devices-summary; color: #0A0A0A; font-size: 18px; }
+                                    Text { text: "PCI · USB · локальная инвентаризация"; color: #555555; font-size: 11px; }
                                 }
                             }
                             Rectangle {
                                 horizontal-stretch: 1;
-                                background: #070707;
+                                background: #E5E3DC;
                                 border-width: 1px;
-                                border-color: #34373D;
+                                border-color: #0A0A0A;
                                 border-radius: 5px;
                                 VerticalLayout {
                                     padding: 16px;
                                     spacing: 8px;
-                                    Text { text: "DRIVER VAULT"; color: #A6A6A6; font-size: 11px; }
-                                    Text { text: "Не подключён"; color: #FFFFFF; font-size: 18px; }
-                                    Text { text: "Каталог пакетов — следующий этап"; color: #A6A6A6; font-size: 11px; }
+                                    Text { text: "DRIVER VAULT"; color: #555555; font-size: 11px; }
+                                    Text { text: "Не подключён"; color: #0A0A0A; font-size: 18px; }
+                                    Text { text: "Каталог пакетов — следующий этап"; color: #555555; font-size: 11px; }
                                 }
                             }
                             Rectangle {
                                 horizontal-stretch: 1;
-                                background: #070707;
+                                background: #E5E3DC;
                                 border-width: 1px;
-                                border-color: #34373D;
+                                border-color: #0A0A0A;
                                 border-radius: 5px;
                                 VerticalLayout {
                                     padding: 16px;
                                     spacing: 8px;
-                                    Text { text: "LATENCY LAB"; color: #A6A6A6; font-size: 11px; }
-                                    Text { text: "Не подключена"; color: #FFFFFF; font-size: 18px; }
-                                    Text { text: "ETW и DPC/ISR — следующий этап"; color: #A6A6A6; font-size: 11px; }
+                                    Text { text: "LATENCY LAB"; color: #555555; font-size: 11px; }
+                                    Text { text: "Не подключена"; color: #0A0A0A; font-size: 18px; }
+                                    Text { text: "ETW и DPC/ISR — следующий этап"; color: #555555; font-size: 11px; }
                                 }
                             }
                         }
 
                         Rectangle {
-                            background: #070707;
+                            background: #E5E3DC;
                             border-width: 1px;
-                            border-color: #34373D;
+                            border-color: #0A0A0A;
                             border-radius: 5px;
                             VerticalLayout {
                                 padding: 18px;
                                 spacing: 12px;
-                                Text { text: "ЛОКАЛЬНАЯ ИНВЕНТАРИЗАЦИЯ"; color: #FFD700; font-size: 11px; }
-                                Text { text: root.status-message; color: #FFFFFF; font-size: 13px; }
+                                Text { text: "ЛОКАЛЬНАЯ ИНВЕНТАРИЗАЦИЯ"; color: #2452FF; font-size: 11px; }
+                                Text { text: root.status-message; color: #0A0A0A; font-size: 13px; }
                                 PrimaryAction {
                                     label: "Сканировать оборудование";
                                     width: 230px;
@@ -357,13 +357,13 @@ export component MainWindow inherits Window {
 
                         Rectangle {
                             height: 72px;
-                            background: #1A1C20;
+                            background: #DAD8D1;
                             border-radius: 3px;
                             VerticalLayout {
                                 padding: 12px;
                                 Text {
                                     text: "Безопасный режим: приложение только читает сведения об оборудовании. Установка, удаление и перенастройка драйверов пока не выполняются.";
-                                    color: #FFFFFF;
+                                    color: #0A0A0A;
                                     font-size: 12px;
                                 }
                             }
@@ -371,18 +371,18 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Настройки": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #111315;
+                            background: #F5F3ED;
                             border-width: 1px;
-                            border-color: #34373D;
+                            border-color: #0A0A0A;
                             border-radius: 5px;
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
-                                Text { text: "НАСТРОЙКИ БЕЗОПАСНОГО РЕЖИМА"; color: #FFD700; font-size: 11px; }
-                                Text { text: "Локальная инвентаризация · только чтение"; color: #FFFFFF; font-size: 21px; }
+                                Text { text: "НАСТРОЙКИ БЕЗОПАСНОГО РЕЖИМА"; color: #2452FF; font-size: 11px; }
+                                Text { text: "Локальная инвентаризация · только чтение"; color: #0A0A0A; font-size: 21px; }
                                 Text {
                                     text: "Изменение драйверов, установка пакетов и перенастройка устройств недоступны в текущей сборке. Интерфейс не имитирует операции, для которых ещё нет проверенного адаптера.";
-                                    color: #A6A6A6;
+                                    color: #555555;
                                     font-size: 13px;
                                 }
                                 PrimaryAction {
@@ -396,34 +396,34 @@ export component MainWindow inherits Window {
                         spacing: 12px;
                         Rectangle {
                             height: 130px;
-                            background: #111315;
+                            background: #F5F3ED;
                             border-width: 1px;
-                            border-color: #34373D;
+                            border-color: #0A0A0A;
                             border-radius: 5px;
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 8px;
-                                Text { text: "МОДУЛЬ В СПЕЦИФИКАЦИИ"; color: #FFD700; font-size: 11px; }
-                                Text { text: root.current-page; color: #FFFFFF; font-size: 22px; }
+                                Text { text: "МОДУЛЬ В СПЕЦИФИКАЦИИ"; color: #2452FF; font-size: 11px; }
+                                Text { text: root.current-page; color: #0A0A0A; font-size: 22px; }
                                 Text {
                                     text: "Архитектурный контракт и критерии готовности опубликованы в docs/. Функциональный адаптер будет включён после реализации и тестирования.";
-                                    color: #A6A6A6;
+                                    color: #555555;
                                     font-size: 13px;
                                 }
                             }
                         }
                         Text {
                             text: "Неподключённая возможность не имитирует данные и не выполняет системные изменения.";
-                            color: #A6A6A6;
+                            color: #555555;
                             font-size: 13px;
                         }
                     }
 
                     Rectangle { vertical-stretch: 1; background: transparent; }
-                    Rectangle { height: 1px; background: #34373D; }
+                    Rectangle { height: 1px; background: #0A0A0A; }
                     Text {
                         text: "OPlague · Native Desktop Hardware Orchestrator · Local-first";
-                        color: #A6A6A6;
+                        color: #555555;
                         font-size: 11px;
                     }
                 }
