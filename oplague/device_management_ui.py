@@ -118,6 +118,10 @@ class DeviceManagementPanel(ttk.Frame):
         self.driver_list.configure(state="disabled")
 
     def refresh_all(self) -> None:
+        if os.name != "nt":
+            self.status_var.set("Управление устройствами и драйверами доступно в Windows.")
+            self._write_driver_list([])
+            return
         try:
             rows = self.service.device_provider()
             driver_state = self.service._driver_state()
