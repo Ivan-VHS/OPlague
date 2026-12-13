@@ -26,6 +26,7 @@ class DeviceManagementPanel(ttk.Frame):
         super().__init__(master, padding=12)
         self.service = service or DeviceManagementService()
         self._device_rows: dict[str, dict[str, Any]] = {}
+        self._latest_transaction: dict[str, Any] | None = None
         self._build()
         self.refresh_all()
 
@@ -94,6 +95,11 @@ class DeviceManagementPanel(ttk.Frame):
             actions, text="Удалить неиспользуемый пакет…",
             command=self._remove_driver,
         ).pack(side="left", padx=(8, 0))
+        self.rollback_button = ttk.Button(
+            actions, text="Откатить последнее изменение",
+            command=self._rollback_latest, state="disabled",
+        )
+        self.rollback_button.pack(side="right")
         self.driver_list = tk.Text(driver_panel, height=7, wrap="word", state="disabled")
         self.driver_list.pack(fill="both", expand=True)
 
@@ -147,6 +153,9 @@ class DeviceManagementPanel(ttk.Frame):
                 ),
             )
         self._write_driver_list(driver_state["drivers"])
+        recent = self.service.recent_transactions(limit=1)
+        self._latest_transaction = recent[-1] if recent else None
+        self._update_rollback_button()
         self.status_var.set(
             f"Устройств: {len(rows)} · пакетов Driver Store: {len(driver_state['drivers'])}"
         )
@@ -215,6 +224,71 @@ class DeviceManagementPanel(ttk.Frame):
         )
         self.refresh_all()
         return result
+
+    def _update_rollback_button(self) -> None:
+        record = self._latest_transaction or {}
+        operation = record.get("operation")
+        reversible_device = (
+            operation in {"device.enable", "device.disable"}
+            and record.get("status") == "completed"
+        )
+        reversible_driver = (
+            operation == "driver.install"
+            and record.get("rollback_available") is True
+            and record.get("verified") is True
+        )
+        if reversible_device or reversible_driver:
+            self.rollback_button.configure(state="normal")
+        else:
+            self.rollback_button.configure(state="disabled")
+
+    def _rollback_latest(self) -> None:
+        record = self._latest_transaction
+        if not record:
+            return
+        transaction_id = str(record.get("transaction_id") or "")
+        operation = record.get("operation")
+        if operation in {"device.enable", "device.disable"}:
+            try:
+                plan = self.service.prepare_device_rollback(transaction_id)
+            except (DeviceManagementError, OSError, RuntimeError, ValueError) as error:
+                messagebox.showerror("Откат устройства отклонён", str(error), parent=self)
+                return
+            self._confirm_plan(plan)
+            return
+
+        if operation == "driver.install" and record.get("rollback_available") is True:
+            expected = f"ROLLBACK {transaction_id[:6].upper()}"
+            if not messagebox.askokcancel(
+                "Откат драйвера",
+                "OPlague проверит, что обновлённый пакет используется только этим устройством, "
+                "затем удалит его привязку и восстановит экспортированный предыдущий пакет.\n\n"
+                "Откат может завершиться отказом Windows; в этом случае потребуется ручное восстановление.",
+                icon="warning",
+                parent=self,
+            ):
+                return
+            challenge = simpledialog.askstring(
+                "Подтверждение отката",
+                f"Введите точно: {expected}",
+                parent=self,
+            )
+            if challenge is None:
+                return
+            try:
+                result = self.service.rollback_driver_install(transaction_id, challenge)
+            except (DeviceManagementError, OSError, RuntimeError, ValueError) as error:
+                messagebox.showerror("Откат не выполнен", str(error), parent=self)
+                return
+            self.status_var.set(
+                f"Откат драйвера: {result.get('status')} · verified={result.get('verified', False)}"
+            )
+            messagebox.showinfo(
+                "Результат отката",
+                json.dumps(result, ensure_ascii=False, indent=2),
+                parent=self,
+            )
+            self.refresh_all()
 
     def _device_action(self, operation: str) -> None:
         row = self._selected_device()
