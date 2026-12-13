@@ -1,0 +1,41 @@
+# Repository audit baseline — OPlague
+
+- Snapshot: 2026-12-13 (UTC)
+- Base: `main`
+- Git tree SHA: `6965d58eb74c50bb9888de78b433c71ec0f6cf75`
+- Inventory: 712 tracked files; 85 directories; 797 total tree entries.
+- Project profile: Read-only hardware and driver-package inspection. Audit Rust/Slint and Python boundaries, INF/ZIP/UDRV parsing, and preserve the no-install/no-driver-modification guarantee.
+
+## Inventory interpretation
+
+The CSV enumerates every tracked file in the captured tree. Owner area and role are provisional path/extension hints, not confirmed code ownership. Lifecycle is `REVIEW_REQUIRED`, component relationships `UNMAPPED`, and risk `UNASSESSED` until actual code references, import/build graphs, workflow paths and runtime use are inspected. Tracked does not automatically mean active.
+
+## Main governance and CI snapshot
+
+- Existing playbook PR: [#436](https://github.com/Ivan-VHS/OPlague/pull/436).
+- Ruleset: Active main ruleset blocks deletion only; no active required-check or review rule was found.
+- Relevant CI checks snapshot: 43 total: 24 success, 11 failure, 6 skipped, 1 neutral, 1 cancelled. Failures include Python/parser tests, README parity, changed-file lint, Rust desktop build and source audit.
+- Keep merge/release gated until critical-path required checks are active and green.
+
+## Ten-stage ledger
+
+| Stage | State | Closure evidence |
+|---|---|---|
+| I. Main protection | PARTIAL / BLOCKED | Enforced PR, review, required-check and bypass rules verified |
+| II. File inventory | STRUCTURAL PASS; SEMANTIC OPEN | Named owner, purpose, lifecycle and references for every file |
+| III. Canonical documents | OPEN | Approved source-of-truth map per subsystem |
+| IV. Implementation consolidation | OPEN | Verified duplicates/conflicts, equivalence tests and migration records |
+| V. Architecture | OPEN | Reviewed subsystem boundaries and dependency direction |
+| VI. Documentation | OPEN | README/spec/build/security/changelog/translation parity |
+| VII. CI | BLOCKED | Critical builds, tests, static checks and packaging green |
+| VIII. Security/IP | OPEN | Dependency, license, secret-history and untrusted-input review |
+| IX. Technical debt | OPEN | Evidence-backed P0–P3 register with owner and acceptance test |
+| X. Release | BLOCKED | Independent review, required checks, merge, tag and reproducible artifact |
+
+## Next actions
+
+1. Replace provisional ownership with named subsystem ownership and map source/import/API/data/workflow/document edges.
+2. Choose one canonical spec per contract; link obsolete docs rather than deleting them before inbound-reference checks.
+3. Consolidate code only after proving behavioral equivalence; preserve migration and compatibility paths.
+4. Remediate each failing CI gate in a focused PR. Do not silence or skip a real test to obtain a green badge.
+5. Complete security, license and third-party notices review before release.
