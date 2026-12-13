@@ -16,7 +16,7 @@
     {"method":"GET","path":"/v1/info","handler":"backend.info","authentication":"bearer","capability":"backend.inspect","body_limit_bytes":0},
     {"method":"GET","path":"/v1/metrics","handler":"backend.metrics","authentication":"bearer","capability":"backend.inspect","body_limit_bytes":0},
     {"method":"POST","path":"/v1/check","handler":"compiler.check","authentication":"bearer","capability":"compiler.check","body_limit_bytes":2105344},
-    {"method":"POST","path":"/v1/run","handler":"runtime.run","authentication":"bearer","capability":"backend.execute","body_limit_bytes":8192,"enabled_by_default":false}
+    {"method":"POST","path":"/v1/run","handler":"runtime.run","authentication":"bearer","capability":"backend.execute","body_limit_bytes":2105344,"enabled_by_default":false}
   ],
   "invariants": [
     "health endpoints expose liveness/readiness only",
