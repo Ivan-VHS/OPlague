@@ -616,6 +616,51 @@ class DeviceManagementService:
             raise ValueError("limit must be an integer in 1..500")
         return list(self._transactions.values())[-limit:]
 
+    def _driver_store_package_matches(
+        self, driver_state: dict[str, list[dict[str, Any]]],
+        published_name: str, package: dict[str, Any],
+    ) -> bool:
+        rows = [
+            row for row in driver_state["drivers"]
+            if str(row.get("published_name") or "").casefold() == published_name.casefold()
+        ]
+        if len(rows) != 1:
+            return False
+        inf_path = Path(str(rows[0].get("original_file_name") or ""))
+        if inf_path.is_symlink() or not inf_path.is_file():
+            return False
+        if _hash_file(inf_path) != package.get("inf_sha256"):
+            return False
+        metadata = package.get("metadata")
+        if not isinstance(metadata, dict):
+            return False
+        catalog_name = str(
+            metadata.get("catalogfile") or metadata.get("catalogfile.nt") or ""
+        ).strip().strip('"')
+        if (
+            not catalog_name or Path(catalog_name).name != catalog_name
+            or "/" in catalog_name or "\\" in catalog_name
+        ):
+            return False
+        catalog_path = inf_path.parent / catalog_name
+        if catalog_path.is_symlink() or not catalog_path.is_file():
+            return False
+        return _hash_file(catalog_path) == package.get("catalog_sha256")
+
+    def _verified_backup_inf(
+        self, backup_root: Path
+    ) -> tuple[Path, dict[str, Any]]:
+        inf_files = [
+            path for path in backup_root.rglob("*.inf")
+            if path.is_file() and not path.is_symlink()
+        ]
+        if len(inf_files) != 1:
+            raise DeviceManagementError(
+                "The exported driver must contain exactly one regular INF to support verified recovery"
+            )
+        backup_package = self._inspect_driver_package(inf_files[0])
+        return inf_files[0], backup_package
+
     def _append_audit(self, record: dict[str, Any]) -> None:
         self.state_dir.mkdir(parents=True, exist_ok=True)
         if self.state_dir.is_symlink():
@@ -744,17 +789,27 @@ class DeviceManagementService:
             for row in after["drivers"]
             if str(row.get("published_name") or "").casefold() not in existing
         ]
+        package = plan.before.get("package", {})
+        matching = [
+            str(row.get("published_name") or "")
+            for row in after["drivers"]
+            if self._driver_store_package_matches(
+                after, str(row.get("published_name") or ""), package
+            )
+        ]
+        verified = len(matching) == 1
         return {
             "schema": RESULT_SCHEMA,
             "transaction_id": plan.transaction_id,
             "operation": plan.operation,
-            "status": "staged" if added else "already_staged_or_not_reported",
+            "status": "staged" if verified else "verification_required",
             "package_path": plan.package_reference,
             "package_sha256": plan.package_sha256,
             "published_names_added": added,
+            "published_names_matching_package": matching,
             "command": ["/add-driver", plan.package_reference],
             "command_result": command,
-            "verified": bool(added) or not command["exit_code"],
+            "verified": verified,
             "rollback_note": (
                 "A newly staged package may be deleted only after confirming it is unused by every device."
             ),
@@ -778,6 +833,23 @@ class DeviceManagementService:
             raise DeviceManagementError("Current driver binding changed after planning")
         backup = self._backup_driver(old_inf, plan.transaction_id)
         backup_sha256, backup_file_count, backup_total_bytes = _hash_package_tree(backup)
+        backup_inf, backup_package = self._verified_backup_inf(backup)
+        self._append_audit({
+            "schema": RESULT_SCHEMA,
+            "transaction_id": plan.transaction_id,
+            "operation": plan.operation,
+            "status": "backup_created",
+            "target_instance_id": plan.target_instance_id,
+            "old_inf": old_inf,
+            "backup_directory": str(backup),
+            "backup_inf_path": str(backup_inf),
+            "backup_sha256": backup_sha256,
+            "backup_file_count": backup_file_count,
+            "backup_total_bytes": backup_total_bytes,
+            "backup_inf_sha256": backup_package["inf_sha256"],
+            "backup_catalog_sha256": backup_package["catalog_sha256"],
+            "created_utc": plan.created_utc,
+        })
         self._ensure_package_unchanged(plan)
         command = self._run_pnputil([
             "/add-driver", plan.package_reference, "/install",
@@ -790,9 +862,14 @@ class DeviceManagementService:
         )
         new_inf = str(after_binding.get("inf_name") or "") if after_binding else ""
         changed = bool(new_inf and new_inf.casefold() != old_inf.casefold())
+        store_package_verified = (
+            changed and self._driver_store_package_matches(
+                after_state, new_inf, plan.before["package"]
+            )
+        )
         after_device = self._device(plan.target_instance_id)
         healthy = after_device.get("problem_code") in (None, 0)
-        status = "installed" if changed and healthy else (
+        status = "installed" if store_package_verified and healthy else (
             "verification_required" if changed else "staged_not_selected_by_windows_rank"
         )
         record = {
@@ -807,15 +884,19 @@ class DeviceManagementService:
             "after_binding": after_binding,
             "after_device": after_device,
             "backup_directory": str(backup),
+            "backup_inf_path": str(backup_inf),
             "backup_sha256": backup_sha256,
+            "backup_inf_sha256": backup_package["inf_sha256"],
+            "backup_catalog_sha256": backup_package["catalog_sha256"],
             "backup_file_count": backup_file_count,
             "backup_total_bytes": backup_total_bytes,
             "package_path": plan.package_reference,
             "package_sha256": plan.package_sha256,
             "command": ["/add-driver", plan.package_reference, "/install"],
             "command_result": command,
-            "verified": changed and healthy,
-            "rollback_available": changed and healthy,
+            "driver_store_package_verified": store_package_verified,
+            "verified": store_package_verified and healthy,
+            "rollback_available": store_package_verified,
             "rollback_note": (
                 "Rollback is allowed only while this new package is bound to this one target device."
             ),
@@ -842,6 +923,22 @@ class DeviceManagementService:
             raise DeviceManagementError("Package is missing, boot-critical or now in use; removal cancelled")
         backup = self._backup_driver(published_name, plan.transaction_id)
         backup_sha256, backup_file_count, backup_total_bytes = _hash_package_tree(backup)
+        backup_inf, backup_package = self._verified_backup_inf(backup)
+        self._append_audit({
+            "schema": RESULT_SCHEMA,
+            "transaction_id": plan.transaction_id,
+            "operation": plan.operation,
+            "status": "backup_created",
+            "package_reference": published_name,
+            "backup_directory": str(backup),
+            "backup_inf_path": str(backup_inf),
+            "backup_sha256": backup_sha256,
+            "backup_file_count": backup_file_count,
+            "backup_total_bytes": backup_total_bytes,
+            "backup_inf_sha256": backup_package["inf_sha256"],
+            "backup_catalog_sha256": backup_package["catalog_sha256"],
+            "created_utc": plan.created_utc,
+        })
         # Deliberately omit /uninstall, /force and /reboot.
         command = self._run_pnputil(["/delete-driver", published_name])
         after = self._driver_state()
@@ -856,7 +953,10 @@ class DeviceManagementService:
             "status": "removed" if not remains else "verification_required",
             "package": current,
             "backup_directory": str(backup),
+            "backup_inf_path": str(backup_inf),
             "backup_sha256": backup_sha256,
+            "backup_inf_sha256": backup_package["inf_sha256"],
+            "backup_catalog_sha256": backup_package["catalog_sha256"],
             "backup_file_count": backup_file_count,
             "backup_total_bytes": backup_total_bytes,
             "command": ["/delete-driver", published_name],
@@ -916,15 +1016,21 @@ class DeviceManagementService:
             or backup_total_bytes != record.get("backup_total_bytes")
         ):
             raise DeviceManagementError("Previous-driver backup bytes changed after the transaction")
-        backup_infs = [path for path in backup_root.rglob("*.inf") if path.is_file() and not path.is_symlink()]
-        if len(backup_infs) != 1:
-            raise DeviceManagementError("Previous-driver backup is missing or ambiguous")
-        backup_package = self._inspect_driver_package(backup_infs[0])
-        if backup_package.get("sha256") != _hash_file(backup_infs[0]):
-            raise DeviceManagementError("Previous-driver INF failed its independent integrity check")
+        backup_inf = Path(str(record.get("backup_inf_path") or ""))
+        if (
+            backup_inf.is_symlink() or not backup_inf.is_file()
+            or not backup_inf.resolve(strict=True).is_relative_to(backup_root.resolve(strict=True))
+        ):
+            raise DeviceManagementError("Previous-driver INF path is outside the verified backup")
+        backup_package = self._inspect_driver_package(backup_inf)
+        if (
+            backup_package.get("inf_sha256") != record.get("backup_inf_sha256")
+            or backup_package.get("catalog_sha256") != record.get("backup_catalog_sha256")
+        ):
+            raise DeviceManagementError("Previous-driver INF/catalog bytes changed after export")
         guard = self.guard or _load_native_guard()
         guard("driver.remove", "", new_inf)
-        guard("driver.stage", "", str(backup_infs[0]))
+        guard("driver.stage", "", str(backup_inf))
         pending = {
             "schema": RESULT_SCHEMA,
             "transaction_id": uuid.uuid4().hex,
@@ -938,7 +1044,7 @@ class DeviceManagementService:
         }
         self._append_audit(pending)
         self._run_pnputil(["/delete-driver", new_inf, "/uninstall"])
-        self._run_pnputil(["/add-driver", str(backup_infs[0]), "/install"])
+        self._run_pnputil(["/add-driver", str(backup_inf), "/install"])
         restored = self._driver_state()
         binding = next(
             (row for row in restored["bindings"]
