@@ -70,5 +70,5 @@ jobs:
         shell: pwsh
         run: |
           $exe = (Resolve-Path "target/debug/oplague-desktop.exe").Path
-          & pwsh -NoProfile -File ".dak-qa/tools/desktop-qa/Invoke-WindowQualification.ps1" -FilePath $exe -WorkingDirectory (Resolve-Path ".").Path -StartupSeconds 30
+          & pwsh -NoProfile -File ".dak-qa/tools/desktop-qa/Invoke-WindowQualification.ps1" -FilePath $exe -WorkingDirectory (Resolve-Path ".").Path -StartupSeconds 30 -WindowTitlePattern '^OPlague — DAK Driver Core$'
           if ($LASTEXITCODE -ne 0) { throw "OPlague live-window qualification failed." }
