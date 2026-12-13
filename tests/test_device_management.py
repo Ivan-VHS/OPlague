@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ctypes
+import hashlib
 import os
 import shutil
 import subprocess
@@ -218,6 +219,63 @@ class DeviceManagementTests(unittest.TestCase):
         })
         with self.assertRaisesRegex(DeviceManagementError, "exactly one"):
             self.service.prepare_driver_install(package["path"])
+
+    def test_driver_store_identity_requires_matching_inf_and_catalog_bytes(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            store = root / "driver.inf"
+            catalog = root / "driver.cat"
+            inf_bytes = b"[Version]\nCatalogFile=driver.cat\n"
+            cat_bytes = b"signed catalog fixture"
+            store.write_bytes(inf_bytes)
+            catalog.write_bytes(cat_bytes)
+            package = {
+                "inf_sha256": hashlib.sha256(inf_bytes).hexdigest(),
+                "catalog_sha256": hashlib.sha256(cat_bytes).hexdigest(),
+                "metadata": {"catalogfile": "driver.cat"},
+            }
+            driver_state = {
+                "drivers": [{
+                    "published_name": "oem7.inf",
+                    "original_file_name": str(store),
+                }],
+                "bindings": [],
+            }
+            self.assertTrue(
+                self.service._driver_store_package_matches(
+                    driver_state, "oem7.inf", package
+                )
+            )
+            catalog.write_bytes(b"different catalog")
+            self.assertFalse(
+                self.service._driver_store_package_matches(
+                    driver_state, "oem7.inf", package
+                )
+            )
+
+    def test_completed_transaction_is_recovered_from_jsonl_audit(self) -> None:
+        plan = self.service.prepare_device_action(
+            "device.restart", self.device["instance_id"]
+        )
+        result = self.service.apply_plan(plan, plan.confirmation)
+        restored = DeviceManagementService(
+            device_provider=lambda: [dict(item) for item in self.devices],
+            driver_provider=lambda: self.driver_state,
+            runner=self.runner,
+            admin_check=lambda: True,
+            platform_name="nt",
+            guard=lambda *_args: None,
+            pnputil_path="pnputil.exe",
+            state_dir=self.service.state_dir,
+            clock=lambda: self.now,
+        )
+        recent = restored.recent_transactions(limit=10)
+        recovered = next(
+            item for item in recent
+            if item.get("transaction_id") == result["transaction_id"]
+        )
+        self.assertEqual(recovered["operation"], "device.restart")
+        self.assertEqual(recovered["status"], "completed")
 
     def test_driver_plan_is_immutable_and_uses_typed_confirmation(self) -> None:
         plan = self.service.prepare_device_action(
