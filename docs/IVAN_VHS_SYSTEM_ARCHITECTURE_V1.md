@@ -34,16 +34,16 @@ This repository remains authoritative for its domain. Peer contributions are rev
 
 ## Peer contribution routes
 
-- **Reaper — incoming, candidate:** Cross-project policy and workflow contracts.
-- **Pytyliki — incoming, candidate:** Bounded native parsing and host evidence primitives.
-- **Pytyliki — outgoing, candidate:** Device/package evidence summaries and read-only receipts.
-- **DAK — outgoing, candidate:** Device/package evidence snapshots for OS integration planning.
-- **Ynifed — outgoing, candidate:** Decision, authorization and change provenance references.
-- **SAM — incoming, candidate:** Release and merge-evidence workflow patterns.
-- **MEMENTO — outgoing, candidate:** Optional review/recovery follow-up references.
-
-Every transfer requires source/owner inspection, provenance and license review, compatibility analysis, adaptation, tests and a recorded ownership decision. Existing federations and language boundaries remain authoritative until explicitly versioned.
-
+- **Reaper — incoming, candidate:** Cross-project policy and workflow contracts
+- **Pytyliki — incoming, candidate:** Bounded native parsing and host evidence primitives
+- **Pytyliki — outgoing, candidate:** Device/package evidence summaries and read-only receipts
+- **DAK — outgoing, candidate:** Device/package evidence snapshots for OS integration planning
+- **Ynifed — outgoing, candidate:** Decision, authorization and change provenance references
+- **SAM — incoming, candidate:** Release and merge-evidence workflow patterns
+- **MEMENTO — outgoing, candidate:** Optional review/recovery follow-up references
+- **VentuSample — incoming, not_applicable:** No audio/DSP domain overlap; no audio engine or driver-control behavior is transferred.
+- **Kaskad — incoming, candidate:** Evidence-kind and claim-status discipline may improve provenance and confidence reporting for device matches.
+- **Kungen — incoming, not_applicable:** No curriculum/device lifecycle domain overlap.
 ## Local guardrails
 
 - Inspection and planning are unprivileged by default.
