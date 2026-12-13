@@ -44,3 +44,8 @@ The CSV enumerates every tracked file in the captured tree. Owner area and role 
 ## Remediation tickets (deep CI inspection)
 
 - P1: [#439 — parser, Python and native desktop CI](https://github.com/Ivan-VHS/OPlague/issues/439). The observed run includes failing Python 3.10/3.12 parser tests, general Python tests, README and changed-file policy checks, Rust desktop build and source audit. Preserve the read-only driver-inspection guarantee while fixing these checks.
+
+
+## Main-branch protection remediation
+
+- P1: [#441 — enforce default-branch review and required CI protection](https://github.com/Ivan-VHS/OPlague/issues/441). This issue is an administrator action; branch protection/ruleset writes are not available through the connected GitHub integration in this session.
