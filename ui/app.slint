@@ -7,7 +7,7 @@ component ActionButton inherits Rectangle {
     in property <color> action-foreground: #0A0A0A;
     callback activated();
 
-    height: 40px;
+    height: 44px;
     background: action-background;
     border-radius: 6px;
 
@@ -414,7 +414,7 @@ export component MainWindow inherits Window {
                                 ActionButton {
                                     label: "Собрать .UDRV";
                                     width: 132px;
-                                    action-background: #0A0A0A;
+                                    action-background: #FFE600;
                                     activated => { root.forge-build-requested(); }
                                 }
                                 ActionButton {
