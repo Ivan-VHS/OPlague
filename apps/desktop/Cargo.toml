@@ -14,5 +14,11 @@ oplague-hardware = { path = "../../crates/oplague-hardware" }
 [build-dependencies]
 slint-build = "1.19.0"
 
-[lints]
-workspace = true
+[lints.rust]
+# Slint-generated code is isolated behind a scoped allow in main.rs.
+# Authored desktop Rust remains denied from using unsafe blocks.
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[lints.clippy]
+all = "warn"
