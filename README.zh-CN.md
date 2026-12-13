@@ -1,5 +1,8 @@
 # OPlague
 
+![OPlague — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
+
+**IVAN-VHS / IMPERIAL NOIR & GLASS.** 作品集采用统一的视觉外壳；每个产品自身的用途、技术边界、成熟度与身份仍是首要准则。
 **只读硬件清单与驱动包分析工具。**
 
 OPlague 收集本地设备信息，检查选定的驱动包文件，并生成带有来源记录的证据报告。其检查流程保持只读：不会安装、加载或修改驱动。
