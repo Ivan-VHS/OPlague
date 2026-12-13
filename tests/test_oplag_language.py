@@ -32,6 +32,7 @@ class OplagLanguageTests(unittest.TestCase):
         self.assertEqual(manifest["project"]["id"], "workstation.platform")
         self.assertEqual(len(manifest["resources"]), 3)
         self.assertEqual(manifest["requirements"], ["device.inventory", "display.adapter", "helper.native"])
+        self.assertEqual(manifest["dependency_order"], ["helper.native", "device.inventory", "display.adapter"])
         self.assertFalse(manifest["policy"]["allow_driver_install"])
         self.assertFalse(manifest["policy"]["allow_dll_load"])
         self.assertFalse(manifest["execution"]["native_library_loaded"])
@@ -102,6 +103,39 @@ class OplagLanguageTests(unittest.TestCase):
             parse_source(config)
         with self.assertRaisesRegex(OplagError, "OPLAG-E0019"):
             parse_source(driver)
+
+
+    def test_resource_dependencies_resolve_in_stable_prerequisite_order(self) -> None:
+        source = (
+            'oplag 1\\n'
+            'project demo version "1" target "x64-test"\\n'
+            'config app path "app.json" format json\\n'
+            'library helper path "helper.dll" architecture x64 abi win64\\n'
+            'config settings path "settings.json" format json\\n'
+            'depends app on settings\\n'
+            'depends settings on helper\\n'
+        )
+        manifest = build_manifest(source)
+        self.assertEqual(manifest["dependency_order"], ["helper", "settings", "app"])
+        resources = {item["id"]: item for item in manifest["resources"]}
+        self.assertEqual(resources["settings"]["dependencies"], ["helper"])
+        self.assertEqual(resources["app"]["dependencies"], ["settings"])
+
+    def test_missing_duplicate_and_cyclic_dependencies_fail_closed(self) -> None:
+        prefix = 'oplag 1\\nproject demo version "1" target "x64-test"\\n'
+        declarations = (
+            'config app path "app.json" format json\\n'
+            'config helper path "helper.json" format json\\n'
+        )
+        missing = prefix + declarations + 'depends app on absent\\n'
+        duplicate = prefix + declarations + 'depends app on helper\\ndepends app on helper\\n'
+        cycle = prefix + declarations + 'depends app on helper\\ndepends helper on app\\n'
+        with self.assertRaisesRegex(OplagError, "OPLAG-E0036"):
+            parse_source(missing)
+        with self.assertRaisesRegex(OplagError, "OPLAG-E0038"):
+            parse_source(duplicate)
+        with self.assertRaisesRegex(OplagError, "OPLAG-E0039"):
+            parse_source(cycle)
 
     def test_optional_root_check_detects_missing_file(self) -> None:
         program = parse_source(SOURCE)
