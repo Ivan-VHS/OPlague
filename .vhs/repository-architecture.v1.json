@@ -187,6 +187,30 @@
       "transfer_mode": "reference_artifact",
       "maturity": "candidate",
       "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/VentuSample",
+      "direction": "incoming",
+      "artifact": "No audio/DSP domain overlap; no audio engine or driver-control behavior is transferred.",
+      "transfer_mode": "reference_artifact",
+      "maturity": "not_applicable",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Kaskad",
+      "direction": "incoming",
+      "artifact": "Evidence-kind and claim-status discipline may improve provenance and confidence reporting for device matches.",
+      "transfer_mode": "knowledge_pattern",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Kungen",
+      "direction": "incoming",
+      "artifact": "No curriculum/device lifecycle domain overlap.",
+      "transfer_mode": "knowledge_pattern",
+      "maturity": "not_applicable",
+      "effect": "artifact_only"
     }
   ],
   "guardrails": [
