@@ -12,6 +12,7 @@ on:
       - ".github/workflows/reaper-policy.yml"
   pull_request:
     paths:
+      - "integrations/reaper/inspection_main.rpr"
       - "examples/reaper_device_evidence_policy.rpr"
       - "docs/REAPER_RUNTIME_INTEGRATION.md"
       - "integrations/reaper/inspection_application.rpr"
