@@ -1,11 +1,13 @@
 name: Update Behind Pull Request Branches
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review]
+  push:
     branches: [main]
+    paths:
+      - ".github/workflows/update-behind-pr-branches.yml"
+      - ".github/auto-merge-omega-policy.v1.json"
   schedule:
-    - cron: "17 * * * *"
+    - cron: "*/10 * * * *"
   workflow_dispatch:
 
 # Updating a same-repository PR branch requires write access to contents
@@ -58,7 +60,7 @@ jobs:
                 return 1
               fi
               echo "DISPATCH PR #$pr_number: $required_workflow on $head_branch"
-              gh workflow run "$workflow_id" --ref "$head_branch"
+              gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow_id/dispatches" -f "ref=$head_branch"
             done <<< "$required_workflows"
           }
 
@@ -121,12 +123,15 @@ jobs:
           fi
 
           pr_rows="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" \
-            --jq '.[] | [.number, .head.sha, .head.ref, (.head.repo.full_name // ""), .base.ref, (.draft | tostring)] | @tsv')"
-          while IFS=
-            [[ -n "$number" ]] || continue
-            update_pr "$number" "$expected_sha" "$head_branch" "$head_repo" "$base_ref" "$draft"
-          done <<< "$pr_rows"
-\t' read -r number expected_sha head_branch head_repo base_ref draft; do
-            [[ -n "$number" ]] || continue
+            --jq '.[] | @base64')"
+          while IFS= read -r encoded_pr; do
+            [[ -n "$encoded_pr" ]] || continue
+            pr="$(printf '%s' "$encoded_pr" | base64 --decode)"
+            number="$(jq -r '.number' <<< "$pr")"
+            expected_sha="$(jq -r '.head.sha // ""' <<< "$pr")"
+            head_branch="$(jq -r '.head.ref // ""' <<< "$pr")"
+            head_repo="$(jq -r '.head.repo.full_name // ""' <<< "$pr")"
+            base_ref="$(jq -r '.base.ref // ""' <<< "$pr")"
+            draft="$(jq -r '.draft | tostring' <<< "$pr")"
             update_pr "$number" "$expected_sha" "$head_branch" "$head_repo" "$base_ref" "$draft"
           done <<< "$pr_rows"
