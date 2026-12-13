@@ -85,6 +85,13 @@ export component MainWindow inherits Window {
     callback forge-clear-sources();
     callback forge-build-requested();
     callback forge-verify-requested();
+    callback overview-requested();
+    callback topology-requested();
+    callback udb-requested();
+    callback packages-requested();
+    callback latency-requested();
+    callback snapshots-requested();
+    callback warnings-requested();
 
     VerticalLayout {
         spacing: 0px;
@@ -198,41 +205,65 @@ export component MainWindow inherits Window {
                         font-weight: 800;
                     }
 
-                    Rectangle {
+                    ActionButton {
+                        label: "●  Обзор и Пульс";
+                        width: 188px;
                         height: 38px;
-                        background: #E6F0FF;
-                        border-radius: 6px;
-                        HorizontalLayout {
-                            padding-left: 10px;
-                            spacing: 8px;
-                            Text { text: "●"; color: #E62E2D; font-size: 12px; }
-                            Text { text: "Обзор и Пульс"; color: #0052CC; font-size: 12px; font-weight: 700; }
-                        }
+                        action-background: #E6F0FF;
+                        action-foreground: #0052CC;
+                        border-width: 1px;
+                        border-color: #DCE5F2;
+                        activated => { root.overview-requested(); }
                     }
-                    Rectangle {
+                    ActionButton {
+                        label: "◈  Топология шин";
+                        width: 188px;
                         height: 34px;
-                        background: transparent;
-                        Text { text: "◈  Топология шин"; color: #0A1F44; font-size: 12px; }
+                        action-background: #F4F7FB;
+                        action-foreground: #0A1F44;
+                        border-width: 1px;
+                        border-color: #DCE5F2;
+                        activated => { root.topology-requested(); }
                     }
-                    Rectangle {
+                    ActionButton {
+                        label: "⌘  Унификатор UDB";
+                        width: 188px;
                         height: 34px;
-                        background: transparent;
-                        Text { text: "⌘  Унификатор UDB"; color: #0A1F44; font-size: 12px; }
+                        action-background: #F4F7FB;
+                        action-foreground: #0A1F44;
+                        border-width: 1px;
+                        border-color: #DCE5F2;
+                        activated => { root.udb-requested(); }
                     }
-                    Rectangle {
+                    ActionButton {
+                        label: "▤  Пакеты и обновления";
+                        width: 188px;
                         height: 34px;
-                        background: transparent;
-                        Text { text: "▤  Пакеты и обновления"; color: #0A1F44; font-size: 12px; }
+                        action-background: #F4F7FB;
+                        action-foreground: #0A1F44;
+                        border-width: 1px;
+                        border-color: #DCE5F2;
+                        activated => { root.packages-requested(); }
                     }
-                    Rectangle {
+                    ActionButton {
+                        label: "◷  Лаборатория задержек";
+                        width: 188px;
                         height: 34px;
-                        background: transparent;
-                        Text { text: "◷  Лаборатория задержек"; color: #0A1F44; font-size: 12px; }
+                        action-background: #F4F7FB;
+                        action-foreground: #0A1F44;
+                        border-width: 1px;
+                        border-color: #DCE5F2;
+                        activated => { root.latency-requested(); }
                     }
-                    Rectangle {
+                    ActionButton {
+                        label: "◌  Снэпшоты Time Duck";
+                        width: 188px;
                         height: 34px;
-                        background: transparent;
-                        Text { text: "◌  Снэпшоты Time Duck"; color: #0A1F44; font-size: 12px; }
+                        action-background: #F4F7FB;
+                        action-foreground: #0A1F44;
+                        border-width: 1px;
+                        border-color: #DCE5F2;
+                        activated => { root.snapshots-requested(); }
                     }
 
                     Rectangle { vertical-stretch: 1; background: transparent; }
@@ -361,6 +392,15 @@ export component MainWindow inherits Window {
                                         wrap: word-wrap;
                                     }
                                 }
+                            }
+                            ActionButton {
+                                label: "Показать предупреждения";
+                                width: 210px;
+                                action-background: #FFF1F0;
+                                action-foreground: #E62E2D;
+                                border-width: 1px;
+                                border-color: #FFD6D2;
+                                activated => { root.warnings-requested(); }
                             }
                         }
                     }
