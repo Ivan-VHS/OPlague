@@ -2,6 +2,10 @@
 
 This directory contains the shared repository/runtime security contract for **OPlague**.
 
+## BAV suite role
+
+Veelsevul is OPlague's **application-policy / AppGuard component** in the Ivan-VHS BAV suite, not a malware-signature engine. The canonical endpoint file engine and component map are maintained in [DAK](https://github.com/Ivan-VHS/DAK/blob/main/docs/BAV_REPOSITORY_INTEGRATION.md). Preserve OPlague's archive/path guard call sites and structured audit behavior; do not promote policy registry entries into malware detections.
+
 ## Coverage model
 
 - **66 repository rules**: A-01..A-15, M-01..M-15, Я-01..Я-15, K-01..K-15 and O-01..O-06.
