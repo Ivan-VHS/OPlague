@@ -293,6 +293,7 @@ class DeviceManagementService:
         )
         self._consumed_plans: set[str] = set()
         self._transactions: dict[str, dict[str, Any]] = {}
+        self._load_audit_history()
 
     def _require_windows(self) -> None:
         if self.platform_name != "nt":
@@ -580,7 +581,40 @@ class DeviceManagementService:
         inf_files = list(destination.rglob("*.inf"))
         if not inf_files or any(path.is_symlink() for path in inf_files):
             raise DeviceManagementError("Driver export completed without a verifiable INF backup")
+        _digest, file_count, total_bytes = _hash_package_tree(destination)
+        if file_count < 1 or total_bytes < 1:
+            raise DeviceManagementError("Driver export is empty and cannot be used for recovery")
         return destination
+
+    def _load_audit_history(self) -> None:
+        journal = self.state_dir / "transactions.jsonl"
+        if self.state_dir.is_symlink() or journal.is_symlink() or not journal.is_file():
+            return
+        if journal.stat().st_size > 16 * 1024 * 1024:
+            return
+        try:
+            lines = journal.read_text(encoding="utf-8").splitlines()
+        except (OSError, UnicodeError):
+            return
+        for line in lines[-4000:]:
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if not isinstance(record, dict):
+                continue
+            transaction_id = record.get("transaction_id")
+            if (
+                record.get("schema") == RESULT_SCHEMA
+                and isinstance(transaction_id, str)
+                and re.fullmatch(r"[0-9a-f]{32}", transaction_id)
+            ):
+                self._transactions[transaction_id] = record
+
+    def recent_transactions(self, limit: int = 50) -> list[dict[str, Any]]:
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
+            raise ValueError("limit must be an integer in 1..500")
+        return list(self._transactions.values())[-limit:]
 
     def _append_audit(self, record: dict[str, Any]) -> None:
         self.state_dir.mkdir(parents=True, exist_ok=True)
@@ -614,18 +648,44 @@ class DeviceManagementService:
             raise DeviceManagementError("Typed confirmation did not match; no system change was made")
         self._require_admin()
         self._guard_request(plan)
+        pending = {
+            "schema": RESULT_SCHEMA,
+            "transaction_id": plan.transaction_id,
+            "operation": plan.operation,
+            "status": "applying",
+            "target_instance_id": plan.target_instance_id,
+            "package_reference": plan.package_reference,
+            "package_sha256": plan.package_sha256,
+            "created_utc": plan.created_utc,
+            "started_utc": _utc_text(now),
+        }
+        # Persist an intent before the first OS write. If the process exits
+        # mid-command, the journal still exposes an interrupted transaction.
+        self._append_audit(pending)
         self._consumed_plans.add(plan.transaction_id)
 
-        if plan.operation in _DEVICE_ACTIONS:
-            record = self._apply_device_plan(plan)
-        elif plan.operation == "driver.stage":
-            record = self._apply_driver_stage_plan(plan)
-        elif plan.operation == "driver.install":
-            record = self._apply_driver_install_plan(plan)
-        elif plan.operation == "driver.remove":
-            record = self._apply_driver_removal_plan(plan)
-        else:
-            raise DeviceManagementError("Unsupported management operation")
+        try:
+            if plan.operation in _DEVICE_ACTIONS:
+                record = self._apply_device_plan(plan)
+            elif plan.operation == "driver.stage":
+                record = self._apply_driver_stage_plan(plan)
+            elif plan.operation == "driver.install":
+                record = self._apply_driver_install_plan(plan)
+            elif plan.operation == "driver.remove":
+                record = self._apply_driver_removal_plan(plan)
+            else:
+                raise DeviceManagementError("Unsupported management operation")
+        except Exception as error:
+            failed = {
+                **pending,
+                "status": "failed_or_interrupted",
+                "error": str(error)[:2048],
+                "recovery_note": "Re-query device and Driver Store state before retrying; OS-side effects may be unknown.",
+                "completed_utc": _utc_text(self.clock()),
+            }
+            self._transactions[plan.transaction_id] = failed
+            self._append_audit(failed)
+            raise
         self._transactions[plan.transaction_id] = record
         self._append_audit(record)
         return record
@@ -717,6 +777,7 @@ class DeviceManagementService:
         if not binding or str(binding.get("inf_name") or "").casefold() != old_inf.casefold():
             raise DeviceManagementError("Current driver binding changed after planning")
         backup = self._backup_driver(old_inf, plan.transaction_id)
+        backup_sha256, backup_file_count, backup_total_bytes = _hash_package_tree(backup)
         self._ensure_package_unchanged(plan)
         command = self._run_pnputil([
             "/add-driver", plan.package_reference, "/install",
@@ -746,6 +807,9 @@ class DeviceManagementService:
             "after_binding": after_binding,
             "after_device": after_device,
             "backup_directory": str(backup),
+            "backup_sha256": backup_sha256,
+            "backup_file_count": backup_file_count,
+            "backup_total_bytes": backup_total_bytes,
             "package_path": plan.package_reference,
             "package_sha256": plan.package_sha256,
             "command": ["/add-driver", plan.package_reference, "/install"],
@@ -777,6 +841,7 @@ class DeviceManagementService:
         if not current or current.get("boot_critical") or users:
             raise DeviceManagementError("Package is missing, boot-critical or now in use; removal cancelled")
         backup = self._backup_driver(published_name, plan.transaction_id)
+        backup_sha256, backup_file_count, backup_total_bytes = _hash_package_tree(backup)
         # Deliberately omit /uninstall, /force and /reboot.
         command = self._run_pnputil(["/delete-driver", published_name])
         after = self._driver_state()
@@ -791,6 +856,9 @@ class DeviceManagementService:
             "status": "removed" if not remains else "verification_required",
             "package": current,
             "backup_directory": str(backup),
+            "backup_sha256": backup_sha256,
+            "backup_file_count": backup_file_count,
+            "backup_total_bytes": backup_total_bytes,
             "command": ["/delete-driver", published_name],
             "command_result": command,
             "verified": not remains,
@@ -800,17 +868,14 @@ class DeviceManagementService:
         }
         return record
 
-    def rollback_device_transaction(
-        self, transaction_id: str, confirmation: str
-    ) -> dict[str, Any]:
+    def prepare_device_rollback(self, transaction_id: str) -> ManagementPlan:
         record = self._transactions.get(transaction_id)
         if not record or record.get("operation") not in {"device.enable", "device.disable"}:
-            raise DeviceManagementError("No reversible device-state transaction is available in this session")
+            raise DeviceManagementError("No reversible device-state transaction is available")
         inverse = record.get("rollback_operation")
         if inverse not in _DEVICE_ACTIONS:
             raise DeviceManagementError("This device operation has no automatic inverse")
-        plan = self.prepare_device_action(inverse, str(record["target_instance_id"]))
-        return self.apply_plan(plan, confirmation)
+        return self.prepare_device_action(inverse, str(record["target_instance_id"]))
 
     def rollback_driver_install(
         self, transaction_id: str, confirmation: str
@@ -837,12 +902,41 @@ class DeviceManagementService:
                 "The updated package is shared by other devices; automatic rollback would affect them. "
                 "Manual recovery is required."
             )
+        expected_backup = self.state_dir / transaction_id / "driver-backup"
         backup_root = Path(str(record.get("backup_directory") or ""))
-        if not backup_root.is_dir() or backup_root.is_symlink():
-            raise DeviceManagementError("Verified previous-driver backup is unavailable")
+        if (
+            not backup_root.is_dir() or backup_root.is_symlink()
+            or backup_root.resolve(strict=True) != expected_backup.resolve(strict=False)
+        ):
+            raise DeviceManagementError("Verified previous-driver backup is unavailable or outside this transaction")
+        backup_sha256, backup_file_count, backup_total_bytes = _hash_package_tree(backup_root)
+        if (
+            backup_sha256 != record.get("backup_sha256")
+            or backup_file_count != record.get("backup_file_count")
+            or backup_total_bytes != record.get("backup_total_bytes")
+        ):
+            raise DeviceManagementError("Previous-driver backup bytes changed after the transaction")
         backup_infs = [path for path in backup_root.rglob("*.inf") if path.is_file() and not path.is_symlink()]
         if len(backup_infs) != 1:
             raise DeviceManagementError("Previous-driver backup is missing or ambiguous")
+        backup_package = self._inspect_driver_package(backup_infs[0])
+        if backup_package.get("sha256") != _hash_file(backup_infs[0]):
+            raise DeviceManagementError("Previous-driver INF failed its independent integrity check")
+        guard = self.guard or _load_native_guard()
+        guard("driver.remove", "", new_inf)
+        guard("driver.stage", "", str(backup_infs[0]))
+        pending = {
+            "schema": RESULT_SCHEMA,
+            "transaction_id": uuid.uuid4().hex,
+            "operation": "driver.rollback",
+            "status": "applying",
+            "target_instance_id": target,
+            "old_inf": old_inf,
+            "new_inf": new_inf,
+            "backup_sha256": backup_sha256,
+            "created_utc": _utc_text(self.clock()),
+        }
+        self._append_audit(pending)
         self._run_pnputil(["/delete-driver", new_inf, "/uninstall"])
         self._run_pnputil(["/add-driver", str(backup_infs[0]), "/install"])
         restored = self._driver_state()
@@ -853,8 +947,8 @@ class DeviceManagementService:
         )
         verified = bool(binding and str(binding.get("inf_name") or "").casefold() == old_inf.casefold())
         result = {
+            **pending,
             "schema": RESULT_SCHEMA,
-            "transaction_id": uuid.uuid4().hex,
             "operation": "driver.rollback",
             "status": "rolled_back" if verified else "manual_recovery_required",
             "target_instance_id": target,
