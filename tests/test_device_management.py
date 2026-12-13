@@ -234,6 +234,8 @@ PLAN_TTL_SECONDS_FOR_TEST = 601
 
 class NativeMutationGuardTests(unittest.TestCase):
     def test_c_guard_accepts_exact_requests_and_rejects_command_injection(self) -> None:
+        if os.name == "nt":
+            self.skipTest("The Windows build workflow compiles the native guard with MSVC")
         compiler = shutil.which("cc") or shutil.which("clang") or shutil.which("gcc")
         if compiler is None:
             self.skipTest("A C11 compiler is not installed on this runner")
@@ -243,10 +245,7 @@ class NativeMutationGuardTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             library_path = Path(directory) / ("guard.dll" if os.name == "nt" else "guard.so")
             arguments = [compiler, "-std=c11", "-Wall", "-Wextra", "-Werror"]
-            if os.name == "nt":
-                arguments.extend(["/LD", str(source), f"/link", f"/OUT:{library_path}"])
-            else:
-                arguments.extend(["-shared", "-fPIC", str(source), "-o", str(library_path)])
+            arguments.extend(["-shared", "-fPIC", str(source), "-o", str(library_path)])
             completed = subprocess.run(
                 arguments, capture_output=True, text=True, check=False
             )
