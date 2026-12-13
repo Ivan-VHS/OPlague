@@ -39,3 +39,8 @@ The CSV enumerates every tracked file in the captured tree. Owner area and role 
 3. Consolidate code only after proving behavioral equivalence; preserve migration and compatibility paths.
 4. Remediate each failing CI gate in a focused PR. Do not silence or skip a real test to obtain a green badge.
 5. Complete security, license and third-party notices review before release.
+
+
+## Remediation tickets (deep CI inspection)
+
+- P1: [#439 — parser, Python and native desktop CI](https://github.com/Ivan-VHS/OPlague/issues/439). The observed run includes failing Python 3.10/3.12 parser tests, general Python tests, README and changed-file policy checks, Rust desktop build and source audit. Preserve the read-only driver-inspection guarantee while fixing these checks.
