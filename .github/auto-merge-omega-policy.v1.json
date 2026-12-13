@@ -16,6 +16,9 @@
     "Beelzebul security gate",
     "Project maturity gates",
     "Repository quality",
-    "Secret history scan"
-  ]
+    "Secret history scan",
+    "Orchestration Contract"
+  ],
+  "require_branch_protection": false,
+  "allow_branch_protection_bypass": false
 }
