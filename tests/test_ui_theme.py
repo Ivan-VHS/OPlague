@@ -49,7 +49,7 @@ class OPlagueThemeTests(unittest.TestCase):
         for name, palette in PALETTES.items():
             self.assertEqual(palette_contrast_issues(palette), [], name)
 
-    def test_semantic_statuses_use_distinct_hues_and_explicit_labels(self):
+    def test_semantic_statuses_use_canonical_dak_tokens_and_explicit_labels(self):
         palette = palette_for()
         expected = {
             "success": "#CCA000",
@@ -63,7 +63,7 @@ class OPlagueThemeTests(unittest.TestCase):
         for token, color in expected.items():
             with self.subTest(token=token):
                 self.assertEqual(palette[token], color)
-        self.assertEqual(palette["on_blue"], "#050505")
+        self.assertEqual(palette["on_blue"], "#0A0A0A")
         self.assertEqual(palette["on_red"], "#0A0A0A")
 
     def test_legacy_user_settings_are_normalized_to_dak(self):
