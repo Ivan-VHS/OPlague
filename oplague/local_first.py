@@ -103,7 +103,6 @@ class LocalFirstStore:
             location, timeout=float(timeout), isolation_level=None,
             check_same_thread=False,
         )
-        self._db.execute(f"PRAGMA busy_timeout={int(float(timeout) * 1000)}")
         self._db.execute("PRAGMA foreign_keys=ON")
         self._db.execute("PRAGMA synchronous=FULL")
         mode = self._db.execute("PRAGMA journal_mode=WAL").fetchone()
