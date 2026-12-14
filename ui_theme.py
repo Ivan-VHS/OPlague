@@ -41,7 +41,7 @@ PALETTES: dict[str, dict[str, str]] = {
         "border": "#4A4A4A", "focus": "#F7FF00", "selection": "#2E2E2E",
         "selection_fg": "#FFFFFF", "disabled": "#737373", "log": "#050505",
         "log_text": "#FFFFFF", "mode": "dak",
-        "success": "#CCA000", "warning": "#FFC400", "error": "#A66A00", "info": "#F5EED6",
+        "success": "#CCA000", "warning": "#FFE600", "error": "#A66A00", "info": "#F5EED6",
         "brand": "#FFE600", "brand_hover": "#E09F00", "on_brand": "#0A0A0A",
         "brand_secondary": "#CCA000", "on_brand_secondary": "#0A0A0A",
         "page": "#050505", "surface_alt": "#1F1F1F", "text": "#FFFFFF",
