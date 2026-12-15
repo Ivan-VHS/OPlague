@@ -1,0 +1,16 @@
+# OPLAG v1 records OPlague's current frontend source surfaces; it does not execute them.
+oplag 1
+project oplague.frontend version "1.0.0" target "host-ui-v1"
+
+surface control_center_markup source "control-center/index.html" language html renderer browser_dom owner reaper status legacy
+surface control_center_logic source "control-center/app.js" language javascript renderer browser_dom owner reaper status legacy
+surface control_center_style source "control-center/styles.css" language css renderer browser_dom owner reaper status legacy
+surface desktop_view source "apps/desktop/ui/app.slint" language slint renderer slint_native owner reaper status legacy
+surface desktop_host source "apps/desktop/src/main.rs" language rust renderer slint_native owner reaper status legacy
+surface python_workbench source "oplague_app.py" language python renderer tk_native owner reaper status legacy
+
+policy allow_driver_install false
+policy allow_dll_load false
+policy allow_network false
+policy static_inspection_only true
+policy max_file_bytes 536870912

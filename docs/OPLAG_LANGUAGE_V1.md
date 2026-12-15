@@ -8,7 +8,7 @@
 
 ## 1. Purpose
 
-OPLAG is a declarative, keyboard-first language for describing platform resources and their relationships: configuration files, driver package files, native shared-library metadata, requirements and safety policy. The v1 compiler is deliberately static. It produces a deterministic JSON manifest and never installs, loads, extracts or executes the resources it describes.
+OPLAG is a declarative, keyboard-first language for describing platform resources and their relationships: configuration files, driver package files, native shared-library metadata, frontend source surfaces, requirements and safety policy. The v1 compiler is deliberately static. It produces a deterministic JSON manifest and never installs, loads, extracts or executes the resources or frontend source files it describes.
 
 OPLAG is not the OPlague application, and this bootstrap compiler does not replace OPlague's existing INF/ZIP/UDRV/PE inspectors.
 
@@ -30,7 +30,7 @@ The supported bootstrap grammar is:
 ```ebnf
 program       = header, { declaration } ;
 header        = "oplag", integer ;                 (* only version 1 *)
-declaration   = project | config | driver | library | require | policy ;
+declaration   = project | config | driver | library | surface | require | policy ;
 
 project       = "project", identifier, "version", string,
                 "target", string ;
@@ -48,11 +48,19 @@ library       = "library", identifier, "path", string,
                 "abi", ("cdecl" | "stdcall" | "win64" | "system"),
                 [ "version", integer ] ;
 
+surface       = "surface", identifier, "source", string,
+                "language", ("html" | "javascript" | "css" | "slint" | "rust" | "python" | "reaper" | "pytyliki"),
+                "renderer", ("browser_dom" | "slint_native" | "tk_native" | "native_host" | "reaper_ui_ir" | "pytyliki_native"),
+                "owner", ("reaper" | "pytyliki"),
+                "status", ("legacy" | "internal" | "generated") ;
+
 require       = "require", identifier ;
 policy        = "policy", identifier, (boolean | integer) ;
 ```
 
-Identifiers use ASCII letters, digits, underscore, dot and hyphen, beginning with a letter or underscore. A project contains exactly one project declaration. Resource identifiers and resource paths are unique. Requirements must refer to declared resources.
+Identifiers use ASCII letters, digits, underscore, dot and hyphen, beginning with a letter or underscore. A project contains exactly one project declaration. Resource identifiers and resource paths are unique. Frontend surface identifiers and source paths are also unique. Requirements must refer to declared resources.
+
+A `surface` declaration is a static inventory record. Supported source languages are `html`, `javascript`, `css`, `slint`, `rust`, `python`, `reaper` and `pytyliki`; supported owners are Reaper and Pytyliki. A surface marked `internal` must use Reaper or Pytyliki source and an internal renderer. The declaration does not compile, load, translate, or execute the listed source. When `--root` is supplied, every surface source must resolve to a regular, non-symlink file beneath that root.
 
 Resource extensions are bounded by kind: configuration formats match their path extension; driver paths end in INF, SYS, CAT or UDRV; shared libraries end in DLL, SO or DYLIB. The v1 ABI checker rejects stdcall outside x86 and win64 outside x64.
 
@@ -83,7 +91,7 @@ python -m oplag check examples/platform.oplag --root ./fixture
 
 - check parses the source, validates declarations, references and deny-by-default policy.
 - check --root additionally verifies that declared resources exist as regular non-symlink files below the selected root. It does not open their contents.
-- build emits sorted, deterministic JSON with the source SHA-256 digest, target, resources, requirements and explicit non-execution fields.
+- build emits sorted, deterministic JSON with the source SHA-256 digest, target, resources, optional frontend surface inventory, requirements and explicit non-execution fields.
 
 ## 6. Compiler pipeline and current maturity
 
@@ -91,7 +99,8 @@ python -m oplag check examples/platform.oplag --root ./fixture
 |---|---|---|
 | UTF-8 source reader and bounded lexer | Implemented | 1 MiB source cap; ASCII identifiers |
 | Line-oriented parser and declaration AST | Implemented | Current grammar only |
-| Name/requirement resolution | Implemented | Resource identifiers only |
+| Name/requirement resolution | Implemented | Resource identifiers and unique frontend surface IDs/paths |
+| Frontend surface inventory | Implemented (metadata only) | Tracks source language, current renderer, Reaper/Pytyliki owner and migration status; does not render or translate UI |
 | Resource/type validation | Partial | Resource categories, extensions, architectures, ABI and policy literals |
 | Path/resource validation | Implemented | Canonical path checks; optional root-only file existence checks |
 | Typed platform IR | Bootstrap | Deterministic OPLAG manifest, not an executable instruction IR |
@@ -103,8 +112,8 @@ python -m oplag check examples/platform.oplag --root ./fixture
 
 ## 7. Interoperability
 
-OPLAG exports data only through oplag.manifest.v1. A future REAPER adapter may consume this manifest as a declared platform graph, but the registry edge remains bootstrap until a tested consumer exists. PYTYLIKI C ABI calls, VENTU audio graphs and OPlague inspection reports remain distinct contracts; none are silently embedded in the language runtime.
+OPLAG exports data only through oplag.manifest.v1. The optional `surface` declarations add a static inventory of frontend source files, their current renderer and their canonical internal owner. They do not parse, load, translate or execute those files, and they do not make a renderer available. Reaper owns application/view semantics; Pytyliki owns bounded native rendering and host mechanisms. Legacy entries remain until the Reaper UI IR, Pytyliki renderer, accessibility and behaviour parity evidence all pass. A manifest entry is inventory, not implementation evidence. PYTYLIKI C ABI calls, VENTU audio graphs and OPlague inspection reports remain distinct contracts; none are silently embedded in the language runtime.
 
 ## 8. Conformance and versioning
 
-Tests cover valid declarations, deterministic serialization, duplicate declarations, unknown requirements, malformed syntax, path traversal, unsupported extensions, ABI/architecture mismatch, policy escalation and optional root-file checks. Any grammar or manifest change must update the schema, positive/negative fixtures and this specification together. Existing UDRV v1 and OPlague inspection contracts are not modified by OPLAG.
+Tests cover valid declarations, deterministic serialization, duplicate resource and frontend surface IDs/paths, unknown requirements, malformed syntax, path traversal, unsupported extensions, ABI/architecture mismatch, policy escalation, internal-surface constraints and optional root-file checks. Any grammar or manifest change must update the schema, positive/negative fixtures and this specification together. Existing UDRV v1 and OPlague inspection contracts are not modified by OPLAG.

@@ -1,0 +1,101 @@
+{
+  "schema": "vhs.frontend-migration-inventory.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/OPlague",
+  "canonical_application_language": "reaper",
+  "native_mechanism_and_renderer_owner": "pytyliki",
+  "oplag_role": "static platform and frontend-source inventory only; not a screen-description language or executable renderer",
+  "canonical_surface_contract": {
+    "id": "ivhs-ui-ir-v1",
+    "owner": "reaper",
+    "status": "planned",
+    "compiler_status": "not_implemented",
+    "renderer_owner": "pytyliki",
+    "renderer_status": "not_implemented",
+    "rule": "Reaper owns view structure, state, events, accessibility intent and workflow semantics. Pytyliki owns the bounded native host and renderer. OPLAG records platform and surface inventory; OPL does not become a GUI language."
+  },
+  "retirement_policy": {
+    "legacy_sources_may_be_removed": false,
+    "new_hand_authored_foreign_frontend_logic": "blocked",
+    "generated_host_artifacts": "allowed_when_reproducible_from_internal_sources",
+    "required_evidence": [
+      "complete_source_inventory",
+      "reaper_ui_parse_and_semantics",
+      "typed_ui_ir_verification",
+      "pytyliki_native_renderer",
+      "interaction_and_keyboard_parity",
+      "accessibility_parity",
+      "read_only_resource_and_capability_policy",
+      "differential_tests",
+      "target_builds",
+      "rollback_validation"
+    ]
+  },
+  "surfaces": [
+    {
+      "id": "control-center-web",
+      "source_files": [
+        "control-center/index.html",
+        "control-center/app.js",
+        "control-center/styles.css"
+      ],
+      "current_languages": [
+        "html",
+        "javascript",
+        "css"
+      ],
+      "current_renderer": "browser_dom",
+      "owner_language": "reaper",
+      "target_contract": "ivhs-ui-ir-v1",
+      "target_renderer": "pytyliki_native",
+      "status": "legacy_compatibility",
+      "migration_phase": "inventory_only"
+    },
+    {
+      "id": "desktop-slint-ui",
+      "source_files": [
+        "apps/desktop/ui/app.slint"
+      ],
+      "current_languages": [
+        "slint"
+      ],
+      "current_renderer": "slint_native",
+      "owner_language": "reaper",
+      "target_contract": "ivhs-ui-ir-v1",
+      "target_renderer": "pytyliki_native",
+      "status": "legacy_compatibility",
+      "migration_phase": "inventory_only"
+    },
+    {
+      "id": "desktop-host",
+      "source_files": [
+        "apps/desktop/src/main.rs",
+        "apps/desktop/build.rs"
+      ],
+      "current_languages": [
+        "rust"
+      ],
+      "current_renderer": "slint_host",
+      "owner_language": "reaper",
+      "target_contract": "ivhs-ui-ir-v1",
+      "target_renderer": "pytyliki_native",
+      "status": "legacy_compatibility",
+      "migration_phase": "host_boundary_pending"
+    },
+    {
+      "id": "python-workbench",
+      "source_files": [
+        "oplague_app.py"
+      ],
+      "current_languages": [
+        "python"
+      ],
+      "current_renderer": "tkinter",
+      "owner_language": "reaper",
+      "target_contract": "ivhs-ui-ir-v1",
+      "target_renderer": "pytyliki_native",
+      "status": "legacy_compatibility",
+      "migration_phase": "inventory_only"
+    }
+  ]
+}
