@@ -4,7 +4,7 @@
 **Application/view semantics:** Reaper (.rpr)  
 **Native host and renderer owner:** Pytyliki  
 **OPLAG role:** static platform/surface inventory, not a UI language  
-**Status:** static inventory compiler support and source registry implemented; Reaper UI IR and Pytyliki renderer are not implemented; CI enforcement for new foreign frontend sources is pending.
+**Status:** static inventory compiler support and source registry implemented; Reaper UI IR and Pytyliki renderer are not implemented; a dedicated PR-diff gate now blocks new foreign frontend sources and premature legacy deletion.
 
 ## Ownership
 
@@ -48,4 +48,4 @@ The target host is Pytyliki native rendering, not Slint, Tkinter or a browser fr
 
 OPLAG remains static and deny-by-default. A frontend inventory never changes OPlague's read-only inspection policy. UI migration must not add driver installation, driver loading, device mutation, firmware writes, package payload execution, DLL loading or network effects.
 
-No current frontend file is deleted in this increment. The manifest status is `legacy_compatibility` until the corresponding Reaper UI IR and Pytyliki rendering path are executable and verified. The inventory and compiler checks do not yet block new frontend languages through CI; that enforcement remains an explicit follow-up.
+No current frontend file is deleted in this increment. The manifest status is `legacy_compatibility` until the corresponding Reaper UI IR and Pytyliki rendering path are executable and verified. `.github/workflows/internal-ui-source-gate.yml` checks PR diffs against the base inventory and blocks unregistered new frontend files or legacy deletions without all eleven evidence items. Repository branch protection must require this workflow as a status check.

@@ -16,21 +16,22 @@
   },
   "retirement_policy": {
     "legacy_sources_may_be_removed": false,
-    "new_hand_authored_foreign_frontend_logic": "policy_requirement_pending_ci_enforcement",
+    "new_hand_authored_foreign_frontend_logic": "blocked_by_pull_request_gate",
     "generated_host_artifacts": "allowed_when_reproducible_from_internal_sources",
     "required_evidence": [
-      "complete_source_inventory",
-      "reaper_ui_parse_and_semantics",
-      "typed_ui_ir_verification",
-      "pytyliki_native_renderer",
-      "interaction_and_keyboard_parity",
+      "source_inventory",
+      "internal_parse",
+      "semantic_parity",
+      "typed_ir",
+      "renderer_parity",
+      "interaction_parity",
       "accessibility_parity",
-      "read_only_resource_and_capability_policy",
+      "resource_and_capability_policy",
       "differential_tests",
-      "target_builds",
+      "target_build",
       "rollback_validation"
     ],
-    "enforcement_status": "OPLAG inventory compiler implemented; CI source-change enforcement pending"
+    "enforcement_status": "OPLAG static inventory compiler and dedicated PR-diff frontend source gate implemented; branch-protection required-check configuration remains an administrator-controlled repository setting"
   },
   "surfaces": [
     {
