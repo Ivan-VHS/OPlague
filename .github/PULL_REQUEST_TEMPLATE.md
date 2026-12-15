@@ -1,5 +1,7 @@
 ## What changes?
 
+For OPlague evidence-case changes, use the supplemental `.github/evidence-pull-request-template.md` checklist.
+
 Describe the user problem and the behavior changed.
 
 ## Implementation
