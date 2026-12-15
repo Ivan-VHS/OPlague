@@ -118,6 +118,17 @@ cargo run -p oplague-desktop
 
 The workspace uses Rust edition 2024 and forbids unsafe Rust in workspace crates. The desktop target does not make Windows-only device collection portable.
 
+## OPL Internet Fullstack preview
+
+OPL v2 adds an application profile alongside the unchanged OPL v1 inspection language. The current preview supports an HTTP development server, typed route declarations, JSON/text/file responses, bounded JSON echo, static assets and route/query interpolation.
+
+```sh
+python -m oplague.lang web-check examples/web/hello.opl
+python -m oplague.lang serve examples/web/hello.opl
+```
+
+This is a development preview, not a production server. Database adapters, application functions, authentication, WebSockets, browser hydration and the native production runtime are staged in [the OPL Internet Fullstack specification](docs/OPL_INTERNET_FULLSTACK_LANGUAGE_V1.md) and [roadmap](docs/OPL_FULLSTACK_ROADMAP.md).
+
 ## Evidence review
 
 Review input provenance, parser warnings, unknown fields and resource-limit outcomes before acting on a report. A candidate match is not a compatibility decision. A hash chain provides integrity linkage, not a digital signature.
