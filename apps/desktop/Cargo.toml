@@ -16,3 +16,8 @@ slint-build = "1.19.0"
 
 [lints]
 workspace = true
+
+# Slint's generated UI contains a scoped allow(unsafe_code); keep denial for
+# application code while allowing that generated module to compile.
+[lints.rust]
+unsafe_code = { level = "deny", priority = 1 }
