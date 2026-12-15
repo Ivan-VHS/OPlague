@@ -72,10 +72,12 @@
     {
       "id": "desktop-build-host",
       "source_files": [
+        "apps/desktop/Cargo.toml",
         "apps/desktop/build.rs"
       ],
       "current_languages": [
-        "rust"
+        "rust",
+        "toml"
       ],
       "current_renderer": "slint_build_host",
       "owner_language": "pytyliki",
@@ -93,7 +95,7 @@
         "rust"
       ],
       "current_renderer": "slint_host",
-      "owner_language": "reaper",
+      "owner_language": "pytyliki",
       "target_contract": "ivhs-ui-ir-v1",
       "target_renderer": "pytyliki_native",
       "status": "legacy_compatibility",

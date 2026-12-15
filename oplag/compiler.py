@@ -22,7 +22,7 @@ MAX_FILE_BYTES = 512 * 1024 * 1024
 _ALLOWED_ARCHITECTURES = {"x86", "x64", "arm64", "any"}
 _ALLOWED_CONFIG_FORMATS = {"json", "toml", "yaml", "ini"}
 _ALLOWED_LIBRARY_ABIS = {"cdecl", "stdcall", "win64", "system"}
-_ALLOWED_SURFACE_LANGUAGES = {"html", "javascript", "css", "slint", "rust", "python", "reaper", "pytyliki"}
+_ALLOWED_SURFACE_LANGUAGES = {"html", "javascript", "css", "slint", "rust", "python", "reaper", "pytyliki", "toml"}
 _ALLOWED_SURFACE_RENDERERS = {
     "browser_dom", "slint_native", "tk_native", "native_host",
     "reaper_ui_ir", "pytyliki_native",

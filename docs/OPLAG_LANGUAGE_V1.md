@@ -49,7 +49,7 @@ library       = "library", identifier, "path", string,
                 [ "version", integer ] ;
 
 surface       = "surface", identifier, "source", string,
-                "language", ("html" | "javascript" | "css" | "slint" | "rust" | "python" | "reaper" | "pytyliki"),
+                "language", ("html" | "javascript" | "css" | "slint" | "rust" | "python" | "reaper" | "pytyliki" | "toml"),
                 "renderer", ("browser_dom" | "slint_native" | "tk_native" | "native_host" | "reaper_ui_ir" | "pytyliki_native"),
                 "owner", ("reaper" | "pytyliki"),
                 "status", ("legacy" | "internal" | "generated") ;
@@ -60,7 +60,7 @@ policy        = "policy", identifier, (boolean | integer) ;
 
 Identifiers use ASCII letters, digits, underscore, dot and hyphen, beginning with a letter or underscore. A project contains exactly one project declaration. Resource identifiers and resource paths are unique. Frontend surface identifiers and source paths are also unique. Requirements must refer to declared resources.
 
-A `surface` declaration is a static inventory record. Supported source languages are `html`, `javascript`, `css`, `slint`, `rust`, `python`, `reaper` and `pytyliki`; supported owners are Reaper and Pytyliki. A surface marked `internal` must use Reaper or Pytyliki source and an internal renderer. The declaration does not compile, load, translate, or execute the listed source. When `--root` is supplied, every surface source must resolve to a regular, non-symlink file beneath that root.
+A `surface` declaration is a static inventory record. Supported source languages are `html`, `javascript`, `css`, `slint`, `rust`, `python`, `reaper`, `pytyliki` and `toml` (for native host dependency manifests); supported owners are Reaper and Pytyliki. A surface marked `internal` must use Reaper or Pytyliki source and an internal renderer. The declaration does not compile, load, translate, or execute the listed source. When `--root` is supplied, every surface source must resolve to a regular, non-symlink file beneath that root.
 
 Resource extensions are bounded by kind: configuration formats match their path extension; driver paths end in INF, SYS, CAT or UDRV; shared libraries end in DLL, SO or DYLIB. The v1 ABI checker rejects stdcall outside x86 and win64 outside x64.
 
