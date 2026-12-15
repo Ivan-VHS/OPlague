@@ -1,5 +1,12 @@
 # OPlague documentation
 
+## Documentation governance
+
+- [Unified documentation standard](UNIFIED_DOCUMENTATION_STANDARD.md) — shared vocabulary, evidence and consolidation rules.
+- [Documentation control](DOCUMENTATION_CONTROL.md) — OPlague-specific safety, evidence and localization gates.
+- [Compression and integrity](DOCUMENTATION_COMPRESSION_STANDARD.md) — lossless documentation maintenance.
+
+
 ## Executable implementation
 
 - [Executable sensor and replica evidence v1](EXECUTABLE_SENSOR_REPLICA_EVIDENCE_V1.md) — read-only Rust sensor assessment and replica-fixity comparison.

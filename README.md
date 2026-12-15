@@ -1,5 +1,15 @@
 # OPlague
 
+> **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md)
+
+**Главный центр приложения:** [Control Center](control-center/) · [Карта системы](CONTROL_CENTER.md).
+
+
+![OPlague unified UI/UX hero](docs/uiux/hero.svg)
+
+**Unified UI/UX 2026:** shared components, accessibility and motion contract; [50-pattern product UX specification](docs/UTKA_UNIFIED_UI_UX_2026.md) (design inventory, not an implementation-status claim).
+
+
 **Read-only hardware inventory and driver-package analysis.**
 
 OPlague collects local device metadata, inspects selected driver-package files and produces source-attributed evidence. Its inspection path is read-only: it does not install, load or modify drivers.
@@ -115,7 +125,8 @@ Review input provenance, parser warnings, unknown fields and resource-limit outc
 ## Documentation and license
 
 - [Documentation index](docs/README.md) — complete topic catalog and implementation boundaries.
-- [Documentation control](docs/DOCUMENTATION_CONTROL.md) — evidence, maturity, safety and localization gates.
+- [Documentation control](docs/DOCUMENTATION_CONTROL.md)
+- [Unified documentation standard](docs/UNIFIED_DOCUMENTATION_STANDARD.md) — evidence, maturity, safety and localization gates.
 - [Compression and integrity standard](docs/DOCUMENTATION_COMPRESSION_STANDARD.md) — lossless documentation maintenance.
 - [Architecture](docs/ARCHITECTURE.md)
 - [Feature matrix](docs/FEATURES.md)
