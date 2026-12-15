@@ -106,3 +106,7 @@ Read-only inspection is not installation or remediation. Hardware-ID matches are
 
 - [Documentation compression and integrity standard](DOCUMENTATION_COMPRESSION_STANDARD.md) — Preserves commands, contracts, limits, warnings, diagnostics, rollback steps and evidence while removing repetition; required for documentation edits.
 - [Documentation control](DOCUMENTATION_CONTROL.md) — repository-specific publication and evidence gates.
+
+## Language identity additions
+
+- [OPQ Evidence Tape v1](OPQ_EVIDENCE_TAPE_V1.md) — proposed append-only forensic case notation, distinct from the implemented OPL v1 parser.
