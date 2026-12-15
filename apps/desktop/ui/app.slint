@@ -79,7 +79,20 @@ export component MainWindow inherits Window {
     in-out property <string> current-page: "Обзор и пульс";
     in-out property <string> devices-summary: "Инвентаризация…";
     in-out property <string> status-message: "Подготовка локального адаптера…";
+    in-out property <string> device-count: "0";
+    in-out property <string> pci-count: "0";
+    in-out property <string> usb-count: "0";
+    in-out property <string> device-list: "Сканирование ещё не выполнялось.";
+    in-out property <string> warnings-text: "Предупреждения ещё не получены.";
     callback scan-requested();
+    callback export-requested();
+    callback overview-requested();
+    callback topology-requested();
+    callback udb-requested();
+    callback packages-requested();
+    callback latency-requested();
+    callback snapshots-requested();
+    callback warnings-requested();
 
     VerticalLayout {
         spacing: 0px;
@@ -138,12 +151,12 @@ export component MainWindow inherits Window {
                 MenuButton {
                     label: "Вид";
                     active: root.current-page == "Обзор и пульс";
-                    activated => { root.current-page = "Обзор и пульс"; }
+                    activated => { root.current-page = "Обзор и пульс"; root.overview-requested(); }
                 }
                 MenuButton {
                     label: "Структура";
                     active: root.current-page == "Топология шин";
-                    activated => { root.current-page = "Топология шин"; }
+                    activated => { root.current-page = "Топология шин"; root.topology-requested(); }
                 }
                 MenuButton {
                     label: "Выполнение";
@@ -156,12 +169,12 @@ export component MainWindow inherits Window {
                 MenuButton {
                     label: "Диагностика";
                     active: root.current-page == "Диагностика" || root.current-page == "Лаборатория задержек";
-                    activated => { root.current-page = "Диагностика"; }
+                    activated => { root.current-page = "Диагностика"; root.warnings-requested(); }
                 }
                 MenuButton {
                     label: "Устройства";
                     active: root.current-page == "Унификатор UDB" || root.current-page == "Пакеты драйверов";
-                    activated => { root.current-page = "Унификатор UDB"; }
+                    activated => { root.current-page = "Унификатор UDB"; root.udb-requested(); }
                 }
                 MenuButton {
                     label: "Профили";
@@ -176,7 +189,7 @@ export component MainWindow inherits Window {
                 MenuButton {
                     label: "Система";
                     active: root.current-page == "Time DAK";
-                    activated => { root.current-page = "Time DAK"; }
+                    activated => { root.current-page = "Time DAK"; root.snapshots-requested(); }
                 }
                 Rectangle { horizontal-stretch: 1; background: transparent; }
                 Text {
@@ -205,37 +218,37 @@ export component MainWindow inherits Window {
                     NavButton {
                         label: "Обзор и пульс";
                         active: root.current-page == "Обзор и пульс";
-                        activated => { root.current-page = "Обзор и пульс"; }
+                        activated => { root.current-page = "Обзор и пульс"; root.overview-requested(); }
                     }
                     NavButton {
                         label: "Топология шин";
                         active: root.current-page == "Топология шин";
-                        activated => { root.current-page = "Топология шин"; }
+                        activated => { root.current-page = "Топология шин"; root.topology-requested(); }
                     }
                     NavButton {
                         label: "Унификатор UDB";
                         active: root.current-page == "Унификатор UDB";
-                        activated => { root.current-page = "Унификатор UDB"; }
+                        activated => { root.current-page = "Унификатор UDB"; root.udb-requested(); }
                     }
                     NavButton {
                         label: "Пакеты драйверов";
                         active: root.current-page == "Пакеты драйверов";
-                        activated => { root.current-page = "Пакеты драйверов"; }
+                        activated => { root.current-page = "Пакеты драйверов"; root.packages-requested(); }
                     }
                     NavButton {
                         label: "Лаборатория задержек";
                         active: root.current-page == "Лаборатория задержек";
-                        activated => { root.current-page = "Лаборатория задержек"; }
+                        activated => { root.current-page = "Лаборатория задержек"; root.latency-requested(); }
                     }
                     NavButton {
                         label: "Time DAK";
                         active: root.current-page == "Time DAK";
-                        activated => { root.current-page = "Time DAK"; }
+                        activated => { root.current-page = "Time DAK"; root.snapshots-requested(); }
                     }
                     NavButton {
                         label: "Диагностика";
                         active: root.current-page == "Диагностика";
-                        activated => { root.current-page = "Диагностика"; }
+                        activated => { root.current-page = "Диагностика"; root.warnings-requested(); }
                     }
                     NavButton {
                         label: "Профили";
@@ -304,7 +317,7 @@ export component MainWindow inherits Window {
                                     spacing: 8px;
                                     Text { text: "ОБОРУДОВАНИЕ"; color: #A6A6A6; font-size: 11px; }
                                     Text { text: root.devices-summary; color: #FFFFFF; font-size: 18px; }
-                                    Text { text: "PCI · USB · локальная инвентаризация"; color: #A6A6A6; font-size: 11px; }
+                                    Text { text: "Устройств: " + root.device-count + " · PCI: " + root.pci-count + " · USB: " + root.usb-count; color: #A6A6A6; font-size: 11px; }
                                 }
                             }
                             Rectangle {
@@ -347,10 +360,20 @@ export component MainWindow inherits Window {
                                 spacing: 12px;
                                 Text { text: "ЛОКАЛЬНАЯ ИНВЕНТАРИЗАЦИЯ"; color: #FFD700; font-size: 11px; }
                                 Text { text: root.status-message; color: #FFFFFF; font-size: 13px; }
-                                PrimaryAction {
-                                    label: "Сканировать оборудование";
-                                    width: 230px;
-                                    activated => { root.scan-requested(); }
+                                Text { text: root.device-list; color: #A6A6A6; font-size: 12px; }
+                                Text { text: root.warnings-text; color: #A6A6A6; font-size: 12px; }
+                                HorizontalLayout {
+                                    spacing: 10px;
+                                    PrimaryAction {
+                                        label: "Сканировать оборудование";
+                                        width: 230px;
+                                        activated => { root.scan-requested(); }
+                                    }
+                                    PrimaryAction {
+                                        label: "Экспортировать снимок";
+                                        width: 230px;
+                                        activated => { root.export-requested(); }
+                                    }
                                 }
                             }
                         }
