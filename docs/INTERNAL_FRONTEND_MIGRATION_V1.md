@@ -4,7 +4,7 @@
 **Application/view semantics:** Reaper (.rpr)  
 **Native host and renderer owner:** Pytyliki  
 **OPLAG role:** static platform/surface inventory, not a UI language  
-**Status:** inventory compiler support and source registry implemented; Reaper UI IR and Pytyliki renderer are not implemented.
+**Status:** static inventory compiler support and source registry implemented; Reaper UI IR and Pytyliki renderer are not implemented; CI enforcement for new foreign frontend sources is pending.
 
 ## Ownership
 
@@ -33,7 +33,7 @@ The target host is Pytyliki native rendering, not Slint, Tkinter or a browser fr
 
 ## Migration order
 
-1. Freeze and inventory every current frontend source and host adapter.
+1. Inventory and track every current frontend source and host adapter; keep compatibility paths until verified replacements exist.
 2. Specify Reaper UI declarations and typed `ivhs-ui-ir-v1`.
 3. Implement syntax, typed validation, source maps and conformance fixtures in Reaper.
 4. Implement deterministic host lowering and the Pytyliki native event/render loop.
@@ -47,4 +47,4 @@ The target host is Pytyliki native rendering, not Slint, Tkinter or a browser fr
 
 OPLAG remains static and deny-by-default. A frontend inventory never changes OPlague's read-only inspection policy. UI migration must not add driver installation, driver loading, device mutation, firmware writes, package payload execution, DLL loading or network effects.
 
-No current frontend file is deleted in this increment. The manifest status is `legacy_compatibility` until the corresponding Reaper UI IR and Pytyliki rendering path are executable and verified.
+No current frontend file is deleted in this increment. The manifest status is `legacy_compatibility` until the corresponding Reaper UI IR and Pytyliki rendering path are executable and verified. The inventory and compiler checks do not yet block new frontend languages through CI; that enforcement remains an explicit follow-up.

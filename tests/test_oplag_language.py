@@ -207,5 +207,19 @@ class OplagLanguageTests(unittest.TestCase):
             validate_references(program, root)
 
 
+    def test_frontend_migration_example_tracks_repository_sources(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        example = root / "examples" / "frontend-migration.oplag"
+        program = parse_source(example.read_text(encoding="utf-8"))
+        manifest = build_manifest(example.read_text(encoding="utf-8"))
+        self.assertEqual(len(manifest["surfaces"]), 6)
+        self.assertEqual(
+            {surface["status"] for surface in manifest["surfaces"]},
+            {"legacy"},
+        )
+        validate_references(program, root)
+
+
+
 if __name__ == "__main__":
     unittest.main()
