@@ -1,5 +1,5 @@
 ---
-applyTo: "**/*.asm,**/*.c,**/*.css,**/*.h,**/*.html,**/*.js,**/*.mjs,**/*.py,**/*.rpr,**/*.rs,**/*.s,**/*.sh,**/*.slint,**/*.swift"
+applyTo: "**/*.asm,**/*.c,**/*.css,**/*.h,**/*.html,**/*.js,**/*.mjs,**/*.py,**/*.rpr,**/*.rs,**/*.s,**/*.sh,**/*.slint,**/*.swift,**/*.qss"
 ---
 
 # Polyglot engineering instructions — 2026
@@ -80,6 +80,12 @@ Keep device access and parsing outside UI declarations; expose explicit loading/
 **Canonical owner:** Control Center and reports.
 
 Use semantic markup, keyboard focus, readable contrast and safe escaping of device/package metadata.
+
+### Qt Style Sheets (.qss)
+
+**Canonical owner:** Shared Qt design system.
+
+Keep QSS selectors scoped to stable widget/object names. Preserve keyboard focus visibility, contrast, high-DPI scaling and reduced visual noise. Test dark/light surfaces and disabled, hover, pressed and focus states; do not encode application behavior in stylesheets.
 
 ## 2026 quality bar
 
