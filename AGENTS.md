@@ -65,3 +65,16 @@ Use the [VHS AutoForge Ecosystem Hardening Standard](https://github.com/Ivan-VHS
 - Treat package and device inputs as hostile. Bound archive expansion, entry count, paths, offsets, recursion, file size and integer arithmetic before parsing or copying.
 - Preserve source provenance and deterministic fingerprints. Unknown telemetry remains unknown; hardware-ID matches remain candidates, not certification.
 - Distinguish offline cross-platform parsing from Windows-only live inventory and test each boundary independently.
+
+## ADP domain ownership and boundary enforcement (mandatory)
+
+Treat `docs/REPOSITORY_BOUNDARIES_ADP_V1.md` as this repository's local ownership manifest and the [Adaptive Distillation and Domain Ownership Standard v1](https://github.com/Ivan-VHS/Reaper/blob/adp/domain-boundaries-20261213/docs/ADAPTIVE_DISTILLATION_AND_DOMAIN_OWNERSHIP_V1.md) as the cross-project authority.
+
+- This repository owns only the artifacts listed under **Owns** in its local boundary document.
+- Route every non-trivial task to exactly one primary repository. Add a secondary repository only for a named, versioned producer/consumer contract.
+- The default relationship between repositories is `none`; no all-to-all dependency graph is implied.
+- Do not copy peer source trees, create shadow schemas/runtimes, mutate peer databases or introduce undocumented runtime dependencies.
+- Do not create generic mirrored directories or retain duplicate domain modules merely because a neighbor has them.
+- When a feature belongs to another owner, route it there; implement only a thin local adapter when the contract explicitly permits it.
+- Ownership transfers require the canonical policy/registry, producer-consumer contracts and affected local boundary documents to change together in a reviewed operation.
+- Never claim a planned/specification-only edge is implemented. Record source revision, interface version and verification evidence for accepted cross-repository artifacts.
