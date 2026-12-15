@@ -1,5 +1,5 @@
 ---
-applyTo: "**/*.py,**/*.rs,**/*.rpr,**/*.opl,**/*.c,**/*.h,**/*.swift,**/*.slint,**/*.mjs,**/*.js,**/*.sh,**/*.css,**/*.html"
+applyTo: "**/*.py,**/*.rs,**/*.rpr,**/*.opl,**/*.oplag,**/*.c,**/*.h,**/*.swift,**/*.slint,**/*.mjs,**/*.js,**/*.sh,**/*.css,**/*.html"
 ---
 
 # OPlague — language-aware engineering harness
