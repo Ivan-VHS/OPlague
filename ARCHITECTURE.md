@@ -1,59 +1,43 @@
-# OPlague — Steward Device Lifecycle Architecture
+# OPlague — System Core
 
-## Product identity
+**OPlague** is a device-inventory, driver-intelligence and controlled hardware-lifecycle workbench. Its single lifecycle is **Steward**:
 
-**OPlague is a device inventory, driver intelligence and controlled hardware-lifecycle workbench.** Its role extends beyond passive inspection: it can prepare and execute carefully authorized driver and device changes, while preserving a verifiable recovery path.
+```text
+Discover → Identify → Inspect → Plan → Authorize → Stage
+         → Apply → Verify → Recover
+```
 
-The new organizing model is **Steward**:
+Read-only inspection is a safe operating mode; it is not a license for unreviewed host mutation.
 
-`Discover → Identify → Inspect → Plan → Authorize → Stage → Apply → Verify → Recover`
+## Compact domain model
 
-Read-only inspection becomes a safe operating mode, not the product's architectural ceiling.
-
-## Domain vocabulary
-
-| Canonical name | Responsibility |
+| Core part | Responsibility |
 |---|---|
-| **Device Graph** | Normalized device identities, parent/child relations, buses and platform state. |
-| **Package Lens** | Bounded parsing, hashes, metadata and signature evidence for driver packages. |
-| **Match Desk** | Exact hardware-ID matching and ranked compatibility candidates with reasons. |
-| **Driver Plan** | Reviewable, versioned plan describing the intended install, update, disable or rollback. |
-| **Privilege Broker** | Small privileged component that executes only approved operations. |
-| **Recovery Point** | Recorded pre-change state and available restoration material. |
-| **Change Receipt** | Ordered evidence of authorization, actions, results and verification. |
-| **Workbench** | CLI and desktop views over the same inspection and lifecycle services. |
+| **Device Graph** | Normalized device identities, bus and parent/child relations. |
+| **Package Lens** | Bounded package parsing, hashes, metadata and signature evidence. |
+| **Match Desk** | Exact hardware-ID matches with ranked candidates and reasons. |
+| **Driver Plan** | Reviewable versioned install/update/disable/rollback proposal. |
+| **Privilege Broker** | Narrow allow-listed privileged execution boundary. |
+| **Recovery Point** | Pre-change state and available restoration material. |
+| **Change Receipt** | Authorization, action, outcome and verification evidence. |
+| **Workbench / CLI** | Views over the same inventory and lifecycle services. |
 
-## Safe control model
+## Safety and execution
 
-The planner and parser run unprivileged. They never install a driver merely because a package parsed successfully or a signature is valid. Applying a plan requires an explicit user action, a policy check, administrator authorization, package integrity checks, a compatible device match and a viable recovery strategy.
+Parsing, inventory and planning run unprivileged. A valid signature or parsed package never grants execution authority. Applying a plan requires a distinct user action, policy check, administrator authorization, package integrity, exact device match and viable recovery strategy. The broker accepts typed allow-listed operations—not arbitrary shell strings or opaque scripts—and enforces scope, timeout, cancellation and audit receipt. If rollback cannot be guaranteed, that limitation is shown before authorization. Recovery is evidence-backed best effort, not a promise of atomic hardware restoration.
 
-The privileged broker exposes a narrow allow-listed command set. It does not accept arbitrary shell strings, paths outside approved workspaces, or opaque scripts. Every operation has a preview, bounded scope, timeout, cancellation behavior and recorded result. Where the operating system cannot guarantee rollback, the UI must say so before authorization. Recovery is a best-effort operation with evidence, not a promise of atomic hardware restoration.
+Signature validity, publisher identity, package integrity and device compatibility are separate facts; none alone certifies that a driver is safe or correct. OPlague does not issue antivirus verdicts.
 
-Signature validity, publisher identity, package integrity and device compatibility are separate facts. None alone proves that a driver is safe or correct. The product must not present an antivirus verdict or certify driver health.
+## Product and ownership
 
-## Ownership boundaries
+The operator surface combines device graph, package inspection, compatibility, change planning and recovery review. **OPlague owns** inventory, package inspection, compatibility reasoning and approved device/driver lifecycle plans. Pytyliki owns benchmark evidence; DAK owns kernel driver ABI and OS device policy; Reaper owns general language/compiler semantics; VentuSample owns audio workloads. Integrate through versioned, validated artifacts rather than importing another repository's private implementation.
 
-- **OPlague owns** device/driver inventory, package inspection, compatibility reasoning, approved lifecycle plans and change receipts.
-- **Pytyliki owns** benchmark evidence and general processor characterization. OPlague may consume a validated hardware profile, but its own device graph remains authoritative for PnP/device relationships.
-- **Duck owns** kernel driver ABI and OS-level device policy. OPlague manages supported host-side changes; it must not bypass the operating system's driver framework.
-- **Reaper owns** general language/compiler behavior. OPlague's OPL inspection plans remain a narrow domain format, not a second general-purpose language.
-- **VentuSample** owns audio hardware workloads and production tooling.
+## Verification and invariants
 
-## First vertical slice
+Test malformed packages, path traversal, mismatched hardware IDs, signature failures, insufficient privilege, cancellation, partial application, failed verification and recovery. Keep inspection side-effect-free.
 
-1. Keep current inspection flows working as a no-side-effect mode.
-2. Define versioned `driver-plan.v1`, `recovery-point.v1` and `change-receipt.v1` contracts.
-3. Implement a dry-run planner for one supported Windows driver operation.
-4. Add a minimal privilege broker with strict input validation and audit records.
-5. Add a reversible operation path, a failure-injection test and a clear recovery report.
-6. Enable additional operation classes only after each has independent policy, tests and platform documentation.
-
-## Invariants
-
-- Inspection never mutates the host.
-- No device change occurs without explicit authorization.
+- No device change without explicit authorization.
 - Package parsing never grants execution authority.
-- Privileged operations are allow-listed, bounded and auditable.
-- Failed or ambiguous checks fail closed; recovery limitations are visible before action.
-
-This architecture deliberately removes the old product-wide read-only ceiling without replacing it with unrestricted system mutation.
+- Privileged operations are typed, bounded and audited.
+- Ambiguous checks fail closed.
+- Recovery limitations are visible before action.
