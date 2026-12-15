@@ -42,3 +42,33 @@ jobs:
 
       - name: Build native desktop application
         run: cargo build -p oplague-desktop
+
+  windows-live-desktop:
+    name: Windows · Slint window · DPI · monitors
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - name: Checkout OPlague
+        uses: actions/checkout@v4
+
+      - name: Checkout DAK desktop qualification tools
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/DAK
+          ref: feat/native-desktop-window-qualification
+          path: .dak-qa
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.0
+
+      - name: Build the actual Slint desktop executable
+        run: cargo build -p oplague-desktop
+
+      - name: Inspect real OPlague window, DPI and monitor transitions
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path "target/debug/oplague-desktop.exe").Path
+          & pwsh -NoProfile -File ".dak-qa/tools/desktop-qa/Invoke-WindowQualification.ps1" -FilePath $exe -WorkingDirectory (Resolve-Path ".").Path -StartupSeconds 30 -WindowTitlePattern '^OPlague — DAK Driver Core$'
+          if ($LASTEXITCODE -ne 0) { throw "OPlague live-window qualification failed." }
