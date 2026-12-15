@@ -86,8 +86,7 @@
     {
       "id": "desktop-host",
       "source_files": [
-        "apps/desktop/src/main.rs",
-        "apps/desktop/build.rs"
+        "apps/desktop/src/main.rs"
       ],
       "current_languages": [
         "rust"
