@@ -212,7 +212,7 @@ class OplagLanguageTests(unittest.TestCase):
         example = root / "examples" / "frontend-migration.oplag"
         program = parse_source(example.read_text(encoding="utf-8"))
         manifest = build_manifest(example.read_text(encoding="utf-8"))
-        self.assertEqual(len(manifest["surfaces"]), 6)
+        self.assertEqual(len(manifest["surfaces"]), 14)
         self.assertEqual(
             {surface["status"] for surface in manifest["surfaces"]},
             {"legacy"},

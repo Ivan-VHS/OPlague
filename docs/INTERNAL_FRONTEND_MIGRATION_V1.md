@@ -14,14 +14,15 @@ Reaper is the canonical source for application logic, view structure, state, eve
 
 ## Audited frontend surfaces
 
-The authoritative path inventory is `.vhs/frontend-migration.v1.json`. The OPLAG compiler also accepts static `surface` declarations; see `examples/frontend-migration.oplag`.
+The authoritative path inventory is `.vhs/frontend-migration.v1.json`. It includes both Slint source paths (the crate build input and the root-level alternate), the Python/Tk workbench and its host helpers, the separate budget window, and shared CSS token files. The OPLAG compiler also accepts static `surface` declarations; see `examples/frontend-migration.oplag`.
 
 | Surface | Current source/runtime | Target owner | Current state |
 |---|---|---|---|
 | Control Center | HTML + JavaScript + CSS, browser DOM | Reaper | Legacy compatibility |
 | Desktop view | Slint | Reaper | Legacy compatibility |
 | Desktop event/host glue | Rust + Slint host | Reaper semantics; Pytyliki native host | Legacy compatibility |
-| Python workbench | Python + Tkinter | Reaper semantics; Pytyliki native host | Legacy compatibility |
+| Python workbench and theme/motion helpers | Python + Tkinter | Reaper view semantics; Pytyliki host mechanisms | Legacy compatibility |
+| Shared visual tokens | CSS custom properties | Reaper UI token contract | Legacy compatibility |
 
 The OPLAG `surface` declaration records source path, source language, renderer, owner and maturity. It is metadata only: it never compiles, loads, evaluates or translates those frontend files. Its `--root` verification checks that each declared path is a regular, non-symlink file under the selected project root.
 

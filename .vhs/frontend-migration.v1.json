@@ -53,19 +53,35 @@
       "migration_phase": "inventory_only"
     },
     {
-      "id": "desktop-slint-ui",
+      "id": "design-tokens",
       "source_files": [
-        "apps/desktop/ui/app.slint"
+        "design-system/ivhs-color-system-v1.css",
+        "design-system/typography-v1.css"
       ],
       "current_languages": [
-        "slint"
+        "css"
       ],
-      "current_renderer": "slint_native",
+      "current_renderer": "css_custom_properties",
       "owner_language": "reaper",
       "target_contract": "ivhs-ui-ir-v1",
       "target_renderer": "pytyliki_native",
       "status": "legacy_compatibility",
-      "migration_phase": "inventory_only"
+      "migration_phase": "token_extraction_pending"
+    },
+    {
+      "id": "desktop-build-host",
+      "source_files": [
+        "apps/desktop/build.rs"
+      ],
+      "current_languages": [
+        "rust"
+      ],
+      "current_renderer": "slint_build_host",
+      "owner_language": "pytyliki",
+      "target_contract": "ivhs-ui-ir-v1",
+      "target_renderer": "pytyliki_native",
+      "status": "legacy_compatibility",
+      "migration_phase": "host_boundary_pending"
     },
     {
       "id": "desktop-host",
@@ -84,9 +100,43 @@
       "migration_phase": "host_boundary_pending"
     },
     {
+      "id": "desktop-slint-root-mirror",
+      "source_files": [
+        "ui/app.slint"
+      ],
+      "current_languages": [
+        "slint"
+      ],
+      "current_renderer": "slint_native",
+      "owner_language": "reaper",
+      "target_contract": "ivhs-ui-ir-v1",
+      "target_renderer": "pytyliki_native",
+      "status": "legacy_compatibility",
+      "migration_phase": "unresolved_alternate_source"
+    },
+    {
+      "id": "desktop-slint-ui",
+      "source_files": [
+        "apps/desktop/ui/app.slint"
+      ],
+      "current_languages": [
+        "slint"
+      ],
+      "current_renderer": "slint_native",
+      "owner_language": "reaper",
+      "target_contract": "ivhs-ui-ir-v1",
+      "target_renderer": "pytyliki_native",
+      "status": "legacy_compatibility",
+      "migration_phase": "inventory_only"
+    },
+    {
       "id": "python-workbench",
       "source_files": [
-        "oplague_app.py"
+        "oplage_app.py",
+        "ui_theme.py",
+        "ui_motion.py",
+        "tools/ui_theme.py",
+        "budget_planner.py"
       ],
       "current_languages": [
         "python"
