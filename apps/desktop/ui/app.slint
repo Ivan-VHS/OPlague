@@ -77,7 +77,7 @@ export component MainWindow inherits Window {
     background: #070707;
 
     in-out property <string> current-page: "Обзор и пульс";
-    in-out property <string> status-message: "Подготовка локального адаптера…";
+    in-out property <string> status-text: "Подготовка локального адаптера…";
     in-out property <string> device-count: "—";
     in-out property <string> pci-count: "—";
     in-out property <string> usb-count: "—";
@@ -162,7 +162,7 @@ export component MainWindow inherits Window {
                     label: "Выполнение";
                     active: false;
                     activated => {
-                        root.status-message = "Запрошено сканирование оборудования.";
+                        root.status-text = "Запрошено сканирование оборудования.";
                         root.scan-requested();
                     }
                 }
@@ -218,17 +218,17 @@ export component MainWindow inherits Window {
                     NavButton {
                         label: "Обзор и пульс";
                         active: root.current-page == "Обзор и пульс";
-                        activated => { root.current-page = "Обзор и пульс"; }
+                        activated => { root.current-page = "Обзор и пульс"; root.overview-requested(); }
                     }
                     NavButton {
                         label: "Топология шин";
                         active: root.current-page == "Топология шин";
-                        activated => { root.current-page = "Топология шин"; }
+                        activated => { root.current-page = "Топология шин"; root.topology-requested(); }
                     }
                     NavButton {
                         label: "Унификатор UDB";
                         active: root.current-page == "Унификатор UDB";
-                        activated => { root.current-page = "Унификатор UDB"; }
+                        activated => { root.current-page = "Унификатор UDB"; root.udb-requested(); }
                     }
                     NavButton {
                         label: "Пакеты драйверов";
@@ -243,12 +243,12 @@ export component MainWindow inherits Window {
                     NavButton {
                         label: "Time DAK";
                         active: root.current-page == "Time DAK";
-                        activated => { root.current-page = "Time DAK"; }
+                        activated => { root.current-page = "Time DAK"; root.snapshots-requested(); }
                     }
                     NavButton {
                         label: "Диагностика";
                         active: root.current-page == "Диагностика";
-                        activated => { root.current-page = "Диагностика"; }
+                        activated => { root.current-page = "Диагностика"; root.warnings-requested(); }
                     }
                     NavButton {
                         label: "Профили";
@@ -359,7 +359,7 @@ export component MainWindow inherits Window {
                                 padding: 18px;
                                 spacing: 12px;
                                 Text { text: "ЛОКАЛЬНАЯ ИНВЕНТАРИЗАЦИЯ"; color: #FFD700; font-size: 11px; }
-                                Text { text: root.status-message; color: #FFFFFF; font-size: 13px; }
+                                Text { text: root.status-text; color: #FFFFFF; font-size: 13px; }
                                 PrimaryAction {
                                     label: "Сканировать оборудование";
                                     width: 230px;
@@ -473,9 +473,16 @@ export component MainWindow inherits Window {
                         font-size: 12px;
                         wrap: word;
                     }
+                    Text { text: "СПИСОК УСТРОЙСТВ"; color: #A6A6A6; font-size: 10px; }
+                    Text {
+                        text: root.device-list;
+                        color: #D4D4D4;
+                        font-size: 10px;
+                        wrap: word;
+                    }
                     Text { text: "СОСТОЯНИЕ АДАПТЕРА"; color: #A6A6A6; font-size: 10px; }
                     Text {
-                        text: root.status-message;
+                        text: root.status-text;
                         color: #FFFFFF;
                         font-size: 11px;
                         wrap: word;
@@ -514,7 +521,7 @@ export component MainWindow inherits Window {
                 padding-left: 20px;
                 padding-right: 20px;
                 Text {
-                    text: root.status-message;
+                    text: root.status-text;
                     color: #E5E5E5;
                     font-size: 10px;
                     vertical-alignment: center;
