@@ -30,11 +30,11 @@ class OPlagueThemeTests(unittest.TestCase):
         self.assertEqual(palette["brand_hover"], "#E09F00")
         self.assertEqual(palette["border"], "#4A4A4A")
         self.assertEqual(palette["selection"], "#2E2E2E")
-        self.assertEqual(palette["glass"], "#111315")
-        self.assertEqual(palette["glass_elevated"], "#1A1C20")
-        self.assertEqual(palette["glass_border"], "#34373D")
+        self.assertEqual(palette["glass"], "#141414")
+        self.assertEqual(palette["glass_elevated"], "#1F1F1F")
+        self.assertEqual(palette["glass_border"], "#4A4A4A")
         self.assertEqual(palette["gold_glint"], "#FFE600")
-        self.assertEqual(palette["gold_soft"], "#332A00")
+        self.assertEqual(palette["gold_soft"], "#2E2E2E")
         self.assertEqual(palette["progress_track"], "#2E2E2E")
 
     def test_legacy_modes_all_resolve_to_the_same_dak_palette(self):
