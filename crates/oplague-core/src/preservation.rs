@@ -2,7 +2,7 @@
 //!
 //! This module compares measurements supplied by trusted local providers. It
 //! does not mount, repair, delete, encrypt, or otherwise mutate storage.
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Digest and size observed for one stored object.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -101,14 +101,11 @@ fn valid_timestamp(value: &str) -> bool {
     let Some(time) = time.strip_suffix('Z') else {
         return false;
     };
-    let (clock, fraction) = match time.split_once('.') {
+    let clock = match time.split_once('.') {
         Some((clock, fraction))
-            if !fraction.is_empty() && fraction.bytes().all(|c| c.is_ascii_digit()) =>
-        {
-            (clock, true)
-        }
+            if !fraction.is_empty() && fraction.bytes().all(|c| c.is_ascii_digit()) => clock,
         Some(_) => return false,
-        None => (time, false),
+        None => time,
     };
     let clock = clock.as_bytes();
     if clock.len() != 8 || clock[2] != b':' || clock[5] != b':' {
@@ -123,7 +120,6 @@ fn valid_timestamp(value: &str) -> bool {
         _ => return false,
     };
 
-    let _has_fraction = fraction;
     hour <= 23 && minute <= 59 && second <= 59
 }
 
@@ -182,8 +178,7 @@ pub fn independent_verified_domains(
         .filter(|r| r.status == FixityStatus::Verified)
         .map(|r| r.replica_id.as_str())
         .collect();
-    let mut domains_by_replica: std::collections::BTreeMap<&str, BTreeSet<&str>> =
-        std::collections::BTreeMap::new();
+    let mut domains_by_replica: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
     for observation in observations {
         domains_by_replica
             .entry(observation.replica_id.as_str())
