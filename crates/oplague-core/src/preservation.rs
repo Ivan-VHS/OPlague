@@ -63,7 +63,7 @@ fn decimal_value(bytes: &[u8]) -> Option<u32> {
         return None;
     }
     Some(bytes.iter().fold(0u32, |value, digit| {
-        value * 10 + u32::from(digit - b'0')
+        value * 10 + u32::from(*digit - b'0')
     }))
 }
 
