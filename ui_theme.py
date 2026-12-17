@@ -34,22 +34,23 @@ def spacing_px(index: int) -> int:
 
 PALETTES: dict[str, dict[str, str]] = {
     "dak": {
-        "bg": "#050505", "surface": "#141414", "elevated": "#1F1F1F",
-        "fg": "#FFFFFF", "secondary": "#F5EED6", "muted": "#D4D4D4",
-        "heading": "#FFFFFF", "blue": "#FFE600", "blue_hover": "#E09F00", "on_blue": "#0A0A0A",
-        "red": "#FFC400", "red_hover": "#E09F00", "on_red": "#0A0A0A",
-        "border": "#4A4A4A", "focus": "#F7FF00", "selection": "#2E2E2E",
-        "selection_fg": "#FFFFFF", "disabled": "#737373", "log": "#050505",
-        "log_text": "#FFFFFF", "mode": "dak",
-        "success": "#CCA000", "warning": "#FFC400", "error": "#A66A00", "info": "#F5EED6",
-        "brand": "#FFE600", "brand_hover": "#E09F00", "on_brand": "#0A0A0A",
-        "brand_secondary": "#CCA000", "on_brand_secondary": "#0A0A0A",
-        "page": "#050505", "surface_alt": "#1F1F1F", "text": "#FFFFFF",
-        "accent": "#FFE600", "accent_hover": "#E09F00", "danger": "#A66A00",
-        "editor": "#141414", "editor_text": "#FFFFFF",
-        "glass": "#141414", "glass_elevated": "#1F1F1F",
-        "glass_border": "#4A4A4A", "gold_glint": "#FFE600",
-        "gold_soft": "#2E2E2E", "progress_track": "#2E2E2E",
+        "bg": "#070707", "surface": "#111315", "elevated": "#1A1C20",
+        "fg": "#FFFFFF", "secondary": "#E5E5E5", "muted": "#A6A6A6",
+        "heading": "#FFFFFF", "blue": "#FFD400", "blue_hover": "#FFE45C",
+        "on_blue": "#070707", "red": "#C43A45", "red_hover": "#D64C57",
+        "on_red": "#FFFFFF", "border": "#34373D", "focus": "#FFE45C",
+        "selection": "#332A00", "selection_fg": "#FFFFFF",
+        "disabled": "#A6A6A6", "log": "#070707", "log_text": "#FFFFFF",
+        "mode": "dak", "success": "#2EAD68", "warning": "#FFD400",
+        "error": "#FF6B72", "info": "#6CA8FF", "brand": "#FFD400",
+        "brand_hover": "#FFE45C", "on_brand": "#070707",
+        "brand_secondary": "#3A3100", "on_brand_secondary": "#FFFFFF",
+        "page": "#070707", "surface_alt": "#1A1C20", "text": "#FFFFFF",
+        "accent": "#FFD400", "accent_hover": "#FFE45C", "danger": "#C43A45",
+        "editor": "#111315", "editor_text": "#FFFFFF", "glass": "#111315",
+        "glass_elevated": "#1A1C20", "glass_border": "#34373D",
+        "gold_glint": "#FFD700", "gold_soft": "#332A00",
+        "progress_track": "#292B2F",
     },
 }
 
@@ -73,31 +74,6 @@ def contrast_ratio(foreground: str, background: str) -> float:
 
 
 
-def _install_semantic_status_tokens() -> None:
-    """Use Mora's teal, purple and danger roles; labels keep status meaning explicit."""
-    for theme_name, palette in PALETTES.items():
-        if theme_name == "dak":
-            # The canonical DAK tokens are authored with their own contrast-safe hues.
-            continue
-        if theme_name == "mora":
-            palette.update({
-                "success": "#9EC39A", "warning": "#F0BE73",
-                "error": "#EF8E7C", "info": "#E8C99F",
-                "brand": "#D58B3D", "brand_hover": "#EAA653",
-                "on_brand": "#211913", "brand_secondary": "#526347",
-                "on_brand_secondary": "#FFF3E2",
-            })
-            continue
-
-        dark = theme_name == "dark"
-        palette.update({
-            "success": "#38D4B7" if dark else "#006F68",
-            "warning": "#C1AEFF" if dark else "#5B43B5",
-            "error": "#FF8EAC" if dark else "#A91F49",
-            "info": "#D5D6EB" if dark else "#4E4B63",
-        })
-
-
 def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
     """Return WCAG AA violations for semantic text on its actual base surface."""
     pairs = (
@@ -114,8 +90,6 @@ def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
             issues.append(f"{foreground}/{background} below 4.5:1")
     return issues
 
-
-_install_semantic_status_tokens()
 
 def set_dpi_awareness() -> None:
     """Request Per-Monitor V2 DPI awareness before creating the Tk root."""
