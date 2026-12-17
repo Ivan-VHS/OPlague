@@ -57,3 +57,8 @@ Signature validity, publisher identity, package integrity and device compatibili
 - Failed or ambiguous checks fail closed; recovery limitations are visible before action.
 
 This architecture deliberately removes the old product-wide read-only ceiling without replacing it with unrestricted system mutation.
+
+
+## Ivan-VHS portfolio architecture
+
+This repository follows the [Ivan-VHS System Architecture v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_SYSTEM_ARCHITECTURE_V1.md). Its local layer and ownership map is recorded in [docs/IVAN_VHS_SYSTEM_ARCHITECTURE_V1.md](docs/IVAN_VHS_SYSTEM_ARCHITECTURE_V1.md), with the machine-readable profile at [.vhs/repository-architecture.v1.json](.vhs/repository-architecture.v1.json). These are architecture and path maps, not claims that every planned capability is already implemented.
