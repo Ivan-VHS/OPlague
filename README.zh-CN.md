@@ -1,5 +1,9 @@
 # OPlague
 
+![OPlague — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
+
+**IVAN-VHS / IMPERIAL NOIR & GLASS.** 本项目采用统一的作品集视觉外壳，同时保留 OPlague 的只读边界、证据模型与技术限制。[作品集品牌规范](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md)。
+
 **只读硬件清单与驱动包分析工具。**
 
 OPlague 收集本地设备信息，检查选定的驱动包文件，并生成带有来源记录的证据报告。其检查流程保持只读：不会安装、加载或修改驱动。
