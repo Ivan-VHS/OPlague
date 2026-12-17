@@ -23,6 +23,7 @@ ALLOWED = {
     "#E5E5E5",
     "#FFFFFF",
     "#FFD400",
+    "#FFD700",
     "#FFE45C",
     "#2EAD68",
     "#C43A45",
