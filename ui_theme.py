@@ -49,7 +49,7 @@ PALETTES: dict[str, dict[str, str]] = {
         "accent": "#FFD400", "accent_hover": "#FFE45C", "danger": "#C43A45",
         "editor": "#111315", "editor_text": "#FFFFFF", "glass": "#111315",
         "glass_elevated": "#1A1C20", "glass_border": "#34373D",
-        "gold_glint": "#FFD400", "gold_soft": "#332A00",
+        "gold_glint": "#FFD700", "gold_soft": "#332A00",
         "progress_track": "#292B2F",
     },
 }
