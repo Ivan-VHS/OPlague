@@ -14,7 +14,9 @@ license = "Apache-2.0"
 repository = "https://github.com/Ivan-VHS/OPlague"
 
 [workspace.lints.rust]
-unsafe_code = "forbid"
+# Slint generates a small set of unsafe allowances in its UI binding macros.
+# Keep unsafe denied for handwritten Rust while allowing those generated bindings.
+unsafe_code = "deny"
 missing_docs = "warn"
 
 [workspace.lints.clippy]
