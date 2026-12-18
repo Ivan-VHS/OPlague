@@ -10,9 +10,9 @@
 **Unified UI/UX 2026:** shared components, accessibility and motion contract; [50-pattern product UX specification](docs/UTKA_UNIFIED_UI_UX_2026.md) (design inventory, not an implementation-status claim).
 
 
-**Read-only hardware inventory and driver-package analysis.**
+**OPlague Steward — device inventory, driver intelligence and controlled hardware-lifecycle workbench.**
 
-OPlague collects local device metadata, inspects selected driver-package files and produces source-attributed evidence. Its inspection path is read-only: it does not install, load or modify drivers.
+OPlague brings device discovery, package evidence, compatibility reasoning, change planning and recovery review into one operator station. Inspection remains non-mutating by default. System-changing driver operations are a separate lifecycle path and must not be exposed until the Pytyliki-owned native privilege broker, recovery checks, exact-plan approval and post-operation verification are implemented and qualified.
 
 [![CI](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml)
 [![Desktop build](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml)
@@ -33,6 +33,8 @@ The portable release contains the Windows desktop workbench packaged with its Py
 - Inspect selected Authenticode signature metadata.
 - Preserve ordered inspection evidence in local JSON records.
 - Check and run bounded OPL inspection plans for supported inputs.
+- Prepare reviewable install/update/restore plans with package, device and recovery preconditions.
+- Use the ChatGPT × GitHub Steward Station to review code, create feature-branch patches, open PRs and inspect CI with explicit `/oplage implement` commands.
 
 ## Capabilities and boundaries
 
@@ -49,7 +51,7 @@ The portable release contains the Windows desktop workbench packaged with its Py
 
 Live Plug-and-Play collection is Windows-specific. Offline package and saved-report workflows can run on supported hosts. Imported files are untrusted input and remain subject to parser and resource limits.
 
-OPlague does not install, remove, enable, disable or modify drivers; flash firmware; execute package payloads; load inspected DLLs; or certify device compatibility. A hash identifies bytes; it is not a publisher signature.
+OPlague inspection and OPL execution do not install, remove, enable, disable or modify drivers; flash firmware; execute package payloads; or load inspected DLLs. A controlled driver transaction may be enabled only through the separate native broker after its security and recovery acceptance gates pass. A hash identifies bytes; it is not a publisher signature.
 
 ## Architecture
 
@@ -133,6 +135,8 @@ Review input provenance, parser warnings, unknown fields and resource-limit outc
 - [UDRV v1 format](docs/UDRV_FORMAT_V1.md)
 - [OPL language](docs/OPL_LANGUAGE_V1.md)
 - [Evidence Case v1](docs/OPLAGUE_EVIDENCE_CASE_V1.md)
+- [Steward transaction architecture](docs/DRIVER_TRANSACTION_ARCHITECTURE_V1.md)
+- [ChatGPT × GitHub Steward Station](docs/CHATGPT_GITHUB_STATION_V1.md)
 - [Security policy](SECURITY.md)
 - [Contributing](CONTRIBUTING.md)
 
