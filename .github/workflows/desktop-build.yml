@@ -20,10 +20,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.head_ref || github.ref_name }}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
       - name: Install packaging tool
@@ -60,7 +60,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path $outputRoot | Out-Null
           & $iscc "/DOutputDir=$outputRoot" "/DAppVersion=$appVersion" "/DAppSourceDir=$sourceRoot" "/DMainExecutable=OPlague.exe" "packaging/windows/installer.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup installer compilation failed." }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: OPlague-windows-x64
           path: |
