@@ -79,7 +79,7 @@ jobs:
             platform: linux-x86_64
           - os: windows-2022
             platform: windows-x64
-          - os: macos-14
+          - os: macos-15-intel
             platform: macos-native
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
