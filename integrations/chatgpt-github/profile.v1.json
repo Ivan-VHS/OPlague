@@ -1,0 +1,58 @@
+{
+  "schema": "vhs.chatgpt-github-profile.v1",
+  "repository": "Ivan-VHS/OPlague",
+  "domain": "read_only_device_driver_and_package_security_inspection",
+  "language": "Reaper",
+  "modules": [
+    "repo_sentinel",
+    "pr_reviewer",
+    "issue_triage",
+    "ci_failure_diagnoser",
+    "device_evidence_reviewer",
+    "driver_boundary_auditor",
+    "package_integrity_guard",
+    "sbom_risk_radar",
+    "security_boundary_auditor",
+    "vulnerability_context_advisor",
+    "documentation_steward",
+    "release_readiness",
+    "architecture_drift",
+    "portfolio_digest",
+    "interactive_repository_assistant"
+  ],
+  "triggers": [
+    "pull_request",
+    "issues",
+    "issue_comment",
+    "workflow_run",
+    "workflow_dispatch",
+    "schedule"
+  ],
+  "allowed_actions": [
+    "read.repository",
+    "read.pull_requests",
+    "read.issues",
+    "read.workflow_runs",
+    "read.pull_request_files",
+    "write.issue_comment",
+    "write.step_summary"
+  ],
+  "denied_actions": [
+    "write.repository_content",
+    "push.branch",
+    "merge.pull_request",
+    "enable.auto_merge",
+    "bypass.branch_protection",
+    "change.repository_settings",
+    "change.actions_secrets",
+    "deploy.release",
+    "delete.branch",
+    "write.device",
+    "load.driver",
+    "install.package",
+    "remove.package",
+    "change.system_security",
+    "write.remote_memory"
+  ],
+  "domain_guidance": "OPlague is an inspection and evidence workbench. Keep every device, driver, firmware, package and host-security finding read-only and evidence-based. Distinguish detected, suspected, unsupported and unknown states. Inspect metadata and signed provenance; never install, unload, mutate, quarantine by deletion, or repair devices/packages. Do not turn static inspection into a claim of active endpoint protection. Do not invent CVE matches, signatures, device state or test results. Recommend a safe manual review path, not destructive remediation."
+}
