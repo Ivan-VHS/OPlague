@@ -55,7 +55,7 @@ jobs:
           retention-days: 30
 
   build-rust-desktop:
-    name: Native Slint desktop / \${{ matrix.platform }}
+    name: Native Slint desktop / ${{ matrix.platform }}
     strategy:
       fail-fast: false
       matrix:
@@ -66,7 +66,7 @@ jobs:
             platform: windows-x64
           - os: macos-14
             platform: macos-native
-    runs-on: \${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -90,7 +90,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path package | Out-Null
           Copy-Item target/release/oplague-desktop.exe package/
           Copy-Item README.md LICENSE package/
-          Compress-Archive -Path package/* -DestinationPath "OPlague-Rust-\${{ matrix.platform }}.zip" -Force
+          Compress-Archive -Path package/* -DestinationPath "OPlague-Rust-${{ matrix.platform }}.zip" -Force
       - name: Assemble Unix Rust desktop package
         if: runner.os != 'Windows'
         shell: bash
@@ -99,13 +99,13 @@ jobs:
           mkdir -p package
           cp target/release/oplague-desktop package/
           cp README.md LICENSE package/
-          tar -czf "OPlague-Rust-\${{ matrix.platform }}.tar.gz" -C package .
+          tar -czf "OPlague-Rust-${{ matrix.platform }}.tar.gz" -C package .
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: OPlague-Rust-\${{ matrix.platform }}
+          name: OPlague-Rust-${{ matrix.platform }}
           path: |
-            OPlague-Rust-\${{ matrix.platform }}.zip
-            OPlague-Rust-\${{ matrix.platform }}.tar.gz
+            OPlague-Rust-${{ matrix.platform }}.zip
+            OPlague-Rust-${{ matrix.platform }}.tar.gz
           if-no-files-found: error
           retention-days: 90
 
@@ -133,9 +133,9 @@ jobs:
           upload-artifact: false
       - name: Generate release manifest and checksums
         env:
-          SOURCE_COMMIT: \${{ github.sha }}
-          SOURCE_REF: \${{ github.ref }}
-          RELEASE_VERSION: \${{ github.ref_name }}
+          SOURCE_COMMIT: ${{ github.sha }}
+          SOURCE_REF: ${{ github.ref }}
+          RELEASE_VERSION: ${{ github.ref_name }}
         run: |
           python - <<'PY'
           import hashlib, json, os
