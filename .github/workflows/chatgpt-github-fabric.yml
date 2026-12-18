@@ -228,7 +228,13 @@ jobs:
                 title="$(jq -r '.commit_message' <<< "$args")"
                 valid_station_branch "$branch" || { jq -nc '{error:"Writes require this run ai/oplage feature branch."}'; return; }
                 valid_write_path "$path" || { jq -nc --arg path "$path" '{error:"Protected path cannot be written.",path:$path}'; return; }
-                content_b64="$(jq -r '.content' <<< "$args" | base64 | tr -d '\n')"
+                file_content="$(jq -r '.content' <<< "$args")"
+                file_bytes="$(printf '%s' "$file_content" | wc -c | tr -d ' ')"
+                if [[ "$file_bytes" -gt 120000 ]]; then
+                  jq -nc --arg bytes "$file_bytes" '{error:"File exceeds the 120,000-byte station write limit.",bytes:$bytes}'
+                  return
+                fi
+                content_b64="$(printf '%s' "$file_content" | base64 | tr -d '\\n')"
                 if [[ -n "$sha" ]]; then
                   payload="$(jq -nc --arg message "$title" --arg content "$content_b64" --arg branch "$branch" --arg sha "$sha" '{message:$message,content:$content,branch:$branch,sha:$sha}')"
                 else
