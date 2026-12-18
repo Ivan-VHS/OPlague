@@ -1,30 +1,23 @@
-# ChatGPT x GitHub Fabric v1 - OPlague read-only inspection policy.
-# No implicit network, shell, device, driver, package or host mutation effects.
-export make CGHF_SCHEMA := "vhs.chatgpt-github-profile.v1"
-export make CGHF_REPOSITORY := "Ivan-VHS/OPlague"
-export make CGHF_DOMAIN := "read_only_device_driver_and_package_security_inspection"
-export make CGHF_MODULES := ["repo_sentinel", "pr_reviewer", "issue_triage", "ci_failure_diagnoser", "device_evidence_reviewer", "driver_boundary_auditor", "package_integrity_guard", "sbom_risk_radar", "security_boundary_auditor", "vulnerability_context_advisor", "documentation_steward", "release_readiness", "architecture_drift", "portfolio_digest", "interactive_repository_assistant"]
-export make CGHF_TRIGGERS := ["pull_request", "issues", "issue_comment", "workflow_run", "workflow_dispatch", "schedule"]
-export make CGHF_ALLOWED_ACTIONS := ["read.repository", "read.pull_requests", "read.issues", "read.workflow_runs", "read.pull_request_files", "write.issue_comment", "write.step_summary"]
-export make CGHF_DENIED_ACTIONS := ["write.repository_content", "push.branch", "merge.pull_request", "enable.auto_merge", "bypass.branch_protection", "change.repository_settings", "change.actions_secrets", "deploy.release", "delete.branch", "write.device", "load.driver", "install.package", "remove.package", "change.system_security", "write.remote_memory"]
-export make CGHF_HUMAN_GATED_ACTIONS := ["write.repository_content", "push.branch", "merge.pull_request", "enable.auto_merge", "change.repository_settings", "change.actions_secrets", "deploy.release", "write.device", "load.driver", "install.package", "remove.package"]
+# Compatibility facade for the OPlague Steward Station policy.
+import "reaper/oplage_steward_station.rpr" as station
+
+export make CGHF_SCHEMA := "vhs.oplage-station-policy.v1"
+export make CGHF_STATION := "oplage-steward"
 
 export craft cghf_module_known(module_id) {
-    when kind(module_id) != "text" { yield false }
-    yield contains(CGHF_MODULES, module_id)
+    yield station["oplage_station_module_known"](module_id)
 }
-export craft cghf_trigger_allowed(trigger) {
-    when kind(trigger) != "text" { yield false }
-    yield contains(CGHF_TRIGGERS, trigger)
+
+export craft cghf_action_allowed(action, mode) {
+    yield station["oplage_station_action_allowed"](action, mode)
 }
-export craft cghf_action_allowed(action) {
-    when kind(action) != "text" { yield false }
-    yield contains(CGHF_ALLOWED_ACTIONS, action) and not contains(CGHF_DENIED_ACTIONS, action)
+
+export craft cghf_action_requires_explicit_command(action) {
+    yield station["oplage_station_action_requires_explicit_command"](action)
 }
-export craft cghf_action_requires_human(action) {
-    when kind(action) != "text" { yield false }
-    yield contains(CGHF_HUMAN_GATED_ACTIONS, action)
-}
+
 export craft cghf_profile_record() {
-    yield [CGHF_SCHEMA, CGHF_REPOSITORY, CGHF_DOMAIN, CGHF_MODULES, CGHF_TRIGGERS, CGHF_ALLOWED_ACTIONS, CGHF_DENIED_ACTIONS, CGHF_HUMAN_GATED_ACTIONS]
+    yield [CGHF_SCHEMA, CGHF_STATION, station["OPLAGE_STATION_MODES"],
+        station["OPLAGE_STATION_ALLOWED_ACTIONS"],
+        station["OPLAGE_STATION_DENIED_ACTIONS"]]
 }
