@@ -38,7 +38,7 @@ Recursive Git tree содержит 816 записей, из них 55 отсл�
 
 ## 5. Что внедряется текущим PR
 
-- docs/REPOSITORY_STRUCTURE_STANDARD.md — общий стандарт организации дерева.
+- docs/REPOSITORY_TREE_IMPLEMENTATION_GUIDE_RU.md — общий стандарт организации дерева.
 - docs/REORG_PLAN.md — индивидуальный план OPlague.
 - scripts/repository-layout-audit.sh — read-only аудит tracked paths.
 - .github/workflows/repository-layout-audit.yml — запуск аудита на pull_request и вручную.
