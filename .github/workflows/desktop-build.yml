@@ -47,10 +47,22 @@ jobs:
           Copy-Item README.md dist/README.md
           Copy-Item LICENSE dist/LICENSE
           Compress-Archive -Path dist/OPlague.exe, dist/README.md, dist/LICENSE -DestinationPath OPlague-windows-x64.zip -Force
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          Copy-Item dist/OPlague.exe, dist/README.md, dist/LICENSE package/
+          Compress-Archive -Path package/* -DestinationPath OPlague-windows-x64.zip -Force
+          choco install innosetup --no-progress --yes
+          $appVersion = "0.0.0"
+          if ($env:GITHUB_REF_TYPE -eq "tag") { $appVersion = $env:GITHUB_REF_NAME.TrimStart("v") }
+          $sourceRoot = (Resolve-Path "package").Path
+          $iscc = "\${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          & $iscc "/DAppVersion=$appVersion" "/DAppSourceDir=$sourceRoot" "/DMainExecutable=OPlague.exe" "packaging/windows/installer.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup installer compilation failed." }
       - uses: actions/upload-artifact@v4
         with:
           name: OPlague-windows-x64
-          path: OPlague-windows-x64.zip
+          path: |
+            OPlague-windows-x64.zip
+            dist/installer/*.exe
           if-no-files-found: error
           retention-days: 30
 
