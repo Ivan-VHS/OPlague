@@ -23,6 +23,7 @@ permissions:
   issues: write
   pull-requests: write
   actions: write
+  checks: read
 
 jobs:
   steward:
@@ -37,6 +38,7 @@ jobs:
       issues: write
       pull-requests: write
       actions: write
+      checks: read
     env:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-6.2-sol' }}
@@ -144,8 +146,12 @@ jobs:
             mv "$RUNNER_TEMP/oplage-tools-next.json" "$RUNNER_TEMP/oplage-tools.json"
           fi
 
+          ACTIVE_BRANCH=""
+          BRANCH_CREATED=0
+
           valid_station_branch() {
             local branch="$1" first second third extra
+            [[ -n "$ACTIVE_BRANCH" && "$branch" == "$ACTIVE_BRANCH" ]] || return 1
             IFS='/' read -r first second third extra <<< "$branch"
             [[ "$first" == "ai" && "$second" == "oplage" && -n "$third" && -z "$extra" && "$third" == *-"$RUN_ID" ]]
           }
@@ -199,6 +205,10 @@ jobs:
                 jq -nc --argjson checks "$response" --argjson status "$body" '{check_runs:[$checks.check_runs[]? | {name,status,conclusion,html_url}],combined_status:$status.state,statuses:[$status.statuses[]? | {context,state,description,target_url}]}'
                 ;;
               create_feature_branch)
+                if [[ "$BRANCH_CREATED" -ne 0 ]]; then
+                  jq -nc --arg branch "$ACTIVE_BRANCH" '{created:false,error:"One feature branch per station run is enforced.",branch:$branch}'
+                  return
+                fi
                 slug="$(jq -r '.slug' <<< "$args" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g' | sed -E 's/^-|-$//g' | cut -c1-42)"
                 [[ "$slug" =~ ^[a-z0-9][a-z0-9-]{1,41}$ ]] || { jq -nc '{error:"Invalid branch slug."}'; return; }
                 branch="ai/oplage/$slug-$RUN_ID"
@@ -207,6 +217,8 @@ jobs:
                 [[ "$new_sha" =~ ^[0-9a-f]{40}$ ]] || { jq -nc '{error:"Could not resolve main head."}'; return; }
                 payload="$(jq -nc --arg ref "refs/heads/$branch" --arg sha "$new_sha" '{ref:$ref,sha:$sha}')"
                 response="$(github_api POST "git/refs" "$payload")"
+                ACTIVE_BRANCH="$branch"
+                BRANCH_CREATED=1
                 jq -nc --arg branch "$branch" --arg sha "$new_sha" '{created:true,branch:$branch,base:"main",base_sha:$sha}'
                 ;;
               write_file)
