@@ -1,10 +1,13 @@
-# OPlague ChatGPT/GitHub policy conformance.
+# Compatibility tests for the OPlague Steward Station facade.
 import "../integrations/chatgpt_github_fabric.rpr" as fabric
-assert(fabric["cghf_module_known"]("device_evidence_reviewer"), "device evidence review exists")
-assert(fabric["cghf_module_known"]("package_integrity_guard"), "package integrity review exists")
-assert(fabric["cghf_action_allowed"]("read.repository"), "repository reads are allowed")
-assert(not fabric["cghf_action_allowed"]("write.device"), "device mutation is denied")
-assert(not fabric["cghf_action_allowed"]("load.driver"), "driver loading is denied")
-assert(not fabric["cghf_action_allowed"]("install.package"), "package installation is denied")
-assert(fabric["cghf_action_requires_human"]("change.system_security"), "security changes require human control")
-emit "CHATGPT_GITHUB_FABRIC_OPLAGUE:PASS"
+
+assert(fabric["cghf_module_known"]("driver_plan_builder"), "driver planning module exists")
+assert(fabric["cghf_module_known"]("patch_author"), "repository patch author exists")
+assert(fabric["cghf_action_allowed"]("read.file", "review"), "review can read files")
+assert(not fabric["cghf_action_allowed"]("write.feature_file", "review"), "review cannot write")
+assert(fabric["cghf_action_allowed"]("write.feature_file", "implement"), "implement can write a feature branch")
+assert(not fabric["cghf_action_allowed"]("merge.pull_request", "implement"), "agent cannot merge")
+assert(not fabric["cghf_action_allowed"]("write.workflow", "implement"), "agent cannot rewrite workflows")
+assert(fabric["cghf_action_requires_explicit_command"]("create.pull_request"), "PR creation requires explicit implement command")
+
+emit "CHATGPT_GITHUB_FABRIC_OPLAGUE_STATION:PASS"
