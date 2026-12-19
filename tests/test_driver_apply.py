@@ -12,6 +12,17 @@ from tools.dry_run import build_dry_run_plan
 from tools.driver_apply import DriverApplyError, apply_driver_plan
 
 
+INF_TEXT = """[Version]
+Signature="$Windows NT$"
+
+[Manufacturer]
+%Vendor%=Models,NTamd64
+
+[Models.NTamd64]
+%NetworkAdapter%=Install,PCI\\VEN_1234&DEV_5678
+"""
+
+
 class DriverApplyTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
@@ -22,7 +33,7 @@ class DriverApplyTests(unittest.TestCase):
         self.extracted = self.root / "extracted"
         self.extracted.mkdir()
         self.inf = self.extracted / "net.inf"
-        self.inf.write_text('[Version]\nSignature="$Windows NT$"\n', encoding="utf-8")
+        self.inf.write_text(INF_TEXT, encoding="utf-8")
         device = {
             "instance_id": r"PCI\VEN_1234&DEV_5678",
             "name": "Network Adapter",
@@ -42,8 +53,12 @@ class DriverApplyTests(unittest.TestCase):
             "matched_inf_id": r"PCI\VEN_1234&DEV_5678",
         }
         self.plan = build_dry_run_plan(
-            device=device, package=package, match=match,
-            audit_status="passed", signature_status="trusted",
+            device=device,
+            package=package,
+            match=match,
+            audit_status="passed",
+            signature_status="trusted",
+            inf_sha256=hashlib.sha256(self.inf.read_bytes()).hexdigest(),
         )
         self.confirmation = f"INSTALL DRIVER {self.plan['plan_sha256']}"
         self.calls: list[tuple[list[str], dict[str, object]]] = []
@@ -61,7 +76,11 @@ class DriverApplyTests(unittest.TestCase):
             "package_path": self.package,
             "package_root": self.extracted,
             "inf_path": self.inf,
-            "current_device_instance_ids": [r"PCI\VEN_1234&DEV_5678"],
+            "current_devices": [{
+                "pnp_id": r"PCI\VEN_1234&DEV_5678",
+                "hardware_ids": [r"PCI\VEN_1234&DEV_5678"],
+                "compatible_ids": [r"PCI\VEN_1234"],
+            }],
             "confirmation": self.confirmation,
             "is_windows": True,
             "is_admin": True,
@@ -75,7 +94,11 @@ class DriverApplyTests(unittest.TestCase):
         result = self._execute()
         self.assertEqual(result["status"], "applied")
         self.assertTrue(result["executed"])
-        self.assertEqual(self.calls[0][0], [str(self.pnputil), "/add-driver", str(self.inf.resolve()), "/install"])
+        self.assertEqual(result["inf_sha256"], self.plan["preconditions"]["inf_sha256"])
+        self.assertEqual(
+            self.calls[0][0],
+            [str(self.pnputil), "/add-driver", str(self.inf.resolve()), "/install"],
+        )
         self.assertFalse(self.calls[0][1]["shell"])
         self.assertFalse(result["policy"]["package_payload_executed"])  # type: ignore[index]
 
@@ -84,14 +107,36 @@ class DriverApplyTests(unittest.TestCase):
             self._execute(confirmation="INSTALL DRIVER")
         self.assertEqual(self.calls, [])
 
-    def test_changed_package_and_stale_device_block_execution(self) -> None:
+    def test_changed_package_or_inf_blocks_execution(self) -> None:
         self.package.write_bytes(b"changed")
         with self.assertRaisesRegex(DriverApplyError, "stale"):
             self._execute()
         self.assertEqual(self.calls, [])
         self.package.write_bytes(b"trusted-package-fixture")
+        self.inf.write_text(INF_TEXT + "\n; changed after review\n", encoding="utf-8")
+        with self.assertRaisesRegex(DriverApplyError, "INF SHA-256 changed"):
+            self._execute()
+        self.assertEqual(self.calls, [])
+
+    def test_target_must_remain_present_with_exact_live_hardware_id(self) -> None:
         with self.assertRaisesRegex(DriverApplyError, "no longer present"):
-            self._execute(current_device_instance_ids=[r"PCI\VEN_9999"])
+            self._execute(current_devices=[{"pnp_id": r"PCI\VEN_9999", "hardware_ids": []}])
+        self.assertEqual(self.calls, [])
+        with self.assertRaisesRegex(DriverApplyError, "live PnP hardware IDs"):
+            self._execute(current_devices=[{
+                "pnp_id": r"PCI\VEN_1234&DEV_5678",
+                "hardware_ids": [r"PCI\VEN_9999&DEV_0001"],
+                "compatible_ids": [],
+            }])
+        self.assertEqual(self.calls, [])
+
+    def test_selected_inf_must_contain_the_exact_hardware_id(self) -> None:
+        self.inf.write_text(
+            INF_TEXT.replace(r"PCI\VEN_1234&DEV_5678", r"PCI\VEN_9999&DEV_0001"),
+            encoding="utf-8",
+        )
+        with self.assertRaisesRegex(DriverApplyError, "INF SHA-256 changed"):
+            self._execute()
         self.assertEqual(self.calls, [])
 
     def test_platform_and_elevation_are_required(self) -> None:
@@ -116,7 +161,7 @@ class DriverApplyTests(unittest.TestCase):
 
     def test_inf_must_stay_inside_package_root(self) -> None:
         outside = self.root / "outside.inf"
-        outside.write_text("[Version]", encoding="utf-8")
+        outside.write_text(INF_TEXT, encoding="utf-8")
         with self.assertRaisesRegex(DriverApplyError, "inside"):
             self._execute(inf_path=outside)
         self.assertEqual(self.calls, [])
