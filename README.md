@@ -7,6 +7,10 @@
 
 ![OPlague unified UI/UX hero](docs/uiux/hero.svg)
 
+**Ecosystem Visual Synthesis v2:** the current workbench combines orbital survey geometry, typed evidence lattices, gate checkpoints, revision capsules, provenance threads and the KUNGEN-derived point/axis route from all ten accessible Ivan-VHS repositories. The OPlague palette remains unchanged. See [the cross-repository design contract](docs/uiux/OPLAGUE_ECOSYSTEM_VISUAL_SYNTHESIS_V2.md).
+
+
+![OPlague Ecosystem Visual Synthesis v2 — Workbench preview](docs/uiux/oplague-ecosystem-workbench-preview.svg)
 **Unified UI/UX 2026:** shared components, accessibility and motion contract; [50-pattern product UX specification](docs/UTKA_UNIFIED_UI_UX_2026.md) (design inventory, not an implementation-status claim).
 
 
@@ -140,7 +144,7 @@ Run the Slint desktop target:
 cargo run -p oplague-desktop
 ~~~
 
-The workspace uses Rust edition 2024 and forbids unsafe Rust in workspace crates. The desktop target does not make Windows-only device collection portable.
+The workspace uses Rust edition 2024 and denies unsafe Rust by default. Slint-generated bindings use a narrowly scoped code-generation exception; the native desktop target does not make Windows-only device collection portable.
 
 ## Evidence review
 
