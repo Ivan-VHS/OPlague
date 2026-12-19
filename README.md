@@ -2,7 +2,7 @@
 
 > **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md)
 
-**Главный центр приложения:** [Control Center](control-center/) · [Карта системы](CONTROL_CENTER.md).
+**Главное нативное приложение:** [OPlague Rust/Slint Workbench](apps/desktop/) · [Карта системы](CONTROL_CENTER.md) · [HTML preview](control-center/).
 
 
 ![OPlague unified UI/UX hero](docs/uiux/hero.svg)
