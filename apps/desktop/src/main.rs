@@ -19,8 +19,7 @@ fn inventory_text(snapshot: &InventorySnapshot) -> (String, String) {
     if snapshot.devices.is_empty() {
         return (
             "Устройства не обнаружены".to_owned(),
-            "Сканирование завершено; проверьте доступность системного инвентаризатора."
-                .to_owned(),
+            "Сканирование завершено; проверьте доступность системного инвентаризатора.".to_owned(),
         );
     }
 
@@ -126,9 +125,7 @@ fn export_snapshot() -> Result<String, String> {
         .unwrap_or_default()
         .as_millis();
     for attempt in 0..8_u8 {
-        let path = std::env::temp_dir().join(format!(
-            "oplague-inventory-{timestamp}-{attempt}.txt"
-        ));
+        let path = std::env::temp_dir().join(format!("oplague-inventory-{timestamp}-{attempt}.txt"));
         match OpenOptions::new().write(true).create_new(true).open(&path) {
             Ok(mut file) => {
                 if let Err(error) = file.write_all(payload.as_bytes()) {
