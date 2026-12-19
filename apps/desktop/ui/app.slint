@@ -505,7 +505,7 @@ export component MainWindow inherits Window {
 
                         // 04 Route — an information map, explicitly not a live progress bar.
                         Rectangle {
-                            height: 164px;
+                            height: 180px;
                             background: #E2E2E2;
                             border-width: 1px;
                             border-color: #605F5E;
@@ -547,6 +547,23 @@ export component MainWindow inherits Window {
                                     EvidenceStage { number: "06"; label: "Проверка"; detail: "Verify"; }
                                     Rectangle { width: 10px; height: 2px; background: #247BA0; }
                                     EvidenceStage { number: "07"; label: "Отчёт"; detail: "Report"; }
+                                }
+
+                                HorizontalLayout {
+                                    height: 34px;
+                                    spacing: 10px;
+                                    Image {
+                                        source: @image-url("../../assets/ui/oplague-prism-route.svg");
+                                        width: 156px;
+                                        height: 34px;
+                                        image-fit: contain;
+                                    }
+                                    Text {
+                                        text: "POINT ROUTE / MEASURED AXIS / FLAT FACETS";
+                                        color: #605F5E;
+                                        font-size: 8px;
+                                        vertical-alignment: center;
+                                    }
                                 }
                             }
                         }
