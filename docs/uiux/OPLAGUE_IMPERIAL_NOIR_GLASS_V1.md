@@ -21,7 +21,7 @@ This is a product-specific palette exception. The shared IVHS Triad 22 remains u
 
 Contrast was evaluated using the WCAG relative-luminance formula. Alabaster on Imperial Blue is approximately **11.2:1**; Alabaster on Charcoal is approximately **4.9:1**. These are the approved text combinations.
 
-Strawberry Red on Charcoal is approximately **1.3:1**, and Alabaster on Strawberry Red approximately **2.8:1**. Cerulean on Charcoal is approximately **1.3:1**. Therefore:
+Strawberry Red on Charcoal is approximately **1.7:1**, and Alabaster on Strawberry Red approximately **2.8:1**. Cerulean on Charcoal is approximately **1.3:1**. Therefore:
 
 - Never place body, metadata, button or small status text on Strawberry Red or Cerulean.
 - Never use Strawberry Red or Cerulean as small-text foreground on Charcoal.
