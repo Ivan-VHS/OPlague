@@ -11,10 +11,12 @@ import hashlib
 import json
 import os
 import subprocess
+from collections.abc import Iterable, Mapping
 from pathlib import Path
-from typing import Any, Callable, Iterable, Mapping
+from typing import Any, Callable
 
 from tools.dry_run import check_plan_freshness
+from tools.inf_catalog import parse_inf_document
 
 _TIMEOUT_SECONDS = 180
 _MAX_OUTPUT_CHARS = 16_384
@@ -28,8 +30,10 @@ class DriverApplyError(ValueError):
 def _plan_digest(plan: Mapping[str, Any]) -> str:
     unsigned = {key: value for key, value in plan.items() if key != "plan_sha256"}
     try:
-        encoded = json.dumps(unsigned, ensure_ascii=False, sort_keys=True,
-                             separators=(",", ":"), allow_nan=False).encode("utf-8")
+        encoded = json.dumps(
+            unsigned, ensure_ascii=False, sort_keys=True,
+            separators=(",", ":"), allow_nan=False,
+        ).encode("utf-8")
     except (TypeError, ValueError, RecursionError) as error:
         raise DriverApplyError(f"plan is not finite JSON: {error}") from error
     return hashlib.sha256(encoded).hexdigest()
@@ -76,6 +80,21 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _read_inf_evidence(path: Path) -> dict[str, Any]:
+    raw = path.read_bytes()
+    if raw.startswith((b"\\xff\\xfe", b"\\xfe\\xff")):
+        content = raw.decode("utf-16")
+    else:
+        try:
+            content = raw.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            content = raw.decode("cp1252", errors="replace")
+    try:
+        return parse_inf_document(content)
+    except (TypeError, ValueError) as error:
+        raise DriverApplyError(f"selected INF could not be parsed: {error}") from error
+
+
 def _is_administrator() -> bool:
     if os.name != "nt":
         return False
@@ -107,17 +126,17 @@ def apply_driver_plan(
     package_path: str | os.PathLike[str],
     package_root: str | os.PathLike[str],
     inf_path: str | os.PathLike[str],
-    current_device_instance_ids: Iterable[str],
+    current_devices: Iterable[Mapping[str, Any]],
     confirmation: str,
     current_inventory_revision: str | int | None = None,
     is_windows: bool | None = None,
     is_admin: bool | None = None,
     process_runner: Callable[..., Any] = subprocess.run,
 ) -> dict[str, Any]:
-    """Apply a reviewed plan after revalidating package, device and operator intent.
+    """Apply a reviewed plan after revalidating package, INF, device and intent.
 
     confirmation must be exactly INSTALL DRIVER <plan_sha256> or UPDATE DRIVER
-    <plan_sha256>. Device IDs must come from a fresh local PnP query.
+    <plan_sha256>. Current device records must come from a fresh Windows PnP query.
     """
     if not isinstance(plan, Mapping) or plan.get("schema") != "oplage.driver-operation-plan.v1":
         raise DriverApplyError("unsupported driver operation plan")
@@ -142,7 +161,7 @@ def apply_driver_plan(
     if not all(isinstance(value, Mapping) for value in (target, preconditions, security, match)):
         raise DriverApplyError("plan is missing target, precondition or evidence fields")
     if security.get("audit_status") != "passed" or security.get("signature_status") != "trusted":
-        raise DriverApplyError("a passed package audit and trusted signature evidence are required")
+        raise DriverApplyError("the plan must contain passed audit and trusted-signature evidence")
     if match.get("matched") is not True or match.get("match_type") != "hardware-id":
         raise DriverApplyError("only an exact Hardware ID match is eligible for installation")
     if plan.get("blockers") != [] or plan.get("warnings") != []:
@@ -162,9 +181,27 @@ def apply_driver_plan(
     except ValueError as error:
         raise DriverApplyError("selected INF must be inside the approved extracted package root") from error
 
+    expected_inf_digest = preconditions.get("inf_sha256")
+    if not isinstance(expected_inf_digest, str) or len(expected_inf_digest) != 64:
+        raise DriverApplyError("the plan is not bound to a selected INF SHA-256")
+    if _sha256(inf) != expected_inf_digest:
+        raise DriverApplyError("selected INF SHA-256 changed since plan creation")
+
+    inf_evidence = _read_inf_evidence(inf)
     target_id = target.get("device_instance_id")
+    matched_id = match.get("matched_device_id")
+    matched_inf_id = match.get("matched_inf_id")
     if not isinstance(target_id, str) or not target_id.strip():
         raise DriverApplyError("plan has no target device instance ID")
+    if (not isinstance(matched_id, str) or not isinstance(matched_inf_id, str)
+            or matched_id.casefold() != matched_inf_id.casefold()):
+        raise DriverApplyError("plan does not contain one exact matched Hardware ID")
+    declared_inf_ids = inf_evidence.get("device_ids", [])
+    if not isinstance(declared_inf_ids, list) or matched_inf_id.casefold() not in {
+        value.casefold() for value in declared_inf_ids if isinstance(value, str)
+    }:
+        raise DriverApplyError("selected INF does not declare the Hardware ID bound to the plan")
+
     freshness = check_plan_freshness(
         plan,
         current_package_sha256=_sha256(package),
@@ -174,12 +211,23 @@ def apply_driver_plan(
     if not freshness["fresh"]:
         raise DriverApplyError("operation plan is stale: " + "; ".join(freshness["reasons"]))
 
-    if isinstance(current_device_instance_ids, (str, bytes)):
-        raise DriverApplyError("current_device_instance_ids must be a sequence of PnP instance IDs")
-    current_ids = {item.casefold() for item in current_device_instance_ids
-                   if isinstance(item, str) and item.strip()}
-    if target_id.casefold() not in current_ids:
+    if isinstance(current_devices, (str, bytes)):
+        raise DriverApplyError("current_devices must be a sequence of PnP device records")
+    selected_device: Mapping[str, Any] | None = None
+    for device in current_devices:
+        if not isinstance(device, Mapping):
+            continue
+        current_id = device.get("pnp_id")
+        if isinstance(current_id, str) and current_id.casefold() == target_id.casefold():
+            selected_device = device
+            break
+    if selected_device is None:
         raise DriverApplyError("target device is no longer present in the current PnP inventory")
+    live_hardware_ids = selected_device.get("hardware_ids", [])
+    if not isinstance(live_hardware_ids, (list, tuple)) or matched_id.casefold() not in {
+        value.casefold() for value in live_hardware_ids if isinstance(value, str)
+    }:
+        raise DriverApplyError("live PnP hardware IDs no longer contain the exact Hardware ID in the plan")
 
     windows = os.name == "nt" if is_windows is None else is_windows
     elevated = _is_administrator() if is_admin is None else is_admin
@@ -208,6 +256,7 @@ def apply_driver_plan(
         "operation": operation,
         "plan_sha256": digest,
         "device_instance_id": target_id,
+        "inf_sha256": expected_inf_digest,
         "return_code": int(completed.returncode),
         "stdout": stdout,
         "stderr": stderr,
