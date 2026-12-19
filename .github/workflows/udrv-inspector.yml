@@ -5,6 +5,9 @@ on:
     branches: ["main", "feat/**"]
     paths:
       - "tools/udrv_inspector.py"
+      - "tools/inspection_batch.py"
+      - "tools/inspect_package_directory.py"
+      - "tests/test_inspection_directory.py"
       - "tests/test_udrv_inspector.py"
       - ".github/workflows/udrv-inspector.yml"
   pull_request:
@@ -29,5 +32,11 @@ jobs:
         run: python -m compileall -q tools tests
       - name: Run UDRV inspector tests
         run: python -m unittest discover -s tests -p 'test_udrv_inspector.py' -v
+      - name: Run bounded package batch and directory tests
+        run: |
+          python -m unittest discover -s tests -p 'test_inspection_batch.py' -v
+          python -m unittest discover -s tests -p 'test_inspection_directory.py' -v
       - name: Check CLI help
-        run: python tools/udrv_inspector.py --help
+        run: |
+          python tools/udrv_inspector.py --help
+          python tools/inspect_package_directory.py --help
