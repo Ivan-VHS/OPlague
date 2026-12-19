@@ -1,6 +1,6 @@
 # Mora desktop · OPlague Imperial Blue & Glass
 
-OPlague uses a product-local five-color identity. This theme applies to OPlague's native Workbench and its Mora registration only; it does not change the shared IVHS Triad 22 or any other product. The Workbench is not globally read-only: inspection stays non-mutating, while local evidence/report writes and typed lifecycle change plans are supported.
+OPlague uses a product-local five-color identity. This theme applies to OPlague's native Workbench and its Mora registration only; it does not change the shared IVHS Triad 22 or any other product. The Workbench is not globally read-only: inspection stays non-mutating, while local evidence/report writes and typed lifecycle change plans are supported. The Workbench is not globally read-only: inspection stays non-mutating, while local evidence/report writes and typed lifecycle change plans are supported.
 
 ## Semantic palette
 
