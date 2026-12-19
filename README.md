@@ -9,10 +9,15 @@
 
 **Unified UI/UX 2026:** shared components, accessibility and motion contract; [50-pattern product UX specification](docs/UTKA_UNIFIED_UI_UX_2026.md) (design inventory, not an implementation-status claim).
 
+**Prism Field UI:** OPlague's Imperial Blue desktop design adapts KUNGEN v3's axis, point-route, measured line, prism facets and seven-field editorial hierarchy for hardware evidence. See [design notes](docs/uiux/OPLAGUE_PRISM_FIELD_V1.md).
 
-**Read-only hardware inventory and driver-package analysis.**
+![OPlague Prism Field desktop preview](docs/uiux/oplague-prism-field-preview.svg)
 
-OPlague collects local device metadata, inspects selected driver-package files and produces source-attributed evidence. Its inspection path is read-only: it does not install, load or modify drivers.
+
+
+**Hardware inventory, driver intelligence and controlled lifecycle workbench.**
+
+OPlague is not globally read-only. The Workbench combines device inventory, package inspection, evidence records, change planning and a controlled hardware-lifecycle path. Inventory and package inspection remain non-mutating; install, remove, enable, disable and update actions belong to a separate typed host broker and require operator approval, administrator authorization, exact device matching, integrity checks, recovery and post-change verification. The current packaged inspection adapters do not yet ship a qualified driver/device mutation backend.
 
 [![CI](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml)
 [![Desktop build](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml)
@@ -33,6 +38,7 @@ The portable release contains the Windows desktop workbench packaged with its Py
 - Inspect selected Authenticode signature metadata.
 - Preserve ordered inspection evidence in local JSON records.
 - Check and run bounded OPL inspection plans for supported inputs.
+- Prepare typed hardware/driver change plans for operator review; execution is gated on a qualified platform broker.
 
 ## Capabilities and boundaries
 
@@ -43,13 +49,13 @@ The portable release contains the Windows desktop workbench packaged with its Py
 | Signature inspection | Signer, signature and timestamp metadata | That a signed driver is safe |
 | Hardware-ID matching | Exact normalized identifiers and candidate relations | Complete hardware compatibility |
 | UDRV v1 | Versioned manifest and file-integrity metadata | Driver installation or loading |
-| OPL v1 | Typed, bounded, workspace-confined inspection plans | Arbitrary host-code execution |
+| OPL v1 | Typed, bounded, workspace-confined inspection and change-planning flows | Arbitrary host-code execution; privileged changes require a separate qualified broker |
 | Evidence Case v1 | Local JSON records and append-only hash chain | Digital signature or non-repudiation |
 | Rust desktop workspace | Slint-based inventory front end | Full parity with every Python inspection path |
 
 Live Plug-and-Play collection is Windows-specific. Offline package and saved-report workflows can run on supported hosts. Imported files are untrusted input and remain subject to parser and resource limits.
 
-OPlague does not install, remove, enable, disable or modify drivers; flash firmware; execute package payloads; load inspected DLLs; or certify device compatibility. A hash identifies bytes; it is not a publisher signature.
+The shipped inspection adapters do not install, remove, enable, disable or modify drivers; flash firmware; execute package payloads; or load inspected DLLs. The Workbench is designed to support controlled lifecycle operations through a separate allow-listed broker, but those operations remain unavailable until their platform adapter, authorization path, recovery behavior and verification tests are qualified. OPlague does not certify device compatibility. A hash identifies bytes; it is not a publisher signature.
 
 ## Architecture
 
@@ -57,17 +63,22 @@ OPlague does not install, remove, enable, disable or modify drivers; flash firmw
 device / driver package / saved report
                   |
                   v
-        bounded read-only adapters
+        bounded inspection adapters
                   |
           +-------+-------+
           v               v
       device facts    package facts
           +-------+-------+
                   v
-          candidate + evidence model
+          evidence + change plan
                   |
-                  v
-             local JSON report
+          operator review / approval
+                  |
+          qualified host broker
+                  |
+        verify + recovery receipt
+                  |
+             local JSON case
 ~~~
 
 The Python workbench is launched from oplague_app.py. The Rust workspace contains oplague-core, oplague-hardware and oplague-desktop; it is a separate application and adapter surface.
