@@ -14,6 +14,8 @@ from tools.device_registry import (
 from tools.dry_run import DryRunError, build_dry_run_plan, check_plan_freshness
 from tools.inf_catalog import parse_inf_document
 from tools.driver_compatibility import rank_inf_candidates
+from tools.driver_apply import DriverApplyError, apply_driver_plan
+from oplague.device_inventory import list_pnp_devices
 
 
 def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -37,7 +39,7 @@ def _emit(value: Any) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="oplague", description="Read-only OPlague registry and driver analysis tools")
+    parser = argparse.ArgumentParser(prog="oplague", description="OPlague device evidence and explicitly approved driver operations")
     commands = parser.add_subparsers(dest="command", required=True)
 
     registry_parser = commands.add_parser("registry", help="create or validate a versioned JSON registry")
@@ -64,6 +66,14 @@ def main(argv: list[str] | None = None) -> int:
     inf_parser = commands.add_parser("inf", help="extract direct device-ID evidence from an INF")
     inf_parser.add_argument("action", choices=("inspect",))
     inf_parser.add_argument("path")
+
+    apply_parser = commands.add_parser("apply", help="apply a reviewed Windows driver plan after exact hash confirmation")
+    apply_parser.add_argument("plan", help="JSON driver-operation plan")
+    apply_parser.add_argument("--package", required=True, help="original package file whose SHA-256 is bound to the plan")
+    apply_parser.add_argument("--package-root", required=True, help="existing extracted package directory")
+    apply_parser.add_argument("--inf", required=True, help="selected INF file inside --package-root")
+    apply_parser.add_argument("--confirm", required=True, help="type INSTALL DRIVER <full plan_sha256> or UPDATE DRIVER <full plan_sha256>")
+    apply_parser.add_argument("--current-revision", help="current inventory revision when the plan binds one")
 
     args = parser.parse_args(argv)
     try:
@@ -131,8 +141,27 @@ def main(argv: list[str] | None = None) -> int:
                 except UnicodeDecodeError:
                     content = raw.decode("cp1252", errors="replace")
             _emit(parse_inf_document(content))
+        elif args.command == "apply":
+            plan = _read_json(args.plan)
+            if not isinstance(plan, dict):
+                raise ValueError("apply plan must be a JSON object")
+            revision: str | int | None = args.current_revision
+            if revision is not None and revision.isdecimal():
+                revision = int(revision)
+            devices = list_pnp_devices()
+            result = apply_driver_plan(
+                plan,
+                package_path=args.package,
+                package_root=args.package_root,
+                inf_path=args.inf,
+                current_device_instance_ids=[item.get("pnp_id", "") for item in devices],
+                confirmation=args.confirm,
+                current_inventory_revision=revision,
+            )
+            _emit(result)
+            return 0 if result["status"] == "applied" else 4
         return 0
-    except (OSError, ValueError, TypeError, RegistryError, DryRunError) as error:
+    except (OSError, ValueError, TypeError, RegistryError, DryRunError, DriverApplyError) as error:
         print(f"oplague: error: {error}", file=sys.stderr)
         return 1
 
