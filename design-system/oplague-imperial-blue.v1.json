@@ -84,5 +84,36 @@
     "Do not convey device, driver, package or evidence status by color alone; retain explicit labels and icons.",
     "Keep imported media, measured values and technical evidence colors semantically unchanged.",
     "The palette changes presentation only; OPlague inspection remains read-only."
-  ]
+  ],
+  "graphic_language": {
+    "source_reference": "KUNGEN Brandbook v3.0 / axis-angle and editorial field grammar",
+    "adaptation": "OPlague-specific; KUNGEN identity marks, colors and martial-arts content are not transferred",
+    "motifs": [
+      "vertical-axis",
+      "45-degree-vector",
+      "measured-ground-line",
+      "point-route",
+      "three-flat-facets",
+      "negative-space"
+    ],
+    "editorial_fields": [
+      "focus",
+      "context",
+      "passport",
+      "route",
+      "method",
+      "check",
+      "continuation"
+    ],
+    "evidence_route": [
+      "scope",
+      "origin",
+      "parse",
+      "normalize",
+      "compare",
+      "verify",
+      "report"
+    ],
+    "progress_semantics": "static information map; not a live progress indicator"
+  }
 }
