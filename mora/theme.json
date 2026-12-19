@@ -83,10 +83,10 @@
     }
   },
   "material": {
-    "style": "imperial-blue-glass",
+    "style": "imperial-blue-glass-shell-only",
     "surfaceOpacity": 1,
     "elevatedOpacity": 1,
-    "backdropBlurPx": 18,
+    "backdropBlurPx": 0,
     "backdropSaturationPercent": 100,
     "borderOpacity": 0.24
   },
