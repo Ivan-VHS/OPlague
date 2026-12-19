@@ -96,14 +96,30 @@ def _driver_records_from_report(report: dict[str, Any]) -> list[dict[str, Any]]:
         })
     return records
 
+
+def _fit_window_16_9(window: tk.Tk) -> None:
+    """Open a centered 16:9 work area sized for UHD displays."""
+    window.update_idletasks()
+    screen_width = max(640, int(window.winfo_screenwidth()))
+    screen_height = max(480, int(window.winfo_screenheight()))
+    height_limit = min(int(screen_height * 0.82), 1440)
+    width = min(int(screen_width * 0.82), 2560, int(height_limit * 16 / 9))
+    width = max(640, width)
+    height = max(360, min(height_limit, int(width * 9 / 16)))
+    width = int(height * 16 / 9)
+    x = max(0, (screen_width - width) // 2)
+    y = max(0, (screen_height - height) // 2)
+    window.geometry(f"{width}x{height}+{x}+{y}")
+
+
 class OPlagueApp(tk.Tk):
     def __init__(self) -> None:
         set_dpi_awareness()
         super().__init__()
         self.locale = LocaleContext.load()
         self.title(self.locale.message("oplague.window.title") + " · Ivan-VHS")
-        self.geometry("1120x720")
         self.minsize(760, 520)
+        _fit_window_16_9(self)
         self._theme_mode = "dak"
         self._text_size = 10
         self._mono_font = tkfont.Font(self, family="Consolas", size=self._text_size)
