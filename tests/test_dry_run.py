@@ -16,13 +16,26 @@ class DryRunTests(unittest.TestCase):
 
     def test_trusted_exact_match_produces_non_applying_plan(self):
         plan = build_dry_run_plan(device=self.device, package=self.package, match=self.match,
-                                  audit_status="passed", signature_status="trusted", inventory_revision=8)
+                                  audit_status="passed", signature_status="trusted", inventory_revision=8,
+                                  inf_sha256="b" * 64)
         self.assertEqual(plan["status"], "ready-for-review")
         self.assertFalse(plan["will_modify_system"])
         self.assertTrue(plan["execution_supported"])
         self.assertFalse(plan["execution_performed"])
         self.assertEqual(plan["execution_mode"], "explicit-approval-only")
         self.assertEqual(len(plan["plan_sha256"]), 64)
+
+    def test_apply_capability_requires_an_exact_inf_digest(self):
+        plan = build_dry_run_plan(device=self.device, package=self.package, match=self.match,
+                                  audit_status="passed", signature_status="trusted")
+        self.assertFalse(plan["execution_supported"])
+        self.assertIsNone(plan["preconditions"]["inf_sha256"])
+        fresh = check_plan_freshness(plan, current_package_sha256="a" * 64,
+                                     current_device_instance_id=self.device["instance_id"])
+        self.assertTrue(fresh["fresh"])
+        with self.assertRaisesRegex(DryRunError, "inf_sha256"):
+            build_dry_run_plan(device=self.device, package=self.package, match=self.match,
+                               audit_status="passed", signature_status="trusted", inf_sha256="bad")
 
     def test_unknown_or_unsigned_signature_is_blocked_by_default(self):
         unknown = build_dry_run_plan(device=self.device, package=self.package, match=self.match, audit_status="passed")
