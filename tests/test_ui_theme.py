@@ -36,6 +36,8 @@ class OPlagueThemeTests(unittest.TestCase):
         self.assertEqual(palette["on_brand_hover"], "#0A2463")
         self.assertEqual(palette["border"], "#605F5E")
         self.assertEqual(palette["focus"], "#247BA0")
+        self.assertEqual(palette["accent"], "#247BA0")
+        self.assertEqual(palette["accent_hover"], "#0A2463")
         self.assertEqual(palette["selection"], "#0A2463")
         self.assertEqual(palette["selection_fg"], "#E2E2E2")
         self.assertEqual(palette["danger"], "#FB3640")
