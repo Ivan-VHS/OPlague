@@ -9,7 +9,7 @@ component ActionButton inherits Rectangle {
 
     height: 44px;
     background: action-background;
-    border-radius: 6px;
+    border-radius: 2px;
 
     Text {
         text: root.label;
@@ -35,11 +35,17 @@ component StatCard inherits Rectangle {
     background: #141414;
     border-width: 1px;
     border-color: #4A4A4A;
-    border-radius: 12px;
+    border-radius: 3px;
 
     VerticalLayout {
         padding: 14px;
         spacing: 7px;
+
+        Rectangle {
+            height: 2px;
+            width: 34px;
+            background: root.accent;
+        }
 
         Text {
             text: root.heading;
@@ -109,7 +115,7 @@ export component MainWindow inherits Window {
                 Rectangle {
                     width: 34px;
                     height: 34px;
-                    border-radius: 17px;
+                    border-radius: 2px;
                     background: #FFE600;
                     Text {
                         text: "D";
@@ -272,7 +278,7 @@ export component MainWindow inherits Window {
                         background: #141414;
                         border-color: #4A4A4A;
                         border-width: 1px;
-                        border-radius: 8px;
+                        border-radius: 2px;
                         VerticalLayout {
                             padding: 10px;
                             spacing: 5px;
@@ -574,3 +580,6 @@ export component MainWindow inherits Window {
         }
     }
 }
+
+/* Steward surface intent: crisp inspection plates, not consumer dashboard cards.
+   All callbacks, read-only semantics and status colours remain unchanged. */
