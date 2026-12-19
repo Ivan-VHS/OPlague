@@ -10,9 +10,9 @@
 **Unified UI/UX 2026:** shared components, accessibility and motion contract; [50-pattern product UX specification](docs/UTKA_UNIFIED_UI_UX_2026.md) (design inventory, not an implementation-status claim).
 
 
-**Read-only hardware inventory and driver-package analysis.**
+**Hardware inventory and driver-package analysis.** The delivered inspection workflow is read-only; controlled device lifecycle operations remain a separately gated architectural target.
 
-OPlague collects local device metadata, inspects selected driver-package files and produces source-attributed evidence. Its inspection path is read-only: it does not install, load or modify drivers.
+OPlague collects local device metadata, inspects selected driver-package files, compares normalized hardware identifiers, and produces source-attributed evidence. The current inspection path does not install, load, remove, enable, disable, or modify drivers. Any future host-changing workflow must be implemented behind explicit authorization, a narrow privileged broker, a viable recovery strategy, and independent platform tests. See [Architecture](ARCHITECTURE.md) and [Ecosystem Boundary Contract](ECOSYSTEM_BOUNDARIES.md).
 
 [![CI](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml)
 [![Desktop build](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml)
@@ -53,7 +53,7 @@ OPlague does not install, remove, enable, disable or modify drivers; flash firmw
 
 ## Architecture
 
-~~~text
+```text
 device / driver package / saved report
                   |
                   v
@@ -68,9 +68,9 @@ device / driver package / saved report
                   |
                   v
              local JSON report
-~~~
+```
 
-The Python workbench is launched from oplague_app.py. The Rust workspace contains oplague-core, oplague-hardware and oplague-desktop; it is a separate application and adapter surface.
+The Python workbench is launched from `oplague_app.py`. The Rust workspace contains `oplague-core`, `oplague-hardware` and `oplague-desktop`; it is a separate application and adapter surface.
 
 ## Requirements
 
@@ -80,41 +80,41 @@ The Python workbench is launched from oplague_app.py. The Rust workspace contain
 
 ## Run the Python workbench
 
-~~~sh
+```sh
 python oplague_app.py
-~~~
+```
 
 Inspect a UDRV package and emit JSON:
 
-~~~sh
+```sh
 python tools/udrv_inspector.py path/to/package.udrv --json
-~~~
+```
 
 Check and run the OPL example:
 
-~~~sh
+```sh
 python -m oplague.lang check examples/config-audit.opl
 python -m oplague.lang run examples/config-audit.opl
-~~~
+```
 
 Run Python tests:
 
-~~~sh
+```sh
 python -m unittest discover -s tests -v
-~~~
+```
 
 ## Build the Rust workspace
 
-~~~sh
+```sh
 cargo build --workspace
 cargo test --workspace
-~~~
+```
 
 Run the Slint desktop target:
 
-~~~sh
+```sh
 cargo run -p oplague-desktop
-~~~
+```
 
 The workspace uses Rust edition 2024 and forbids unsafe Rust in workspace crates. The desktop target does not make Windows-only device collection portable.
 
