@@ -6,4 +6,4 @@ The current OPlague visual source of truth is [Mora Imperial Blue & Glass](MORA_
 
 The old theme identifier and persisted configuration value may still appear in user settings. For compatibility, the application accepts legacy identifiers such as \`amber\`, \`light\`, and \`dark\`, but normalizes them to the current OPlague palette. The legacy alias does not reactivate the old amber colors.
 
-The appearance-only boundary remains unchanged: device inventory, package analysis, signature review and evidence handling remain read-only.
+The appearance-only boundary remains unchanged: device inventory, package analysis and signature/evidence inspection remain non-mutating. Local report/case writes and typed lifecycle change plans are separate application workflows. Driver/device mutation remains gated on a qualified host broker, authorization, recovery and post-change verification.
