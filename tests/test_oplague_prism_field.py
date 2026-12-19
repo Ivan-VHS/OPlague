@@ -20,6 +20,7 @@ class OPlaguePrismFieldTests(unittest.TestCase):
     def test_route_and_preview_assets_use_only_o_plague_palette(self):
         paths = (
             ROOT / "assets" / "ui" / "oplague-prism-route.svg",
+            ROOT / "assets" / "ui" / "oplague-ecosystem-motifs.svg",
             ROOT / "docs" / "uiux" / "oplague-prism-field-preview.svg",
         )
         for path in paths:
@@ -35,7 +36,7 @@ class OPlaguePrismFieldTests(unittest.TestCase):
         self.assertEqual(source.count("EvidenceStage {"), 7)
         self.assertIn("STATIC WORKFLOW MAP · NOT LIVE PROGRESS", source)
         self.assertIn("EVIDENCE BEFORE ACTION", source)
-        self.assertIn('@image-url("../../../assets/ui/oplague-prism-route.svg")', source)
+        self.assertIn('@image-url("../../../assets/ui/oplague-ecosystem-motifs.svg")', source)
 
     def test_native_workbench_preserves_rust_host_api(self):
         slint = (ROOT / "apps" / "desktop" / "ui" / "app.slint").read_text(encoding="utf-8")
@@ -53,6 +54,25 @@ class OPlaguePrismFieldTests(unittest.TestCase):
         self.assertIn("set_warnings_text", rust)
         self.assertIn("on_export_requested", rust)
         self.assertIn("on_warnings_requested", rust)
+
+    def test_portfolio_synthesis_covers_all_accessible_repositories(self):
+        data = json.loads((ROOT / "design-system" / "oplague-imperial-blue.v1.json").read_text(encoding="utf-8"))
+        grammar = data["graphic_language"]
+        repositories = {entry["repo"] for entry in grammar["source_repositories"]}
+        self.assertEqual(
+            repositories,
+            {"DAK", "Kaskad", "Kungen", "MEMENTO", "OPlague", "Pytyliki", "Reaper", "SAM", "VentuSample", "Ynifed"},
+        )
+        motifs = set(grammar["motifs"])
+        for motif in ("orbital-survey-rings", "typed-evidence-lattice", "gate-checkpoints",
+                      "revision-capsules", "provenance-mesh", "point-route"):
+            self.assertIn(motif, motifs)
+
+    def test_native_inspection_boundary_is_not_mislabelled_as_global_read_only(self):
+        source = (ROOT / "apps" / "desktop" / "ui" / "app.slint").read_text(encoding="utf-8")
+        self.assertIn("INSPECTION ONLY", source)
+        self.assertIn("no qualified change broker is connected", source)
+        self.assertIn("Privileged driver/device changes require a separately qualified broker.", source)
 
     def test_primary_action_has_accessible_foreground_background_pair(self):
         source = (ROOT / "apps" / "desktop" / "ui" / "app.slint").read_text(encoding="utf-8")
