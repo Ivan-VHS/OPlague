@@ -2,7 +2,7 @@
 
 **Главное приложение-навигатор:** control-center/index.html
 
-Объединяет read-only Workbench, Rust/Slint desktop, CLI и инспекционные подсистемы. Установка и изменение драйверов не выполняются.
+Объединяет Steward Workbench, Rust/Slint desktop, CLI, Device Graph, Driver Vault, Change Planner и Recovery / Receipt review. Инвентаризация и разбор пакетов остаются без побочных эффектов; controlled apply включается только после квалификации отдельного Pytyliki broker.
 
 ## Запуск
 Из корня репозитория: python -m http.server 8080 --directory control-center
@@ -17,7 +17,7 @@ python control-center/validate.py
 
 ## Слои проекта
 ### Системные приложения
-- **OPlague CLI** — `tools/oplague_cli.py`: Командная точка входа для инспекций. [primary]
+- **OPlague CLI** — `tools/oplague_cli.py`: Командная точка входа для inventory, evidence, registry, snapshots and dry-run plans. [primary]
 - **Rust / Slint Desktop** — `apps/desktop/src/main.rs`: Native UI-поверхность. [partial]
 - **Slint UI** — `ui/app.slint`: Декларация desktop-интерфейса. [partial]
 
@@ -31,6 +31,8 @@ python control-center/validate.py
 - **Windows Inventory** — `src/inventory/windows.rs`: Windows PnP-инвентаризация. [partial]
 - **UDRV Contract** — `src/udrv.rs`: Проверка manifest и целостности. [partial]
 - **Driver Compatibility** — `tools/driver_compatibility.py`: Сопоставление hardware ID. [tool]
+- **Steward Station** — `integrations/reaper/oplage_steward_station.rpr`: Reaper policy for repository engineering and controlled lifecycle transaction gates. [contract]
+- **Privilege Broker** — Pytyliki-owned native service boundary; not yet enabled in this build. [planned]
 
 ### Фреймворки и контракты
 - **Cargo Workspace** — `Cargo.toml`: Корневой Rust workspace. [primary]

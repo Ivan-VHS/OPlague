@@ -27,10 +27,10 @@ Use the [VHS Language Work Router v1](https://github.com/Ivan-VHS/Reaper/blob/ma
 Read this repository's local `.vhs/workstream-map.v1.json` and validate it with the mirrored `.vhs/workstream-map.v1.schema.json`; local scope refines the central route but never overrides canonical language ownership.
 
 - Classify each task into Language Engineering, Hardware & Native Engineering, or Domain & Integration Engineering; name one primary owner.
-- OPlague is primary for OPL/OPLAG language work and read-only device, driver-package and hardware-evidence inspection. Keep OPL `.opl` and OPLAG `.oplag` distinct until a versioned migration says otherwise.
-- A broad “улучшить железо” implementation request routes first to Pytyliki. OPlague joins only when read-only inventory, package metadata, device-ID candidates or evidence reports are part of the task.
+- OPlague is primary for OPL/OPLAG language work and the device/driver workbench: inventory, package evidence, compatibility, transaction plans, recovery review and operator receipts. Keep OPL `.opl` and OPLAG `.oplag` distinct until a versioned migration says otherwise.
+- A broad “улучшить железо” native-mechanism request routes first to Pytyliki. OPlague owns the device/driver domain workflow and joins when inventory, package metadata, compatibility, change plans or recovery evidence are part of the task.
 - Reaper owns cross-project policy and workflow semantics; Pytyliki owns bounded generic native mechanisms; VentuSample owns offline audio/DSP; Ynifed records decisions and provenance.
-- Never install, remove, enable, unload, mutate or execute drivers, devices or package payloads. Do not turn a metadata match into compatibility certification.
+- Never mutate a device or driver directly from the GUI, OPL interpreter or general workflow host. System-changing lifecycle operations are allowed only through the separately implemented Pytyliki privilege broker after independent target/package verification, a verified recovery point, approval bound to the exact plan hash, allow-listed OS APIs, a transaction journal, post-operation verification and a recovery path. Never execute package payloads, write firmware or turn metadata matches into compatibility certification.
 - Use registry paths as discovery hints, not relocation instructions. Preserve parser bounds, provenance, read-only guarantees and current maturity labels.
 
 ## VHS Language Fabric v1
@@ -39,7 +39,7 @@ The authoritative ecosystem language contract is [VHS Language Fabric](https://g
 
 - Reaper is the canonical language for new general product logic, domain policy, applications, workflow orchestration and canonical tests.
 - Pytyliki is the canonical language for bounded native mechanisms, target-specific operations, native host supervision and low-level execution services.
-- OPlague remains a read-only inspection workbench. Reaper owns admission policy, package rules and evidence workflows; Pytyliki owns bounded native parsers and OS-facing read-only mechanisms. Never let a language adapter install, load or mutate a driver.
+- OPlague is the Steward device/driver workbench. Reaper owns admission policy, package rules, transaction plans and evidence workflows; Pytyliki owns bounded native mechanisms and the separate privileged broker. Inventory and package inspection remain non-mutating. Driver install/update/remove/restore may be enabled only through the approved broker and transaction gates; never give the GUI or OPL interpreter ambient administrator rights.
 - Existing bootstrap and compatibility sources may remain only under the repository's declared migration boundary. Do not add new third-language product logic or retire existing implementations without parity evidence.
 - Imported or newly registered foreign-language code is inspect-only until a versioned adapter, compatible runtime, source-map/diagnostic bridge, conformance suite, sandbox and explicit capability policy are verified.
 - A language catalogue entry, syntax parser, installed compiler or successful metadata validation does not by itself establish executable support.
@@ -55,13 +55,13 @@ For every requested substantial task, immediately execute the first ready foreca
 
 ## Quality, clarity and diagnostic integrity
 
-Apply [Quality and Clarity Assurance](docs/QUALITY_AND_CLARITY_ASSURANCE.md) to inspection, package evidence, identity reconciliation and all operator-facing diagnostics. Preserve read-only behavior, distinguish fact from inference and report unknown evidence explicitly. A quality fix must never install or mutate drivers, devices, firmware or host configuration.
+Apply [Quality and Clarity Assurance](docs/QUALITY_AND_CLARITY_ASSURANCE.md) to inspection, package evidence, identity reconciliation and all operator-facing diagnostics. Preserve non-mutating inspection, distinguish fact from inference and report unknown evidence explicitly. Any driver/device mutation must be broker-mediated, explicitly approved, journaled and recoverable; firmware writes remain outside this driver lifecycle.
 
 ## AutoForge read-only inspection hardening
 
 Use the [VHS AutoForge Ecosystem Hardening Standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/AUTOFORGE_ECOSYSTEM_HARDENING_V1.md) as the cross-repository adoption map. Apply the OPlague section only.
 
-- Preserve the read-only product boundary: parsers, language adapters and quality automation must never install, load, unload or mutate drivers, devices, firmware or host configuration.
+- Preserve the non-mutating inspection boundary: parsers, language adapters and quality automation never install, load, unload or mutate drivers, devices, firmware or host configuration. Controlled driver lifecycle is a separate broker transaction, not a parser side effect.
 - Treat package and device inputs as hostile. Bound archive expansion, entry count, paths, offsets, recursion, file size and integer arithmetic before parsing or copying.
 - Preserve source provenance and deterministic fingerprints. Unknown telemetry remains unknown; hardware-ID matches remain candidates, not certification.
 - Distinguish offline cross-platform parsing from Windows-only live inventory and test each boundary independently.

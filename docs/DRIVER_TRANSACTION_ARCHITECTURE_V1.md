@@ -1,7 +1,7 @@
 # OPlague driver transaction architecture v1
 
 **Workstream:** RPR-PYT-MIGRATION-2026 · **Track:** drivers  
-**Status:** target design; current product remains read-only.  
+**Status:** normative target architecture. Inventory and package inspection remain non-mutating; the privileged broker is a separate implementation gate and is not yet enabled in this build.  
 **Product:** OPlague · **Policy owner:** Reaper · **Native mechanism owner:** Pytyliki
 
 ## 1. Purpose and boundary
@@ -19,7 +19,7 @@ Ownership:
 | Pytyliki | Native Windows device/package primitives, signature/hash verification, bounded IPC, privileged broker and verified install/rollback mechanisms |
 | DAK | Future OS-native device/capability services; no dependency is assumed for the current Windows workbench |
 
-The current read-only behavior remains the default and remains usable without the privileged broker.
+The non-mutating inspection mode remains the default and remains fully usable without the privileged broker. Steward is not product-wide read-only: it includes transaction planning, approval and recovery workflows, while actual system writes remain unavailable until the native broker is qualified.
 
 ## 2. P0 — evidence and trust
 
@@ -84,7 +84,7 @@ Before approval, show the exact device instances and driver packages affected, v
 
 ## 4. Explicitly prohibited behavior
 
-- No installation, removal, loading, firmware write, device reset or policy weakening from the default read-only mode.
+- No installation, removal, loading, firmware write, device reset or policy weakening from inspection mode. Any supported driver lifecycle operation must pass the separate broker transaction gates; firmware writes remain outside this architecture.
 - No shell command strings from manifests or downloaded packages.
 - No silent elevation, hidden background service, automatic source download or background telemetry.
 - No trust decision based only on a SHA-256 match or a valid signature.
@@ -96,7 +96,7 @@ Before approval, show the exact device instances and driver packages affected, v
 
 ### Windows first
 
-P0 stays read-only: PnP inventory, INF/UDRV inspection, catalogue/signature evidence, package hashing, deterministic candidate comparison and report export.
+P0 inventory and package inspection remain non-mutating: PnP inventory, INF/UDRV inspection, catalogue/signature evidence, package hashing, deterministic candidate comparison and report export.
 
 P1 adds an opt-in native broker using Windows-supported device/driver interfaces. The broker must verify the target and package again at the point of mutation. The client remains unprivileged.
 
@@ -140,4 +140,4 @@ Do not remove existing behavior by changing file extensions. The target source m
 
 ## 8. Non-goals
 
-This document does not claim that OPlague currently installs or rolls back drivers, that every Windows device supports rollback, that System Restore is always available, or that Linux/firmware management is implemented. The current product remains read-only until the separate native broker is implemented and qualified.
+This document does not claim that the current OPlague build installs or rolls back drivers, that every Windows device supports rollback, that System Restore is always available, or that Linux/firmware management is implemented. The product architecture is a controlled lifecycle workbench; actual apply remains disabled until the separate native broker is implemented and qualified.
