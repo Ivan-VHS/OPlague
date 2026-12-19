@@ -40,7 +40,7 @@ PALETTES: dict[str, dict[str, str]] = {
         "alabaster_grey": "#E2E2E2",
         "bg": "#0A2463", "surface": "#605F5E", "elevated": "#605F5E",
         "fg": "#E2E2E2", "secondary": "#E2E2E2", "muted": "#E2E2E2",
-        "heading": "#E2E2E2", "blue": "#0A2463", "blue_hover": "#247BA0",
+        "heading": "#E2E2E2", "blue": "#0A2463", "blue_hover": "#0A2463",
         "on_blue": "#E2E2E2", "red": "#FB3640", "red_hover": "#FB3640",
         "on_red": "#E2E2E2", "border": "#E2E2E2", "focus": "#E2E2E2",
         "selection": "#E2E2E2", "selection_fg": "#0A2463",
@@ -85,7 +85,7 @@ def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
     text_pairs = (
         ("fg", "bg"), ("fg", "surface"), ("muted", "bg"),
         ("muted", "surface"), ("heading", "bg"), ("heading", "surface"),
-        ("on_blue", "blue"), ("on_brand", "brand"),
+        ("on_blue", "blue"), ("on_blue", "blue_hover"), ("on_brand", "brand"),
         ("selection_fg", "selection"),
         ("on_brand_secondary", "brand_secondary"),
     )
@@ -100,6 +100,11 @@ def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
             issues.append(f"missing token: {foreground}/{background}")
         elif contrast_ratio(palette[foreground], palette[background]) < 3.0:
             issues.append(f"{foreground}/{background} below 3:1")
+    for signal in ("warning", "error", "info"):
+        if signal not in palette or "bg" not in palette:
+            issues.append(f"missing signal token: {signal}/bg")
+        elif contrast_ratio(palette[signal], palette["bg"]) < 3.0:
+            issues.append(f"{signal}/bg below 3:1")
     return issues
 
 
@@ -125,11 +130,11 @@ def _settings_path() -> Path:
 
 
 def load_preferred_theme() -> str:
-    """Return the fixed DAK palette; legacy preferences are normalized on apply."""
+    """Return the fixed OPlague palette; the old persisted DAK key is retained."""
     return "dak"
 
 def _save_preferred_theme(mode: str) -> None:
-    """Persist the fixed DAK palette with same-directory atomic replacement."""
+    """Persist the OPlague palette using the legacy key and atomic replacement."""
     if str(mode or "").casefold() not in {"system", "light", "dark", "amber", "dak"}:
         raise ValueError("Theme must be one of 'system', 'light', 'dark', 'amber' or 'dak'")
 
