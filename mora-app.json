@@ -3,9 +3,9 @@
   "id": "oplague",
   "name": "OPlague",
   "summary": "Проверка устройств и драйверов",
-  "description": "Read-only инвентаризация устройств, инспекция INF/ZIP и PE/COFF, сопоставление hardware ID и evidence reports.",
+  "description": "Local workbench for non-mutating Windows Plug and Play inventory, driver metadata inspection, evidence/report workflows and controlled lifecycle change planning.",
   "category": "system",
-  "accent": "#FFE600",
+  "accent": "#0A2463",
   "capabilities": [
     "PnP inventory",
     "INF / ZIP inspection",

@@ -4,10 +4,14 @@
   "application_id": "ivan-vhs.oplague-workbench",
   "project": "Ivan-VHS/OPlague",
   "display_name": "OPlague Workbench",
-  "description": "Local read-only workbench for Windows Plug and Play inventory, driver metadata inspection and evidence review.",
+  "description": "Non-mutating device inventory and bounded driver-package inspection, evidence reports and controlled lifecycle planning. Privileged device changes require a separately qualified host broker.",
   "launch": {
     "kind": "local_process",
-    "platforms": ["windows", "linux", "macos"],
+    "platforms": [
+      "windows",
+      "linux",
+      "macos"
+    ],
     "entrypoint": "oplague_app.py",
     "runtime": "python3",
     "arguments": [],
@@ -23,5 +27,9 @@
     "maturity_status": "specified",
     "verification_status": "not_run"
   },
-  "capabilities": ["device-inventory", "driver-metadata-inspection", "evidence-review"]
+  "capabilities": [
+    "device-inventory",
+    "driver-metadata-inspection",
+    "evidence-review"
+  ]
 }
