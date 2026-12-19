@@ -5,7 +5,7 @@
   "summary": "Проверка устройств и драйверов",
   "description": "Read-only инвентаризация устройств, инспекция INF/ZIP и PE/COFF, сопоставление hardware ID и evidence reports.",
   "category": "system",
-  "accent": "#FFE600",
+  "accent": "#0A2463",
   "capabilities": [
     "PnP inventory",
     "INF / ZIP inspection",
