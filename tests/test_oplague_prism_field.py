@@ -1,0 +1,50 @@
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+APPROVED = {"#0A2463", "#FB3640", "#605F5E", "#247BA0", "#E2E2E2"}
+KUNGEN_V3_BRAND_COLORS = {"#252622", "#F2EEE5", "#AD432F", "#686B65"}
+
+
+class OPlaguePrismFieldTests(unittest.TestCase):
+    def test_machine_readable_graphic_grammar_is_o_plague_scoped(self):
+        data = json.loads((ROOT / "design-system" / "oplague-imperial-blue.v1.json").read_text(encoding="utf-8"))
+        grammar = data["graphic_language"]
+        self.assertEqual(len(grammar["editorial_fields"]), 7)
+        self.assertEqual(len(grammar["evidence_route"]), 7)
+        self.assertIn("not a live progress", grammar["progress_semantics"])
+        self.assertIn("not transferred", grammar["adaptation"])
+
+    def test_route_and_preview_assets_use_only_o_plague_palette(self):
+        paths = (
+            ROOT / "assets" / "ui" / "oplague-prism-route.svg",
+            ROOT / "docs" / "uiux" / "oplague-prism-field-preview.svg",
+        )
+        for path in paths:
+            source = path.read_text(encoding="utf-8")
+            colors = {value.upper() for value in re.findall(r"#[0-9A-Fa-f]{6}", source)}
+            self.assertTrue(colors, str(path))
+            self.assertLessEqual(colors, APPROVED, f"{path}: {sorted(colors - APPROVED)}")
+            self.assertTrue(colors.issubset(APPROVED))
+            self.assertFalse(colors & KUNGEN_V3_BRAND_COLORS)
+
+    def test_native_workbench_has_seven_static_evidence_stages(self):
+        source = (ROOT / "apps" / "desktop" / "ui" / "app.slint").read_text(encoding="utf-8")
+        self.assertEqual(source.count("EvidenceStage {"), 7)
+        self.assertIn("STATIC WORKFLOW MAP · NOT LIVE PROGRESS", source)
+        self.assertIn("EVIDENCE BEFORE ACTION", source)
+        self.assertIn('@image-url("../../assets/ui/oplague-prism-route.svg")', source)
+
+    def test_primary_action_has_accessible_foreground_background_pair(self):
+        source = (ROOT / "apps" / "desktop" / "ui" / "app.slint").read_text(encoding="utf-8")
+        start = source.index("component PrimaryAction")
+        end = source.index("component EvidenceMetric", start)
+        component = source[start:end]
+        self.assertIn("background: #0A2463;", component)
+        self.assertIn("color: #E2E2E2;", component)
+
+
+if __name__ == "__main__":
+    unittest.main()

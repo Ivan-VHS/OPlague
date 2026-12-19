@@ -1,87 +1,59 @@
-# Tri-Color Duck UI — Design System
+# OPlague Imperial Blue — Design System
 
-## 1. Визуальная идея
+## 1. Цветовая система
 
-Tri-Color Duck UI — чистый инженерный интерфейс с образом белой утки, синим контуром и красным клювом. Утка — навигационная метафора и помощник диагностики, но не источник фиктивной телеметрии.
+OPlague использует фиксированную пятицветную палитру. Она применяется к оболочке Workbench, навигации, панелям, кнопкам и Control Center. Палитра не переопределяет цвета импортированных материалов, измерений и технических доказательств.
 
-Правило распределения базовых цветов: примерно 65% светлые поверхности, 25% синий для структуры и активного состояния, 10% красный для ошибок/опасных действий. Доли ориентировочные.
-
-## 2. Цветовые токены
-
-| Token | Value | Использование |
+| Цвет | HEX | Основное назначение |
 |---|---|---|
-| canvas-primary | #FFFFFF | основная рабочая поверхность |
-| surface-porcelain | #F4F7FB | sidebar, панели, карточки |
-| border-feather | #DCE5F2 | разделители |
-| brand-cobalt | #0052CC | активная навигация, primary action |
-| text-primary | #0A1F44 | основной текст |
-| text-secondary | #4A6085 | подписи и вторичные данные |
-| selection-cyan | #E6F0FF | выбранные строки/узлы |
-| danger-beak | #E62E2D | ошибки и опасные действия |
-| danger-pulse | #FF4D4F | активный критический alert |
-| danger-soft | #FFF1F0 | предупреждающая поверхность |
-| focus-ring | #0052CC | видимый клавиатурный focus |
+| Imperial Blue | `#0A2463` | Структура, навигация, главные действия и выбранные элементы |
+| Strawberry Red | `#FB3640` | Маркер ошибки, опасная граница и destructive outline |
+| Charcoal | `#605F5E` | Основной текст, вторичный текст и структурные границы |
+| Cerulean | `#247BA0` | Focus ring, вторичный акцент и активная обводка |
+| Alabaster Grey | `#E2E2E2` | Рабочий фон, панели и текст на Imperial Blue |
 
-## 3. Типографика и иконки
+Машиночитаемый источник: [`oplague-imperial-blue.v1.json`](../design-system/oplague-imperial-blue.v1.json). CSS и Qt адаптеры находятся рядом с ним.
 
-- UI: Segoe UI Variable на Windows; Inter как переносимая альтернатива.
-- Технические ID, версии, hash и адреса: JetBrains Mono или системный моноширинный fallback.
-- SVG grid: 24×24, базовая толщина 1.75 px.
-- Иконка имеет синий/тёмный контур и один смысловой красный акцент.
-- Не использовать цвет как единственное кодирование статуса: текст, форма или пиктограмма обязательны.
+## 2. Семантическое применение
 
-## 4. Сетка и геометрия
+- Холст и рабочие поверхности — Alabaster Grey; карточки отделяются Charcoal-границей и интервалами, а не дополнительными оттенками.
+- Шапка и боковая навигация — Imperial Blue с Alabaster Grey текстом.
+- Основная кнопка — Imperial Blue с Alabaster Grey текстом. При наведении она инвертируется в Alabaster Grey с Imperial Blue текстом и Cerulean границей.
+- Выбранный пункт навигации — Alabaster Grey на Imperial Blue области с текстом Imperial Blue.
+- Cerulean используется для рамки фокуса и вторичных границ, но не как мелкий текст на светлом фоне.
+- Strawberry Red используется как маркер, иконка или outline. Красная заливка с текстом запрещена для этой палитры.
 
-- Базовый шаг: 8 logical px.
-- Минимальный размер окна: 1100×720 logical px.
-- Верхний header: около 56–64 px.
-- Sidebar: около 220 px.
-- Inspector drawer: около 360 px.
-- Радиус карточек: 12 px.
-- Радиус интерактивных control: 6–8 px.
-- Векторное масштабирование для HiDPI и 4K.
+## 3. Контраст и доступность
 
-Размеры — исходные ориентиры; responsive режим адаптируется к меньшему размеру, а не обрезает контент.
+Относительные коэффициенты контраста рассчитаны по WCAG:
 
-## 5. Элементы
+| Пара | Контраст | Применение |
+|---|---:|---|
+| Imperial Blue / Alabaster Grey | 11.22:1 | обычный текст и интерфейс |
+| Charcoal / Alabaster Grey | 4.92:1 | обычный текст и вторичные подписи |
+| Cerulean / Alabaster Grey | 3.67:1 | фокус и графические границы, не мелкий текст |
+| Strawberry Red / Alabaster Grey | 2.84:1 | только графический маркер/outline |
+| Strawberry Red / Imperial Blue | 3.95:1 | только крупный графический сигнал |
 
-- Primary action: синий фон, белый текст.
-- Secondary action: белый фон, синяя рамка и текст.
-- Destructive action: белый фон, красная рамка; красная заливка — только при явном подтверждении/наведении.
-- Status pill: OK, WARNING, ERROR, UNKNOWN и UNSUPPORTED имеют разные подписи и визуальные формы.
-- Driver badge: SIGNED/VERIFIED, INVALID, UNKNOWN и UNSIGNED не объединяются в один статус.
-- Таблицы: сортировка, поиск, фильтрация, закреплённый заголовок и видимый фокус.
-- Inspector Drawer: паспорт узла, идентификаторы, драйвер, доказательства, события и доступные операции.
+Клавиатурный focus остаётся видимым и не подменяется hover. Цвет никогда не является единственным способом передачи статуса: подпись и пиктограмма обязательны. Строки UNKNOWN, UNSUPPORTED, PARTIAL, INVALID и VERIFIED сохраняют собственную семантику.
 
-## 6. Duck Agent states
+## 4. Геометрия и типографика
 
-- Surface: спокойная утка, состояние соответствует фактическим данным.
-- Scanning: ограниченная анимация сканирования.
-- Finding: подсветка узла только после получения диагностики.
-- Critical: красный alert с сообщением и временем события.
-- Kernel Dive: экспертные представления доступны только при наличии данных провайдера.
+- Базовая шкала отступов: 4, 8, 12, 16, 24, 32 и 48 logical px.
+- Минимальная интерактивная область: 44×44 logical px.
+- UI-шрифт: Segoe UI Variable на Windows, затем Inter/Noto Sans и системный fallback.
+- Технические идентификаторы, версии, хеши и пути используют моноширинный шрифт.
+- Скругления и визуальные эффекты сдержанные; важнее читаемая иерархия инвентаризации, источников и доказательств.
 
-Движение не должно изображать DPC/ISR без настоящего источника. Предусмотреть reduced-motion.
+## 5. Статусы, данные и границы продукта
 
-## 7. Доступность
+- VERIFIED, WARNING, ERROR, UNKNOWN и UNSUPPORTED всегда имеют текстовую метку и соответствующую форму/иконку.
+- Strawberry Red не делает вывод об угрозе сам по себе: это только визуальный маркер уже определённого состояния.
+- Цвета измерений, технических графиков, спектров, импортированных изображений и пользовательских данных не перекрашиваются ради брендинга.
+- OPlague остаётся read-only инструментом инвентаризации и анализа. Тема не добавляет установку, загрузку, удаление, включение или перенастройку драйверов, операции с firmware, исполнение payload или изменение устройства.
+- Native Slint Desktop, Python/Tk Workbench и Control Center используют один и тот же смысловой порядок пяти цветов.
 
-- Клавиатурная навигация и логичный порядок Tab.
-- Видимый focus ring толщиной около 2 px.
-- Контраст текста минимум WCAG AA для обычного текста.
-- Масштабирование UI и длинных идентификаторов.
-- Локализация без захардкоженной ширины текста.
-- Screen-reader labels на кнопках и интерактивных графах.
-- Описание конфликтов словами, не только цветом.
 
-## 8. Текущая реализация
+## Prism Field graphical layer
 
-Первый Slint экран использует базовую палитру, sidebar, dashboard, карточки, read-only summary и сканирование. Полный набор 180 SVG-иконок, анимация маскота, граф топологии, Inspector Drawer, tray и HiDPI QA остаются задачами roadmap.
-
-## Imperial Noir & Glass material layer
-
-The native workbench may frame its content with the shared Ivan-VHS Imperial Noir shell: canvas `#050505`, shell `#070707`, opaque panel `#111315`, elevated surface `#1A1C20`, white text and graphite edge `#34373D`. Signal Gold `#FFD700` is a restrained focus/selection glint, not an alert colour and not a substitute for OPlague's explicit critical red.
-
-Use glass only for the top context bar, transient drawers and compact non-critical context cards. The device inventory, package bytes, hashes, signatures, driver metadata, event history and reports remain opaque. Provide an opaque fallback when native backdrop material is unavailable; use no more than two translucent layers and never reduce contrast behind dense evidence.
-
-Translate the supplied reference as an information hierarchy: persistent context, dominant inventory/evidence workspace, labelled actions close to the selected item, and a compact related-evidence list. Do not copy the media-player layout, imagery, ratings or playback controls. No visual state may imply that a driver was installed, a device changed, a package was trusted or a compatibility candidate was certified.
-
+OPlague adopts a product-specific adaptation of KUNGEN v3's structural graphics: axis, 45° direction, point route, measured ground line, flat facets and negative space. The seven-field editorial sequence is mapped to focus, context, passport, route, method, check and continuation. KUNGEN's logos, colors, martial-arts diagrams and curriculum assets are not imported. See [OPlague Prism Field v1](uiux/OPLAGUE_PRISM_FIELD_V1.md).

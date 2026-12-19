@@ -34,23 +34,31 @@ def spacing_px(index: int) -> int:
 
 PALETTES: dict[str, dict[str, str]] = {
     "dak": {
-        "bg": "#070707", "surface": "#111315", "elevated": "#1A1C20",
-        "fg": "#FFFFFF", "secondary": "#E5E5E5", "muted": "#A6A6A6",
-        "heading": "#FFFFFF", "blue": "#FFD400", "blue_hover": "#FFE45C",
-        "on_blue": "#070707", "red": "#C43A45", "red_hover": "#D64C57",
-        "on_red": "#FFFFFF", "border": "#34373D", "focus": "#FFE45C",
-        "selection": "#332A00", "selection_fg": "#FFFFFF",
-        "disabled": "#A6A6A6", "log": "#070707", "log_text": "#FFFFFF",
-        "mode": "dak", "success": "#2EAD68", "warning": "#FFD400",
-        "error": "#FF6B72", "info": "#6CA8FF", "brand": "#FFD400",
-        "brand_hover": "#FFE45C", "on_brand": "#070707",
-        "brand_secondary": "#3A3100", "on_brand_secondary": "#FFFFFF",
-        "page": "#070707", "surface_alt": "#1A1C20", "text": "#FFFFFF",
-        "accent": "#FFD400", "accent_hover": "#FFE45C", "danger": "#C43A45",
-        "editor": "#111315", "editor_text": "#FFFFFF", "glass": "#111315",
-        "glass_elevated": "#1A1C20", "glass_border": "#34373D",
-        "gold_glint": "#FFD700", "gold_soft": "#332A00",
-        "progress_track": "#292B2F",
+        # Named project colors. The legacy token aliases below keep widget callers stable.
+        "imperial_blue": "#0A2463",
+        "strawberry_red": "#FB3640",
+        "charcoal": "#605F5E",
+        "cerulean": "#247BA0",
+        "alabaster_grey": "#E2E2E2",
+        "bg": "#E2E2E2", "surface": "#E2E2E2", "elevated": "#E2E2E2",
+        "fg": "#605F5E", "secondary": "#605F5E", "muted": "#605F5E",
+        "heading": "#0A2463", "blue": "#0A2463", "blue_hover": "#E2E2E2",
+        "on_blue": "#E2E2E2", "red": "#FB3640", "red_hover": "#FB3640",
+        # Strawberry is an outline/marker only: do not place text on a red fill.
+        "on_red": "#0A2463", "border": "#605F5E", "focus": "#247BA0",
+        "selection": "#0A2463", "selection_fg": "#E2E2E2",
+        "disabled": "#605F5E", "log": "#0A2463", "log_text": "#E2E2E2",
+        "mode": "dak", "success": "#0A2463", "warning": "#605F5E",
+        "error": "#605F5E", "info": "#0A2463", "brand": "#0A2463",
+        "brand_hover": "#E2E2E2", "on_brand": "#E2E2E2",
+        "on_brand_hover": "#0A2463", "brand_secondary": "#E2E2E2",
+        "on_brand_secondary": "#0A2463", "page": "#E2E2E2",
+        "surface_alt": "#E2E2E2", "text": "#605F5E",
+        "accent": "#247BA0", "accent_hover": "#0A2463", "danger": "#FB3640",
+        "editor": "#E2E2E2", "editor_text": "#605F5E", "glass": "#E2E2E2",
+        "glass_elevated": "#E2E2E2", "glass_border": "#605F5E",
+        "gold_glint": "#247BA0", "gold_soft": "#E2E2E2",
+        "progress_track": "#E2E2E2",
     },
 }
 
@@ -78,9 +86,11 @@ def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
     """Return WCAG AA violations for semantic text on its actual base surface."""
     pairs = (
         ("fg", "bg"), ("fg", "surface"), ("muted", "bg"),
-        ("heading", "bg"), ("on_blue", "blue"), ("on_red", "red"),
+        ("heading", "bg"), ("on_blue", "blue"),
         ("selection_fg", "selection"), ("success", "bg"),
         ("warning", "bg"), ("error", "bg"), ("info", "bg"),
+        ("on_brand", "brand"), ("on_brand_hover", "brand_hover"),
+        ("on_brand_secondary", "brand_secondary"),
     )
     issues = []
     for foreground, background in pairs:
@@ -113,7 +123,7 @@ def _settings_path() -> Path:
 
 
 def load_preferred_theme() -> str:
-    """Return the fixed DAK palette; legacy preferences are normalized on apply."""
+    """Return the OPlague Imperial Blue palette for every supported legacy mode."""
     return "dak"
 
 def _save_preferred_theme(mode: str) -> None:
@@ -175,7 +185,7 @@ def _system_dark() -> bool:
 
 
 def palette_for(mode: str = "dak", *, system_dark: bool | None = None) -> dict[str, str]:
-    """Return the same DAK palette for current and legacy theme identifiers."""
+    """Return the canonical Imperial Blue palette for current and legacy theme identifiers."""
     requested = str(mode or "dak").casefold()
     if requested not in {"dak", "system", "light", "dark", "amber"}:
         raise ValueError("Theme must be one of 'dak', 'system', 'light', 'dark' or 'amber'")
@@ -185,8 +195,8 @@ def palette_for(mode: str = "dak", *, system_dark: bool | None = None) -> dict[s
         "page": result["bg"],
         "surface_alt": result["elevated"],
         "text": result["fg"],
-        "accent": result["brand"],
-        "accent_hover": result["brand_hover"],
+        "accent": result["cerulean"],
+        "accent_hover": result["imperial_blue"],
         "danger": result["red"],
         "success": result["success"],
         "editor": result["surface"],
@@ -195,7 +205,7 @@ def palette_for(mode: str = "dak", *, system_dark: bool | None = None) -> dict[s
     })
     issues = palette_contrast_issues(result)
     if issues:
-        raise ValueError("DAK palette fails UI/UX 40026: " + "; ".join(issues))
+        raise ValueError("Imperial Blue palette fails UI/UX 40026: " + "; ".join(issues))
     return result
 
 def _walk(widget: tk.Misc) -> Iterator[tk.Misc]:
@@ -282,7 +292,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     )
     style.map(
         "Primary.TButton",
-        foreground=[("disabled", colors["disabled"]), ("!disabled", colors["on_brand"])],
+        foreground=[("disabled", colors["disabled"]), ("pressed", colors["on_brand"]), ("active", colors["on_brand_hover"])],
         background=[("disabled", colors["elevated"]), ("pressed", colors["brand"]), ("active", colors["brand_hover"])],
     )
     style.configure(
