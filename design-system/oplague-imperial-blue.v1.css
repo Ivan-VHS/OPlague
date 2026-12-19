@@ -173,3 +173,21 @@ input:focus-visible {
 button[aria-label*="danger" i] {
   border-color: var(--oplague-strawberry-red);
 }
+
+/* Prism Field adaptation: point-route motif and geometric negative space. */
+.heroGrid aside {
+  position: relative;
+  overflow: hidden;
+  background-image: url("../assets/ui/oplague-prism-route.svg");
+  background-position: right 10px top 8px;
+  background-repeat: no-repeat;
+  background-size: 180px 52px;
+}
+.heroGrid aside code,
+.heroGrid aside h2,
+.heroGrid aside p,
+.heroGrid aside small,
+.heroGrid aside label {
+  position: relative;
+  z-index: 1;
+}
