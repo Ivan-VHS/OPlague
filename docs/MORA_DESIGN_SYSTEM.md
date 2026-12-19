@@ -1,32 +1,34 @@
-# Mora Revival · OPlague
+# Mora desktop · OPlague Imperial Blue & Glass
 
-OPlague is a read-only hardware and driver inspection workbench. Its native Tk/ttk shell uses the shared DAK/Mora graphite-and-gold identity: near-black workspace, graphite panels, white and silver content, gold primary action/focus, and semantic coral for critical states. Device state, package provenance, signature status and compatibility evidence remain labelled as text and are never encoded by brand colour alone.
+OPlague uses a product-local five-color identity. This theme applies to OPlague's native Workbench and its Mora registration only; it does not change the shared IVHS Triad 22 or any other product.
 
 ## Semantic palette
 
 | Token | Value | Role |
 |---|---|---|
-| Workspace | `#050505` | Main canvas |
-| Surface | `#101010` | Reports and editors |
-| Elevated | `#181818` | Secondary panels |
-| Main text | `#FFFFFF` | Primary content |
-| Supporting text | `#E5E5E5` | Secondary copy |
-| Muted | `#A6A6A6` | Metadata |
-| Brand | `#FFD700` | Primary actions |
-| Hover / focus | `#FFE45C` | Interaction feedback |
-| On brand | `#080808` | Text on gold |
-| Critical | `#C43A45` | Dangerous / destructive states |
-| Border | `#3A3A3A` | Panel boundaries |
-| Selection | `#3A3100` | Selected content |
+| Imperial Blue | #0A2463 | Workspace canvas and shell |
+| Strawberry Red | #FB3640 | Fault/error glyph or boundary only; never a text-bearing fill |
+| Charcoal | #605F5E | Navigation, cards, editors and opaque fallback surface |
+| Cerulean | #247BA0 | Restrained graphic signal on Imperial Blue; not small text on Charcoal |
+| Alabaster Grey | #E2E2E2 | All normal text, primary action surface, readable borders and focus |
 
-## Composition
+Text contrast is approximately 11.2:1 for Alabaster on Imperial Blue and 4.9:1 on Charcoal. Strawberry Red on Charcoal is approximately 1.7:1, and Cerulean on Charcoal approximately 1.3:1. Red and Cerulean must not be used for small text on Charcoal. Alabaster text on red is also below AA, so do not create red-filled buttons.
 
-- Keep device inventory, package inspection, metrics, compatibility dry-run and reports clearly separated.
-- Use a compact but comfortable header and a broad resizable workspace; report panes stay opaque and scrollable.
-- Use the 4/8/12/16/24/32/48 px spacing scale, a 44 px interaction baseline and visible keyboard focus.
-- Use system sans-serif for controls and monospace for hashes, hardware IDs, JSON and diagnostic output.
-- Gold denotes primary actions and selection only; keep status/error semantics independent.
+## Composition and material
 
-## Product boundaries
+- Keep the workspace canvas solid Imperial Blue.
+- Use Charcoal for stable navigation, cards and panels.
+- Enable blur only for the shell/header and ephemeral overlays where the host can render it efficiently.
+- Keep inventory tables, hashes, diagnostic logs, package metadata and evidence panes fully opaque.
+- Unsupported hosts use a solid Charcoal panel; glass is progressive enhancement, never a dependency.
+- Preserve the 8px grid, 44px target baseline, 12px card and 6px control radii.
 
-Inventory and package inspection remain read-only. Package checks inspect bounded metadata and hashes; they do not execute archive content. Compatibility output remains a candidate plan, not a safety verdict. No driver installation, firmware flashing or hidden device mutation is introduced. Existing DPI, keyboard, Reduce Motion and Eco behavior remains authoritative.
+## Interaction and motion
+
+Primary actions use Alabaster fill and Imperial Blue text. Secondary actions use Charcoal with Alabaster text. Focus is a 2px Alabaster outline. Strawberry Red and Cerulean remain non-text signals and never replace the explicit status label.
+
+Reuse the existing bounded motion preferences. Reduce Motion removes spatial movement; Eco mode suppresses optional visual work. Do not animate inspection data, hashes, evidence order or hardware state.
+
+## Product boundary
+
+This theme changes appearance only. OPlague remains a local, read-only hardware and driver inspection workbench. It does not install, remove, enable, disable or modify drivers or execute package contents.
