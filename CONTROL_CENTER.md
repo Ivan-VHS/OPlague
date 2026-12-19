@@ -2,7 +2,7 @@
 
 **Главное приложение-навигатор:** control-center/index.html
 
-Объединяет read-only Workbench, Rust/Slint desktop, CLI и инспекционные подсистемы. Установка и изменение драйверов не выполняются.
+Объединяет Workbench, Rust/Slint desktop, CLI и инспекционные подсистемы. Инвентаризация и анализ пакетов не изменяют систему; локальные отчёты и типизированные планы жизненного цикла могут сохраняться. Привилегированные операции с драйверами/устройствами требуют отдельного квалифицированного host broker; в текущей нативной сборке он не подключён.
 
 ## Запуск
 Из корня репозитория: python -m http.server 8080 --directory control-center
@@ -19,7 +19,7 @@ python control-center/validate.py
 ### Системные приложения
 - **OPlague CLI** — `tools/oplague_cli.py`: Командная точка входа для инспекций. [primary]
 - **Rust / Slint Desktop** — `apps/desktop/src/main.rs`: Native UI-поверхность. [partial]
-- **Slint UI** — `ui/app.slint`: Декларация desktop-интерфейса. [partial]
+- **Slint UI** — `apps/desktop/ui/app.slint`: Декларация desktop-интерфейса, собранного через `apps/desktop/build.rs`. [partial]
 
 ### Вспомогательные приложения
 - **PnP Inventory** — `tools/pnp_inventory.py`: Read-only инвентаризация устройств. [tool]
@@ -39,8 +39,10 @@ python control-center/validate.py
 
 ### Графика и дизайн
 - **Slint Workbench UI** — `ui/app.slint`: Native UI-слой. [partial]
-- **IVHS Color System** — `design-system/ivhs-color-system-v1.css`: Общие цветовые токены. [primary]
-- **Ivan-VHS Brand** — `assets/ivan-vhs-brand.svg`: Общий брендовый знак. [docs]
+- **Imperial Blue palette** — `design-system/oplague-imperial-blue.v1.json`: Канонические пять цветовых и семантических токенов OPlague. [primary]
+- **Ecosystem Visual Synthesis v2** — `docs/uiux/OPLAGUE_ECOSYSTEM_VISUAL_SYNTHESIS_V2.md`: Геометрия орбит, lattice, оси, ворот, временных капсул и provenance, адаптированная из десяти репозиториев. [design]
+- **Portfolio motif atlas** — `assets/ui/oplague-ecosystem-motifs.svg`: Исходная векторная геометрия для native Workbench. [asset]
+- **Workbench preview** — `docs/uiux/oplague-ecosystem-workbench-preview.svg`: Векторный макет с host-driven placeholders. [preview]
 
 ### Остальные программные слои
 - **Tools** — `tools`: CLI-утилиты и адаптеры. [partial]
@@ -51,4 +53,4 @@ python control-center/validate.py
 ## Definition of done
 Наличие пути в каталоге не означает полной реализации. Готовность подтверждается только согласованными кодом, тестами, документацией, совместимостью и CI evidence. Host-приложения, прототипы и документационные контракты маркируются отдельно.
 
-Визуальная оболочка использует общий Ivan-VHS язык: чёрная основа, белая типографика, жёлтые сигналы, системные шрифты, адаптивная сетка и reduced-motion support.
+Визуальная оболочка использует собственную палитру OPlague Imperial Blue и адаптирует общие графические принципы экосистемы. Палитры и логотипы соседних продуктов не импортируются; технические данные и статусы сохраняют собственную семантику.
