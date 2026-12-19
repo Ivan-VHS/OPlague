@@ -1,6 +1,6 @@
 # Mora desktop integration — OPlague
 
-OPlague joins the Mora workspace as the read-only device and driver-package workbench. Mora supplies the common desktop catalogue and launch contract; OPlague owns its five-color product theme and inspection surfaces.
+OPlague joins the Mora workspace as the device-inventory, driver-package inspection and controlled lifecycle-planning workbench. Mora supplies the common desktop catalogue and launch contract; OPlague owns its five-color product theme and inspection surfaces.
 
 ## Workspace contract
 
@@ -35,4 +35,4 @@ Live Plug and Play collection remains Windows-only. Saved-file inspection and re
     python -m compileall -q oplague_app.py oplage_app.py tests
     python -m unittest discover -s tests -v
 
-The integration does not replace UI_UX_SYSTEM.md, UI_MOTION.md or the read-only product contract.
+The integration does not replace UI_UX_SYSTEM.md, UI_MOTION.md or the controlled lifecycle contract.
