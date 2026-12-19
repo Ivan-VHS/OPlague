@@ -8,6 +8,7 @@ OPlague uses a product-local five-color identity. This theme applies to OPlague'
 |---|---|---|
 | Imperial Blue | #0A2463 | Workspace canvas and shell |
 | Strawberry Red | #FB3640 | Fault/error glyph or boundary only; never a text-bearing fill |
+| Destructive action surface | #605F5E | Keeps Alabaster action text readable; Strawberry Red remains a separate marker |
 | Charcoal | #605F5E | Navigation, cards, editors and opaque fallback surface |
 | Cerulean | #247BA0 | Restrained graphic signal on Imperial Blue; not small text on Charcoal |
 | Alabaster Grey | #E2E2E2 | All normal text, primary action surface, readable borders and focus |
