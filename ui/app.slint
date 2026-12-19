@@ -7,9 +7,9 @@ component ActionButton inherits Rectangle {
     in property <color> action-foreground: #0A0A0A;
     callback activated();
 
-    height: 44px;
+    height: 46px;
     background: action-background;
-    border-radius: 6px;
+    border-radius: 8px;
 
     Text {
         text: root.label;
@@ -35,7 +35,7 @@ component StatCard inherits Rectangle {
     background: #141414;
     border-width: 1px;
     border-color: #4A4A4A;
-    border-radius: 12px;
+    border-radius: 14px;
 
     VerticalLayout {
         padding: 14px;
@@ -67,7 +67,7 @@ export component MainWindow inherits Window {
     title: "OPlague Workbench";
     width: 1320px;
     height: 980px;
-    background: #141414;
+    background: #050505;
 
     in-out property <string> status-text: "Ready · no system changes have been made";
     in-out property <string> device-count: "—";
@@ -98,8 +98,8 @@ export component MainWindow inherits Window {
 
         // Header / Duck Header
         Rectangle {
-            height: 66px;
-            background: #141414;
+            height: 72px;
+            background: #0A0A0A;
 
             HorizontalLayout {
                 padding-left: 20px;
@@ -141,7 +141,10 @@ export component MainWindow inherits Window {
 
                 Rectangle {
                     border-radius: 6px;
-                    background: #2E2E2E;
+                    background: #1F1F1F;
+                    border-width: 1px;
+                    border-color: #4A4A4A;
+                    border-radius: 8px;
                     VerticalLayout {
                         padding: 8px;
                         Text {
@@ -189,8 +192,8 @@ export component MainWindow inherits Window {
 
             // Wing Sidebar
             Rectangle {
-                width: 220px;
-                background: #1F1F1F;
+                width: 232px;
+                background: #0A0A0A;
                 border-color: #4A4A4A;
                 border-width: 1px;
 
