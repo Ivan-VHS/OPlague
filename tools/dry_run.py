@@ -105,7 +105,9 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
         "operation": operation,
         "status": status,
         "will_modify_system": False,
-        "execution_supported": False,
+        "execution_supported": operation in {"install", "update"},
+        "execution_performed": False,
+        "execution_mode": "explicit-approval-only",
         "target": {
             "device_instance_id": instance_id,
             "device_name": str(device.get("name") or "")[:1024],
@@ -128,14 +130,18 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
         "actions": [
             {"stage": "validate-target", "description": "Verify target device identity and current PnP state", "mutates_system": False},
             {"stage": "verify-package", "description": "Recompute SHA-256 and re-check package audit/signature evidence", "mutates_system": False},
-            {"stage": "review", "description": "Require explicit human approval in a future deployment implementation", "mutates_system": False},
+            {"stage": "review", "description": "Require the full plan digest as explicit operator confirmation", "mutates_system": False},
+            {"stage": "apply", "description": "Use the fixed Windows System32 pnputil.exe adapter after all preconditions pass", "mutates_system": True},
+        ] if operation in {"install", "update"} else [
+            {"stage": "validate-target", "description": "Validate target and package evidence; rollback remains a review-only plan", "mutates_system": False},
         ],
         "warnings": warnings,
         "blockers": blockers,
         "limitations": [
-            "This is a planning document, not an installer",
-            "No SetupAPI, pnputil, DISM, service, registry, or kernel operation is invoked",
+            "Plan creation never changes the host; application requires the separate apply command and full plan-digest confirmation",
+            "The apply adapter supports install/update through Windows pnputil only; rollback, firmware, registry, service and arbitrary payload operations are not implemented",
             "Direct ID equality is not a Windows SetupAPI rank or compatibility guarantee",
+            "The operating system's driver-signing and installation policy remains the final enforcement gate",
         ],
     }
     plan["plan_sha256"] = hashlib.sha256(_canonical(plan)).hexdigest()
@@ -159,8 +165,10 @@ def check_plan_freshness(plan: Mapping[str, Any], *, current_package_sha256: str
         reasons.append("operation plan content digest is invalid or the plan was modified")
     if plan.get("status") != "ready-for-review":
         reasons.append("operation plan is blocked or has not passed review gates")
-    if plan.get("will_modify_system") is not False or plan.get("execution_supported") is not False:
-        reasons.append("operation plan violates the non-applying dry-run contract")
+    if plan.get("will_modify_system") is not False or plan.get("execution_performed") is not False:
+        reasons.append("operation plan violates the non-applying preflight contract")
+    if plan.get("execution_supported") is not True or plan.get("execution_mode") != "explicit-approval-only":
+        reasons.append("operation plan has no supported explicit-approval execution path")
     if not isinstance(plan.get("blockers"), list) or plan.get("blockers"):
         reasons.append("operation plan contains blocking policy findings")
     if not isinstance(current_device_instance_id, str) or not current_device_instance_id.strip():
