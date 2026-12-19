@@ -107,7 +107,12 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
         "operation": operation,
         "status": status,
         "will_modify_system": False,
-        "execution_supported": operation in {"install", "update"} and inf_digest is not None,
+        "execution_supported": (
+            operation in {"install", "update"}
+            and inf_digest is not None
+            and match.get("matched") is True
+            and match.get("match_type") == "hardware-id"
+        ),
         "execution_performed": False,
         "execution_mode": "explicit-approval-only",
         "target": {
