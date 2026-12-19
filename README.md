@@ -7,6 +7,8 @@
 
 ![OPlague unified UI/UX hero](docs/uiux/hero.svg)
 
+**Ecosystem Visual Synthesis v2:** the current workbench combines orbital survey geometry, typed evidence lattices, gate checkpoints, revision capsules, provenance threads and the KUNGEN-derived point/axis route from all ten accessible Ivan-VHS repositories. The OPlague palette remains unchanged. See [the cross-repository design contract](docs/uiux/OPLAGUE_ECOSYSTEM_VISUAL_SYNTHESIS_V2.md).
+
 **Unified UI/UX 2026:** shared components, accessibility and motion contract; [50-pattern product UX specification](docs/UTKA_UNIFIED_UI_UX_2026.md) (design inventory, not an implementation-status claim).
 
 
