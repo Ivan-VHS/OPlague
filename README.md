@@ -12,7 +12,7 @@
 
 **Hardware inventory, driver intelligence and controlled lifecycle workbench.**
 
-OPlague is not globally read-only. The Workbench combines device inventory, package inspection, evidence records, change planning and a controlled hardware-lifecycle path. Inventory and package inspection remain non-mutating; install, remove, enable, disable and update actions belong to a separate typed host broker and require operator approval, administrator authorization, exact device matching, integrity checks, recovery and post-change verification. The current packaged inspection adapters do not yet ship a qualified driver/device mutation backend.
+OPlague is not globally read-only. The Workbench combines device inventory, package inspection, evidence records, change planning and a controlled hardware-lifecycle path. Inventory and package inspection remain non-mutating. A separate Windows driver-store adapter supports only explicitly approved install/update operations through the fixed System32 `pnputil.exe`; it rechecks the plan digest, package and selected-INF hashes, current PnP target and exact live Hardware ID, requires passed audit/trusted-signature evidence in the reviewed plan, administrator elevation and a full-digest operator confirmation. Windows remains the final driver-signing and installation-policy gate. Device removal/enable/disable, firmware flashing, arbitrary installers, automatic rollback and recovery are not implemented.
 
 [![CI](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml)
 [![Desktop build](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml)
@@ -33,7 +33,7 @@ The portable release contains the Windows desktop workbench packaged with its Py
 - Inspect selected Authenticode signature metadata.
 - Preserve ordered inspection evidence in local JSON records.
 - Check and run bounded OPL inspection plans for supported inputs.
-- Prepare typed hardware/driver change plans for operator review; execution is gated on a qualified platform broker.
+- Prepare typed hardware/driver plans; a separate Windows install/update command can apply an INF-bound plan through System32 `pnputil.exe` after current-device, file-digest, policy-evidence, elevation and operator-confirmation checks.
 
 ## Capabilities and boundaries
 
@@ -44,13 +44,13 @@ The portable release contains the Windows desktop workbench packaged with its Py
 | Signature inspection | Signer, signature and timestamp metadata | That a signed driver is safe |
 | Hardware-ID matching | Exact normalized identifiers and candidate relations | Complete hardware compatibility |
 | UDRV v1 | Versioned manifest and file-integrity metadata | Driver installation or loading |
-| OPL v1 | Typed, bounded, workspace-confined inspection and change-planning flows | Arbitrary host-code execution; privileged changes require a separate qualified broker |
+| OPL v1 | Typed, bounded, workspace-confined inspection and change-planning flows | Arbitrary host-code execution or implicit privileged changes |
 | Evidence Case v1 | Local JSON records and append-only hash chain | Digital signature or non-repudiation |
 | Rust desktop workspace | Slint-based inventory front end | Full parity with every Python inspection path |
 
 Live Plug-and-Play collection is Windows-specific. Offline package and saved-report workflows can run on supported hosts. Imported files are untrusted input and remain subject to parser and resource limits.
 
-The shipped inspection adapters do not install, remove, enable, disable or modify drivers; flash firmware; execute package payloads; or load inspected DLLs. The Workbench is designed to support controlled lifecycle operations through a separate allow-listed broker, but those operations remain unavailable until their platform adapter, authorization path, recovery behavior and verification tests are qualified. OPlague does not certify device compatibility. A hash identifies bytes; it is not a publisher signature.
+Inspection adapters do not mutate drivers, flash firmware, execute package payloads or load inspected DLLs. Separately, the Windows driver-store adapter supports only install/update of a selected INF through the fixed System32 `pnputil.exe`. The apply path rechecks the package and INF SHA-256 values, selected target presence, live Hardware ID and explicit full-plan-hash confirmation; Windows remains the final driver-signing and installation-policy gate. Removal/disable, firmware changes, arbitrary installers, rollback and automatic recovery are not implemented. OPlague does not certify device compatibility. A hash identifies bytes; it is not a publisher signature.
 
 ## Architecture
 
@@ -102,6 +102,24 @@ Check and run the OPL example:
 python -m oplague.lang check examples/config-audit.opl
 python -m oplague.lang run examples/config-audit.opl
 ~~~
+
+Create an install/update plan from reviewed device/package evidence. Bind the exact selected INF to the plan before reviewing it:
+
+~~~sh
+python tools/oplague_cli.py dry-run plan reports/driver-plan-input.json --inf staging/network-driver/net.inf > reports/driver-plan.json
+~~~
+
+After checking the plan's target, package audit/signature evidence, warnings and `plan_sha256`, apply it from an elevated Windows terminal. Use the operation and full digest printed in the reviewed plan:
+
+~~~sh
+python tools/oplague_cli.py apply reports/driver-plan.json \
+  --package vault/network-driver.zip \
+  --package-root staging/network-driver \
+  --inf staging/network-driver/net.inf \
+  --confirm "INSTALL DRIVER <full-plan-sha256>"
+~~~
+
+Plan creation is always non-mutating. An install/update plan without `--inf` has no apply capability. The apply command rechecks both file digests, the actual INF Hardware ID and current live PnP Hardware ID, and invokes only Windows System32 `pnputil.exe` without a shell.
 
 Run Python tests:
 
