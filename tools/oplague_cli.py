@@ -117,7 +117,25 @@ def main(argv: list[str] | None = None) -> int:
                     inf_file = Path(args.inf)
                     if inf_file.is_symlink() or not inf_file.is_file():
                         raise ValueError("--inf must be an existing regular file, not a symbolic link")
-                    payload["inf_sha256"] = hashlib.sha256(inf_file.read_bytes()).hexdigest()
+                    inf_bytes = inf_file.read_bytes()
+                    if inf_bytes.startswith((b"\\xff\\xfe", b"\\xfe\\xff")):
+                        inf_text = inf_bytes.decode("utf-16")
+                    else:
+                        try:
+                            inf_text = inf_bytes.decode("utf-8-sig")
+                        except UnicodeDecodeError:
+                            inf_text = inf_bytes.decode("cp1252", errors="replace")
+                    inf_evidence = parse_inf_document(inf_text)
+                    match_evidence = payload.get("match")
+                    if not isinstance(match_evidence, dict):
+                        raise ValueError("plan input must contain match evidence when --inf is supplied")
+                    expected_inf_id = match_evidence.get("matched_inf_id")
+                    declared_inf_ids = inf_evidence.get("device_ids", [])
+                    if not isinstance(expected_inf_id, str) or expected_inf_id.casefold() not in {
+                        value.casefold() for value in declared_inf_ids if isinstance(value, str)
+                    }:
+                        raise ValueError("--inf does not declare the matched INF Hardware ID")
+                    payload["inf_sha256"] = hashlib.sha256(inf_bytes).hexdigest()
                 plan = build_dry_run_plan(**payload)
                 _emit(plan)
                 return 2 if plan["status"] == "blocked" else 0
