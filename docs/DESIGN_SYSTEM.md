@@ -52,3 +52,8 @@ OPlague использует фиксированную пятицветную �
 - Цвета измерений, технических графиков, спектров, импортированных изображений и пользовательских данных не перекрашиваются ради брендинга.
 - OPlague остаётся read-only инструментом инвентаризации и анализа. Тема не добавляет установку, загрузку, удаление, включение или перенастройку драйверов, операции с firmware, исполнение payload или изменение устройства.
 - Native Slint Desktop, Python/Tk Workbench и Control Center используют один и тот же смысловой порядок пяти цветов.
+
+
+## Prism Field graphical layer
+
+OPlague adopts a product-specific adaptation of KUNGEN v3's structural graphics: axis, 45° direction, point route, measured ground line, flat facets and negative space. The seven-field editorial sequence is mapped to focus, context, passport, route, method, check and continuation. KUNGEN's logos, colors, martial-arts diagrams and curriculum assets are not imported. See [OPlague Prism Field v1](../docs/uiux/OPLAGUE_PRISM_FIELD_V1.md).
