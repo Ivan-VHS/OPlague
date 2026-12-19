@@ -11,6 +11,8 @@
 
 **Prism Field UI:** OPlague's Imperial Blue desktop design adapts KUNGEN v3's axis, point-route, measured line, prism facets and seven-field editorial hierarchy for hardware evidence. See [design notes](docs/uiux/OPLAGUE_PRISM_FIELD_V1.md) and [visual preview](docs/uiux/oplague-prism-field-preview.svg).
 
+![OPlague Prism Field desktop preview](docs/uiux/oplague-prism-field-preview.svg)
+
 
 **Read-only hardware inventory and driver-package analysis.**
 
