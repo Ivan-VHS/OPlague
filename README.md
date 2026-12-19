@@ -142,7 +142,7 @@ OPlague is distributed under [Apache-2.0](LICENSE).
 
 ## Shared visual system
 
-This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
+The [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md) remains the canonical cross-repository design system. OPlague has a documented product-local five-color exception for its own Workbench, Control Center, Mora theme, Slint desktop and product site; this does not alter the shared 22-color palette. Validate the canonical token contract with `python design-system/validate_palette.py`.
 
 
 ## New contributor resources
