@@ -86,15 +86,75 @@
     "The palette changes presentation only; OPlague inspection remains read-only."
   ],
   "graphic_language": {
-    "source_reference": "KUNGEN Brandbook v3.0 / axis-angle and editorial field grammar",
-    "adaptation": "OPlague-specific; KUNGEN identity marks, colors and martial-arts content are not transferred",
+    "source_reference": "Ivan-VHS portfolio visual systems: DAK/Mora 2027, Kaskad Technical Atlas, KUNGEN PRISM FIELD v3, MEMENTO/RIFT Capsule, Reaper Studio/Warm Atelier, SAM Gatehouse, VentuSample instrument panels, Pytyliki Dak Desktop, Ynifed Decision Mesh",
+    "adaptation": "OPlague-owned geometry and information architecture; sibling palettes, logos, characters, technical content and product behavior are not transferred",
+    "audit_scope": "All 10 accessible Ivan-VHS repositories; current default-branch visual sources and visible active visual-design PRs reviewed; not a commit-by-commit exhaustive replay of every archived branch",
     "motifs": [
+      "orbital-survey-rings",
+      "measured-ground-line",
+      "constructive-workbench-grid",
+      "point-route",
       "vertical-axis",
       "45-degree-vector",
-      "measured-ground-line",
-      "point-route",
-      "three-flat-facets",
-      "negative-space"
+      "flat-prism-facets",
+      "typed-evidence-lattice",
+      "gate-checkpoints",
+      "revision-capsules",
+      "provenance-mesh",
+      "instrument-ticks",
+      "intentional-negative-space"
+    ],
+    "source_repositories": [
+      {
+        "repo": "DAK",
+        "source": "Mora 2027 / native orbital graphic",
+        "role": "orbital survey geometry and layered desktop context"
+      },
+      {
+        "repo": "Kaskad",
+        "source": "Jade / Technical Atlas",
+        "role": "typed evidence lattice and claim-state distinctions"
+      },
+      {
+        "repo": "Kungen",
+        "source": "Brandbook v3 / PRISM FIELD",
+        "role": "axis, point route, facet geometry and editorial hierarchy"
+      },
+      {
+        "repo": "MEMENTO",
+        "source": "RIFT Capsule",
+        "role": "event chronology and revision capsules"
+      },
+      {
+        "repo": "Reaper",
+        "source": "Constructivist Studio / Warm Atelier",
+        "role": "task-first grid, workbench panes and state hierarchy"
+      },
+      {
+        "repo": "SAM",
+        "source": "Gatehouse",
+        "role": "gate checkpoints and decision receipts"
+      },
+      {
+        "repo": "VentuSample",
+        "source": "instrument workstation",
+        "role": "unit-aware parameter and metric grouping"
+      },
+      {
+        "repo": "Pytyliki",
+        "source": "Dak Desktop",
+        "role": "44px actions, DPI-aware geometry and opaque control surfaces"
+      },
+      {
+        "repo": "Ynifed",
+        "source": "Decision Mesh",
+        "role": "provenance links and relationship graph"
+      },
+      {
+        "repo": "OPlague",
+        "source": "Imperial Blue Evidence Workbench",
+        "role": "product-owned five-color palette and hardware evidence semantics"
+      }
     ],
     "editorial_fields": [
       "focus",
@@ -114,6 +174,13 @@
       "verify",
       "report"
     ],
-    "progress_semantics": "static information map; not a live progress indicator"
+    "evidence_vocabulary": [
+      "verified-source",
+      "parsed-metadata",
+      "candidate-match",
+      "incomplete"
+    ],
+    "progress_semantics": "static information map; not a live progress indicator",
+    "implementation_boundary": "native Slint UI binds real host inventory fields; privileged mutation remains unavailable until a qualified host broker exists"
   }
 }
