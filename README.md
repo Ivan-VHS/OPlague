@@ -9,6 +9,8 @@
 
 **Unified UI/UX 2026:** shared components, accessibility and motion contract; [50-pattern product UX specification](docs/UTKA_UNIFIED_UI_UX_2026.md) (design inventory, not an implementation-status claim).
 
+**OPlague visual identity:** the product-local Imperial Blue / Charcoal / Alabaster palette and restrained glass rules are documented in [OPlague Imperial Noir & Glass](docs/uiux/OPLAGUE_IMPERIAL_NOIR_GLASS_V1.md). This scoped palette does not replace the shared IVHS Triad 22 for other repositories.
+
 
 **Hardware inventory, driver intelligence and controlled lifecycle workbench.**
 
@@ -146,7 +148,7 @@ OPlague is distributed under [Apache-2.0](LICENSE).
 
 ## Shared visual system
 
-This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
+The [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md) remains the canonical cross-repository design system. OPlague has a documented product-local five-color exception for its own Workbench, Control Center, Mora theme, Slint desktop and product site; this does not alter the shared 22-color palette. Validate the canonical token contract with `python design-system/validate_palette.py`.
 
 
 ## New contributor resources

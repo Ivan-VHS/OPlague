@@ -1,4 +1,4 @@
-"""Single-palette DAK theme for the OPlague read-only workbench."""
+"""OPlague Imperial Blue theme with restrained glass and opaque fallbacks."""
 from __future__ import annotations
 
 import ctypes
@@ -33,24 +33,30 @@ def spacing_px(index: int) -> int:
     return VISUAL_SPACING_SCALE_PX[min(index, len(VISUAL_SPACING_SCALE_PX) - 1)]
 
 PALETTES: dict[str, dict[str, str]] = {
+    # Keep the legacy "dak" key so existing settings and callers remain compatible.
     "dak": {
-        "bg": "#070707", "surface": "#111315", "elevated": "#1A1C20",
-        "fg": "#FFFFFF", "secondary": "#E5E5E5", "muted": "#A6A6A6",
-        "heading": "#FFFFFF", "blue": "#FFD400", "blue_hover": "#FFE45C",
-        "on_blue": "#070707", "red": "#C43A45", "red_hover": "#D64C57",
-        "on_red": "#FFFFFF", "border": "#34373D", "focus": "#FFE45C",
-        "selection": "#332A00", "selection_fg": "#FFFFFF",
-        "disabled": "#A6A6A6", "log": "#070707", "log_text": "#FFFFFF",
-        "mode": "dak", "success": "#2EAD68", "warning": "#FFD400",
-        "error": "#FF6B72", "info": "#6CA8FF", "brand": "#FFD400",
-        "brand_hover": "#FFE45C", "on_brand": "#070707",
-        "brand_secondary": "#3A3100", "on_brand_secondary": "#FFFFFF",
-        "page": "#070707", "surface_alt": "#1A1C20", "text": "#FFFFFF",
-        "accent": "#FFD400", "accent_hover": "#FFE45C", "danger": "#C43A45",
-        "editor": "#111315", "editor_text": "#FFFFFF", "glass": "#111315",
-        "glass_elevated": "#1A1C20", "glass_border": "#34373D",
-        "gold_glint": "#FFD700", "gold_soft": "#332A00",
-        "progress_track": "#292B2F",
+        "imperial_blue": "#0A2463", "strawberry_red": "#FB3640",
+        "charcoal": "#605F5E", "cerulean": "#247BA0",
+        "alabaster_grey": "#E2E2E2",
+        "bg": "#0A2463", "surface": "#605F5E", "elevated": "#605F5E",
+        "fg": "#E2E2E2", "secondary": "#E2E2E2", "muted": "#E2E2E2",
+        "heading": "#E2E2E2", "blue": "#0A2463", "blue_hover": "#0A2463",
+        "on_blue": "#E2E2E2", "red": "#FB3640", "red_hover": "#FB3640",
+        "on_red": "#E2E2E2", "border": "#E2E2E2", "focus": "#E2E2E2",
+        "selection": "#E2E2E2", "selection_fg": "#0A2463",
+        "disabled": "#E2E2E2", "log": "#0A2463", "log_text": "#E2E2E2",
+        "mode": "dak", "success": "#E2E2E2", "warning": "#FB3640",
+        "error": "#FB3640", "info": "#247BA0",
+        "brand": "#E2E2E2", "brand_hover": "#E2E2E2",
+        "on_brand": "#0A2463", "brand_secondary": "#605F5E",
+        "on_brand_secondary": "#E2E2E2",
+        "page": "#0A2463", "surface_alt": "#605F5E", "text": "#E2E2E2",
+        "accent": "#247BA0", "accent_hover": "#0A2463", "danger": "#FB3640",
+        "editor": "#605F5E", "editor_text": "#E2E2E2", "glass": "#605F5E",
+        "glass_elevated": "#605F5E", "glass_border": "#E2E2E2",
+        "cerulean_glint": "#247BA0", "cerulean_soft": "#605F5E",
+        "gold_glint": "#247BA0", "gold_soft": "#605F5E",
+        "progress_track": "#605F5E",
     },
 }
 
@@ -75,19 +81,30 @@ def contrast_ratio(foreground: str, background: str) -> float:
 
 
 def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
-    """Return WCAG AA violations for semantic text on its actual base surface."""
-    pairs = (
+    """Check text-bearing pairs; status hues are reserved for icons and boundaries."""
+    text_pairs = (
         ("fg", "bg"), ("fg", "surface"), ("muted", "bg"),
-        ("heading", "bg"), ("on_blue", "blue"), ("on_red", "red"),
-        ("selection_fg", "selection"), ("success", "bg"),
-        ("warning", "bg"), ("error", "bg"), ("info", "bg"),
+        ("muted", "surface"), ("heading", "bg"), ("heading", "surface"),
+        ("on_blue", "blue"), ("on_blue", "blue_hover"), ("on_brand", "brand"),
+        ("selection_fg", "selection"),
+        ("on_brand_secondary", "brand_secondary"),
     )
     issues = []
-    for foreground, background in pairs:
+    for foreground, background in text_pairs:
         if foreground not in palette or background not in palette:
             issues.append(f"missing token: {foreground}/{background}")
         elif contrast_ratio(palette[foreground], palette[background]) < 4.5:
             issues.append(f"{foreground}/{background} below 4.5:1")
+    for foreground, background in (("focus", "bg"), ("focus", "surface")):
+        if foreground not in palette or background not in palette:
+            issues.append(f"missing token: {foreground}/{background}")
+        elif contrast_ratio(palette[foreground], palette[background]) < 3.0:
+            issues.append(f"{foreground}/{background} below 3:1")
+    for signal in ("warning", "error", "info"):
+        if signal not in palette or "bg" not in palette:
+            issues.append(f"missing signal token: {signal}/bg")
+        elif contrast_ratio(palette[signal], palette["bg"]) < 3.0:
+            issues.append(f"{signal}/bg below 3:1")
     return issues
 
 
@@ -113,11 +130,11 @@ def _settings_path() -> Path:
 
 
 def load_preferred_theme() -> str:
-    """Return the fixed DAK palette; legacy preferences are normalized on apply."""
+    """Return the fixed OPlague palette; the old persisted DAK key is retained."""
     return "dak"
 
 def _save_preferred_theme(mode: str) -> None:
-    """Persist the fixed DAK palette with same-directory atomic replacement."""
+    """Persist the OPlague palette using the legacy key and atomic replacement."""
     if str(mode or "").casefold() not in {"system", "light", "dark", "amber", "dak"}:
         raise ValueError("Theme must be one of 'system', 'light', 'dark', 'amber' or 'dak'")
 
@@ -175,7 +192,7 @@ def _system_dark() -> bool:
 
 
 def palette_for(mode: str = "dak", *, system_dark: bool | None = None) -> dict[str, str]:
-    """Return the same DAK palette for current and legacy theme identifiers."""
+    """Return the OPlague palette while accepting legacy theme identifiers."""
     requested = str(mode or "dak").casefold()
     if requested not in {"dak", "system", "light", "dark", "amber"}:
         raise ValueError("Theme must be one of 'dak', 'system', 'light', 'dark' or 'amber'")
@@ -195,7 +212,7 @@ def palette_for(mode: str = "dak", *, system_dark: bool | None = None) -> dict[s
     })
     issues = palette_contrast_issues(result)
     if issues:
-        raise ValueError("DAK palette fails UI/UX 40026: " + "; ".join(issues))
+        raise ValueError("OPlague palette fails UI/UX contrast requirements: " + "; ".join(issues))
     return result
 
 def _walk(widget: tk.Misc) -> Iterator[tk.Misc]:
@@ -205,7 +222,7 @@ def _walk(widget: tk.Misc) -> Iterator[tk.Misc]:
 
 
 def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
-    """Apply a complete theme atomically to ttk and classic Tk data widgets."""
+    """Apply the OPlague palette to ttk and classic Tk data widgets."""
     colors = palette_for(mode)
     root._oplague_theme_mode = "dak"  # type: ignore[attr-defined]
     style = ttk.Style(root)
@@ -262,7 +279,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
         token = status_name.lower()
         style.configure(
             f"Status.{status_name}.TLabel",
-            background=colors["bg"], foreground=colors[token], padding=(6, 3),
+            background=colors["surface"], foreground=colors["fg"], padding=(6, 3),
         )
     style.configure(
         "TButton", padding=(14, 13), focuscolor=colors["focus"],
@@ -308,7 +325,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     )
     style.map(
         "TNotebook.Tab",
-        background=[("selected", colors["surface"]), ("active", colors["selection"])],
+        background=[("selected", colors["surface"]), ("active", colors["surface_alt"])],
         foreground=[("selected", colors["fg"]), ("active", colors["fg"])],
     )
     style.configure("TLabelframe", background=colors["surface"], bordercolor=colors["border"])
@@ -371,7 +388,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
 
 
 def native_backdrop_policy(platform_name: str | None = None) -> str:
-    """Choose Windows 11 Mica when the native desktop supports it."""
+    """Use Windows Mica for the shell; all other hosts retain opaque surfaces."""
     import sys
     return "mica" if (platform_name or sys.platform) == "win32" else "opaque"
 
