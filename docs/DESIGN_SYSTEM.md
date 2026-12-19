@@ -56,4 +56,4 @@ OPlague использует фиксированную пятицветную �
 
 ## Prism Field graphical layer
 
-OPlague adopts a product-specific adaptation of KUNGEN v3's structural graphics: axis, 45° direction, point route, measured ground line, flat facets and negative space. The seven-field editorial sequence is mapped to focus, context, passport, route, method, check and continuation. KUNGEN's logos, colors, martial-arts diagrams and curriculum assets are not imported. See [OPlague Prism Field v1](../docs/uiux/OPLAGUE_PRISM_FIELD_V1.md).
+OPlague adopts a product-specific adaptation of KUNGEN v3's structural graphics: axis, 45° direction, point route, measured ground line, flat facets and negative space. The seven-field editorial sequence is mapped to focus, context, passport, route, method, check and continuation. KUNGEN's logos, colors, martial-arts diagrams and curriculum assets are not imported. See [OPlague Prism Field v1](uiux/OPLAGUE_PRISM_FIELD_V1.md).
