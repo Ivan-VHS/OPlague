@@ -13,9 +13,9 @@
 <path d="M0 0 L210 0 L0 210Z" fill="#247BA0" opacity=".055"/>
 <path d="M720 0 H770 L570 320 H520Z M790 0 H820 L620 320 H590Z" fill="#247BA0" opacity=".06"/>
 <rect x="42" y="40" width="7" height="240" fill="#247BA0"/>
-<text x="78" y="68" fill="#247BA0" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="3">UTKA / INSPECTION</text>
+<text x="78" y="68" fill="#E2E2E2" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="3">UTKA / INSPECTION</text>
 <text x="78" y="163" fill="#E2E2E2" font-family="Inter,Arial,sans-serif" font-size="86" font-weight="900" letter-spacing="-2">OPLAGUE</text>
-<text x="82" y="207" fill="#247BA0" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="800" letter-spacing="1.8">READ-ONLY HARDWARE & DRIVER ANALYSIS</text>
+<text x="82" y="207" fill="#E2E2E2" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="800" letter-spacing="1.8">READ-ONLY HARDWARE & DRIVER ANALYSIS</text>
 <text x="82" y="249" fill="#E2E2E2" font-family="Inter,Arial,sans-serif" font-size="18">Inspect evidence. Preserve provenance. Never modify the device.</text>
 <path d="M82 272 H760" stroke="url(#edge)" stroke-width="3"/>
 <text x="82" y="297" fill="#E2E2E2" font-family="IBM Plex Mono,Consolas,monospace" font-size="12" letter-spacing="2">UNIFIED UI/UX 2026 · 50 PRODUCT PATTERNS · ACCESSIBLE BY DESIGN</text>
