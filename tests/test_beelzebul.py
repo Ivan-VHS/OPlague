@@ -158,9 +158,9 @@ def read_file(path):
     def test_continue_on_error_workflow_is_blocked(self):
         self.write(
             ".github/workflows/ci.yml",
-            "jobs:\\n  test:\\n    steps:\\n"
-            "      - run: python test.py\\n"
-            "        continue-on-error: true\\n",
+            "jobs:\n  test:\n    steps:\n"
+            "      - run: python test.py\n"
+            "        continue-on-error: true\n",
         )
         report = self.report()
         self.assertIn("Y-14", {item["rule_id"] for item in report["findings"]})
