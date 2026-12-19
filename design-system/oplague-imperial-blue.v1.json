@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0.0",
+  "system": "OPlague Imperial Blue",
+  "palette": [
+    {
+      "name": "Imperial Blue",
+      "token": "imperial_blue",
+      "hex": "#0A2463",
+      "role": "primary structure, navigation and primary actions"
+    },
+    {
+      "name": "Strawberry Red",
+      "token": "strawberry_red",
+      "hex": "#FB3640",
+      "role": "danger marker and destructive-action outline"
+    },
+    {
+      "name": "Charcoal",
+      "token": "charcoal",
+      "hex": "#605F5E",
+      "role": "body text, secondary text and structural boundaries"
+    },
+    {
+      "name": "Cerulean",
+      "token": "cerulean",
+      "hex": "#247BA0",
+      "role": "focus indicator, secondary accent and active outline"
+    },
+    {
+      "name": "Alabaster Grey",
+      "token": "alabaster_grey",
+      "hex": "#E2E2E2",
+      "role": "page canvas, panels and text on Imperial Blue"
+    }
+  ],
+  "semantic": {
+    "page": "#E2E2E2",
+    "surface": "#E2E2E2",
+    "surfaceRaised": "#E2E2E2",
+    "navigation": "#0A2463",
+    "primaryAction": {
+      "background": "#0A2463",
+      "foreground": "#E2E2E2"
+    },
+    "primaryActionHover": {
+      "background": "#E2E2E2",
+      "foreground": "#0A2463"
+    },
+    "text": "#605F5E",
+    "heading": "#0A2463",
+    "mutedText": "#605F5E",
+    "border": "#605F5E",
+    "focus": "#247BA0",
+    "selection": {
+      "background": "#0A2463",
+      "foreground": "#E2E2E2"
+    },
+    "danger": {
+      "marker": "#FB3640",
+      "outline": "#FB3640",
+      "text": "#605F5E"
+    }
+  },
+  "contrast": {
+    "imperialBlueOnAlabaster": 11.22,
+    "charcoalOnAlabaster": 4.92,
+    "ceruleanOnAlabaster": 3.67,
+    "strawberryRedOnAlabaster": 2.84,
+    "strawberryRedOnImperialBlue": 3.95
+  },
+  "composition": {
+    "alabasterSurfaces": "60-65%",
+    "imperialBlueStructure": "20-25%",
+    "charcoalTextAndBorders": "8-12%",
+    "ceruleanAccents": "3-7%",
+    "strawberrySignals": "0-2%"
+  },
+  "rules": [
+    "Use only the five named colors for OPlague brand chrome and controls.",
+    "Use Alabaster Grey text on Imperial Blue surfaces; use Charcoal text on Alabaster Grey surfaces.",
+    "Use Imperial Blue for primary buttons and selected navigation.",
+    "Use Cerulean for focus rings, secondary borders and non-text accents; do not use it for small text on Alabaster Grey.",
+    "Use Strawberry Red for icons, markers and outlines only; never use it as a text-bearing fill.",
+    "Do not convey device, driver, package or evidence status by color alone; retain explicit labels and icons.",
+    "Keep imported media, measured values and technical evidence colors semantically unchanged.",
+    "The palette changes presentation only; OPlague inspection remains read-only."
+  ]
+}
