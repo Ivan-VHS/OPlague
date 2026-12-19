@@ -40,12 +40,12 @@
 
 **How do I use it?** Choose one topic, open its link, and read that page before using a tool. Start with the project README for the big picture.
 
-**Remember:** A candidate match is not proof that a driver is safe or compatible. The pages describe inspection, not installation.
+**Remember:** A candidate match is not proof that a driver is safe or compatible. Inventory and package inspection are non-mutating; privileged driver/device changes require a separate qualified host broker and explicit authorization.
 
 **Little dictionary:** index = a table of contents; evidence = information we can check; limit = what a tool does not do.
 
 
-**Documentation baseline:** 2026-11-26 · **Project status:** development / Windows-first read-only workbench.
+**Documentation baseline:** 2026-11-26 · **Project status:** development / Windows-first hardware inventory and evidence workbench; privileged lifecycle execution remains broker-gated.
 
 [English README](../README.md) · [Українська](../README.uk.md) · [Русский](../README.ru.md) · [简体中文](../README.zh-CN.md)
 
