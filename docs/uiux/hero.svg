@@ -2,11 +2,10 @@
 <title id="title">OPLAGUE — READ-ONLY HARDWARE & DRIVER ANALYSIS</title>
 <desc id="desc">Inspect evidence. Preserve provenance. Never modify the device.. Part of the Ivan-VHS repository ecosystem.</desc>
 <defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A2463"/><stop offset=".55" stop-color="#605F5E"/><stop offset="1" stop-color="#605F5E"/></linearGradient>
   <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#E2E2E2" stroke-opacity=".055" stroke-width="1"/></pattern>
   <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#247BA0" stop-opacity=".9"/><stop offset="1" stop-color="#247BA0" stop-opacity="0"/></linearGradient>
 </defs>
-<rect width="1200" height="320" fill="url(#bg)"/>
+<rect width="1200" height="320" fill="#0A2463"/>
 <rect width="1200" height="320" fill="url(#grid)"/>
 <path d="M0 0 H1200 V8 H0Z" fill="#247BA0"/>
 <path d="M0 312 H1200 V320 H0Z" fill="#247BA0"/>
