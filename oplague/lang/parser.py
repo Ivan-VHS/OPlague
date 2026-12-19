@@ -32,7 +32,7 @@ _BINARY_PRECEDENCE = {
     "GE": 3,
     "IN": 3,
 }
-_ARTIFACT_KINDS = {"INF", "UDRV", "PE", "DRIVER", "DLL", "CONFIG"}
+_ARTIFACT_KINDS = {"INF", "UDRV", "PE", "DRIVER", "DLL", "CONFIG", "SOURCE"}
 
 
 class Parser:
@@ -192,7 +192,7 @@ class Parser:
         start = self._advance()
         kind_token = self.current
         if kind_token.kind not in _ARTIFACT_KINDS:
-            raise OplDiagnostic("OPL-E118", "inspect requires inf, udrv, pe, driver, dll or config", kind_token.span)
+            raise OplDiagnostic("OPL-E118", "inspect requires inf, udrv, pe, driver, dll, config or source", kind_token.span)
         kind = str(self._advance().value)
         path = self._expect("STRING", "inspect requires a quoted relative artifact path")
         self._expect("AS")

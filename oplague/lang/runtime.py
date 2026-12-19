@@ -322,6 +322,94 @@ def _inspect_udrv(path: Path) -> dict[str, Any]:
     }
 
 
+
+_SOURCE_SCAN_MAX_BYTES = 2 * 1024 * 1024
+_SOURCE_LANGUAGES = {
+    ".py": "python", ".pyi": "python", ".c": "c", ".h": "c",
+    ".cc": "cpp", ".cpp": "cpp", ".cxx": "cpp", ".hpp": "cpp",
+    ".js": "javascript", ".jsx": "javascript", ".ts": "typescript",
+    ".tsx": "typescript", ".go": "go", ".rs": "rust", ".java": "java",
+    ".cs": "csharp", ".rpr": "reaper", ".opl": "opl", ".oplag": "oplag",
+}
+_SOURCE_PATTERNS = {
+    "process_execution": re.compile(
+        r"\\b(?:subprocess\\.(?:run|Popen|call|check_output)|os\\.(?:system|popen)|"
+        r"Runtime\\.getRuntime\\s*\\(\\s*\\)\\s*\\.exec|"
+        r"new\\s+ProcessBuilder|Process\\s*\\.\\s*Start|system\\s*\\()"
+    ),
+    "dynamic_execution": re.compile(r"\\b(?:eval|exec|ScriptEngineManager)\\s*\\("),
+    "unsafe_deserialization": re.compile(
+        r"\\b(?:pickle\\.(?:load|loads)|yaml\\.load|ObjectInputStream|"
+        r"BinaryFormatter|NetDataContractSerializer)\\b"
+    ),
+    "tls_validation_disabled": re.compile(
+        r"(?i)(?:verify\\s*=\\s*False|check_hostname\\s*=\\s*False|"
+        r"TrustAll(?:Certs|Hosts)|DangerousAcceptAnyServerCertificateValidator)"
+    ),
+    "weak_digest": re.compile(
+        r"(?i)(?:hashlib\\.(?:md5|sha1)\\s*\\(|"
+        r"MessageDigest\\.getInstance\\s*\\(\\s*['\"](?:MD5|SHA-?1)['\"])"
+    ),
+    "secret": re.compile(
+        r"(?i)\\b(?:api[_-]?key|access[_-]?token|client[_-]?secret|password|passwd)\\b"
+        r"\\s*[:=]\\s*['\"][^'\"]{8,}['\"]"
+    ),
+}
+
+
+def _inspect_source(path: Path) -> dict[str, Any]:
+    suffix = path.suffix.casefold()
+    language = _SOURCE_LANGUAGES.get(suffix)
+    if language is None:
+        raise OplDiagnostic("OPL-E254", "source inspection requires a supported code-file extension")
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        descriptor = os.open(path, flags)
+        with os.fdopen(descriptor, "rb") as stream:
+            metadata = os.fstat(stream.fileno())
+            if not stat.S_ISREG(metadata.st_mode):
+                raise OplDiagnostic("OPL-E255", "source artifact must be a regular file")
+            if metadata.st_size > _SOURCE_SCAN_MAX_BYTES:
+                raise OplDiagnostic("OPL-E256", "source artifact exceeds the 2 MiB inspection limit")
+            raw = stream.read(_SOURCE_SCAN_MAX_BYTES + 1)
+    except OplDiagnostic:
+        raise
+    except OSError as error:
+        raise OplDiagnostic("OPL-E255", f"cannot open source artifact: {type(error).__name__}") from error
+    if len(raw) > _SOURCE_SCAN_MAX_BYTES:
+        raise OplDiagnostic("OPL-E256", "source artifact exceeds the 2 MiB inspection limit")
+    try:
+        source = raw.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise OplDiagnostic("OPL-E257", "source artifact must be valid UTF-8") from error
+
+    signals: list[str] = []
+    values: dict[str, bool] = {}
+    for key, pattern in _SOURCE_PATTERNS.items():
+        matches = list(pattern.finditer(source))
+        if key == "secret":
+            if matches:
+                signals.append("credential_literal")
+            values["secret_findings"] = len(matches)
+        else:
+            values[key] = bool(matches)
+            if matches:
+                signals.append(key)
+    return {
+        "language": language,
+        "line_count": len(source.splitlines()),
+        "process_execution": values["process_execution"],
+        "dynamic_execution": values["dynamic_execution"],
+        "unsafe_deserialization": values["unsafe_deserialization"],
+        "tls_validation_disabled": values["tls_validation_disabled"],
+        "weak_digest": values["weak_digest"],
+        "secret_findings": values["secret_findings"],
+        "security_signals": sorted(signals),
+        "size_bytes": len(raw),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+    }
+
+
 def _inspect_artifact(kind: str, path: Path) -> dict[str, Any]:
     if kind in {"pe", "driver", "dll"}:
         return _inspect_binary(kind, path)
@@ -331,6 +419,8 @@ def _inspect_artifact(kind: str, path: Path) -> dict[str, Any]:
         return _inspect_udrv(path)
     if kind == "config":
         return _inspect_config(path)
+    if kind == "source":
+        return _inspect_source(path)
     raise OplDiagnostic("OPL-E220", f"unsupported artifact kind {kind!r}")
 
 
