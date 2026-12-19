@@ -144,7 +144,7 @@ Run the Slint desktop target:
 cargo run -p oplague-desktop
 ~~~
 
-The workspace uses Rust edition 2024 and forbids unsafe Rust in workspace crates. The desktop target does not make Windows-only device collection portable.
+The workspace uses Rust edition 2024 and denies unsafe Rust by default. Slint-generated bindings use a narrowly scoped code-generation exception; the native desktop target does not make Windows-only device collection portable.
 
 ## Evidence review
 
