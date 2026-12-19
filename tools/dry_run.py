@@ -167,8 +167,12 @@ def check_plan_freshness(plan: Mapping[str, Any], *, current_package_sha256: str
         reasons.append("operation plan is blocked or has not passed review gates")
     if plan.get("will_modify_system") is not False or plan.get("execution_performed") is not False:
         reasons.append("operation plan violates the non-applying preflight contract")
-    if plan.get("execution_supported") is not True or plan.get("execution_mode") != "explicit-approval-only":
-        reasons.append("operation plan has no supported explicit-approval execution path")
+    if plan.get("execution_mode") != "explicit-approval-only":
+        reasons.append("operation plan has no explicit-approval execution policy")
+    if plan.get("operation") in {"install", "update"} and plan.get("execution_supported") is not True:
+        reasons.append("install/update plan does not have a supported apply adapter")
+    if plan.get("operation") not in {"install", "update", "rollback"}:
+        reasons.append("operation plan names an unsupported operation")
     if not isinstance(plan.get("blockers"), list) or plan.get("blockers"):
         reasons.append("operation plan contains blocking policy findings")
     if not isinstance(current_device_instance_id, str) or not current_device_instance_id.strip():
