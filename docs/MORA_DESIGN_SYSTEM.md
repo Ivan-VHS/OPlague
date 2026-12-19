@@ -1,6 +1,6 @@
 # Mora desktop · OPlague Imperial Blue & Glass
 
-OPlague uses a product-local five-color identity. This theme applies to OPlague's native Workbench and its Mora registration only; it does not change the shared IVHS Triad 22 or any other product.
+OPlague uses a product-local five-color identity. This theme applies to OPlague's native Workbench and its Mora registration only; it does not change the shared IVHS Triad 22 or any other product. The Workbench is not globally read-only: inspection stays non-mutating, while local evidence/report writes and typed lifecycle change plans are supported.
 
 ## Semantic palette
 
@@ -32,4 +32,4 @@ Reuse the existing bounded motion preferences. Reduce Motion removes spatial mov
 
 ## Product boundary
 
-This theme changes appearance only. OPlague remains a local, read-only hardware and driver inspection workbench. It does not install, remove, enable, disable or modify drivers or execute package contents.
+This theme changes appearance only. Device inventory and package inspection remain non-mutating; local evidence/report writes and typed lifecycle plans are separate application workflows. Driver/device mutation remains unavailable until a qualified host broker, approvals, recovery and post-change verification are implemented. Package contents are not executed.
