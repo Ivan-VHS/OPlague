@@ -22,6 +22,7 @@ class OPlaguePrismFieldTests(unittest.TestCase):
             ROOT / "assets" / "ui" / "oplague-prism-route.svg",
             ROOT / "assets" / "ui" / "oplague-ecosystem-motifs.svg",
             ROOT / "docs" / "uiux" / "oplague-prism-field-preview.svg",
+            ROOT / "docs" / "uiux" / "oplague-ecosystem-workbench-preview.svg",
         )
         for path in paths:
             source = path.read_text(encoding="utf-8")
