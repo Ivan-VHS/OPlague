@@ -182,7 +182,32 @@ export component MainWindow inherits Window {
     in-out property <string> current-page: "Обзор и пульс";
     in-out property <string> devices-summary: "Инвентаризация…";
     in-out property <string> status-message: "Подготовка локального адаптера…";
+
+    // Stable host contract consumed by apps/desktop/src/main.rs.
+    in-out property <string> status-text: "Ready · no system changes have been made";
+    in-out property <string> device-count: "—";
+    in-out property <string> pci-count: "—";
+    in-out property <string> usb-count: "—";
+    in-out property <string> scan-summary: "Start a scan to inspect connected hardware.";
+    in-out property <string> device-list: "No inventory loaded. Select Scan hardware to begin.";
+    in-out property <string> warnings-text: "No scan has been run.";
+    in-out property <string> source-summary: "Источники не добавлены.";
+    in-out property <string> bundle-summary: "Пакет .udrv ещё не создан.";
+
     callback scan-requested();
+    callback export-requested();
+    callback forge-add-folder();
+    callback forge-add-files();
+    callback forge-clear-sources();
+    callback forge-build-requested();
+    callback forge-verify-requested();
+    callback overview-requested();
+    callback topology-requested();
+    callback udb-requested();
+    callback packages-requested();
+    callback latency-requested();
+    callback snapshots-requested();
+    callback warnings-requested();
 
     VerticalLayout {
         spacing: 0px;
@@ -252,6 +277,11 @@ export component MainWindow inherits Window {
                     font-weight: 800;
                     vertical-alignment: center;
                 }
+                PrimaryAction {
+                    label: "Экспорт";
+                    width: 104px;
+                    activated => { root.export-requested(); }
+                }
                 Rectangle {
                     width: 7px;
                     height: 7px;
@@ -276,17 +306,17 @@ export component MainWindow inherits Window {
                 MenuButton {
                     label: "Файл";
                     active: root.current-page == "Журнал";
-                    activated => { root.current-page = "Журнал"; }
+                    activated => { root.current-page = "Журнал"; root.snapshots-requested(); }
                 }
                 MenuButton {
                     label: "Обзор";
                     active: root.current-page == "Обзор и пульс";
-                    activated => { root.current-page = "Обзор и пульс"; }
+                    activated => { root.current-page = "Обзор и пульс"; root.overview-requested(); }
                 }
                 MenuButton {
                     label: "Топология";
                     active: root.current-page == "Топология шин";
-                    activated => { root.current-page = "Топология шин"; }
+                    activated => { root.current-page = "Топология шин"; root.topology-requested(); }
                 }
                 MenuButton {
                     label: "Выполнение";
@@ -299,12 +329,12 @@ export component MainWindow inherits Window {
                 MenuButton {
                     label: "Диагностика";
                     active: root.current-page == "Диагностика" || root.current-page == "Лаборатория задержек";
-                    activated => { root.current-page = "Диагностика"; }
+                    activated => { root.current-page = "Диагностика"; root.warnings-requested(); }
                 }
                 MenuButton {
                     label: "Пакеты";
                     active: root.current-page == "Пакеты драйверов";
-                    activated => { root.current-page = "Пакеты драйверов"; }
+                    activated => { root.current-page = "Пакеты драйверов"; root.packages-requested(); }
                 }
                 MenuButton {
                     label: "Профили";
@@ -358,32 +388,32 @@ export component MainWindow inherits Window {
                     NavButton {
                         label: "02  Топология шин";
                         active: root.current-page == "Топология шин";
-                        activated => { root.current-page = "Топология шин"; }
+                        activated => { root.current-page = "Топология шин"; root.topology-requested(); }
                     }
                     NavButton {
                         label: "03  Унификатор UDB";
                         active: root.current-page == "Унификатор UDB";
-                        activated => { root.current-page = "Унификатор UDB"; }
+                        activated => { root.current-page = "Унификатор UDB"; root.udb-requested(); }
                     }
                     NavButton {
                         label: "04  Пакеты драйверов";
                         active: root.current-page == "Пакеты драйверов";
-                        activated => { root.current-page = "Пакеты драйверов"; }
+                        activated => { root.current-page = "Пакеты драйверов"; root.packages-requested(); }
                     }
                     NavButton {
                         label: "05  Лаборатория задержек";
                         active: root.current-page == "Лаборатория задержек";
-                        activated => { root.current-page = "Лаборатория задержек"; }
+                        activated => { root.current-page = "Лаборатория задержек"; root.latency-requested(); }
                     }
                     NavButton {
                         label: "06  Time DAK";
                         active: root.current-page == "Time DAK";
-                        activated => { root.current-page = "Time DAK"; }
+                        activated => { root.current-page = "Time DAK"; root.snapshots-requested(); }
                     }
                     NavButton {
                         label: "07  Диагностика";
                         active: root.current-page == "Диагностика";
-                        activated => { root.current-page = "Диагностика"; }
+                        activated => { root.current-page = "Диагностика"; root.warnings-requested(); }
                     }
                     NavButton {
                         label: "08  Профили";
@@ -393,7 +423,7 @@ export component MainWindow inherits Window {
                     NavButton {
                         label: "09  Журнал";
                         active: root.current-page == "Журнал";
-                        activated => { root.current-page = "Журнал"; }
+                        activated => { root.current-page = "Журнал"; root.snapshots-requested(); }
                     }
 
                     Rectangle { vertical-stretch: 1; background: transparent; }
@@ -476,29 +506,29 @@ export component MainWindow inherits Window {
                             EvidenceMetric {
                                 horizontal-stretch: 1;
                                 eyebrow: "DEVICE INVENTORY";
-                                value: root.devices-summary;
-                                detail: "Windows PnP · PCI · USB";
+                                value: root.device-count;
+                                detail: root.scan-summary;
                                 marker: #247BA0;
                             }
                             EvidenceMetric {
                                 horizontal-stretch: 1;
                                 eyebrow: "PACKAGE INSPECTION";
-                                value: "OFFLINE INPUT";
-                                detail: "INF · ZIP · UDRV";
+                                value: root.pci-count;
+                                detail: "PCI / PCIe inventory";
                                 marker: #0A2463;
                             }
                             EvidenceMetric {
                                 horizontal-stretch: 1;
                                 eyebrow: "SIGNATURE EVIDENCE";
-                                value: "SOURCE-ATTRIBUTED";
-                                detail: "Authenticode metadata";
+                                value: root.usb-count;
+                                detail: "USB inventory";
                                 marker: #0A2463;
                             }
                             EvidenceMetric {
                                 horizontal-stretch: 1;
                                 eyebrow: "EVIDENCE CASE";
-                                value: "LOCAL JSON";
-                                detail: "Ordered records · hash chain";
+                                value: "READ-ONLY";
+                                detail: root.status-text;
                                 marker: #FB3640;
                             }
                         }
@@ -597,12 +627,35 @@ export component MainWindow inherits Window {
                                         font-weight: 800;
                                     }
                                     Text {
-                                        text: root.status-message;
+                                        text: root.scan-summary;
                                         color: #605F5E;
                                         font-size: 11px;
                                         wrap: word-wrap;
                                     }
-                                    Rectangle { vertical-stretch: 1; background: transparent; }
+                                    Rectangle {
+                                        height: 78px;
+                                        background: #E2E2E2;
+                                        border-width: 1px;
+                                        border-color: #247BA0;
+                                        border-radius: 5px;
+                                        VerticalLayout {
+                                            padding: 8px;
+                                            Text {
+                                                text: root.device-list;
+                                                color: #605F5E;
+                                                font-size: 9px;
+                                                font-family: "monospace";
+                                                wrap: word-wrap;
+                                            }
+                                        }
+                                    }
+                                    Text {
+                                        text: "WARNINGS / " + root.warnings-text;
+                                        color: #605F5E;
+                                        font-size: 9px;
+                                        wrap: word-wrap;
+                                    }
+                                    Rectangle { vertical-stretch: 1px; background: transparent; }
                                     HorizontalLayout {
                                         spacing: 8px;
                                         Rectangle {
@@ -645,7 +698,7 @@ export component MainWindow inherits Window {
                                         font-weight: 800;
                                     }
                                     Text {
-                                        text: "Drivers are not installed, removed, loaded or modified.";
+                                        text: "Inventory and package inspection do not modify the system. Privileged driver/device changes require a separately qualified broker.";
                                         color: #E2E2E2;
                                         font-size: 10px;
                                         wrap: word-wrap;
@@ -786,7 +839,7 @@ export component MainWindow inherits Window {
 
                     HorizontalLayout {
                         Text {
-                            text: "OPlague · Hardware Evidence Workbench · Local-first";
+                            text: root.status-text;
                             color: #605F5E;
                             font-size: 9px;
                         }
