@@ -37,6 +37,23 @@ class OPlaguePrismFieldTests(unittest.TestCase):
         self.assertIn("EVIDENCE BEFORE ACTION", source)
         self.assertIn('@image-url("../../../assets/ui/oplague-prism-route.svg")', source)
 
+    def test_native_workbench_preserves_rust_host_api(self):
+        slint = (ROOT / "apps" / "desktop" / "ui" / "app.slint").read_text(encoding="utf-8")
+        rust = (ROOT / "apps" / "desktop" / "src" / "main.rs").read_text(encoding="utf-8")
+        required = (
+            "device-count", "pci-count", "usb-count", "scan-summary",
+            "device-list", "warnings-text", "status-text", "scan-requested",
+            "export-requested", "overview-requested", "topology-requested",
+            "udb-requested", "packages-requested", "latency-requested",
+            "snapshots-requested", "warnings-requested",
+        )
+        for name in required:
+            self.assertIn(name, slint, name)
+        self.assertIn("set_device_count", rust)
+        self.assertIn("set_warnings_text", rust)
+        self.assertIn("on_export_requested", rust)
+        self.assertIn("on_warnings_requested", rust)
+
     def test_primary_action_has_accessible_foreground_background_pair(self):
         source = (ROOT / "apps" / "desktop" / "ui" / "app.slint").read_text(encoding="utf-8")
         start = source.index("component PrimaryAction")
