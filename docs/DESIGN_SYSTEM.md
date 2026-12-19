@@ -50,9 +50,13 @@ OPlague использует фиксированную пятицветную �
 - VERIFIED, WARNING, ERROR, UNKNOWN и UNSUPPORTED всегда имеют текстовую метку и соответствующую форму/иконку.
 - Strawberry Red не делает вывод об угрозе сам по себе: это только визуальный маркер уже определённого состояния.
 - Цвета измерений, технических графиков, спектров, импортированных изображений и пользовательских данных не перекрашиваются ради брендинга.
-- OPlague остаётся read-only инструментом инвентаризации и анализа. Тема не добавляет установку, загрузку, удаление, включение или перенастройку драйверов, операции с firmware, исполнение payload или изменение устройства.
+- OPlague не является глобально read-only продуктом. Эта нативная Slint-поверхность в текущей сборке показывает не изменяющую систему инвентаризацию/инспекцию и существующий локальный экспорт снимка. Квалифицированный broker для привилегированных операций с драйверами/устройствами в этой сборке не подключён; интерфейс не должен выдавать такой backend за доступный.
 - Native Slint Desktop, Python/Tk Workbench и Control Center используют один и тот же смысловой порядок пяти цветов.
 
+
+## Cross-repository visual system
+
+The current consolidated design contract is [OPlague Ecosystem Visual Synthesis v2](uiux/OPLAGUE_ECOSYSTEM_VISUAL_SYNTHESIS_V2.md). It draws reusable composition and geometry from all ten accessible portfolio repositories while keeping OPlague's exact five-color palette and hardware-evidence semantics.
 
 ## Prism Field graphical layer
 
