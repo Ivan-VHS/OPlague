@@ -34,6 +34,7 @@ class OPlagueThemeTests(unittest.TestCase):
     def test_material_roles_preserve_opaque_precision_surfaces(self):
         palette = palette_for()
         self.assertEqual(palette["bg"], "#0A2463")
+        self.assertEqual(palette["blue_hover"], "#0A2463")
         self.assertEqual(palette["surface"], "#605F5E")
         self.assertEqual(palette["elevated"], "#605F5E")
         self.assertEqual(palette["glass"], "#605F5E")
@@ -66,6 +67,9 @@ class OPlagueThemeTests(unittest.TestCase):
         self.assertEqual(palette["success"], "#E2E2E2")
         self.assertLess(contrast_ratio(palette["error"], palette["surface"]), 4.5)
         self.assertLess(contrast_ratio(palette["info"], palette["surface"]), 4.5)
+        self.assertGreaterEqual(contrast_ratio(palette["warning"], palette["bg"]), 3.0)
+        self.assertGreaterEqual(contrast_ratio(palette["error"], palette["bg"]), 3.0)
+        self.assertGreaterEqual(contrast_ratio(palette["info"], palette["bg"]), 3.0)
 
     def test_legacy_settings_keep_the_existing_dak_storage_key(self):
         for old_mode in ("system", "light", "dark", "amber", "dak"):
