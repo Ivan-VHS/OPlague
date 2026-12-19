@@ -1,6 +1,6 @@
-# OPlague Prism Field v1
+# OPlague Prism Field v1 · superseded by Ecosystem Visual Synthesis v2
 
-**Purpose:** translate the KUNGEN graphic and editorial work into OPlague's hardware-evidence interface without transferring KUNGEN identity assets, colors or martial-arts content.
+**Purpose:** record the first KUNGEN-to-OPlague graphic adaptation. The broader cross-repository system is now documented in [OPlague Ecosystem Visual Synthesis v2](OPLAGUE_ECOSYSTEM_VISUAL_SYNTHESIS_V2.md).
 
 ## Adapted visual principles
 
@@ -46,7 +46,7 @@ KUNGEN's v3 brand colors are not imported; all OPlague assets use only the five 
 - Point nodes are not telemetry; they describe the static information architecture.
 - Prism facets are not security grades or compatibility verdicts.
 - Imported file content, signatures, hardware measurements and reports retain their domain semantics.
-- The interface remains local-first and read-only. No driver install/remove/load, firmware write, package execution or device mutation is introduced.
+- OPlague is not globally read-only. This native Slint surface currently presents non-mutating inventory and inspection plus the existing local snapshot export. A qualified driver/device change broker is not connected in this build; no privileged mutation control is presented as available.
 
 ## Sources
 
