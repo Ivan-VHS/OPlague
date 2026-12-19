@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -58,6 +59,7 @@ def main(argv: list[str] | None = None) -> int:
     dry_parser.add_argument("--current-digest")
     dry_parser.add_argument("--current-device")
     dry_parser.add_argument("--current-revision")
+    dry_parser.add_argument("--inf", help="selected INF file; bind its SHA-256 into an install/update plan")
 
     compatibility_parser = commands.add_parser("compatibility", help="rank package INF ID evidence for one device")
     compatibility_parser.add_argument("device", help="device JSON file")
@@ -111,6 +113,11 @@ def main(argv: list[str] | None = None) -> int:
             if not isinstance(payload, dict):
                 raise ValueError("dry-run input must be a JSON object")
             if args.action == "plan":
+                if args.inf:
+                    inf_file = Path(args.inf)
+                    if inf_file.is_symlink() or not inf_file.is_file():
+                        raise ValueError("--inf must be an existing regular file, not a symbolic link")
+                    payload["inf_sha256"] = hashlib.sha256(inf_file.read_bytes()).hexdigest()
                 plan = build_dry_run_plan(**payload)
                 _emit(plan)
                 return 2 if plan["status"] == "blocked" else 0
@@ -154,7 +161,7 @@ def main(argv: list[str] | None = None) -> int:
                 package_path=args.package,
                 package_root=args.package_root,
                 inf_path=args.inf,
-                current_device_instance_ids=[item.get("pnp_id", "") for item in devices],
+                current_devices=devices,
                 confirmation=args.confirm,
                 current_inventory_revision=revision,
             )
