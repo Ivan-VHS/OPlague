@@ -9,7 +9,7 @@
 
 **Unified UI/UX 2026:** shared components, accessibility and motion contract; [50-pattern product UX specification](docs/UTKA_UNIFIED_UI_UX_2026.md) (design inventory, not an implementation-status claim).
 
-**Prism Field UI:** OPlague's Imperial Blue desktop design adapts KUNGEN v3's axis, point-route, measured line, prism facets and seven-field editorial hierarchy for hardware evidence. See [design notes](docs/uiux/OPLAGUE_PRISM_FIELD_V1.md).
+**Ecosystem Visual Synthesis v2:** the current workbench combines orbital survey geometry, typed evidence lattices, gate checkpoints, revision capsules, provenance threads and the KUNGEN-derived point/axis route from all ten accessible Ivan-VHS repositories. The OPlague palette remains unchanged. See [the cross-repository design contract](docs/uiux/OPLAGUE_ECOSYSTEM_VISUAL_SYNTHESIS_V2.md).
 
 ![OPlague Prism Field desktop preview](docs/uiux/oplague-prism-field-preview.svg)
 
