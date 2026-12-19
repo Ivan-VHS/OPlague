@@ -173,6 +173,47 @@ component EvidenceStage inherits Rectangle {
     }
 }
 
+component EvidenceState inherits Rectangle {
+    in property <string> title;
+    in property <string> detail;
+    in property <string> marker: "•";
+    in property <color> accent: #247BA0;
+
+    height: 72px;
+    background: #E2E2E2;
+    border-width: 1px;
+    border-color: #605F5E;
+    border-radius: 6px;
+
+    HorizontalLayout {
+        padding: 10px;
+        spacing: 9px;
+
+        Rectangle {
+            width: 4px;
+            height: 40px;
+            background: root.accent;
+            border-radius: 2px;
+        }
+
+        VerticalLayout {
+            spacing: 4px;
+            Text {
+                text: root.title;
+                color: #0A2463;
+                font-size: 9px;
+                font-weight: 800;
+            }
+            Text {
+                text: root.detail;
+                color: #605F5E;
+                font-size: 9px;
+                wrap: word-wrap;
+            }
+        }
+    }
+}
+
 export component MainWindow inherits Window {
     title: "OPlague — Hardware Evidence Workbench";
     width: 1440px;
@@ -259,7 +300,7 @@ export component MainWindow inherits Window {
                 Rectangle { horizontal-stretch: 1; background: transparent; }
 
                 Text {
-                    text: "LOCAL";
+                    text: "LOCAL-FIRST";
                     color: #E2E2E2;
                     font-size: 10px;
                     font-weight: 700;
@@ -271,7 +312,7 @@ export component MainWindow inherits Window {
                     background: #247BA0;
                 }
                 Text {
-                    text: "READ-ONLY";
+                    text: "INSPECTION";
                     color: #E2E2E2;
                     font-size: 10px;
                     font-weight: 800;
@@ -505,29 +546,29 @@ export component MainWindow inherits Window {
 
                             EvidenceMetric {
                                 horizontal-stretch: 1;
-                                eyebrow: "DEVICE INVENTORY";
+                                eyebrow: "DEVICE COUNT / PnP";
                                 value: root.device-count;
                                 detail: root.scan-summary;
                                 marker: #247BA0;
                             }
                             EvidenceMetric {
                                 horizontal-stretch: 1;
-                                eyebrow: "PACKAGE INSPECTION";
+                                eyebrow: "PCI / PCIe";
                                 value: root.pci-count;
-                                detail: "PCI / PCIe inventory";
+                                detail: "Bus records from last scan";
                                 marker: #0A2463;
                             }
                             EvidenceMetric {
                                 horizontal-stretch: 1;
-                                eyebrow: "SIGNATURE EVIDENCE";
+                                eyebrow: "USB INVENTORY";
                                 value: root.usb-count;
-                                detail: "USB inventory";
+                                detail: "USB records from last scan";
                                 marker: #0A2463;
                             }
                             EvidenceMetric {
                                 horizontal-stretch: 1;
-                                eyebrow: "EVIDENCE CASE";
-                                value: "READ-ONLY";
+                                eyebrow: "HOST STATUS";
+                                value: "INSPECTION";
                                 detail: root.status-text;
                                 marker: #FB3640;
                             }
@@ -686,13 +727,13 @@ export component MainWindow inherits Window {
                                     spacing: 7px;
 
                                     Text {
-                                        text: "06 / SAFETY CHECK";
+                                        text: "06 / CAPABILITY BOUNDARY";
                                         color: #E2E2E2;
                                         font-size: 9px;
                                         font-weight: 800;
                                     }
                                     Text {
-                                        text: "READ-ONLY";
+                                        text: "INSPECTION ONLY";
                                         color: #E2E2E2;
                                         font-size: 21px;
                                         font-weight: 800;
@@ -709,6 +750,60 @@ export component MainWindow inherits Window {
                                         color: #E2E2E2;
                                         font-size: 9px;
                                         font-weight: 800;
+                                    }
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            height: 102px;
+                            background: #E2E2E2;
+                            border-width: 1px;
+                            border-color: #605F5E;
+                            border-radius: 7px;
+                            VerticalLayout {
+                                padding: 10px;
+                                spacing: 7px;
+                                HorizontalLayout {
+                                    Text {
+                                        text: "EVIDENCE VOCABULARY";
+                                        color: #0A2463;
+                                        font-size: 9px;
+                                        font-weight: 800;
+                                    }
+                                    Rectangle { horizontal-stretch: 1; background: transparent; }
+                                    Text {
+                                        text: "GENERIC LABELS · NOT CURRENT SCAN RESULTS";
+                                        color: #605F5E;
+                                        font-size: 8px;
+                                        font-weight: 700;
+                                    }
+                                }
+                                HorizontalLayout {
+                                    spacing: 8px;
+                                    EvidenceState {
+                                        horizontal-stretch: 1;
+                                        title: "VERIFIED SOURCE";
+                                        detail: "Attribution evidence present";
+                                        accent: #0A2463;
+                                    }
+                                    EvidenceState {
+                                        horizontal-stretch: 1;
+                                        title: "PARSED METADATA";
+                                        detail: "Fields extracted from input";
+                                        accent: #247BA0;
+                                    }
+                                    EvidenceState {
+                                        horizontal-stretch: 1;
+                                        title: "CANDIDATE MATCH";
+                                        detail: "Relation requires review";
+                                        accent: #605F5E;
+                                    }
+                                    EvidenceState {
+                                        horizontal-stretch: 1;
+                                        title: "INCOMPLETE";
+                                        detail: "Missing or stale evidence";
+                                        accent: #FB3640;
                                     }
                                 }
                             }
