@@ -2,6 +2,13 @@
 
 ## Documentation governance
 
+## Visual identity and UI/UX
+
+- [OPlague Ecosystem Visual Synthesis v2](uiux/OPLAGUE_ECOSYSTEM_VISUAL_SYNTHESIS_V2.md) — cross-repository graphic synthesis from the ten accessible Ivan-VHS repositories, adapted to OPlague's own five-color identity.
+- [OPlague Prism Field v1](uiux/OPLAGUE_PRISM_FIELD_V1.md) — first-stage axis, point-route and seven-field editorial adaptation.
+- [Workbench visual preview](uiux/oplague-ecosystem-workbench-preview.svg) — vector preview; runtime values remain host-provided.
+- [Imperial Blue semantic palette](../design-system/oplague-imperial-blue.v1.json) — machine-readable color and graphic tokens.
+
 - [Unified documentation standard](UNIFIED_DOCUMENTATION_STANDARD.md) — shared vocabulary, evidence and consolidation rules.
 - [Documentation control](DOCUMENTATION_CONTROL.md) — OPlague-specific safety, evidence and localization gates.
 - [Compression and integrity](DOCUMENTATION_COMPRESSION_STANDARD.md) — lossless documentation maintenance.
