@@ -35,6 +35,7 @@ class OPlaguePrismFieldTests(unittest.TestCase):
         self.assertEqual(source.count("EvidenceStage {"), 7)
         self.assertIn("STATIC WORKFLOW MAP · NOT LIVE PROGRESS", source)
         self.assertIn("EVIDENCE BEFORE ACTION", source)
+        self.assertIn('@image-url("../../assets/ui/oplague-prism-route.svg")', source)
 
     def test_primary_action_has_accessible_foreground_background_pair(self):
         source = (ROOT / "apps" / "desktop" / "ui" / "app.slint").read_text(encoding="utf-8")
