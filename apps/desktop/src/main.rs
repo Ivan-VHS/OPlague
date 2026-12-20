@@ -98,7 +98,7 @@ fn apply_snapshot(window: &MainWindow, snapshot: &InventorySnapshot) {
 
 fn export_snapshot() -> Result<String, String> {
     let snapshot = oplague_hardware::discover();
-    let (summary, details) = inventory_text(&snapshot);
+    let (summary, _details) = inventory_text(&snapshot);
     let pci_count = snapshot
         .devices
         .iter()
@@ -225,7 +225,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     window.on_snapshots_requested(move || {
         if let Some(window) = snapshots_window.upgrade() {
             window.set_status_text(
-                "Time Duck · история сохранённых снимков ещё не подключена. Используйте Export snapshot для создания локального файла."
+                "Snapshot & Recovery · история сохранённых снимков ещё не подключена. Используйте Export snapshot для создания локального файла."
                     .into(),
             );
         }
