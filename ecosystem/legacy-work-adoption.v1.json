@@ -19,19 +19,64 @@
       "id": "oplague-o7-o14",
       "historical_name": "OPlague O7-O14",
       "owner": "OPlague",
-      "state": "roadmap_reconciliation_required",
+      "state": "adapted_device_evidence_workbench_stages",
       "evidence_paths": [
-        "docs/DRIVER_MANAGEMENT.md",
-        "docs/DEVICE_CATALOG_AND_DRY_RUN.md",
-        "docs/OPLAG_LANGUAGE_V1.md",
-        "docs/OPL_LANGUAGE_ROADMAP.md",
-        "schemas/oplage.device-snapshot.v1.schema.json",
+        "docs/DEVICE_EVIDENCE_WORKBENCH_V1.md",
+        "docs/LEGACY_ECOSYSTEM_ADOPTION_V1.md",
         "src/inventory/linux.rs",
         "src/inventory/windows.rs",
         "src/snapshot.rs",
-        "src/udrv.rs"
+        "src/udrv.rs",
+        "tools/inf_catalog.py",
+        "tools/driver_compatibility.py",
+        "tools/device_registry.py",
+        "tools/dry_run.py",
+        "docs/GPU_TELEMETRY_BRIDGE_V1.md",
+        "docs/ROLLBACK_EVIDENCE_V1.md"
       ],
-      "note": "The surviving history gives the wave label but not a reliable item-by-item feature list; do not invent O7-O14 scope."
+      "note": "The original O7-O14 item-level definitions are not available in surviving history. This is a new source-backed application reconciliation, not a verbatim historical recovery. No firmware, arbitrary installer execution or automatic rollback is implied.",
+      "adapted_stages": [
+        {
+          "stage": "O7",
+          "id": "device_inventory_and_snapshots",
+          "maturity": "existing"
+        },
+        {
+          "stage": "O8",
+          "id": "driver_package_evidence",
+          "maturity": "existing_partial_parser"
+        },
+        {
+          "stage": "O9",
+          "id": "compatibility_evidence",
+          "maturity": "existing_evidence_ranking"
+        },
+        {
+          "stage": "O10",
+          "id": "device_registry_and_history",
+          "maturity": "existing"
+        },
+        {
+          "stage": "O11",
+          "id": "device_telemetry",
+          "maturity": "provider_limited"
+        },
+        {
+          "stage": "O12",
+          "id": "change_plan_and_freshness",
+          "maturity": "read_only_plan"
+        },
+        {
+          "stage": "O13",
+          "id": "approved_driver_maintenance",
+          "maturity": "narrow_operator_gated"
+        },
+        {
+          "stage": "O14",
+          "id": "recovery_evidence_and_verification",
+          "maturity": "read_only_archive_evidence"
+        }
+      ]
     },
     {
       "id": "driver-vault",
