@@ -65,21 +65,24 @@ class OPlagueCliTests(unittest.TestCase):
 
     def test_dry_run_plan_binds_selected_inf_digest(self):
         with tempfile.TemporaryDirectory() as directory:
+            hardware_id = r"PCI\VEN_1234&DEV_5678"
             inf = Path(directory) / "network.inf"
             inf.write_text(
-                '[Version]\\nSignature="$Windows NT$"\\n'
-                '[Manufacturer]\\n%Vendor%=Models,NTamd64\\n'
-                '[Models.NTamd64]\\n%Device%=Install,PCI\\\\VEN_1234&DEV_5678\\n',
+                "[Version]\n"
+                'Signature="$Windows NT$"\n'
+                "[Manufacturer]\n"
+                "%Vendor%=Models,NTamd64\n"
+                "[Models.NTamd64]\n"
+                f"%Device%=Install,{hardware_id}\n",
                 encoding="utf-8",
             )
             payload = {
-                "device": {"instance_id": r"PCI\\VEN_1234&DEV_5678",
-                           "hardware_ids": [r"PCI\\VEN_1234&DEV_5678"]},
+                "device": {"instance_id": hardware_id, "hardware_ids": [hardware_id]},
                 "package": {"package_id": "example", "sha256": "a" * 64,
-                            "device_ids": [r"PCI\\VEN_1234&DEV_5678"]},
+                            "device_ids": [hardware_id]},
                 "match": {"matched": True, "match_type": "hardware-id",
-                          "matched_device_id": r"PCI\\VEN_1234&DEV_5678",
-                          "matched_inf_id": r"PCI\\VEN_1234&DEV_5678"},
+                          "matched_device_id": hardware_id,
+                          "matched_inf_id": hardware_id},
                 "audit_status": "passed",
                 "signature_status": "trusted",
             }
