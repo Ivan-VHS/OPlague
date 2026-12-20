@@ -49,3 +49,16 @@ Each app capability remains separately versioned and testable. Require:
 8. archive hash, symlink and changed-file tests for recovery evidence.
 
 The stages are an application roadmap. They do not promote missing original O7–O14 definitions into historical facts.
+
+## Desktop application integration
+
+The native Slint workbench now binds its inventory summary, device list, PCI/USB counts, warnings and status to the Rust host adapter. The existing pages use the same single MainWindow:
+
+- Overview and bus topology refresh the read-only inventory snapshot.
+- Device Registry displays the current inventory detail.
+- Package Evidence reports that the INF/package inspection adapter is not yet connected to the UI; it does not simulate an install.
+- Latency Evidence reports the ETW/DPC/ISR provider's current availability.
+- Snapshot & Recovery exposes explicit local snapshot export and the current history limitation.
+- Diagnostics displays real provider warnings from the last inventory pass.
+
+These pages are functional evidence views where a provider exists. Unavailable providers continue to report their state; they do not fabricate measurements or trigger device/driver writes.
