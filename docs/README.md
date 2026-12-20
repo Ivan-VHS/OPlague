@@ -19,6 +19,7 @@
 
 ## Recovered legacy work
 
+- [Device Evidence Workbench](DEVICE_EVIDENCE_WORKBENCH_V1.md) — eight adapted stages from device inventory to evidence-based recovery.
 - [Legacy ecosystem adoption v1](LEGACY_ECOSYSTEM_ADOPTION_V1.md) — ToolNG/OPlague ownership boundary, O7–O14 recovery state, device/driver evidence and approved apply gates.
 - [Machine-readable adoption map](../ecosystem/legacy-work-adoption.v1.json) — source evidence and maturity.
 
