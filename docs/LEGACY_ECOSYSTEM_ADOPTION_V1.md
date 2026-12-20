@@ -34,4 +34,4 @@ Do not broaden this path into firmware flashing, arbitrary installer execution, 
 - Reaper: typed contracts and report/plan validation; not device mutation.
 - Klipot in DAK: aggregates specialist security reports but does not take ownership of OPlague's inspection implementation.
 
-The machine-readable crosswalk is [`../ecosystem/legacy-work-adoption.v1.json`](../ecosystem/legacy-work-adoption.v1.json).
+The machine-readable crosswalk is `ecosystem/legacy-work-adoption.v1.json`.
