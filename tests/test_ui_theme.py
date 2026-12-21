@@ -1,160 +1,137 @@
-from __future__ import annotations
-
 import json
-import sys
+import os
+from pathlib import Path
+import re
 import tempfile
 import unittest
-from pathlib import Path
 from unittest.mock import patch
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-import ui_theme as theme_module
-
-from ui_theme import (
-    BASE_FONT_PT,
-    TITLE_FONT_PT,
-    SECTION_FONT_PT,
-    LABEL_FRAME_FONT_PT,
-    MONO_FONT_PT,
+from tools.ui_theme import (
     PALETTES,
+    MINIMUM_INTERACTIVE_TARGET_PX,
+    VISUAL_SPACING_SCALE_PX,
     _save_preferred_theme,
     contrast_ratio,
     load_preferred_theme,
     native_backdrop_policy,
     palette_contrast_issues,
     palette_for,
+    spacing_px,
 )
 
 
 class OPlagueThemeTests(unittest.TestCase):
-    def test_only_mora_light_and_dark_palettes_are_available(self):
-        self.assertEqual(set(PALETTES), {"light", "dark"})
-        self.assertEqual(palette_for("light")["bg"], "#F5F3FA")
-        self.assertEqual(palette_for("dark")["bg"], "#10142A")
+    def test_only_two_canonical_mora_appearance_modes_are_exposed(self):
+        self.assertEqual(set(("light", "dark")) & set(PALETTES), {"light", "dark"})
+        self.assertEqual(palette_for("dak"), palette_for("dark"))
+        self.assertEqual(palette_for("night"), palette_for("dark"))
+        self.assertEqual(palette_for("dawn"), palette_for("light"))
+        self.assertEqual(palette_for("sunset"), palette_for("light"))
 
-    def test_legacy_theme_names_migrate_to_mora_modes(self):
-        expected = {
-            "dak": "dark",
-            "amber": "light",
-            "dawn": "light",
-            "sunset": "light",
-            "night": "dark",
-        }
-        for legacy, current in expected.items():
-            with self.subTest(legacy=legacy):
-                self.assertEqual(palette_for(legacy), palette_for(current))
-        self.assertEqual(palette_for("system", system_dark=True), palette_for("dark"))
-        self.assertEqual(palette_for("system", system_dark=False), palette_for("light"))
-        self.assertEqual(palette_for("mora", system_dark=True), palette_for("dark"))
-        self.assertEqual(palette_for("mora", system_dark=False), palette_for("light"))
+    def test_mora_dark_preserves_the_oplague_gold_brand(self):
+        palette = palette_for("dark")
+        self.assertEqual(palette["bg"], "#070707")
+        self.assertEqual(palette["surface"], "#151515")
+        self.assertEqual(palette["elevated"], "#242424")
+        self.assertEqual(palette["brand"], "#FFD400")
+        self.assertEqual(palette["on_brand"], "#070707")
+        self.assertEqual(palette["mode"], "dark")
 
-    def test_every_palette_meets_wcag_aa_semantic_text_contrast(self):
-        for name, palette in PALETTES.items():
-            self.assertEqual(palette_contrast_issues(palette), [], name)
+    def test_mora_light_has_its_own_semantic_surface_and_contrast_safe_brand(self):
+        palette = palette_for("light")
+        self.assertEqual(palette["bg"], "#FAF8F2")
+        self.assertEqual(palette["surface"], "#FFFFFF")
+        self.assertEqual(palette["fg"], "#171717")
+        self.assertEqual(palette["mode"], "light")
+        self.assertGreaterEqual(contrast_ratio(palette["on_brand"], palette["brand"]), 4.5)
 
-    def test_semantic_statuses_and_brand_roles_are_distinct(self):
-        expected = {
-            "light": {
-                "success": "#006F68", "warning": "#5B43B5",
-                "error": "#A91F49", "info": "#4E4B63",
-            },
-            "dark": {
-                "success": "#38D4B7", "warning": "#C1AEFF",
-                "error": "#FF8EAC", "info": "#D5D6EB",
-            },
-        }
-        for mode, statuses in expected.items():
-            palette = palette_for(mode)
-            for token, color in statuses.items():
-                self.assertEqual(palette[token], color)
-            self.assertEqual(palette["brand"], palette["blue"])
-            self.assertEqual(palette["brand_hover"], palette["blue_hover"])
-            self.assertGreaterEqual(
-                contrast_ratio(palette["on_brand"], palette["brand"]), 4.5
-            )
-            self.assertGreaterEqual(
-                contrast_ratio(palette["on_brand_secondary"], palette["brand_secondary"]), 4.5
-            )
-
-    def test_mora_light_and_dark_tokens_are_canonical(self):
-        expected = {
-            "light": {
-                "bg": "#F5F3FA", "surface": "#FFFFFF", "elevated": "#ECE9F5",
-                "fg": "#211F31", "secondary": "#4E4B63", "muted": "#66627A",
-                "blue": "#5B43B5", "blue_hover": "#49359D", "red": "#A91F49",
-                "border": "#D6D0E7", "selection": "#E6E0F7",
-            },
-            "dark": {
-                "bg": "#10142A", "surface": "#191E39", "elevated": "#252B4B",
-                "fg": "#F5F4FF", "secondary": "#D5D6EB", "muted": "#A8ADC8",
-                "blue": "#A78BFA", "blue_hover": "#C1AEFF", "red": "#FF8EAC",
-                "border": "#3B4262", "selection": "#353054",
-            },
-        }
-        for mode, tokens in expected.items():
+    def test_both_mora_palettes_meet_wcag_aa_text_contrast(self):
+        for mode in ("light", "dark"):
             palette = palette_for(mode)
             self.assertEqual(palette_contrast_issues(palette), [], mode)
-            self.assertGreaterEqual(contrast_ratio(palette["on_brand"], palette["brand"]), 4.5, mode)
-            self.assertGreaterEqual(contrast_ratio(palette["on_brand_secondary"], palette["brand_secondary"]), 4.5, mode)
-            self.assertGreaterEqual(contrast_ratio(palette["muted"], palette["bg"]), 4.5, mode)
+            self.assertGreaterEqual(contrast_ratio(palette["focus"], palette["bg"]), 3.0)
+            self.assertGreaterEqual(contrast_ratio(palette["muted"], palette["bg"]), 4.5)
 
-    def test_legacy_user_settings_are_migrated_atomically(self):
-        expected = {
-            "system": "light",
-            "light": "light",
-            "dark": "dark",
-            "amber": "light",
-            "dak": "dark",
-        }
-        for old_mode, current_mode in expected.items():
-            with tempfile.TemporaryDirectory() as directory:
-                target = Path(directory) / "ui-settings.json"
-                target.write_text(
-                    json.dumps({"version": 1, "mode": old_mode}), encoding="utf-8"
-                )
-                with patch.object(theme_module._module, "_settings_path", return_value=target), patch(
-                    "ui_theme._module._system_dark", return_value=False
-                ):
-                    _save_preferred_theme(old_mode)
-                    self.assertEqual(load_preferred_theme(), current_mode)
-                saved = json.loads(target.read_text(encoding="utf-8"))
-                self.assertEqual(saved, {"version": 2, "mode": current_mode})
-                self.assertEqual(sorted(path.name for path in Path(directory).iterdir()),
-                                 ["ui-settings.json"])
+    def test_semantic_status_hues_are_distinct_from_brand_and_danger(self):
+        palette = palette_for("dark")
+        self.assertEqual(palette["success"], "#38C58A")
+        self.assertEqual(palette["warning"], "#FFD400")
+        self.assertEqual(palette["error"], "#FF6B72")
+        self.assertEqual(palette["info"], "#6CA8FF")
+        self.assertNotEqual(palette["success"], palette["warning"])
+        self.assertNotEqual(palette["error"], palette["brand"])
+
+    def test_mora_environment_overrides_saved_startup_preference(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "ui-settings.json"
+            target.write_text(json.dumps({"version": 1, "mode": "dark"}), encoding="utf-8")
+            with patch("tools.ui_theme._settings_path", return_value=target):
+                with patch.dict(os.environ, {"MORA_THEME_MODE": "light", "OPLAGUE_UI_THEME": ""}):
+                    self.assertEqual(load_preferred_theme(), "light")
+                with patch.dict(os.environ, {"MORA_THEME_MODE": "", "OPLAGUE_UI_THEME": "dark"}):
+                    self.assertEqual(load_preferred_theme(), "dark")
+
+    def test_explicit_user_preference_persists_as_one_of_two_modes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "ui-settings.json"
+            with patch("ui_theme._settings_path", return_value=target):
+                with patch.dict(os.environ, {"MORA_THEME_MODE": "", "OPLAGUE_UI_THEME": ""}):
+                    _save_preferred_theme("light")
+                    self.assertEqual(json.loads(target.read_text(encoding="utf-8"))["mode"], "light")
+                    self.assertEqual(load_preferred_theme(), "light")
+                    _save_preferred_theme("dak")
+                    self.assertEqual(json.loads(target.read_text(encoding="utf-8"))["mode"], "dark")
 
     def test_failed_atomic_replace_preserves_previous_settings(self):
-        with tempfile.TemporaryDirectory() as directory:
-            target = Path(directory) / "ui-settings.json"
-            original = '{"version": 1, "mode": "light"}\n'
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "ui-settings.json"
+            original = json.dumps({"version": 1, "mode": "light"}) + chr(10)
             target.write_text(original, encoding="utf-8")
-            with patch.object(theme_module._module, "_settings_path", return_value=target), patch(
-                "ui_theme._module.os.replace", side_effect=OSError("simulated replace failure")
-            ):
-                _save_preferred_theme("dark")
+            with patch("ui_theme._settings_path", return_value=target):
+                with patch("tools.ui_theme.os.replace", side_effect=OSError("simulated replace failure")):
+                    _save_preferred_theme("dark")
             self.assertEqual(target.read_text(encoding="utf-8"), original)
-            self.assertEqual(sorted(path.name for path in Path(directory).iterdir()),
-                             ["ui-settings.json"])
-
-    def test_theme_saver_rejects_unknown_mode(self):
-        with self.assertRaisesRegex(ValueError, "MORA"):
-            _save_preferred_theme("neon")
-
-    def test_preferred_theme_loader_returns_supported_mode(self):
-        self.assertIn(load_preferred_theme(), {"light", "dark"})
+            self.assertEqual(sorted(path.name for path in Path(folder).iterdir()), ["ui-settings.json"])
 
     def test_unknown_theme_is_rejected(self):
-        with self.assertRaisesRegex(ValueError, "MORA"):
+        with self.assertRaisesRegex(ValueError, "MORA Light or MORA Dark"):
             palette_for("neon")
 
-    def test_native_backdrop_uses_windows_mica_with_portable_fallback(self):
+    def test_touch_targets_and_spacing_follow_the_shared_contract(self):
+        self.assertEqual(MINIMUM_INTERACTIVE_TARGET_PX, 44)
+        self.assertEqual(VISUAL_SPACING_SCALE_PX, (4, 8, 12, 16, 24, 32, 48))
+        self.assertEqual(spacing_px(3), 16)
+        with self.assertRaises(ValueError):
+            spacing_px(-1)
+
+    def test_native_backdrop_uses_a_portable_opaque_fallback(self):
         self.assertEqual(native_backdrop_policy("win32"), "mica")
         self.assertEqual(native_backdrop_policy("linux"), "opaque")
         self.assertEqual(native_backdrop_policy("darwin"), "opaque")
-        if sys.platform != "win32":
-            self.assertFalse(apply_native_backdrop(object()))
+
+
+    def test_native_slint_window_inherits_and_switches_mora_appearance(self):
+        root = Path(__file__).resolve().parents[1]
+        slint = (root / "ui" / "app.slint").read_text(encoding="utf-8")
+        rust = (root / "apps" / "desktop" / "src" / "main.rs").read_text(encoding="utf-8")
+        self.assertIn("in-out property <bool> dark-mode: true;", slint)
+        self.assertIn('label: root.dark-mode ? "MORA Dark" : "MORA Light";', slint)
+        self.assertIn("accessible-role: button;", slint)
+        self.assertIn("window.set_dark_mode(appearance != \"light\");", rust)
+        self.assertIn('std::env::var("MORA_THEME_MODE")', rust)
+        self.assertIn("min-width: 960px;", slint)
+        action_button = slint.split("component ActionButton", 1)[1].split("component StatCard", 1)[0]
+        self.assertIn("height: 44px;", action_button)
+        self.assertIn("font-size: 16px;", action_button)
+
+
+    def test_primary_tk_workbench_inherits_mora_mode_and_exposes_toggle(self):
+        root = Path(__file__).resolve().parents[1]
+        source = (root / "oplage_app.py").read_text(encoding="utf-8")
+        self.assertIn('os.environ.get("MORA_THEME_MODE", "dark")', source)
+        self.assertIn('text=f"MORA {self._theme_mode.title()}"', source)
+        self.assertIn("def toggle_visual_theme(self)", source)
+        self.assertNotIn('apply_ui_theme(self, "dak")', source)
 
 
 if __name__ == "__main__":

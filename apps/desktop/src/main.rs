@@ -276,7 +276,17 @@ fn request_inventory_refresh(
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let window = MainWindow::new()?;
-    let scan_running = Arc::new(AtomicBool::new(false));
+    let appearance = std::env::var("MORA_THEME_MODE")
+        .unwrap_or_else(|_| "dark".to_owned())
+        .trim()
+        .to_ascii_lowercase();
+    window.set_dark_mode(appearance != "light");
+
+    let initial = oplague_hardware::discover();
+    let (summary, detail) = inventory_text(&initial);
+    window.set_devices_summary(summary.into());
+    window.set_status_message(detail.into());
+
     let weak_window = window.as_weak();
 
     window.on_scan_requested({

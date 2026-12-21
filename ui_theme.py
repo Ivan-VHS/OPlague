@@ -1,4 +1,4 @@
-"""OPlague Imperial Blue theme with restrained glass and opaque fallbacks."""
+"""MORA Light/Dark semantic theme for the OPlague read-only workbench."""
 from __future__ import annotations
 
 import ctypes
@@ -40,39 +40,43 @@ def spacing_px(index: int) -> int:
         raise ValueError("spacing index must be a non-negative integer")
     return VISUAL_SPACING_SCALE_PX[min(index, len(VISUAL_SPACING_SCALE_PX) - 1)]
 
-PALETTES: dict[str, dict[str, str]] = {
-    "light": {
-        "bg": "#F5F3FA", "surface": "#FFFFFF", "elevated": "#ECE9F5",
-        "fg": "#211F31", "secondary": "#4E4B63", "muted": "#66627A",
-        "heading": "#211F31", "blue": "#5B43B5", "blue_hover": "#49359D",
-        "on_blue": "#FFFFFF", "red": "#A91F49", "red_hover": "#8F1A3F",
-        "on_red": "#FFFFFF", "border": "#D6D0E7", "focus": "#5B43B5",
-        "selection": "#E6E0F7", "selection_fg": "#211F31", "disabled": "#66627A",
-        "log": "#F5F3FA", "log_text": "#211F31", "mode": "light",
-        "success": "#006F68", "warning": "#5B43B5", "error": "#A91F49", "info": "#4E4B63",
-        "brand": "#5B43B5", "brand_hover": "#49359D", "on_brand": "#FFFFFF",
-        "brand_secondary": "#526347", "on_brand_secondary": "#FFF3E2",
-        "page": "#F5F3FA", "surface_alt": "#ECE9F5", "text": "#211F31",
-        "accent": "#5B43B5", "accent_hover": "#49359D", "danger": "#A91F49",
-        "editor": "#FFFFFF", "editor_text": "#211F31",
-    },
-    "dark": {
-        "bg": "#10142A", "surface": "#191E39", "elevated": "#252B4B",
-        "fg": "#F5F4FF", "secondary": "#D5D6EB", "muted": "#A8ADC8",
-        "heading": "#F5F4FF", "blue": "#A78BFA", "blue_hover": "#C1AEFF",
-        "on_blue": "#211F31", "red": "#FF8EAC", "red_hover": "#FFAAC0",
-        "on_red": "#211F31", "border": "#3B4262", "focus": "#C1AEFF",
-        "selection": "#353054", "selection_fg": "#F5F4FF", "disabled": "#A8ADC8",
-        "log": "#10142A", "log_text": "#F5F4FF", "mode": "dark",
-        "success": "#38D4B7", "warning": "#C1AEFF", "error": "#FF8EAC", "info": "#D5D6EB",
-        "brand": "#A78BFA", "brand_hover": "#C1AEFF", "on_brand": "#211F31",
-        "brand_secondary": "#526347", "on_brand_secondary": "#FFF3E2",
-        "page": "#10142A", "surface_alt": "#252B4B", "text": "#F5F4FF",
-        "accent": "#A78BFA", "accent_hover": "#C1AEFF", "danger": "#FF8EAC",
-        "editor": "#191E39", "editor_text": "#F5F4FF",
-    },
+_DARK_PALETTE: dict[str, str] = {
+    "bg":"#070707", "surface":"#151515", "elevated":"#242424",
+    "fg":"#F5F5F5", "secondary":"#D7D7D7", "muted":"#A6A6A6",
+    "heading":"#FFFFFF", "blue":"#FFD400", "blue_hover":"#FFE45C", "on_blue":"#070707",
+    "red":"#B42332", "red_hover":"#8F1D2A", "on_red":"#FFFFFF",
+    "border":"#3A3A3A", "focus":"#FFE45C", "selection":"#3A3100",
+    "selection_fg":"#FFF7D6", "disabled":"#A6A6A6", "log":"#070707", "log_text":"#F5F5F5",
+    "success":"#38C58A", "warning":"#FFD400", "error":"#FF6B72", "info":"#6CA8FF",
+    "brand":"#FFD400", "brand_hover":"#FFE45C", "on_brand":"#070707",
+    "brand_secondary":"#256B4D", "on_brand_secondary":"#FFFFFF",
+    "page":"#070707", "surface_alt":"#242424", "text":"#F5F5F5",
+    "accent":"#FFD400", "accent_hover":"#FFE45C", "danger":"#B42332",
+    "editor":"#151515", "editor_text":"#F5F5F5", "mode":"dark",
 }
-
+_LIGHT_PALETTE: dict[str, str] = {
+    "bg":"#FAF8F2", "surface":"#FFFFFF", "elevated":"#F0EEE6",
+    "fg":"#171717", "secondary":"#414141", "muted":"#5D5D5D",
+    "heading":"#171717", "blue":"#805D00", "blue_hover":"#694B00", "on_blue":"#FFFFFF",
+    "red":"#A12630", "red_hover":"#851C27", "on_red":"#FFFFFF",
+    "border":"#D5D0C4", "focus":"#765400", "selection":"#F3E7B8",
+    "selection_fg":"#2B2108", "disabled":"#656565", "log":"#FFFFFF", "log_text":"#171717",
+    "success":"#176B45", "warning":"#765400", "error":"#A12630", "info":"#205D99",
+    "brand":"#805D00", "brand_hover":"#694B00", "on_brand":"#FFFFFF",
+    "brand_secondary":"#385845", "on_brand_secondary":"#FFFFFF",
+    "page":"#FAF8F2", "surface_alt":"#F0EEE6", "text":"#171717",
+    "accent":"#805D00", "accent_hover":"#694B00", "danger":"#A12630",
+    "editor":"#FFFFFF", "editor_text":"#171717", "mode":"light",
+}
+# Legacy theme identifiers remain aliases only; the supported appearance contract is Light/Dark.
+PALETTES: dict[str, dict[str, str]] = {
+    "light": _LIGHT_PALETTE,
+    "dark": _DARK_PALETTE,
+    "dak": dict(_DARK_PALETTE),
+    "night": dict(_DARK_PALETTE),
+    "dawn": dict(_LIGHT_PALETTE),
+    "sunset": dict(_LIGHT_PALETTE),
+}
 
 def contrast_ratio(foreground: str, background: str) -> float:
     """Return WCAG contrast ratio for two #RRGGBB colors."""
@@ -148,6 +152,63 @@ def _settings_path() -> Path:
     return root / "oplague" / "ui-settings.json"
 
 
+def _normalize_theme_mode(mode: str, *, system_dark: bool | None = None) -> str:
+    requested = str(mode or "").strip().casefold()
+    if requested in {"dark", "dak", "night", "amber"}:
+        return "dark"
+    if requested in {"light", "dawn", "sunset"}:
+        return "light"
+    if requested == "system":
+        return "dark" if (_system_dark() if system_dark is None else system_dark) else "light"
+    raise ValueError("Theme must be MORA Light or MORA Dark")
+
+
+def load_preferred_theme() -> str:
+    """Read the MORA theme hand-off first, then the user's last explicit choice."""
+    for variable in ("MORA_THEME_MODE", THEME_ENV):
+        inherited = os.environ.get(variable, "").strip().casefold()
+        if inherited in {"light", "dark"}:
+            return inherited
+
+    try:
+        payload = json.loads(_settings_path().read_text(encoding="utf-8"))
+        mode = str(payload.get("mode", "dark")) if isinstance(payload, dict) else "dark"
+        return _normalize_theme_mode(mode)
+    except (OSError, ValueError, TypeError, json.JSONDecodeError):
+        return "dark"
+
+
+def _save_preferred_theme(mode: str) -> None:
+    """Persist only the two canonical MORA appearance modes atomically."""
+    canonical = _normalize_theme_mode(mode)
+    temporary: Path | None = None
+    try:
+        path = _settings_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            dir=path.parent,
+            delete=False,
+        ) as stream:
+            temporary = Path(stream.name)
+            json.dump({"version": 1, "mode": canonical}, stream, ensure_ascii=False, indent=2)
+            stream.write(chr(10))
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+        temporary = None
+    except OSError:
+        return
+    finally:
+        if temporary is not None:
+            try:
+                temporary.unlink(missing_ok=True)
+            except OSError:
+                pass
+
 def _system_dark() -> bool:
     if sys.platform == "win32":
         try:
@@ -173,76 +234,14 @@ def _system_dark() -> bool:
     return gtk_theme.endswith(":dark") or "-dark" in gtk_theme
 
 
-def _normalize_theme(mode: str | None, *, system_dark: bool | None = None) -> str:
-    requested = str(mode or "").strip().casefold()
-    if requested in {"dark", "night", "dak"}:
-        return "dark"
-    if requested in {"light", "dawn", "sunset", "amber"}:
-        return "light"
-    if requested in {"system", "mora", ""}:
-        is_dark = _system_dark() if system_dark is None else bool(system_dark)
-        return "dark" if is_dark else "light"
-    raise ValueError("Theme must be 'light' or 'dark' (MORA Light / MORA Dark)")
-
-
-def load_preferred_theme() -> str:
-    """Load the MORA preference, migrating legacy names and invalid values safely."""
-    override = os.environ.get(THEME_ENV)
-    if override:
-        try:
-            return _normalize_theme(override)
-        except ValueError:
-            pass
-    try:
-        payload = json.loads(_settings_path().read_text(encoding="utf-8"))
-    except (OSError, ValueError, TypeError):
-        return "light"
-    mode = payload.get("mode", payload.get("theme")) if isinstance(payload, dict) else None
-    try:
-        return _normalize_theme(mode)
-    except ValueError:
-        return "light"
-
-
-def _save_preferred_theme(mode: str) -> None:
-    """Persist a normalized MORA Light/Dark preference using atomic replacement."""
-    normalized = _normalize_theme(mode)
-    temporary: Path | None = None
-    try:
-        path = _settings_path()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            encoding="utf-8",
-            prefix=f".{path.name}.",
-            suffix=".tmp",
-            dir=path.parent,
-            delete=False,
-        ) as stream:
-            temporary = Path(stream.name)
-            json.dump({"version": 2, "mode": normalized}, stream, ensure_ascii=False, indent=2)
-            stream.write(chr(10))
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(temporary, path)
-        temporary = None
-    except OSError:
-        return
-    finally:
-        if temporary is not None:
-            try:
-                temporary.unlink(missing_ok=True)
-            except OSError:
-                pass
-
-
-def palette_for(mode: str = "light", *, system_dark: bool | None = None) -> dict[str, str]:
-    """Return a complete MORA Light or MORA Dark semantic palette."""
-    resolved = _normalize_theme(mode, system_dark=system_dark)
-    result = dict(PALETTES[resolved])
+def palette_for(mode: str | None = None, *, system_dark: bool | None = None) -> dict[str, str]:
+    """Return semantic MORA tokens for exactly one of the two supported modes."""
+    requested = mode if mode is not None else load_preferred_theme()
+    selected = _normalize_theme_mode(requested, system_dark=system_dark)
+    result = dict(PALETTES[selected])
     issues = palette_contrast_issues(result)
     if issues:
-        raise ValueError(f"MORA {resolved.title()} palette fails contrast requirements: " + "; ".join(issues))
+        raise ValueError("MORA palette fails WCAG AA text contrast: " + "; ".join(issues))
     return result
 
 
@@ -254,9 +253,8 @@ def _walk(widget: tk.Misc) -> Iterator[tk.Misc]:
 
 def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
     """Apply a complete theme atomically to ttk and classic Tk data widgets."""
-    resolved_mode = _normalize_theme(mode if mode is not None else load_preferred_theme())
-    colors = palette_for(resolved_mode)
-    root._oplague_theme_mode = resolved_mode  # type: ignore[attr-defined]
+    colors = palette_for(mode)
+    root._oplague_theme_mode = colors["mode"]  # type: ignore[attr-defined]
     style = ttk.Style(root)
     try:
         installed = {family.casefold(): family for family in tkfont.families(root)}
@@ -290,7 +288,7 @@ def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
 
     try:
         root.configure(background=colors["bg"])
-        root.option_add("*Font", (ui_font, BASE_FONT_PT))
+        root.option_add("*Font", (ui_font, 11))
         root.option_add("*Text.background", colors["surface"])
         root.option_add("*Text.foreground", colors["fg"])
         root.option_add("*Text.insertBackground", colors["fg"])
@@ -299,7 +297,7 @@ def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
     except tk.TclError:
         pass
 
-    style.configure(".", font=(ui_font, BASE_FONT_PT), background=colors["bg"], foreground=colors["fg"])
+    style.configure(".", font=(ui_font, 11), background=colors["bg"], foreground=colors["fg"])
     style.configure("TFrame", background=colors["bg"])
     edge_light = "#62656A"
     edge_shadow = "#080808"
@@ -334,8 +332,8 @@ def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
         darkcolor=edge_light, relief="sunken",
     )
     style.configure("TLabel", background=colors["bg"], foreground=colors["fg"])
-    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, TITLE_FONT_PT, "bold"))
-    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, SECTION_FONT_PT, "bold"), padding=(4, 5))
+    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, 24, "bold"))
+    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, 16, "bold"), padding=(4, 5))
     style.configure("Muted.TLabel", background=colors["bg"], foreground=colors["muted"])
     for status_name in ("Success", "Warning", "Error", "Info"):
         token = status_name.lower()
@@ -393,8 +391,8 @@ def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
         background=[("selected", colors["surface"]), ("active", colors["surface_alt"])],
         foreground=[("selected", colors["fg"]), ("active", colors["fg"])],
     )
-    style.configure("TLabelframe", background=colors["surface"], bordercolor=colors["border"], lightcolor=edge_light, darkcolor=edge_shadow, borderwidth=1, relief="raised", padding=10)
-    style.configure("TLabelframe.Label", background=colors["surface"], foreground=colors["heading"], font=(section_font, 55, "bold"))
+    style.configure("TLabelframe", background=colors["surface"], bordercolor=colors["border"])
+    style.configure("TLabelframe.Label", background=colors["surface"], foreground=colors["heading"], font=(section_font, 14, "bold"))
     style.configure(
         "Treeview", rowheight=MINIMUM_INTERACTIVE_TARGET_PX, background=colors["surface"],
         fieldbackground=colors["surface"], foreground=colors["fg"],
@@ -407,7 +405,7 @@ def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
     )
     style.configure(
         "Treeview.Heading", padding=(9, 9), background=colors["elevated"],
-        foreground=colors["fg"], relief="raised", borderwidth=1, font=(ui_font, 50, "bold"),
+        foreground=colors["fg"], relief="flat", font=(ui_font, 11, "bold"),
     )
     style.configure("TSeparator", background=colors["border"])
     style.configure("Horizontal.TProgressbar", background=colors["brand"], troughcolor=colors["elevated"], bordercolor=colors["border"], lightcolor=colors["brand_hover"], darkcolor=colors["brand_secondary"])
@@ -420,7 +418,7 @@ def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
                     insertbackground=colors["editor_text"], selectbackground=colors["selection"],
                     selectforeground=colors["selection_fg"], highlightbackground=colors["border"],
                     highlightcolor=colors["focus"], highlightthickness=1, relief="flat", borderwidth=1,
-                    font=(mono_font, MONO_FONT_PT),
+                    font=(mono_font, 12),
                 )
             elif isinstance(widget, tk.Listbox):
                 widget.configure(
@@ -428,7 +426,7 @@ def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
                     selectbackground=colors["selection"], selectforeground=colors["selection_fg"],
                     highlightbackground=colors["border"], highlightcolor=colors["focus"],
                     highlightthickness=1, relief="flat", borderwidth=1,
-                    font=(mono_font, MONO_FONT_PT),
+                    font=(mono_font, 11),
                 )
             elif isinstance(widget, tk.Entry):
                 widget.configure(
@@ -447,7 +445,7 @@ def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
             continue
 
     root._oplague_native_backdrop = apply_native_backdrop(root)  # type: ignore[attr-defined]
-    _save_preferred_theme(resolved_mode)
+    _save_preferred_theme(colors["mode"])
     return colors
 
 
