@@ -93,7 +93,7 @@ class OPlagueThemeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "system"):
             _save_preferred_theme("neon")
 
-    def test_preferred_theme_loader_returns_the_canonical_dak_mode(self):
+    def test_preferred_theme_loader_returns_fixed_dak_mode(self):
         self.assertEqual(load_preferred_theme(), "dak")
 
     def test_mora_brand_tokens_are_available_and_contrast_safe(self):
@@ -106,10 +106,13 @@ class OPlagueThemeTests(unittest.TestCase):
             self.assertGreaterEqual(
                 contrast_ratio(palette['on_brand_secondary'], palette['brand_secondary']), 4.5, name
             )
-    def test_legacy_light_and_dark_aliases_resolve_to_canonical_dak(self):
+    def test_legacy_theme_names_always_resolve_to_dak(self):
         expected = palette_for("dak")
-        self.assertEqual(palette_for("light"), expected)
-        self.assertEqual(palette_for("dark"), expected)
+        for mode in ("system", "light", "dark", "amber"):
+            with self.subTest(mode=mode):
+                self.assertEqual(palette_for(mode), expected)
+        self.assertEqual(set(PALETTES), {"dak"})
+
     def test_focus_and_supporting_text_have_semantic_contrast(self):
         for palette in PALETTES.values():
             self.assertGreaterEqual(contrast_ratio(palette["focus"], palette["bg"]), 3.0)

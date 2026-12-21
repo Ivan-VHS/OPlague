@@ -180,17 +180,9 @@ See [apps/desktop/COMMAND_DECK.md](apps/desktop/COMMAND_DECK.md) for the app-spe
 
 OPlague is distributed under [Apache-2.0](LICENSE).
 
-## Shared visual system
-
-The [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md) remains the canonical cross-repository design system. OPlague has a documented product-local five-color exception for its own Workbench, Control Center, Mora theme, Slint desktop and product site; this does not alter the shared 22-color palette. Validate the canonical token contract with `python design-system/validate_palette.py`.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing parsers, schemas, matching or evidence semantics. OPlague is distributed under [Apache-2.0](LICENSE).
 
 
-This repository uses the shared [COMMERCIAL 66 palette](design-system/COMMERCIAL_66_COLOR_SYSTEM_V1.md) with [machine-readable tokens](design-system/commercial-66.json). Visual balance target: **60% neutral surfaces / 25% structural contrast / 10% primary accent / 5% supporting and status accents**. OPlague identity accent: **Trust Blue** (`#3975A8`). Hardware inventory, driver evidence and safety-related statuses retain their semantic colors.
-## New contributor resources
+## Native C11 + Swift archive preflight
 
-- [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
-- [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
-
-## Repository engineering completeness
-
-The project-specific 0→100 acceptance map is maintained in [REPOSITORY_ENGINEERING_COMPLETENESS_V1.md](docs/REPOSITORY_ENGINEERING_COMPLETENESS_V1.md). Its machine-readable path and workflow contract is [repository-completeness.v1.json](repository-completeness.v1.json), checked by `python tools/verify_repository_completeness.py`.
+[`native/`](native/README.md) contains a bounded C11 archive-entry policy and a Swift 6 typed facade. It rejects traversal, absolute and drive-qualified paths, forbidden path bytes, and entry/aggregate size overruns. It is metadata preflight only: it does not extract archives or install/load drivers. Run `swift test --package-path native`.

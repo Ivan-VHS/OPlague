@@ -79,7 +79,6 @@ PALETTES: dict[str, dict[str, str]] = {
 }
 
 
-
 def contrast_ratio(foreground: str, background: str) -> float:
     """Return WCAG contrast ratio for two #RRGGBB colors."""
     def luminance(value: str) -> float:
@@ -98,10 +97,21 @@ def contrast_ratio(foreground: str, background: str) -> float:
     return (first + 0.05) / (second + 0.05)
 
 
-PALETTES.update({
-    name: _make_triad_palette(*colors)
-    for name, colors in NATURAL_TRIADS.items()
-})
+
+def _install_semantic_status_tokens() -> None:
+    """Keep DAK's high-contrast status colors stable across every legacy theme alias."""
+    PALETTES["dak"].update({
+        "success": "#2EAD68",
+        "warning": "#FFD400",
+        "error": "#FF6B72",
+        "info": "#6CA8FF",
+        "brand": "#FFD400",
+        "brand_hover": "#FFE45C",
+        "on_brand": "#070707",
+        "brand_secondary": "#FFD400",
+        "on_brand_secondary": "#070707",
+    })
+
 
 def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
     """Check text-bearing pairs; status hues are reserved for icons and boundaries."""

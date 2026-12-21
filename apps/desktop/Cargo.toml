@@ -16,9 +16,10 @@ oplague-manager = { path = "../../crates/oplague-manager" }
 slint-build = "1.19.0"
 winresource = "0.1.34"
 
+# Slint's generated component tree carries narrow allow(unsafe_code) attributes.
+# Keep first-party desktop code denied for unsafe while allowing that generated
+# expansion; the core and hardware crates continue to inherit workspace forbid.
 [lints.rust]
-# Slint-generated code is isolated behind a scoped allow in main.rs.
-# Authored desktop Rust remains denied from using unsafe blocks.
 unsafe_code = "deny"
 missing_docs = "warn"
 
