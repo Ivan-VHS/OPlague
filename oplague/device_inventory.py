@@ -6,13 +6,20 @@ import os
 import subprocess
 from typing import Any
 
-def list_pnp_devices(timeout_seconds: int = 30) -> list[dict[str, str]]:
-    """Read local Plug and Play data through a fixed Windows CIM query."""
+def _id_values(value: Any) -> list[str]:
+    if value is None:
+        return []
+    values = value if isinstance(value, list) else [value]
+    return [str(item).strip() for item in values if isinstance(item, str) and item.strip()]
+
+
+def list_pnp_devices(timeout_seconds: int = 30) -> list[dict[str, Any]]:
+    """Read current PnP instance IDs and hardware/compatible IDs via Windows CIM."""
     if os.name != "nt":
         raise RuntimeError("Hardware inventory is currently available only on Windows")
     command = ("$ErrorActionPreference = 'Stop'; "
       "$devices = @(Get-CimInstance -ClassName Win32_PnPEntity | "
-      "Select-Object Name, Status, Manufacturer, PNPDeviceID); "
+      "Select-Object Name, Status, Manufacturer, PNPDeviceID, HardwareID, CompatibleID); "
       "ConvertTo-Json -InputObject $devices -Depth 3 -Compress")
     result = subprocess.run(
       ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
@@ -33,6 +40,8 @@ def list_pnp_devices(timeout_seconds: int = 30) -> list[dict[str, str]]:
       "status": str(row.get("Status") or "Unknown"),
       "manufacturer": str(row.get("Manufacturer") or ""),
       "pnp_id": str(row.get("PNPDeviceID") or ""),
+      "hardware_ids": _id_values(row.get("HardwareID")),
+      "compatible_ids": _id_values(row.get("CompatibleID")),
     } for row in payload if isinstance(row, dict)]
 
 def _driver_records_from_report(report: dict[str, Any]) -> list[dict[str, Any]]:
