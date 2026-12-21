@@ -6,6 +6,13 @@
 
 ## Documentation governance
 
+## Visual identity and UI/UX
+
+- [OPlague Ecosystem Visual Synthesis v2](uiux/OPLAGUE_ECOSYSTEM_VISUAL_SYNTHESIS_V2.md) — cross-repository graphic synthesis from the ten accessible Ivan-VHS repositories, adapted to OPlague's own five-color identity.
+- [OPlague Prism Field v1](uiux/OPLAGUE_PRISM_FIELD_V1.md) — first-stage axis, point-route and seven-field editorial adaptation.
+- [Workbench visual preview](uiux/oplague-ecosystem-workbench-preview.svg) — vector preview; runtime values remain host-provided.
+- [Imperial Blue semantic palette](../design-system/oplague-imperial-blue.v1.json) — machine-readable color and graphic tokens.
+
 - [Unified documentation standard](UNIFIED_DOCUMENTATION_STANDARD.md) — shared vocabulary, evidence and consolidation rules.
 - [Documentation control](DOCUMENTATION_CONTROL.md) — OPlague-specific safety, evidence and localization gates.
 - [Compression and integrity](DOCUMENTATION_COMPRESSION_STANDARD.md) — lossless documentation maintenance.
@@ -46,11 +53,12 @@
 
 **How do I use it?** Choose one topic, open its link, and read that page before using a tool. Start with the project README for the big picture.
 
-**Remember:** A candidate match is not proof that a driver is safe or compatible. The pages describe inspection, not installation.
+**Remember:** A candidate match is not proof that a driver is safe or compatible. Inventory and package inspection are non-mutating; privileged driver/device changes require a separate qualified host broker and explicit authorization.
 
 **Little dictionary:** index = a table of contents; evidence = information we can check; limit = what a tool does not do.
 
-**Documentation baseline:** 2026-11-26 · **Project status:** development / Windows-first read-only workbench.
+
+**Documentation baseline:** 2026-11-26 · **Project status:** development / Windows-first hardware inventory and evidence workbench; privileged lifecycle execution remains broker-gated.
 
 [English README](../README.md) · [Українська](../README.uk.md) · [Русский](../README.ru.md) · [简体中文](../README.zh-CN.md)
 

@@ -34,22 +34,31 @@ def spacing_px(index: int) -> int:
 
 PALETTES: dict[str, dict[str, str]] = {
     "dak": {
-        "bg": "#0C0B09", "surface": "#181511", "elevated": "#25201A",
-        "fg": "#F3EDE4", "secondary": "#D8C9B6", "muted": "#B3A18D",
-        "heading": "#F3EDE4", "blue": "#E8BE76", "blue_hover": "#F1D39A",
-        "on_blue": "#21180F", "red": "#E8897D", "red_hover": "#F1A197",
-        "on_red": "#210F0D", "border": "#5A4937", "focus": "#E8BE76",
-        "selection": "#403326", "selection_fg": "#F3EDE4", "disabled": "#8D7B69",
-        "log": "#0C0B09", "log_text": "#F3EDE4", "mode": "dak",
-        "success": "#8FC6A0", "warning": "#E8BE76", "error": "#E8897D", "info": "#86B9D5",
-        "brand": "#E8BE76", "brand_hover": "#F1D39A", "on_brand": "#21180F",
-        "brand_secondary": "#B08A55", "on_brand_secondary": "#160F08",
-        "page": "#0C0B09", "surface_alt": "#25201A", "text": "#F3EDE4",
-        "accent": "#E8BE76", "accent_hover": "#F1D39A", "danger": "#E8897D",
-        "editor": "#181511", "editor_text": "#F3EDE4",
-        "glass": "#181511", "glass_elevated": "#25201A",
-        "glass_border": "#5A4937", "gold_glint": "#E8BE76",
-        "gold_soft": "#403326", "progress_track": "#3C332A",
+        # Named project colors. The legacy token aliases below keep widget callers stable.
+        "imperial_blue": "#0A2463",
+        "strawberry_red": "#FB3640",
+        "charcoal": "#605F5E",
+        "cerulean": "#247BA0",
+        "alabaster_grey": "#E2E2E2",
+        "bg": "#E2E2E2", "surface": "#E2E2E2", "elevated": "#E2E2E2",
+        "fg": "#605F5E", "secondary": "#605F5E", "muted": "#605F5E",
+        "heading": "#0A2463", "blue": "#0A2463", "blue_hover": "#E2E2E2",
+        "on_blue": "#E2E2E2", "red": "#FB3640", "red_hover": "#FB3640",
+        # Strawberry is an outline/marker only: do not place text on a red fill.
+        "on_red": "#0A2463", "border": "#605F5E", "focus": "#247BA0",
+        "selection": "#0A2463", "selection_fg": "#E2E2E2",
+        "disabled": "#605F5E", "log": "#0A2463", "log_text": "#E2E2E2",
+        "mode": "dak", "success": "#0A2463", "warning": "#605F5E",
+        "error": "#605F5E", "info": "#0A2463", "brand": "#0A2463",
+        "brand_hover": "#E2E2E2", "on_brand": "#E2E2E2",
+        "on_brand_hover": "#0A2463", "brand_secondary": "#E2E2E2",
+        "on_brand_secondary": "#0A2463", "page": "#E2E2E2",
+        "surface_alt": "#E2E2E2", "text": "#605F5E",
+        "accent": "#247BA0", "accent_hover": "#0A2463", "danger": "#FB3640",
+        "editor": "#E2E2E2", "editor_text": "#605F5E", "glass": "#E2E2E2",
+        "glass_elevated": "#E2E2E2", "glass_border": "#605F5E",
+        "gold_glint": "#247BA0", "gold_soft": "#E2E2E2",
+        "progress_track": "#E2E2E2",
     },
 }
 
@@ -186,10 +195,11 @@ def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
     """Return WCAG AA violations for semantic text on its actual base surface."""
     pairs = (
         ("fg", "bg"), ("fg", "surface"), ("muted", "bg"),
-        ("heading", "bg"), ("on_blue", "blue"), ("on_red", "red"),
+        ("heading", "bg"), ("on_blue", "blue"),
         ("selection_fg", "selection"), ("success", "bg"),
         ("warning", "bg"), ("error", "bg"), ("info", "bg"),
-        ("on_brand", "brand"), ("on_brand_secondary", "brand_secondary"),
+        ("on_brand", "brand"), ("on_brand_hover", "brand_hover"),
+        ("on_brand_secondary", "brand_secondary"),
     )
     issues = []
     for foreground, background in pairs:
@@ -222,14 +232,8 @@ def _settings_path() -> Path:
 
 
 def load_preferred_theme() -> str:
-    """Load the last valid triad selection, with a stable natural default."""
-    fallback = "triad-1-volcanic-amber"
-    try:
-        payload = json.loads(_settings_path().read_text(encoding="utf-8"))
-    except (OSError, ValueError, TypeError):
-        return fallback
-    mode = payload.get("mode") if isinstance(payload, dict) else None
-    return mode if mode in NATURAL_TRIADS else fallback
+    """Return the OPlague Imperial Blue palette for every supported legacy mode."""
+    return "dak"
 
 def _save_preferred_theme(mode: str) -> None:
     """Persist the fixed DAK palette with same-directory atomic replacement."""
@@ -297,16 +301,10 @@ def _system_dark() -> bool:
 
 
 def palette_for(mode: str = "dak", *, system_dark: bool | None = None) -> dict[str, str]:
-    """Return a complete selected triad; legacy names map to the closest profile."""
-    requested = str(mode or load_preferred_theme()).casefold()
-    aliases = {
-        "dak": "triad-1-volcanic-amber", "system": "triad-1-volcanic-amber",
-        "dark": "triad-1-volcanic-amber", "amber": "triad-1-volcanic-amber",
-        "light": "triad-4-alpine-cobalt",
-    }
-    requested = aliases.get(requested, requested)
-    if requested not in NATURAL_TRIADS:
-        raise ValueError("Unknown theme. Choose one of the nine natural triads.")
+    """Return the canonical Imperial Blue palette for current and legacy theme identifiers."""
+    requested = str(mode or "dak").casefold()
+    if requested not in {"dak", "system", "light", "dark", "amber"}:
+        raise ValueError("Theme must be one of 'dak', 'system', 'light', 'dark' or 'amber'")
 
     result = dict(PALETTES[requested])
     result["mode"] = requested
@@ -314,8 +312,8 @@ def palette_for(mode: str = "dak", *, system_dark: bool | None = None) -> dict[s
         "page": result["bg"],
         "surface_alt": result["elevated"],
         "text": result["fg"],
-        "accent": result["brand"],
-        "accent_hover": result["brand_hover"],
+        "accent": result["cerulean"],
+        "accent_hover": result["imperial_blue"],
         "danger": result["red"],
         "success": result["success"],
         "editor": result["surface"],
@@ -324,7 +322,7 @@ def palette_for(mode: str = "dak", *, system_dark: bool | None = None) -> dict[s
     })
     issues = palette_contrast_issues(result)
     if issues:
-        raise ValueError("DAK palette fails UI/UX 40026: " + "; ".join(issues))
+        raise ValueError("Imperial Blue palette fails UI/UX 40026: " + "; ".join(issues))
     return result
 
 def _walk(widget: tk.Misc) -> Iterator[tk.Misc]:
@@ -411,7 +409,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     )
     style.map(
         "Primary.TButton",
-        foreground=[("disabled", colors["disabled"]), ("!disabled", colors["on_brand"])],
+        foreground=[("disabled", colors["disabled"]), ("pressed", colors["on_brand"]), ("active", colors["on_brand_hover"])],
         background=[("disabled", colors["elevated"]), ("pressed", colors["brand"]), ("active", colors["brand_hover"])],
     )
     style.configure(

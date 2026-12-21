@@ -10,7 +10,11 @@ OPlague collects local device metadata, inspects signed driver packages and prod
 
 ![OPlague — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
 
-**IVAN-VHS / IMPERIAL NOIR & GLASS.** This repository is part of an evidence-led engineering portfolio. The shared parent layer unifies contrast, typography and a restrained gold signal; OPlague's read-only scope, evidence model and technical boundaries remain authoritative. [Portfolio brand standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md).
+**Ecosystem Visual Synthesis v2:** the current workbench combines orbital survey geometry, typed evidence lattices, gate checkpoints, revision capsules, provenance threads and the KUNGEN-derived point/axis route from all ten accessible Ivan-VHS repositories. The OPlague palette remains unchanged. See [the cross-repository design contract](docs/uiux/OPLAGUE_ECOSYSTEM_VISUAL_SYNTHESIS_V2.md).
+
+
+![OPlague Ecosystem Visual Synthesis v2 — Workbench preview](docs/uiux/oplague-ecosystem-workbench-preview.svg)
+**Unified UI/UX 2026:** shared components, accessibility and motion contract; [50-pattern product UX specification](docs/UTKA_UNIFIED_UI_UX_2026.md) (design inventory, not an implementation-status claim).
 
 [**Windows x64 desktop build workflow**](.github/workflows/desktop-build.yml) · [GitHub Releases](https://github.com/Ivan-VHS/OPlague/releases)
 
@@ -149,18 +153,7 @@ OPlague is an inspection tool, not a driver manager, updater, installer or repai
 cargo run -p oplague-desktop
 ```
 
-## Interface identity
-
-## OPL Internet Fullstack preview
-
-OPL v2 adds an application profile alongside the unchanged OPL v1 inspection language. The current preview supports an HTTP development server, typed route declarations, JSON/text/file responses, bounded JSON echo, static assets and route/query interpolation.
-
-```sh
-python -m oplague.lang web-check examples/web/hello.opl
-python -m oplague.lang serve examples/web/hello.opl
-```
-
-This is a development preview, not a production server. Database adapters, application functions, authentication, WebSockets, browser hydration and the native production runtime are staged in [the OPL Internet Fullstack specification](docs/OPL_INTERNET_FULLSTACK_LANGUAGE_V1.md) and [roadmap](docs/OPL_FULLSTACK_ROADMAP.md).
+The workspace uses Rust edition 2024 and denies unsafe Rust by default. Slint-generated bindings use a narrowly scoped code-generation exception; the native desktop target does not make Windows-only device collection portable.
 
 ## Evidence review
 
