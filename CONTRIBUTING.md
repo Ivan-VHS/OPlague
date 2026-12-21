@@ -50,6 +50,6 @@ To wrap an existing JSON result in the common report metadata contract, run pyth
 
 All non-trivial changes follow the PNO independent approval protocol. Automated CI success is not independent approval. Reviews count only when they attest the exact current head SHA, declare conflicts and identify concrete evidence. OPlague changes affecting driver manifests, device inspection, native FFI, security boundaries or integration contracts use the high-assurance path. A simulated result is not evidence of physical-device behavior.
 
-## Documentation changes
+## Approval, budget and language policy
 
 Update public documentation in the same change as code, CLI, schema, configuration or build behavior. Follow the compression and integrity standard; verify every retained contract against its source and preserve all limits, warnings and recovery behavior.
