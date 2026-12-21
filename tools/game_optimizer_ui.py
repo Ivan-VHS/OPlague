@@ -20,12 +20,26 @@ from tools.game_optimizer import (
 )
 
 
+def _fit_dialog_16_9(window: tk.Toplevel, preferred_width: int) -> None:
+    """Center a 16:9 tool window within the current display work area."""
+    window.update_idletasks()
+    screen_width = max(480, int(window.winfo_screenwidth()))
+    screen_height = max(360, int(window.winfo_screenheight()))
+    height_limit = int(screen_height * 0.82)
+    width = min(preferred_width, int(screen_width * 0.82), int(height_limit * 16 / 9), 2560)
+    height = max(270, int(width * 9 / 16))
+    width = int(height * 16 / 9)
+    x = max(0, (screen_width - width) // 2)
+    y = max(0, (screen_height - height) // 2)
+    window.geometry(f"{width}x{height}+{x}+{y}")
+
+
 def open_game_optimizer(parent: tk.Misc) -> None:
     """Open the gaming lab without blocking the existing device workbench."""
     window = tk.Toplevel(parent)
     window.title("OPlague — игровая лаборатория")
-    window.geometry("900x680")
-    window.minsize(680, 480)
+    _fit_dialog_16_9(window, preferred_width=900)
+    window.minsize(480, 270)
     window.transient(parent)
 
     header = ttk.Frame(window, padding=(16, 12))
