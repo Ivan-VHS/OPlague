@@ -65,8 +65,10 @@ component StatCard inherits Rectangle {
 
 export component MainWindow inherits Window {
     title: "OPlague Workbench";
-    width: 1320px;
-    height: 980px;
+    width: 1600px;
+    height: 900px;
+    min-width: 960px;
+    min-height: 540px;
     background: #141414;
 
     in-out property <string> status-text: "Ready · no system changes have been made";
