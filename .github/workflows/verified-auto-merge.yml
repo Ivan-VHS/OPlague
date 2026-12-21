@@ -1,6 +1,8 @@
 name: Verified Mainline Auto-Merge
 
 on:
+  pull_request_review:
+    types: [submitted, edited, dismissed]
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
@@ -80,7 +82,7 @@ jobs:
         run: |
           python -m compileall -q oplague_app.py oplage_app.py tests
           python -m unittest discover -s tests -v
-      - name: Build standalone executable
+      - name: Build standalone Windows executable
         run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name OPlague oplague_app.py
       - name: Prepare distributable archive
         shell: pwsh
@@ -123,7 +125,6 @@ jobs:
 
   auto-merge:
     name: Enable native GitHub auto-merge
-    # The Windows desktop build is owned by its own required workflow; cross-workflow needs are invalid here.
     needs: [linux-validation, readme, license]
     if: github.event_name != 'workflow_dispatch' && github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
@@ -138,7 +139,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          REQUIRED_WORKFLOWS: '["CodeQL","Beelzebul security gate","Repository completeness gate"]'
+          REQUIRED_WORKFLOWS: '["CodeQL Security Analysis","Beelzebul security gate","Repository completeness gate"]'
         shell: bash
         run: |
           set -euo pipefail
