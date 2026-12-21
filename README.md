@@ -14,9 +14,9 @@ OPlague collects local device metadata, inspects signed driver packages and prod
 
 [**Windows x64 desktop build workflow**](.github/workflows/desktop-build.yml) · [GitHub Releases](https://github.com/Ivan-VHS/OPlague/releases)
 
-The desktop workflow tests and packages the Windows workbench and publishes `OPlague-windows-x64.zip` on `v*` tags. The separately buildable Rust/Slint desktop remains available from source with `cargo run -p oplague-desktop`. As of 2026-12-09, the published Releases page contains only a source-only preview and no attached Windows binary; the source archive is not the packaged Workbench download.
+**Hardware inventory and driver-package analysis.** The delivered inspection workflow is read-only; controlled device lifecycle operations remain a separately gated architectural target.
 
-**Requirements:** Python 3.10+. Windows is required for live device inventory; supported offline file and report workflows can run on other platforms.
+OPlague collects local device metadata, inspects selected driver-package files, compares normalized hardware identifiers, and produces source-attributed evidence. The current inspection path does not install, load, remove, enable, disable, or modify drivers. Any future host-changing workflow must be implemented behind explicit authorization, a narrow privileged broker, a viable recovery strategy, and independent platform tests. See [Architecture](ARCHITECTURE.md) and [Ecosystem Boundary Contract](ECOSYSTEM_BOUNDARIES.md).
 
 ## Internal frontend migration
 
@@ -54,7 +54,7 @@ Driver/device changes require an elevated operator session and the exact confirm
 
 ## Architecture
 
-~~~text
+```text
 device / driver package / saved report
                   |
                   v
@@ -68,10 +68,10 @@ device / driver package / saved report
           candidate + evidence model
                   |
                   v
-             transaction preview + evidence
-~~~
+             local JSON report
+```
 
-The Python workbench is launched from oplague_app.py. The Rust workspace contains oplague-core, oplague-hardware and oplague-desktop; it is a separate application and adapter surface. The managed Windows operations are available through `tools/oplague_cli.py`; the current Rust Windows device provider is still a separate implementation milestone.
+The Python workbench is launched from `oplague_app.py`. The Rust workspace contains `oplague-core`, `oplague-hardware` and `oplague-desktop`; it is a separate application and adapter surface.
 
 ## Requirements
 
@@ -91,9 +91,9 @@ This runs the Python CLI/workbench tests and verification commands, Rust formatt
 
 ## Run the Python workbench
 
-~~~sh
+```sh
 python oplague_app.py
-~~~
+```
 
 Create a reviewed install/update plan (the input JSON contains device, package path, INF path, direct-ID match, audit state and signature state):
 
@@ -110,16 +110,16 @@ python -m tools.oplague_cli driver device restart "PCI\\VEN_1234&DEV_5678\\INSTA
 
 Inspect a UDRV package and emit JSON:
 
-~~~sh
+```sh
 python tools/udrv_inspector.py path/to/package.udrv --json
-~~~
+```
 
 Validate and run the included OPL example:
 
-~~~sh
+```sh
 python -m oplague.lang check examples/config-audit.opl
 python -m oplague.lang run examples/config-audit.opl
-~~~
+```
 
 Check and compile a provider-neutral OPLAG v2 cloud plan:
 
@@ -130,22 +130,22 @@ python -m oplag build examples/cloud-platform.oplag --output build/cloud-platfor
 
 Run Python tests:
 
-~~~sh
+```sh
 python -m unittest discover -s tests -v
-~~~
+```
 
 See the [OPL v1 reference](docs/OPL_LANGUAGE_V1.md) for the supported language slice and the [Evidence Case guide](docs/OPLAGUE_EVIDENCE_CASE_V1.md) for local evidence-ledger commands.
 
-## Safety model — read-only by design
+```sh
+cargo build --workspace
+cargo test --workspace
+```
 
 OPlague is an inspection tool, not a driver manager, updater, installer or repair utility.
 
-- It does not install, remove, enable, disable, unload or modify drivers or devices.
-- It does not load or execute inspected binaries and does not extract imported driver archives.
-- Parsers treat imported files as untrusted data and enforce resource/path limits.
-- Hashes identify content and help detect changes; they are not publisher signatures.
-- Evidence ledgers are hash-linked and tamper-evident, but a hash chain is not a digital signature.
-- Compatibility candidates and telemetry are evidence for review, not automatic approval or instructions to apply.
+```sh
+cargo run -p oplague-desktop
+```
 
 ## Interface identity
 
