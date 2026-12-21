@@ -3,6 +3,7 @@ members = [
     "apps/desktop",
     "crates/oplague-core",
     "crates/oplague-hardware",
+    "crates/oplague-manager",
 ]
 resolver = "3"
 
@@ -14,7 +15,9 @@ license = "Apache-2.0"
 repository = "https://github.com/Ivan-VHS/OPlague"
 
 [workspace.lints.rust]
-unsafe_code = "forbid"
+# Keep unsafe code denied in hand-written crates while allowing narrowly scoped
+# attributes emitted by the generated Slint window/vtable glue.
+unsafe_code = "deny"
 missing_docs = "warn"
 
 [workspace.lints.clippy]
