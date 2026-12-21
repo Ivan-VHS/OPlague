@@ -114,6 +114,10 @@ python -m oplag check examples/platform.oplag --root ./fixture
 
 OPLAG exports data only through oplag.manifest.v1. The optional `surface` declarations add a static inventory of frontend source files, their current renderer and their canonical internal owner. They do not parse, load, translate or execute those files, and they do not make a renderer available. Reaper owns application/view semantics; Pytyliki owns bounded native rendering and host mechanisms. Legacy entries remain until the Reaper UI IR, Pytyliki renderer, accessibility and behaviour parity evidence all pass. A manifest entry is inventory, not implementation evidence. PYTYLIKI C ABI calls, VENTU audio graphs and OPlague inspection reports remain distinct contracts; none are silently embedded in the language runtime.
 
+## Related language surface: OPLAG Cloud v2
+
+OPLAG v1 remains the static platform-manifest contract described above. OPLAG Cloud v2 is a separately versioned extension using the `oplag 2` header and the `oplag.manifest.v2` schema. Cloud declarations are rejected in v1 sources; existing `.opl` inspection plans are unaffected. See [OPLAG Cloud Language v2](OPLAG_CLOUD_LANGUAGE_V2.md) for the full English grammar, semantic model, feature registry and execution boundary.
+
 ## 8. Conformance and versioning
 
 Tests cover valid declarations, deterministic serialization, duplicate resource and frontend surface IDs/paths, unknown requirements, malformed syntax, path traversal, unsupported extensions, ABI/architecture mismatch, policy escalation, internal-surface constraints and optional root-file checks. Any grammar or manifest change must update the schema, positive/negative fixtures and this specification together. Existing UDRV v1 and OPlague inspection contracts are not modified by OPLAG.

@@ -12,7 +12,8 @@
     "surfaces",
     "requirements",
     "policy",
-    "execution"
+    "execution",
+    "dependency_order"
   ],
   "properties": {
     "schema": {
@@ -97,6 +98,14 @@
               },
               "schema": {
                 "$ref": "#/$defs/path"
+              },
+              "dependencies": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                },
+                "uniqueItems": true
               }
             }
           },
@@ -132,6 +141,14 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 256
+              },
+              "dependencies": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                },
+                "uniqueItems": true
               }
             }
           },
@@ -176,6 +193,14 @@
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 65535
+              },
+              "dependencies": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                },
+                "uniqueItems": true
               }
             }
           }
