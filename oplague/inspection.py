@@ -136,7 +136,8 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
     try:
         descriptor = os.open(path, flags)
     except OSError as error:
-        if error.errno == errno.ELOOP:
+        no_follow_error = getattr(errno, "ELOOP", None)
+        if no_follow_error is not None and error.errno == no_follow_error:
             raise ValueError("Package path must not be a symbolic link") from error
         raise
 
