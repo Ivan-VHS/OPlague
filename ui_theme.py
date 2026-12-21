@@ -41,109 +41,167 @@ def spacing_px(index: int) -> int:
     return VISUAL_SPACING_SCALE_PX[min(index, len(VISUAL_SPACING_SCALE_PX) - 1)]
 
 PALETTES: dict[str, dict[str, str]] = {
-    # Keep the legacy "dak" key so existing settings and callers remain compatible.
+    "dark": {
+      "bg": "#0B0C0E",
+      "surface": "#181B20",
+      "elevated": "#252A32",
+      "fg": "#F5F1E8",
+      "secondary": "#D7D0C5",
+      "muted": "#B4AA9B",
+      "heading": "#F5F1E8",
+      "blue": "#86B8D9",
+      "blue_hover": "#A8CBE4",
+      "on_blue": "#0B1B24",
+      "red": "#E17470",
+      "red_hover": "#F28E88",
+      "on_red": "#270D0A",
+      "border": "#45454A",
+      "focus": "#86B7AA",
+      "selection": "#3D2C17",
+      "selection_fg": "#F5F1E8",
+      "disabled": "#9D968C",
+      "log": "#101216",
+      "log_text": "#F5F1E8",
+      "mode": "dark",
+      "success": "#7EC49A",
+      "warning": "#E7B65F",
+      "error": "#E17470",
+      "info": "#86B8D9",
+      "brand": "#D7A34A",
+      "brand_hover": "#F0C26B",
+      "on_brand": "#1A1308",
+      "brand_secondary": "#86B7AA",
+      "on_brand_secondary": "#0D1B16",
+      "page": "#0B0C0E",
+      "surface_alt": "#252A32",
+      "text": "#F5F1E8",
+      "accent": "#D7A34A",
+      "accent_hover": "#F0C26B",
+      "danger": "#E17470",
+      "editor": "#181B20",
+      "editor_text": "#F5F1E8"
+    },
+    "light": {
+      "bg": "#EDE7DC",
+      "surface": "#F8F4EC",
+      "elevated": "#FFFDF8",
+      "fg": "#272018",
+      "secondary": "#51463B",
+      "muted": "#706255",
+      "heading": "#272018",
+      "blue": "#285C82",
+      "blue_hover": "#3B739B",
+      "on_blue": "#FFFFFF",
+      "red": "#AA4541",
+      "red_hover": "#8E3532",
+      "on_red": "#FFFFFF",
+      "border": "#D5C7B4",
+      "focus": "#3E756B",
+      "selection": "#EBDCC5",
+      "selection_fg": "#272018",
+      "disabled": "#8C8175",
+      "log": "#EDE7DC",
+      "log_text": "#272018",
+      "mode": "light",
+      "success": "#286D4B",
+      "warning": "#805414",
+      "error": "#AA4541",
+      "info": "#285C82",
+      "brand": "#835719",
+      "brand_hover": "#A6752C",
+      "on_brand": "#FFFFFF",
+      "brand_secondary": "#3E756B",
+      "on_brand_secondary": "#FFFFFF",
+      "page": "#EDE7DC",
+      "surface_alt": "#FFFDF8",
+      "text": "#272018",
+      "accent": "#835719",
+      "accent_hover": "#A6752C",
+      "danger": "#AA4541",
+      "editor": "#F8F4EC",
+      "editor_text": "#272018"
+    },
+    "mora": {
+      "bg": "#0B0C0E",
+      "surface": "#181B20",
+      "elevated": "#252A32",
+      "fg": "#F5F1E8",
+      "secondary": "#D7D0C5",
+      "muted": "#B4AA9B",
+      "heading": "#F5F1E8",
+      "blue": "#86B8D9",
+      "blue_hover": "#A8CBE4",
+      "on_blue": "#0B1B24",
+      "red": "#E17470",
+      "red_hover": "#F28E88",
+      "on_red": "#270D0A",
+      "border": "#45454A",
+      "focus": "#86B7AA",
+      "selection": "#3D2C17",
+      "selection_fg": "#F5F1E8",
+      "disabled": "#9D968C",
+      "log": "#101216",
+      "log_text": "#F5F1E8",
+      "mode": "dark",
+      "success": "#7EC49A",
+      "warning": "#E7B65F",
+      "error": "#E17470",
+      "info": "#86B8D9",
+      "brand": "#D7A34A",
+      "brand_hover": "#F0C26B",
+      "on_brand": "#1A1308",
+      "brand_secondary": "#86B7AA",
+      "on_brand_secondary": "#0D1B16",
+      "page": "#0B0C0E",
+      "surface_alt": "#252A32",
+      "text": "#F5F1E8",
+      "accent": "#D7A34A",
+      "accent_hover": "#F0C26B",
+      "danger": "#E17470",
+      "editor": "#181B20",
+      "editor_text": "#F5F1E8"
+    },
     "dak": {
-        "imperial_blue": "#0A2463", "strawberry_red": "#FB3640",
-        "charcoal": "#605F5E", "cerulean": "#247BA0",
-        "alabaster_grey": "#E2E2E2",
-        "bg": "#0A2463", "surface": "#605F5E", "elevated": "#605F5E",
-        "fg": "#E2E2E2", "secondary": "#E2E2E2", "muted": "#E2E2E2",
-        "heading": "#E2E2E2", "blue": "#0A2463", "blue_hover": "#0A2463",
-        "on_blue": "#E2E2E2", "red": "#FB3640", "red_hover": "#FB3640",
-        "on_red": "#E2E2E2", "border": "#E2E2E2", "focus": "#E2E2E2",
-        "selection": "#E2E2E2", "selection_fg": "#0A2463",
-        "disabled": "#E2E2E2", "log": "#0A2463", "log_text": "#E2E2E2",
-        "mode": "dak", "success": "#E2E2E2", "warning": "#FB3640",
-        "error": "#FB3640", "info": "#247BA0",
-        "brand": "#E2E2E2", "brand_hover": "#E2E2E2",
-        "on_brand": "#0A2463", "brand_secondary": "#605F5E",
-        "on_brand_secondary": "#E2E2E2",
-        "page": "#0A2463", "surface_alt": "#605F5E", "text": "#E2E2E2",
-        "accent": "#247BA0", "accent_hover": "#0A2463", "danger": "#FB3640",
-        "editor": "#605F5E", "editor_text": "#E2E2E2", "glass": "#605F5E",
-        "glass_elevated": "#605F5E", "glass_border": "#E2E2E2",
-        "cerulean_glint": "#247BA0", "cerulean_soft": "#605F5E",
-        "gold_glint": "#247BA0", "gold_soft": "#605F5E",
-        "progress_track": "#605F5E",
+      "bg": "#0B0C0E",
+      "surface": "#181B20",
+      "elevated": "#252A32",
+      "fg": "#F5F1E8",
+      "secondary": "#D7D0C5",
+      "muted": "#B4AA9B",
+      "heading": "#F5F1E8",
+      "blue": "#86B8D9",
+      "blue_hover": "#A8CBE4",
+      "on_blue": "#0B1B24",
+      "red": "#E17470",
+      "red_hover": "#F28E88",
+      "on_red": "#270D0A",
+      "border": "#45454A",
+      "focus": "#86B7AA",
+      "selection": "#3D2C17",
+      "selection_fg": "#F5F1E8",
+      "disabled": "#9D968C",
+      "log": "#101216",
+      "log_text": "#F5F1E8",
+      "mode": "dark",
+      "success": "#7EC49A",
+      "warning": "#E7B65F",
+      "error": "#E17470",
+      "info": "#86B8D9",
+      "brand": "#D7A34A",
+      "brand_hover": "#F0C26B",
+      "on_brand": "#1A1308",
+      "brand_secondary": "#86B7AA",
+      "on_brand_secondary": "#0D1B16",
+      "page": "#0B0C0E",
+      "surface_alt": "#252A32",
+      "text": "#F5F1E8",
+      "accent": "#D7A34A",
+      "accent_hover": "#F0C26B",
+      "danger": "#E17470",
+      "editor": "#181B20",
+      "editor_text": "#F5F1E8"
     },
 }
-
-
-# Shared natural triads: dominant workspace, blended native material, focused CTA.
-NATURAL_TRIADS: dict[str, tuple[str, str, str]] = {
-    "triad-1-volcanic-amber": ("#0A0B0E", "#F4F5F7", "#FFB800"),
-    "triad-2-fjord-copper": ("#0D1B2A", "#E0E6ED", "#FF6B35"),
-    "triad-3-pine-saffron": ("#11221B", "#F7F5EE", "#F2A900"),
-    "triad-4-alpine-cobalt": ("#F8FAFC", "#0F172A", "#0066FF"),
-    "triad-5-dune-terracotta": ("#FAF6F0", "#231F20", "#D94E34"),
-    "triad-6-eucalyptus-coral": ("#EEF4F2", "#16262E", "#FF4F5E"),
-    "triad-7-ocean-bioluminescence": ("#06121E", "#E6F4F1", "#00E5A8"),
-    "triad-8-fig-nectar": ("#1B1026", "#F9F6F2", "#F5B700"),
-    "triad-9-basalt-moss": ("#0C0F0D", "#F2F4F3", "#A3E635"),
-}
-
-
-def _hex_mix(first: str, second: str, amount: float) -> str:
-    left = tuple(int(first[index:index + 2], 16) for index in (1, 3, 5))
-    right = tuple(int(second[index:index + 2], 16) for index in (1, 3, 5))
-    return "#" + "".join(
-        f"{round(a + (b - a) * amount):02X}" for a, b in zip(left, right)
-    )
-
-
-def _relative_luminance(value: str) -> float:
-    raw = value.lstrip("#")
-    if len(raw) != 6:
-        raise ValueError(f"Expected #RRGGBB color, got {value!r}")
-    channels = [int(raw[index:index + 2], 16) / 255 for index in (0, 2, 4)]
-    linear = [
-        channel / 12.92 if channel <= 0.04045
-        else ((channel + 0.055) / 1.055) ** 2.4
-        for channel in channels
-    ]
-    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
-
-
-def _contrast_ink(background: str) -> str:
-    return "#000000" if contrast_ratio("#000000", background) >= contrast_ratio("#FFFFFF", background) else "#FFFFFF"
-
-
-def _make_triad_palette(dominant: str, structure: str, cta: str) -> dict[str, str]:
-    dark = _relative_luminance(dominant) < 0.18
-    surface = _hex_mix(dominant, structure, 0.10)
-    elevated = _hex_mix(dominant, structure, 0.16)
-    selection = _hex_mix(dominant, cta, 0.25)
-    ink = _contrast_ink(dominant)
-    surface_ink = _contrast_ink(surface)
-    danger = "#FF7B7B" if dark else "#A52A2A"
-    hover = _hex_mix(cta, "#FFFFFF" if dark else "#000000", 0.08)
-    focus = cta if contrast_ratio(cta, dominant) >= 3.0 else _hex_mix(cta, "#000000", 0.20)
-    return {
-        "bg": dominant, "surface": surface, "elevated": elevated,
-        "fg": ink, "secondary": _hex_mix(ink, dominant, 0.12),
-        "muted": _hex_mix(ink, dominant, 0.30), "heading": ink,
-        "blue": cta, "blue_hover": hover, "on_blue": _contrast_ink(cta),
-        "red": danger, "red_hover": _hex_mix(danger, "#FFFFFF" if dark else "#000000", 0.08),
-        "on_red": _contrast_ink(danger), "border": _hex_mix(dominant, structure, 0.16),
-        "focus": focus, "selection": selection, "selection_fg": _contrast_ink(selection),
-        "disabled": _hex_mix(ink, dominant, 0.30),
-        "success": "#6EDAA3" if dark else "#176B43",
-        "warning": "#FFD166" if dark else "#835500",
-        "error": danger, "info": "#79B8FF" if dark else "#1658A5",
-        "brand": cta, "brand_hover": hover, "on_brand": _contrast_ink(cta),
-        "brand_secondary": "#79B8FF" if dark else "#1658A5",
-        "on_brand_secondary": _contrast_ink("#79B8FF" if dark else "#1658A5"),
-        "page": dominant, "surface_alt": elevated, "text": ink,
-        "accent": cta, "accent_hover": hover, "danger": danger,
-        "editor": surface, "editor_text": surface_ink,
-        "log": surface, "log_text": surface_ink,
-        "glass": surface, "glass_elevated": elevated,
-        "glass_border": _hex_mix(dominant, structure, 0.16),
-        "gold_glint": cta, "gold_soft": selection,
-        "progress_track": elevated, "progress_fill": cta,
-        "dominant": dominant, "structure": structure, "cta": cta,
-    }
-
 
 def contrast_ratio(foreground: str, background: str) -> float:
     """Return WCAG contrast ratio for two #RRGGBB colors."""
@@ -171,30 +229,19 @@ PALETTES.update({
 
 
 def _install_semantic_status_tokens() -> None:
-    """Use Mora's teal, purple and danger roles; labels keep status meaning explicit."""
-    for theme_name, palette in PALETTES.items():
-        if theme_name in NATURAL_TRIADS:
-            continue
-        if theme_name == "dak":
-            # The canonical DAK tokens are authored with their own contrast-safe hues.
-            continue
-        if theme_name == "mora":
-            palette.update({
-                "success": "#9EC39A", "warning": "#F0BE73",
-                "error": "#EF8E7C", "info": "#E8C99F",
-                "brand": "#D58B3D", "brand_hover": "#EAA653",
-                "on_brand": "#211913", "brand_secondary": "#526347",
-                "on_brand_secondary": "#FFF3E2",
-            })
-            continue
-
-        dark = _relative_luminance(palette["bg"]) < 0.18
-        palette.update({
-            "success": "#38D4B7" if dark else "#006F68",
-            "warning": "#C1AEFF" if dark else "#5B43B5",
-            "error": "#FF8EAC" if dark else "#A91F49",
-            "info": "#D5D6EB" if dark else "#4E4B63",
-        })
+    """Ensure all MORA palettes expose the same accessible status and brand contract."""
+    defaults = {
+        "success": "#7EC49A", "warning": "#E7B65F",
+        "error": "#E17470", "info": "#86B8D9",
+    }
+    for palette in PALETTES.values():
+        for key, value in defaults.items():
+            palette.setdefault(key, value)
+        palette.setdefault("brand", palette["blue"])
+        palette.setdefault("brand_hover", palette["blue_hover"])
+        palette.setdefault("on_brand", palette["on_blue"])
+        palette.setdefault("brand_secondary", palette["focus"])
+        palette.setdefault("on_brand_secondary", palette["fg"])
 
 
 def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
@@ -247,28 +294,36 @@ def _settings_path() -> Path:
 
 
 def load_preferred_theme() -> str:
-    """Return the fixed OPlague palette; the old persisted DAK key is retained."""
-    return "dak"
+    """Load MORA Light/Dark preference; legacy DAK aliases normalize safely."""
+    try:
+        payload = json.loads(_settings_path().read_text(encoding="utf-8"))
+        saved = payload.get("mode") if isinstance(payload, dict) else None
+    except (OSError, ValueError, TypeError):
+        saved = None
+    aliases = {"dak": "dark", "mora": "dark", "amber": "dark", "night": "dark", "dawn": "light", "sunset": "light"}
+    normalized = aliases.get(str(saved or "").casefold(), str(saved or "").casefold())
+    if normalized in {"dark", "light"}:
+        return normalized
+    return "dark" if _system_dark() else "light"
+
 
 def _save_preferred_theme(mode: str) -> None:
-    """Persist the OPlague palette using the legacy key and atomic replacement."""
-    if str(mode or "").casefold() not in {"system", "light", "dark", "amber", "dak"}:
-        raise ValueError("Theme must be one of 'system', 'light', 'dark', 'amber' or 'dak'")
+    """Persist only the canonical MORA Light/Dark selection using atomic replacement."""
+    aliases = {"dak": "dark", "mora": "dark", "amber": "dark", "night": "dark", "dawn": "light", "sunset": "light"}
+    normalized = aliases.get(str(mode or "").casefold(), str(mode or "").casefold())
+    if normalized not in {"dark", "light"}:
+        raise ValueError("Theme must be MORA Dark or MORA Light")
 
     temporary: Path | None = None
     try:
         path = _settings_path()
         path.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(
-            mode="w",
-            encoding="utf-8",
-            prefix=f".{path.name}.",
-            suffix=".tmp",
-            dir=path.parent,
-            delete=False,
+            mode="w", encoding="utf-8", prefix=f".{path.name}.", suffix=".tmp",
+            dir=path.parent, delete=False,
         ) as stream:
             temporary = Path(stream.name)
-            json.dump({"version": 2, "mode": requested}, stream, ensure_ascii=False, indent=2)
+            json.dump({"version": 2, "mode": normalized}, stream, ensure_ascii=False, indent=2)
             stream.write(chr(10))
             stream.flush()
             os.fsync(stream.fileno())
@@ -282,6 +337,7 @@ def _save_preferred_theme(mode: str) -> None:
                 temporary.unlink(missing_ok=True)
             except OSError:
                 pass
+
 
 def _system_dark() -> bool:
     if sys.platform == "win32":
@@ -308,30 +364,22 @@ def _system_dark() -> bool:
     return gtk_theme.endswith(":dark") or "-dark" in gtk_theme
 
 
-def palette_for(mode: str = "dak", *, system_dark: bool | None = None) -> dict[str, str]:
-    """Return the OPlague palette while accepting legacy theme identifiers."""
-    requested = str(mode or "dak").casefold()
-    if requested not in {"dak", "system", "light", "dark", "amber"}:
-        raise ValueError("Theme must be one of 'dak', 'system', 'light', 'dark' or 'amber'")
-
+def palette_for(mode: str = "system", *, system_dark: bool | None = None) -> dict[str, str]:
+    """Resolve a canonical MORA palette while accepting historical theme aliases."""
+    requested = str(mode or "system").casefold()
+    aliases = {"dak": "dark", "mora": "dark", "amber": "dark", "night": "dark", "dawn": "light", "sunset": "light"}
+    requested = aliases.get(requested, requested)
+    if requested == "system":
+        requested = "dark" if (_system_dark() if system_dark is None else system_dark) else "light"
+    if requested not in {"dark", "light"}:
+        raise ValueError("Theme must be 'system', 'dark' (MORA Dark) or 'light' (MORA Light)")
     result = dict(PALETTES[requested])
     result["mode"] = requested
-    result.update({
-        "page": result["bg"],
-        "surface_alt": result["elevated"],
-        "text": result["fg"],
-        "accent": result["cerulean"],
-        "accent_hover": result["imperial_blue"],
-        "danger": result["red"],
-        "success": result["success"],
-        "editor": result["surface"],
-        "editor_text": result["fg"],
-        "log_text": result["log_text"],
-    })
     issues = palette_contrast_issues(result)
     if issues:
-        raise ValueError("OPlague palette fails UI/UX contrast requirements: " + "; ".join(issues))
+        raise ValueError("MORA palette fails WCAG AA: " + "; ".join(issues))
     return result
+
 
 def _walk(widget: tk.Misc) -> Iterator[tk.Misc]:
     for child in widget.winfo_children():
