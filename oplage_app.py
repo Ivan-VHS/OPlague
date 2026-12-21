@@ -290,15 +290,31 @@ class OPlagueApp(tk.Tk):
         filter_row.pack(fill="x", pady=(0, 8))
         ttk.Label(filter_row, text="Быстрый поиск по устройствам", style="Muted.TLabel").pack(side="left", padx=(0, 10))
         self.device_filter_var = tk.StringVar()
-        device_filter = ttk.Entry(filter_row, textvariable=self.device_filter_var)
-        device_filter.pack(side="left", fill="x", expand=True)
-        device_filter.configure(width=28)
-        device_filter.bind("<Escape>", lambda _event: self.device_filter_var.set(""))
+        self.device_filter_entry = ttk.Entry(filter_row, textvariable=self.device_filter_var)
+        self.device_filter_entry.pack(side="left", fill="x", expand=True)
+        self.device_filter_entry.configure(width=28)
+        self.device_filter_entry.configure(takefocus=True)
+        self.device_filter_entry.bind("<Escape>", lambda _event: self.device_filter_var.set(""))
 
         columns = ("name", "status", "manufacturer", "pnp_id")
-        self.devices = ttk.Treeview(inventory, columns=columns, show="headings")
-        for col, label, width in (("name","Устройство",280),("status","Состояние",90),("manufacturer","Производитель",170),("pnp_id","Аппаратный ID",410)):
-            self.devices.heading(col, text=label); self.devices.column(col, width=width, minwidth=90, stretch=True)
+        self.devices = ttk.Treeview(
+            inventory, columns=columns, show="headings", selectmode="browse",
+        )
+        self.devices.configure(takefocus=True)
+        self.devices.configure(height=16)
+        for col, label, width in (
+            ("name", "Устройство", 280),
+            ("status", "Состояние", 90),
+            ("manufacturer", "Производитель", 170),
+            ("pnp_id", "Аппаратный ID", 410),
+        ):
+            self.devices.heading(
+                col,
+                text=label,
+                command=lambda key=col: self._sort_devices_by(key),
+            )
+            self.devices.column(col, width=width, minwidth=90, stretch=True)
+        self.devices.bind("<<TreeviewSelect>>", self._on_device_selected, add="+")
         ybar = ttk.Scrollbar(inventory, orient="vertical", command=self.devices.yview)
         self.devices.configure(yscrollcommand=ybar.set); self.devices.pack(fill="both", expand=True); ybar.pack(side="right", fill="y")
         self.device_empty_state = ttk.Label(inventory, text="", style="Muted.TLabel")
@@ -313,11 +329,71 @@ class OPlagueApp(tk.Tk):
         footer = ttk.Frame(self, padding=(14, 4, 14, 10)); footer.pack(fill="x")
         self.status = tk.StringVar(value=self.locale.message("oplague.status.readOnly"))
         ttk.Label(footer, textvariable=self.status, style="Muted.TLabel").pack(side="left")
-        ttk.Label(footer, text="Разработчик: Ivan-VHS", style="Muted.TLabel").pack(side="right")
+        ttk.Label(
+            footer,
+            text="Ctrl+F поиск · Ctrl+R обновить · Ctrl+O INF/ZIP · Ctrl+Shift+O пакетная · Ctrl+, движение",
+            style="Muted.TLabel",
+        ).pack(side="right")
         self.apply_visual_theme()
         self._motion = MotionController(self, app_key="oplague")
         self.drapery_accent.set_preferences(self._motion.preferences)
+        self._bind_shortcuts()
         self._motion.fade_in()
+
+    def _bind_shortcuts(self) -> None:
+        """Expose the existing core workflows without stealing text-editor keys."""
+        self.bind("<Control-f>", self._shortcut_focus_device_filter, add="+")
+        self.bind("<Control-r>", self._shortcut_refresh_devices, add="+")
+        self.bind("<Control-o>", self._shortcut_choose_package, add="+")
+        self.bind("<Control-Shift-O>", self._shortcut_choose_packages, add="+")
+        self.bind("<Control-Key-comma>", self._shortcut_motion_settings, add="+")
+
+    def _shortcut_focus_device_filter(self, _event: tk.Event | None = None) -> str:
+        self.tabs.select(0)
+        self.device_filter_entry.focus_set()
+        self.device_filter_entry.select_range(0, "end")
+        return "break"
+
+    def _shortcut_refresh_devices(self, _event: tk.Event | None = None) -> str:
+        self.tabs.select(0)
+        self.refresh_devices()
+        return "break"
+
+    def _shortcut_choose_package(self, _event: tk.Event | None = None) -> str:
+        self.choose_package()
+        return "break"
+
+    def _shortcut_choose_packages(self, _event: tk.Event | None = None) -> str:
+        self.choose_packages()
+        return "break"
+
+    def _shortcut_motion_settings(self, _event: tk.Event | None = None) -> str:
+        self.show_motion_settings()
+        return "break"
+
+    def _sort_devices_by(self, column: str) -> None:
+        """Sort the cached, read-only inventory without rerunning host discovery."""
+        if column not in {"name", "status", "manufacturer", "pnp_id"}:
+            return
+        reverse = self._device_sort_state.get(column, False)
+        self._device_sort_state[column] = not reverse
+        self.device_rows.sort(
+            key=lambda row: str(row.get(column, "")).casefold(),
+            reverse=reverse,
+        )
+        self._render_devices()
+        direction = "descending" if reverse else "ascending"
+        self.status.set(f"Локальный список отсортирован: {column} · {direction}")
+
+    def _on_device_selected(self, _event: tk.Event | None = None) -> None:
+        selection = self.devices.selection()
+        if not selection:
+            return
+        values = self.devices.item(selection[0], "values")
+        if len(values) >= 4:
+            self.status.set(
+                f"Выбрано устройство: {values[0]} · {values[1]} · {values[2]} · источник: локальный PnP"
+            )
 
     def show_project_quality(self) -> None:
         snapshot = profile_as_dict(DEFAULT_PROFILE)

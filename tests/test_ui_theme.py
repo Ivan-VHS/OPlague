@@ -55,7 +55,7 @@ class OPlagueThemeTests(unittest.TestCase):
         self.assertEqual(palette_for("amber")["mode"], "triad-1-volcanic-amber")
         self.assertEqual(palette_for("light")["mode"], "triad-4-alpine-cobalt")
 
-    def test_semantic_statuses_use_canonical_tokens_and_explicit_labels(self):
+    def test_semantic_statuses_match_the_canonical_dak_palette(self):
         palette = palette_for()
         expected = {
             "success": "#CCA000",
