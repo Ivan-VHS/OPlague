@@ -43,7 +43,7 @@ Use the feature and architecture documents to choose the supported workflow for 
 
 ```sh
 python -m unittest discover -s tests -v
-```
+~~~
 
 Review [CONTRIBUTING.md](CONTRIBUTING.md) before changing parsers, schemas, matching or telemetry. Report security issues through [SECURITY.md](SECURITY.md).
 
