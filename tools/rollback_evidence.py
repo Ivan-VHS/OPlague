@@ -12,7 +12,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from tools.federation import _read_json, _validated_metrics
+from tools.federation import _read_json, _validated_snapshot
 
 ROLLBACK_SCHEMA = "oplage.rollback-evidence.v1"
 MAX_PACKAGE_FILES = 256
@@ -32,7 +32,7 @@ def _file_digest(path_value: str | os.PathLike[str]) -> tuple[str, str, int]:
         raise TypeError("package archive paths must be text or path-like values")
     path = Path(path_value).expanduser()
     if path.is_symlink():
-        raise ValueError(f"package archive path must not be a symbolic link: {path.name}")
+        raise ValueError(f"symbolic-link package archive paths are not allowed: {path.name}")
 
     flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
     try:
@@ -86,7 +86,7 @@ def build_rollback_evidence(
     The function only reads the snapshot and package files. It never stages,
     extracts, installs, removes or restores a driver.
     """
-    _validated_metrics(snapshot, "snapshot")
+    _validated_snapshot(snapshot, "snapshot")
     if (
         not isinstance(package_paths, (list, tuple))
         or len(package_paths) > MAX_PACKAGE_FILES
