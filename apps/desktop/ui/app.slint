@@ -1,59 +1,35 @@
-import { TextEdit } from "std-widgets.slint";
+import { Button } from "std-widgets.slint";
 
-export component NavButton inherits Rectangle {
+// Use the platform-standard Button primitive so navigation participates in
+// Tab order, Enter/Space activation and native accessibility APIs.
+component NavButton inherits Button {
     in property <string> label;
     in property <bool> active: false;
     callback activated();
 
+    text: root.label;
+    primary: root.active;
     height: 44px;
-    border-radius: 6px;
-    border-width: 1px;
-    border-color: active ? #6B98AF : #3B5160;
-    background: active ? #263B49 : #14212C;
-
-    Text {
-        x: 14px;
-        y: 0px;
-        height: parent.height;
-        vertical-alignment: center;
-        text: root.label;
-        color: root.active ? #00E5A8 : #FFFFFF;
-        font-size: 14px;
-    }
-
-    TouchArea {
-        clicked => { root.activated(); }
-    }
+    clicked => { root.activated(); }
 }
 
-component PrimaryAction inherits Rectangle {
+component PrimaryAction inherits Button {
     in property <string> label;
     callback activated();
 
+    text: root.label;
+    primary: true;
     height: 44px;
-    border-radius: 3px;
-    background: #00E5A8;
-
-    Text {
-        width: parent.width;
-        height: parent.height;
-        horizontal-alignment: center;
-        vertical-alignment: center;
-        text: root.label;
-        color: #000000;
-        font-size: 14px;
-    }
-
-    TouchArea {
-        clicked => { root.activated(); }
-    }
+    clicked => { root.activated(); }
 }
 
 export component MainWindow inherits Window {
-    title: "OPlague — DAK Hardware Inspector";
-    width: 1440px;
-    height: 900px;
-    background: #06121E;
+    title: "OPlague — DAK Driver Core";
+    preferred-width: 1440px;
+    preferred-height: 900px;
+    min-width: 1024px;
+    min-height: 640px;
+    background: #070707;
 
     in-out property <string> current-page: "Обзор и пульс";
     in-out property <string> previous-page: "";
