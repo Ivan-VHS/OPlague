@@ -1,49 +1,53 @@
-"""Anatidae white-blue-red theme primitives for Tk desktop applications."""
+"""MORA Light/Dark theme primitives for OPlague auxiliary Tk tools."""
 from __future__ import annotations
 
-import ctypes
-import json
+import importlib.util
 import os
 from pathlib import Path
-import tkinter as tk
-from tkinter import ttk
+import sys
+
+VISUAL_SPACING_SCALE_PX: tuple[int, ...] = (4, 8, 12, 16, 24, 32, 48)
+MINIMUM_INTERACTIVE_TARGET_PX = 44
+FOCUS_RING_WIDTH_PX = 2
 
 PALETTES: dict[str, dict[str, str]] = {
     "light": {
-        "bg": "#F4F8FD", "surface": "#FFFFFF", "elevated": "#EAF1FA",
-        "fg": "#122C45", "secondary": "#314B66", "muted": "#4D6177",
-        "blue": "#004E98", "blue_hover": "#1A5FDB", "on_blue": "#FFFFFF",
-        "red": "#B5122D", "red_hover": "#9C1026", "on_red": "#FFFFFF",
-        "border": "#CAD8E8", "focus": "#1A5FDB",
-        "selection": "#D9E8FF", "selection_fg": "#003366", "disabled": "#71849A",
+        "bg": "#EDE7DC", "surface": "#F8F4EC", "elevated": "#FFFDF8",
+        "fg": "#272018", "secondary": "#51463B", "muted": "#706255",
+        "blue": "#285C82", "blue_hover": "#3B739B", "on_blue": "#FFFFFF",
+        "red": "#AA4541", "red_hover": "#8E3532", "on_red": "#FFFFFF",
+        "border": "#D5C7B4", "focus": "#3E756B",
+        "selection": "#EBDCC5", "selection_fg": "#272018", "disabled": "#8C8175",
     },
     "dark": {
-        "bg": "#071A2D", "surface": "#0F2A45", "elevated": "#173A5E",
-        "fg": "#E8EDF2", "secondary": "#D0DCE8", "muted": "#B3C4D6",
-        "blue": "#70A5FF", "blue_hover": "#8AB6FF", "on_blue": "#061A30",
-        "red": "#FF7B86", "red_hover": "#FF9AA2", "on_red": "#2B0610",
-        "border": "#31516F", "focus": "#8AB6FF",
-        "selection": "#244F82", "selection_fg": "#FFFFFF", "disabled": "#8096AC",
+        "bg": "#0B0C0E", "surface": "#181B20", "elevated": "#252A32",
+        "fg": "#F5F1E8", "secondary": "#D7D0C5", "muted": "#B4AA9B",
+        "blue": "#86B8D9", "blue_hover": "#A8CBE4", "on_blue": "#0B1B24",
+        "red": "#E17470", "red_hover": "#F28E88", "on_red": "#270D0A",
+        "border": "#45454A", "focus": "#86B7AA",
+        "selection": "#3D2C17", "selection_fg": "#F5F1E8", "disabled": "#9D968C",
     },
 }
 
+_THEME = importlib.util.module_from_spec(_SPEC)
+sys.modules.setdefault(_SPEC.name, _THEME)
+_SPEC.loader.exec_module(_THEME)
 
-def contrast_ratio(foreground: str, background: str) -> float:
-    """Return WCAG contrast ratio for two #RRGGBB colors."""
-    def luminance(value: str) -> float:
-        raw = value.lstrip("#")
-        if len(raw) != 6:
-            raise ValueError(f"Expected #RRGGBB color, got {value!r}")
-        channels = [int(raw[i:i + 2], 16) / 255 for i in (0, 2, 4)]
-        linear = [
-            channel / 12.92 if channel <= 0.04045
-            else ((channel + 0.055) / 1.055) ** 2.4
-            for channel in channels
-        ]
-        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+PALETTES = _THEME.PALETTES
+BASE_FONT_PT = _THEME.BASE_FONT_PT
+TITLE_FONT_PT = _THEME.TITLE_FONT_PT
+SECTION_FONT_PT = _THEME.SECTION_FONT_PT
+LABEL_FRAME_FONT_PT = _THEME.LABEL_FRAME_FONT_PT
+MONO_FONT_PT = _THEME.MONO_FONT_PT
+apply_native_backdrop = _THEME.apply_native_backdrop
+native_backdrop_policy = _THEME.native_backdrop_policy
+_settings_path = _THEME._settings_path
 
-    first, second = sorted((luminance(foreground), luminance(background)), reverse=True)
-    return (first + 0.05) / (second + 0.05)
+def _save_preferred_theme(mode: str) -> None:
+    """Compatibility helper: validate legacy values, then persist the canonical theme."""
+    if str(mode or "").casefold() not in {"dak", "system", "light", "dark", "amber"}:
+        raise ValueError("Theme must be one of 'dak', 'system', 'light', 'dark' or 'amber'")
+    _save_theme("oplague", "dak")
 
 
 def set_dpi_awareness() -> None:
@@ -51,14 +55,15 @@ def set_dpi_awareness() -> None:
     if os.name != "nt":
         return
     try:
-        user32 = ctypes.windll.user32
-        setter = getattr(user32, "SetProcessDpiAwarenessContext", None)
-        if setter is not None:
-            setter(ctypes.c_void_p(-4))  # PER_MONITOR_AWARE_V2
-        else:
-            user32.SetProcessDPIAware()
-    except (AttributeError, OSError):
-        return
+        _THEME._save_preferred_theme(mode)
+    finally:
+        _THEME._settings_path = original
+contrast_ratio = _THEME.contrast_ratio
+load_preferred_theme = _THEME.load_preferred_theme
+palette_contrast_issues = _THEME.palette_contrast_issues
+palette_for = _THEME.palette_for
+apply_ui_theme = _THEME.apply_ui_theme
+apply_theme = _THEME.apply_ui_theme
 
 
 def _settings_path(app_key: str) -> Path:
@@ -73,9 +78,9 @@ def _load_theme(app_key: str) -> str:
     try:
         payload = json.loads(_settings_path(app_key).read_text(encoding="utf-8"))
         theme = payload.get("theme") if isinstance(payload, dict) else None
-        return theme if theme in PALETTES else "light"
+        return {"mora": "dark", "amber": "dark", "night": "dark", "dawn": "light", "sunset": "light"}.get(theme, theme) if theme in {"light", "dark", "mora", "amber", "night", "dawn", "sunset"} else "dark"
     except (OSError, ValueError, TypeError):
-        return "light"
+        return "dark"
 
 
 def _save_theme(app_key: str, theme: str) -> None:
@@ -120,7 +125,9 @@ def _paint_native_widgets(root: tk.Misc, palette: dict[str, str]) -> None:
 
 def apply_theme(root: tk.Misc, app_key: str, theme: str | None = None) -> str:
     """Apply and persist the light/dark semantic palette across a Tk window."""
-    selected = theme if theme in PALETTES else (
+    aliases = {"mora": "dark", "amber": "dark", "night": "dark", "dawn": "light", "sunset": "light"}
+    requested = aliases.get(str(theme or "").casefold(), str(theme or "").casefold())
+    selected = requested if requested in PALETTES else (
         getattr(root, "_anatidae_theme", None) or _load_theme(app_key)
     )
     palette = PALETTES[selected]
@@ -129,7 +136,7 @@ def apply_theme(root: tk.Misc, app_key: str, theme: str | None = None) -> str:
 
     try:
         root.configure(background=palette["bg"])
-        root.option_add("*Font", ("Segoe UI", 22))
+        root.option_add("*Font", ("Segoe UI", 11))
         for key, value in {
             "*Text.background": palette["surface"],
             "*Text.foreground": palette["fg"],
@@ -154,18 +161,18 @@ def apply_theme(root: tk.Misc, app_key: str, theme: str | None = None) -> str:
     except tk.TclError:
         pass
 
-    style.configure(".", font=("Segoe UI", 22), background=palette["bg"], foreground=palette["fg"])
+    style.configure(".", font=("Segoe UI", 11), background=palette["bg"], foreground=palette["fg"])
     style.configure("TFrame", background=palette["bg"])
     style.configure("Pane.TFrame", background=palette["surface"])
     style.configure("Card.TFrame", background=palette["elevated"])
     style.configure("TLabel", background=palette["bg"], foreground=palette["fg"])
     style.configure(
         "Title.TLabel", background=palette["bg"], foreground=palette["blue"],
-        font=("Segoe UI Semibold", 38), padding=(0, 2),
+        font=("Segoe UI Semibold", 19), padding=(0, 2),
     )
     style.configure(
         "Section.TLabel", background=palette["bg"], foreground=palette["blue"],
-        font=("Segoe UI Semibold", 22), padding=(4, 5),
+        font=("Segoe UI Semibold", 11), padding=(4, 5),
     )
     style.configure("Muted.TLabel", background=palette["bg"], foreground=palette["muted"])
     style.configure(
@@ -221,7 +228,7 @@ def apply_theme(root: tk.Misc, app_key: str, theme: str | None = None) -> str:
     )
     style.configure(
         "Treeview.Heading", background=palette["elevated"], foreground=palette["fg"],
-        font=("Segoe UI Semibold", 20), padding=(9, 9), borderwidth=0,
+        font=("Segoe UI Semibold", 10), padding=(9, 9), borderwidth=0,
     )
     style.map(
         "Treeview", background=[("selected", palette["selection"])],
@@ -236,9 +243,14 @@ def apply_theme(root: tk.Misc, app_key: str, theme: str | None = None) -> str:
     _paint_native_widgets(root, palette)
     _save_theme(app_key, selected)
     return selected
+set_dpi_awareness = _THEME.set_dpi_awareness
+spacing_px = _THEME.spacing_px
 
-
-def toggle_theme(root: tk.Misc, app_key: str) -> str:
-    """Toggle the current window between persisted light and dark themes."""
-    current = getattr(root, "_anatidae_theme", _load_theme(app_key))
-    return apply_theme(root, app_key, "dark" if current == "light" else "light")
+__all__ = [
+    "PALETTES", "BASE_FONT_PT", "TITLE_FONT_PT", "SECTION_FONT_PT",
+    "LABEL_FRAME_FONT_PT", "MONO_FONT_PT",
+    "apply_native_backdrop", "native_backdrop_policy", "_settings_path", "apply_theme",
+    "_save_preferred_theme", "contrast_ratio", "load_preferred_theme",
+    "palette_contrast_issues", "palette_for", "apply_ui_theme",
+    "set_dpi_awareness", "spacing_px", "toggle_theme", "os",
+]

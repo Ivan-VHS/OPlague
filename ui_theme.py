@@ -1,4 +1,4 @@
-"""Single-palette DAK theme for the OPlague read-only workbench."""
+"""OPlague Imperial Blue theme with restrained glass and opaque fallbacks."""
 from __future__ import annotations
 
 import ctypes
@@ -25,6 +25,14 @@ MOTION_PANEL_MS = (160, 240)
 MOTION_CONTEXT_MS = (260, 380)
 ECO_VISUALS_MAX_MS = 80
 
+# Tk font sizes are points (not percentages); keep every surface within a
+# legible desktop scale so a 760x520 workbench never inherits oversized text.
+BASE_FONT_PT = 10
+TITLE_FONT_PT = 22
+SECTION_FONT_PT = 12
+LABEL_FRAME_FONT_PT = 11
+MONO_FONT_PT = 10
+
 
 def spacing_px(index: int) -> int:
     """Return one bounded spacing token by zero-based scale index."""
@@ -33,50 +41,167 @@ def spacing_px(index: int) -> int:
     return VISUAL_SPACING_SCALE_PX[min(index, len(VISUAL_SPACING_SCALE_PX) - 1)]
 
 PALETTES: dict[str, dict[str, str]] = {
+    "dark": {
+      "bg": "#0B0C0E",
+      "surface": "#181B20",
+      "elevated": "#252A32",
+      "fg": "#F5F1E8",
+      "secondary": "#D7D0C5",
+      "muted": "#B4AA9B",
+      "heading": "#F5F1E8",
+      "blue": "#86B8D9",
+      "blue_hover": "#A8CBE4",
+      "on_blue": "#0B1B24",
+      "red": "#E17470",
+      "red_hover": "#F28E88",
+      "on_red": "#270D0A",
+      "border": "#45454A",
+      "focus": "#86B7AA",
+      "selection": "#3D2C17",
+      "selection_fg": "#F5F1E8",
+      "disabled": "#9D968C",
+      "log": "#101216",
+      "log_text": "#F5F1E8",
+      "mode": "dark",
+      "success": "#7EC49A",
+      "warning": "#E7B65F",
+      "error": "#E17470",
+      "info": "#86B8D9",
+      "brand": "#D7A34A",
+      "brand_hover": "#F0C26B",
+      "on_brand": "#1A1308",
+      "brand_secondary": "#86B7AA",
+      "on_brand_secondary": "#0D1B16",
+      "page": "#0B0C0E",
+      "surface_alt": "#252A32",
+      "text": "#F5F1E8",
+      "accent": "#D7A34A",
+      "accent_hover": "#F0C26B",
+      "danger": "#E17470",
+      "editor": "#181B20",
+      "editor_text": "#F5F1E8"
+    },
+    "light": {
+      "bg": "#EDE7DC",
+      "surface": "#F8F4EC",
+      "elevated": "#FFFDF8",
+      "fg": "#272018",
+      "secondary": "#51463B",
+      "muted": "#706255",
+      "heading": "#272018",
+      "blue": "#285C82",
+      "blue_hover": "#3B739B",
+      "on_blue": "#FFFFFF",
+      "red": "#AA4541",
+      "red_hover": "#8E3532",
+      "on_red": "#FFFFFF",
+      "border": "#D5C7B4",
+      "focus": "#3E756B",
+      "selection": "#EBDCC5",
+      "selection_fg": "#272018",
+      "disabled": "#8C8175",
+      "log": "#EDE7DC",
+      "log_text": "#272018",
+      "mode": "light",
+      "success": "#286D4B",
+      "warning": "#805414",
+      "error": "#AA4541",
+      "info": "#285C82",
+      "brand": "#835719",
+      "brand_hover": "#A6752C",
+      "on_brand": "#FFFFFF",
+      "brand_secondary": "#3E756B",
+      "on_brand_secondary": "#FFFFFF",
+      "page": "#EDE7DC",
+      "surface_alt": "#FFFDF8",
+      "text": "#272018",
+      "accent": "#835719",
+      "accent_hover": "#A6752C",
+      "danger": "#AA4541",
+      "editor": "#F8F4EC",
+      "editor_text": "#272018"
+    },
+    "mora": {
+      "bg": "#0B0C0E",
+      "surface": "#181B20",
+      "elevated": "#252A32",
+      "fg": "#F5F1E8",
+      "secondary": "#D7D0C5",
+      "muted": "#B4AA9B",
+      "heading": "#F5F1E8",
+      "blue": "#86B8D9",
+      "blue_hover": "#A8CBE4",
+      "on_blue": "#0B1B24",
+      "red": "#E17470",
+      "red_hover": "#F28E88",
+      "on_red": "#270D0A",
+      "border": "#45454A",
+      "focus": "#86B7AA",
+      "selection": "#3D2C17",
+      "selection_fg": "#F5F1E8",
+      "disabled": "#9D968C",
+      "log": "#101216",
+      "log_text": "#F5F1E8",
+      "mode": "dark",
+      "success": "#7EC49A",
+      "warning": "#E7B65F",
+      "error": "#E17470",
+      "info": "#86B8D9",
+      "brand": "#D7A34A",
+      "brand_hover": "#F0C26B",
+      "on_brand": "#1A1308",
+      "brand_secondary": "#86B7AA",
+      "on_brand_secondary": "#0D1B16",
+      "page": "#0B0C0E",
+      "surface_alt": "#252A32",
+      "text": "#F5F1E8",
+      "accent": "#D7A34A",
+      "accent_hover": "#F0C26B",
+      "danger": "#E17470",
+      "editor": "#181B20",
+      "editor_text": "#F5F1E8"
+    },
     "dak": {
-        "bg": "#070707", "surface": "#151515", "elevated": "#242424",
-        "fg": "#FFFFFF", "secondary": "#E5E5E5", "muted": "#A6A6A6",
-        "heading": "#FFFFFF", "blue": "#FFD400", "blue_hover": "#FFE45C", "on_blue": "#070707",
-        "red": "#C43A45", "red_hover": "#D64C57", "on_red": "#FFFFFF",
-        "border": "#3A3A3A", "focus": "#FFE45C", "selection": "#3A3100",
-        "selection_fg": "#FFFFFF", "disabled": "#A6A6A6", "log": "#070707",
-        "log_text": "#FFFFFF", "mode": "dak",
-        "success": "#2EAD68", "warning": "#FFD400", "error": "#FF6B72", "info": "#6CA8FF",
-        "brand": "#FFD400", "brand_hover": "#FFE45C", "on_brand": "#070707",
-        "brand_secondary": "#FFD400", "on_brand_secondary": "#070707",
-        "page": "#070707", "surface_alt": "#242424", "text": "#FFFFFF",
-        "accent": "#FFD400", "accent_hover": "#FFE45C", "danger": "#C43A45",
-        "editor": "#151515", "editor_text": "#FFFFFF",
+      "bg": "#0B0C0E",
+      "surface": "#181B20",
+      "elevated": "#252A32",
+      "fg": "#F5F1E8",
+      "secondary": "#D7D0C5",
+      "muted": "#B4AA9B",
+      "heading": "#F5F1E8",
+      "blue": "#86B8D9",
+      "blue_hover": "#A8CBE4",
+      "on_blue": "#0B1B24",
+      "red": "#E17470",
+      "red_hover": "#F28E88",
+      "on_red": "#270D0A",
+      "border": "#45454A",
+      "focus": "#86B7AA",
+      "selection": "#3D2C17",
+      "selection_fg": "#F5F1E8",
+      "disabled": "#9D968C",
+      "log": "#101216",
+      "log_text": "#F5F1E8",
+      "mode": "dark",
+      "success": "#7EC49A",
+      "warning": "#E7B65F",
+      "error": "#E17470",
+      "info": "#86B8D9",
+      "brand": "#D7A34A",
+      "brand_hover": "#F0C26B",
+      "on_brand": "#1A1308",
+      "brand_secondary": "#86B7AA",
+      "on_brand_secondary": "#0D1B16",
+      "page": "#0B0C0E",
+      "surface_alt": "#252A32",
+      "text": "#F5F1E8",
+      "accent": "#D7A34A",
+      "accent_hover": "#F0C26B",
+      "danger": "#E17470",
+      "editor": "#181B20",
+      "editor_text": "#F5F1E8"
     },
 }
-
-
-PALETTES.update({
-    "dawn": {
-        "bg": "#F3F6FA", "surface": "#FFFFFF", "elevated": "#EAF0F8",
-        "fg": "#10243A", "secondary": "#365A83", "muted": "#526A82",
-        "heading": "#0039A6", "blue": "#0039A6", "blue_hover": "#0A1E46", "on_blue": "#FFFFFF",
-        "red": "#B51A10", "red_hover": "#D52B1E", "on_red": "#FFFFFF",
-        "border": "#CBD6E4", "focus": "#D52B1E", "selection": "#0039A6",
-        "selection_fg": "#FFFFFF", "disabled": "#74849A", "log": "#0C1F33", "log_text": "#FFFFFF", "mode": "dawn",
-    },
-    "sunset": {
-        "bg": "#F5EFE8", "surface": "#FFF9F2", "elevated": "#EDE2D5",
-        "fg": "#322B2A", "secondary": "#68564F", "muted": "#78685F",
-        "heading": "#0039A6", "blue": "#0039A6", "blue_hover": "#0A1E46", "on_blue": "#FFFFFF",
-        "red": "#B51A10", "red_hover": "#D52B1E", "on_red": "#FFFFFF",
-        "border": "#D8C5B5", "focus": "#D52B1E", "selection": "#0039A6",
-        "selection_fg": "#FFFFFF", "disabled": "#887D74", "log": "#29263A", "log_text": "#FFFFFF", "mode": "sunset",
-    },
-    "night": {
-        "bg": "#081522", "surface": "#10263B", "elevated": "#17344D",
-        "fg": "#EDF4FA", "secondary": "#C4D5E4", "muted": "#A9C0D4",
-        "heading": "#EAF3FF", "blue": "#73B7FF", "blue_hover": "#9ACBFF", "on_blue": "#081522",
-        "red": "#FF7D78", "red_hover": "#FFA39B", "on_red": "#190B0B",
-        "border": "#31536B", "focus": "#FF8E86", "selection": "#174C7D",
-        "selection_fg": "#FFFFFF", "disabled": "#71899B", "log": "#06101B", "log_text": "#EDF4FA", "mode": "night",
-    },
-})
 
 def contrast_ratio(foreground: str, background: str) -> float:
     """Return WCAG contrast ratio for two #RRGGBB colors."""
@@ -96,47 +221,56 @@ def contrast_ratio(foreground: str, background: str) -> float:
     return (first + 0.05) / (second + 0.05)
 
 
+PALETTES.update({
+    name: _make_triad_palette(*colors)
+    for name, colors in NATURAL_TRIADS.items()
+})
+
+
 
 def _install_semantic_status_tokens() -> None:
-    """Use Mora's teal, purple and danger roles; labels keep status meaning explicit."""
-    for theme_name, palette in PALETTES.items():
-        if theme_name == "mora":
-            palette.update({
-                "success": "#9EC39A", "warning": "#F0BE73",
-                "error": "#EF8E7C", "info": "#E8C99F",
-                "brand": "#D58B3D", "brand_hover": "#EAA653",
-                "on_brand": "#211913", "brand_secondary": "#526347",
-                "on_brand_secondary": "#FFF3E2",
-            })
-            continue
-
-        dark = theme_name == "dark"
-        palette.update({
-            "success": "#38D4B7" if dark else "#006F68",
-            "warning": "#C1AEFF" if dark else "#5B43B5",
-            "error": "#FF8EAC" if dark else "#A91F49",
-            "info": "#D5D6EB" if dark else "#4E4B63",
-        })
+    """Ensure all MORA palettes expose the same accessible status and brand contract."""
+    defaults = {
+        "success": "#7EC49A", "warning": "#E7B65F",
+        "error": "#E17470", "info": "#86B8D9",
+    }
+    for palette in PALETTES.values():
+        for key, value in defaults.items():
+            palette.setdefault(key, value)
+        palette.setdefault("brand", palette["blue"])
+        palette.setdefault("brand_hover", palette["blue_hover"])
+        palette.setdefault("on_brand", palette["on_blue"])
+        palette.setdefault("brand_secondary", palette["focus"])
+        palette.setdefault("on_brand_secondary", palette["fg"])
 
 
 def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
-    """Return WCAG AA violations for semantic text on its actual base surface."""
-    pairs = (
+    """Check text-bearing pairs; status hues are reserved for icons and boundaries."""
+    text_pairs = (
         ("fg", "bg"), ("fg", "surface"), ("muted", "bg"),
-        ("heading", "bg"), ("on_blue", "blue"), ("on_red", "red"),
-        ("selection_fg", "selection"), ("success", "bg"),
-        ("warning", "bg"), ("error", "bg"), ("info", "bg"),
+        ("muted", "surface"), ("heading", "bg"), ("heading", "surface"),
+        ("on_blue", "blue"), ("on_blue", "blue_hover"), ("on_brand", "brand"),
+        ("selection_fg", "selection"),
+        ("on_brand_secondary", "brand_secondary"),
     )
     issues = []
-    for foreground, background in pairs:
+    for foreground, background in text_pairs:
         if foreground not in palette or background not in palette:
             issues.append(f"missing token: {foreground}/{background}")
         elif contrast_ratio(palette[foreground], palette[background]) < 4.5:
             issues.append(f"{foreground}/{background} below 4.5:1")
+    for foreground, background in (("focus", "bg"), ("focus", "surface")):
+        if foreground not in palette or background not in palette:
+            issues.append(f"missing token: {foreground}/{background}")
+        elif contrast_ratio(palette[foreground], palette[background]) < 3.0:
+            issues.append(f"{foreground}/{background} below 3:1")
+    for signal in ("warning", "error", "info"):
+        if signal not in palette or "bg" not in palette:
+            issues.append(f"missing signal token: {signal}/bg")
+        elif contrast_ratio(palette[signal], palette["bg"]) < 3.0:
+            issues.append(f"{signal}/bg below 3:1")
     return issues
 
-
-_install_semantic_status_tokens()
 
 def set_dpi_awareness() -> None:
     """Request Per-Monitor V2 DPI awareness before creating the Tk root."""
@@ -160,28 +294,36 @@ def _settings_path() -> Path:
 
 
 def load_preferred_theme() -> str:
-    """Return the fixed DAK palette; legacy preferences are normalized on apply."""
-    return "dak"
+    """Load MORA Light/Dark preference; legacy DAK aliases normalize safely."""
+    try:
+        payload = json.loads(_settings_path().read_text(encoding="utf-8"))
+        saved = payload.get("mode") if isinstance(payload, dict) else None
+    except (OSError, ValueError, TypeError):
+        saved = None
+    aliases = {"dak": "dark", "mora": "dark", "amber": "dark", "night": "dark", "dawn": "light", "sunset": "light"}
+    normalized = aliases.get(str(saved or "").casefold(), str(saved or "").casefold())
+    if normalized in {"dark", "light"}:
+        return normalized
+    return "dark" if _system_dark() else "light"
+
 
 def _save_preferred_theme(mode: str) -> None:
-    """Persist the fixed DAK palette with same-directory atomic replacement."""
-    if str(mode or "").casefold() not in {"system", "light", "dark", "amber", "dak"}:
-        raise ValueError("Theme must be one of the legacy modes or 'dak'")
+    """Persist only the canonical MORA Light/Dark selection using atomic replacement."""
+    aliases = {"dak": "dark", "mora": "dark", "amber": "dark", "night": "dark", "dawn": "light", "sunset": "light"}
+    normalized = aliases.get(str(mode or "").casefold(), str(mode or "").casefold())
+    if normalized not in {"dark", "light"}:
+        raise ValueError("Theme must be MORA Dark or MORA Light")
 
     temporary: Path | None = None
     try:
         path = _settings_path()
         path.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(
-            mode="w",
-            encoding="utf-8",
-            prefix=f".{path.name}.",
-            suffix=".tmp",
-            dir=path.parent,
-            delete=False,
+            mode="w", encoding="utf-8", prefix=f".{path.name}.", suffix=".tmp",
+            dir=path.parent, delete=False,
         ) as stream:
             temporary = Path(stream.name)
-            json.dump({"version": 1, "mode": "dak"}, stream, ensure_ascii=False, indent=2)
+            json.dump({"version": 2, "mode": normalized}, stream, ensure_ascii=False, indent=2)
             stream.write(chr(10))
             stream.flush()
             os.fsync(stream.fileno())
@@ -195,6 +337,7 @@ def _save_preferred_theme(mode: str) -> None:
                 temporary.unlink(missing_ok=True)
             except OSError:
                 pass
+
 
 def _system_dark() -> bool:
     if sys.platform == "win32":
@@ -221,29 +364,22 @@ def _system_dark() -> bool:
     return gtk_theme.endswith(":dark") or "-dark" in gtk_theme
 
 
-def palette_for(mode: str = "dak", *, system_dark: bool | None = None) -> dict[str, str]:
-    """Return the same DAK palette for current and legacy theme identifiers."""
-    requested = str(mode or "dak").casefold()
-    if requested not in {"dak", "system", "light", "dark", "amber"}:
-        raise ValueError("Theme must be one of 'dak', 'system', 'light', 'dark' or 'amber'")
-
-    result = dict(PALETTES["dak"])
-    result.update({
-        "page": result["bg"],
-        "surface_alt": result["elevated"],
-        "text": result["fg"],
-        "accent": result["brand"],
-        "accent_hover": result["brand_hover"],
-        "danger": result["red"],
-        "success": result["success"],
-        "editor": result["surface"],
-        "editor_text": result["fg"],
-        "log_text": result["log_text"],
-    })
+def palette_for(mode: str = "system", *, system_dark: bool | None = None) -> dict[str, str]:
+    """Resolve a canonical MORA palette while accepting historical theme aliases."""
+    requested = str(mode or "system").casefold()
+    aliases = {"dak": "dark", "mora": "dark", "amber": "dark", "night": "dark", "dawn": "light", "sunset": "light"}
+    requested = aliases.get(requested, requested)
+    if requested == "system":
+        requested = "dark" if (_system_dark() if system_dark is None else system_dark) else "light"
+    if requested not in {"dark", "light"}:
+        raise ValueError("Theme must be 'system', 'dark' (MORA Dark) or 'light' (MORA Light)")
+    result = dict(PALETTES[requested])
+    result["mode"] = requested
     issues = palette_contrast_issues(result)
     if issues:
-        raise ValueError("DAK palette fails UI/UX 40026: " + "; ".join(issues))
+        raise ValueError("MORA palette fails WCAG AA: " + "; ".join(issues))
     return result
+
 
 def _walk(widget: tk.Misc) -> Iterator[tk.Misc]:
     for child in widget.winfo_children():
@@ -252,9 +388,9 @@ def _walk(widget: tk.Misc) -> Iterator[tk.Misc]:
 
 
 def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
-    """Apply a complete theme atomically to ttk and classic Tk data widgets."""
+    """Apply the OPlague palette to ttk and classic Tk data widgets."""
     colors = palette_for(mode)
-    root._oplague_theme_mode = "dak"  # type: ignore[attr-defined]
+    root._oplague_theme_mode = colors["mode"]  # type: ignore[attr-defined]
     style = ttk.Style(root)
     try:
         installed = {family.casefold(): family for family in tkfont.families(root)}
@@ -288,7 +424,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
 
     try:
         root.configure(background=colors["bg"])
-        root.option_add("*Font", (ui_font, 20))
+        root.option_add("*Font", (ui_font, BASE_FONT_PT))
         root.option_add("*Text.background", colors["surface"])
         root.option_add("*Text.foreground", colors["fg"])
         root.option_add("*Text.insertBackground", colors["fg"])
@@ -297,40 +433,73 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     except tk.TclError:
         pass
 
-    style.configure(".", font=(ui_font, 20), background=colors["bg"], foreground=colors["fg"])
+    style.configure(".", font=(ui_font, BASE_FONT_PT), background=colors["bg"], foreground=colors["fg"])
     style.configure("TFrame", background=colors["bg"])
-    style.configure("Panel.TFrame", background=colors["surface"])
-    style.configure("Card.TFrame", background=colors["elevated"])
+    edge_light = "#62656A"
+    edge_shadow = "#080808"
+    style.configure(
+        "Panel.TFrame", background=colors["surface"], borderwidth=1,
+        bordercolor=colors["border"], lightcolor=edge_light,
+        darkcolor=edge_shadow, relief="raised",
+    )
+    style.configure(
+        "Card.TFrame", background=colors["elevated"], borderwidth=1,
+        bordercolor=colors["border"], lightcolor=edge_light,
+        darkcolor=edge_shadow, relief="raised",
+    )
+    style.configure(
+        "Workbench.TFrame", background=colors["surface"], borderwidth=2,
+        bordercolor=colors["border"], lightcolor=edge_light,
+        darkcolor=edge_shadow, relief="sunken",
+    )
+    style.configure(
+        "Inset.TFrame", background=colors["bg"], borderwidth=1,
+        bordercolor=colors["border"], lightcolor=edge_shadow,
+        darkcolor=edge_light, relief="sunken",
+    )
+    style.configure(
+        "Toolbar.TFrame", background=colors["elevated"], borderwidth=1,
+        bordercolor=colors["border"], lightcolor=edge_light,
+        darkcolor=edge_shadow, relief="raised",
+    )
+    style.configure(
+        "Status.TFrame", background=colors["elevated"], borderwidth=1,
+        bordercolor=colors["border"], lightcolor=edge_shadow,
+        darkcolor=edge_light, relief="sunken",
+    )
     style.configure("TLabel", background=colors["bg"], foreground=colors["fg"])
-    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, 36, "bold"))
-    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, 24, "bold"), padding=(4, 5))
+    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, TITLE_FONT_PT, "bold"))
+    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, SECTION_FONT_PT, "bold"), padding=(4, 5))
     style.configure("Muted.TLabel", background=colors["bg"], foreground=colors["muted"])
     for status_name in ("Success", "Warning", "Error", "Info"):
         token = status_name.lower()
         style.configure(
             f"Status.{status_name}.TLabel",
-            background=colors["bg"], foreground=colors[token], padding=(6, 3),
+            background=colors["surface"], foreground=colors["fg"], padding=(6, 3),
         )
     style.configure(
         "TButton", padding=(14, 13), focuscolor=colors["focus"],
         foreground=colors["fg"], background=colors["surface"],
-        bordercolor=colors["border"], lightcolor=colors["surface"],
-        darkcolor=colors["border"], borderwidth=1, relief="flat", focusthickness=2,
+        bordercolor=colors["border"], lightcolor=edge_light,
+        darkcolor=edge_shadow, borderwidth=1, relief="raised", focusthickness=2,
     )
     style.map(
         "TButton",
         foreground=[("disabled", colors["disabled"]), ("pressed", colors["selection_fg"]), ("active", colors["fg"])],
         background=[("disabled", colors["elevated"]), ("pressed", colors["selection"]), ("active", colors["elevated"])],
+        relief=[("pressed", "sunken"), ("!pressed", "raised")],
     )
     style.configure(
         "Primary.TButton", padding=(spacing_px(4), spacing_px(3)), foreground=colors["on_brand"],
         background=colors["brand"], bordercolor=colors["brand"],
-        lightcolor=colors["brand"], darkcolor=colors["brand"],
+        lightcolor=colors["brand_hover"], darkcolor=colors["brand_secondary"],
+        borderwidth=1, relief="raised",
     )
     style.map(
         "Primary.TButton",
-        foreground=[("disabled", colors["disabled"]), ("!disabled", colors["on_brand"])],
+        foreground=[("disabled", colors["disabled"]), ("pressed", colors["on_brand"]), ("active", colors["on_brand_hover"])],
         background=[("disabled", colors["elevated"]), ("pressed", colors["brand"]), ("active", colors["brand_hover"])],
+        relief=[("pressed", "sunken"), ("!pressed", "raised")],
     )
     style.configure(
         "Danger.TButton", padding=(14, 13), foreground=colors["fg"],
@@ -355,15 +524,15 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     )
     style.map(
         "TNotebook.Tab",
-        background=[("selected", colors["surface"]), ("active", colors["selection"])],
+        background=[("selected", colors["surface"]), ("active", colors["surface_alt"])],
         foreground=[("selected", colors["fg"]), ("active", colors["fg"])],
     )
-    style.configure("TLabelframe", background=colors["surface"], bordercolor=colors["border"])
-    style.configure("TLabelframe.Label", background=colors["surface"], foreground=colors["heading"], font=(section_font, 22, "bold"))
+    style.configure("TLabelframe", background=colors["surface"], bordercolor=colors["border"], lightcolor=edge_light, darkcolor=edge_shadow, borderwidth=1, relief="raised", padding=10)
+    style.configure("TLabelframe.Label", background=colors["surface"], foreground=colors["heading"], font=(section_font, 55, "bold"))
     style.configure(
         "Treeview", rowheight=MINIMUM_INTERACTIVE_TARGET_PX, background=colors["surface"],
         fieldbackground=colors["surface"], foreground=colors["fg"],
-        bordercolor=colors["border"], relief="flat",
+        bordercolor=colors["border"], relief="sunken", borderwidth=1,
     )
     style.map(
         "Treeview",
@@ -372,10 +541,10 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     )
     style.configure(
         "Treeview.Heading", padding=(9, 9), background=colors["elevated"],
-        foreground=colors["fg"], relief="flat", font=(ui_font, 20, "bold"),
+        foreground=colors["fg"], relief="raised", borderwidth=1, font=(ui_font, 50, "bold"),
     )
     style.configure("TSeparator", background=colors["border"])
-    style.configure("Horizontal.TProgressbar", background=colors["brand"], troughcolor=colors["elevated"])
+    style.configure("Horizontal.TProgressbar", background=colors["brand"], troughcolor=colors["elevated"], bordercolor=colors["border"], lightcolor=colors["brand_hover"], darkcolor=colors["brand_secondary"])
 
     for widget in _walk(root):
         try:
@@ -385,7 +554,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
                     insertbackground=colors["editor_text"], selectbackground=colors["selection"],
                     selectforeground=colors["selection_fg"], highlightbackground=colors["border"],
                     highlightcolor=colors["focus"], highlightthickness=1, relief="flat", borderwidth=1,
-                    font=(mono_font, 20),
+                    font=(mono_font, MONO_FONT_PT),
                 )
             elif isinstance(widget, tk.Listbox):
                 widget.configure(
@@ -393,7 +562,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
                     selectbackground=colors["selection"], selectforeground=colors["selection_fg"],
                     highlightbackground=colors["border"], highlightcolor=colors["focus"],
                     highlightthickness=1, relief="flat", borderwidth=1,
-                    font=(mono_font, 10),
+                    font=(mono_font, MONO_FONT_PT),
                 )
             elif isinstance(widget, tk.Entry):
                 widget.configure(
@@ -412,13 +581,13 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
             continue
 
     root._oplague_native_backdrop = apply_native_backdrop(root)  # type: ignore[attr-defined]
-    _save_preferred_theme("dak")
+    _save_preferred_theme(colors["mode"])
     return colors
 
 
 
 def native_backdrop_policy(platform_name: str | None = None) -> str:
-    """Choose Windows 11 Mica when the native desktop supports it."""
+    """Use Windows Mica for the shell; all other hosts retain opaque surfaces."""
     import sys
     return "mica" if (platform_name or sys.platform) == "win32" else "opaque"
 
@@ -444,3 +613,19 @@ def apply_native_backdrop(root: tk.Misc) -> bool:
         return result == 0
     except (AttributeError, OSError, tk.TclError, TypeError, ValueError):
         return False
+
+
+# Premium shell materials and task chrome. These are not semantic status colors.
+MATERIAL_TOKENS: dict[str, str | int] = {
+    "chassis": "#0B1118",
+    "frame": "#111C26",
+    "frame_edge": "#526777",
+    "surface_glass": "rgba(17, 28, 38, .88)",
+    "surface_opaque": "#151F29",
+    "surface_raised": "#1E2D39",
+    "metal_edge": "#71899A",
+    "specular": "rgba(230, 241, 248, .10)",
+    "target_min_px": MINIMUM_INTERACTIVE_TARGET_PX,
+    "focus_ring_px": FOCUS_RING_WIDTH_PX,
+    "softkey_height_px": 44,
+}
