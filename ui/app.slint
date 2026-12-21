@@ -1,4 +1,5 @@
-// DuckDriver Core — Tri-Color Duck UI foundation.
+// OPlague Device Workbench — MORA 2026 native Slint surface.
+// Device inventory and driver evidence remain read-only; UI events do not authorize mutations.
 // The UI is compiled into the native application; it is not a web view.
 
 component ActionButton inherits Rectangle {
@@ -24,6 +25,7 @@ component ActionButton inherits Rectangle {
     }
 
     TouchArea {
+        id: action-area;
         clicked => { root.activated(); }
     }
 }
@@ -44,6 +46,12 @@ component StatCard inherits Rectangle {
     VerticalLayout {
         padding: 14px;
         spacing: 7px;
+
+        Rectangle {
+            height: 2px;
+            width: 34px;
+            background: root.accent;
+        }
 
         Text {
             text: root.heading;
@@ -67,6 +75,7 @@ component StatCard inherits Rectangle {
     }
 }
 
+// The window frame remains opaque; depth is reserved for card faces and action controls.
 export component MainWindow inherits Window {
     title: "DuckDriver OmniCore";
     width: 1280px;
@@ -93,11 +102,18 @@ export component MainWindow inherits Window {
     callback forge-clear-sources();
     callback forge-build-requested();
     callback forge-verify-requested();
+    callback overview-requested();
+    callback topology-requested();
+    callback udb-requested();
+    callback packages-requested();
+    callback latency-requested();
+    callback snapshots-requested();
+    callback warnings-requested();
 
     VerticalLayout {
         spacing: 0px;
 
-        // Header / Duck Header
+        // Header / Native Shell
         Rectangle {
             height: 66px;
             background: root.dark-mode ? #151515 : #FFFFFF;
@@ -228,27 +244,27 @@ export component MainWindow inherits Window {
                         }
                     }
                     Rectangle {
-                        height: 34px;
+                        height: 44px;
                         background: transparent;
                         Text { text: "◈  Топология шин"; color: root.dark-mode ? #F5F5F5 : #171717; font-size: 15px; }
                     }
                     Rectangle {
-                        height: 34px;
+                        height: 44px;
                         background: transparent;
                         Text { text: "⌘  Унификатор UDB"; color: root.dark-mode ? #F5F5F5 : #171717; font-size: 15px; }
                     }
                     Rectangle {
-                        height: 34px;
+                        height: 44px;
                         background: transparent;
                         Text { text: "▤  Пакеты и обновления"; color: root.dark-mode ? #F5F5F5 : #171717; font-size: 15px; }
                     }
                     Rectangle {
-                        height: 34px;
+                        height: 44px;
                         background: transparent;
                         Text { text: "◷  Лаборатория задержек"; color: root.dark-mode ? #F5F5F5 : #171717; font-size: 15px; }
                     }
                     Rectangle {
-                        height: 34px;
+                        height: 44px;
                         background: transparent;
                         Text { text: "◌  Снэпшоты Time Duck"; color: root.dark-mode ? #F5F5F5 : #171717; font-size: 15px; }
                     }
@@ -259,7 +275,7 @@ export component MainWindow inherits Window {
                         background: root.dark-mode ? #151515 : #FFFFFF;
                         border-color: root.dark-mode ? #3A3A3A : #D5D0C4;
                         border-width: 1px;
-                        border-radius: 8px;
+                        border-radius: 2px;
                         VerticalLayout {
                             padding: 10px;
                             spacing: 5px;
@@ -386,6 +402,15 @@ export component MainWindow inherits Window {
                                         wrap: word-wrap;
                                     }
                                 }
+                            }
+                            ActionButton {
+                                label: "Показать предупреждения";
+                                width: 210px;
+                                action-background: #2A1717;
+                                action-foreground: #E62E2D;
+                                border-width: 1px;
+                                border-color: #7A3B3B;
+                                activated => { root.warnings-requested(); }
                             }
                         }
                     }
@@ -565,3 +590,6 @@ export component MainWindow inherits Window {
         }
     }
 }
+
+/* Steward surface intent: crisp inspection plates, not consumer dashboard cards.
+   All callbacks, read-only semantics and status colours remain unchanged. */

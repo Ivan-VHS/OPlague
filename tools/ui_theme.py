@@ -1,9 +1,7 @@
-"""Anatidae white-blue-red theme primitives for Tk desktop applications."""
+"""Compatibility facade loading the canonical root MORA theme by file path."""
 from __future__ import annotations
-
-import ctypes
-import json
-import os
+import importlib.util
+import sys
 from pathlib import Path
 import sys
 import tempfile
@@ -329,9 +327,10 @@ def apply_theme(root: tk.Misc, app_key: str, theme: str | None = None) -> str:
     _paint_native_widgets(root, palette)
     _save_theme(app_key, selected)
     return selected
-
-
-def toggle_theme(root: tk.Misc, app_key: str) -> str:
-    """Toggle the current window between persisted light and dark themes."""
-    current = getattr(root, "_anatidae_theme", _load_theme(app_key))
-    return apply_theme(root, app_key, "dark" if current == "light" else "light")
+def toggle_theme(root, app_key: str = "oplague") -> str:
+    del app_key
+    current = getattr(root, "_oplague_theme_mode", load_preferred_theme())
+    selected = "dark" if current == "light" else "light"
+    apply_ui_theme(root, selected)
+    return selected
+__all__ = ["PALETTES", "THEME_ENV", "apply_native_backdrop", "apply_theme", "apply_ui_theme", "contrast_ratio", "load_preferred_theme", "native_backdrop_policy", "palette_contrast_issues", "palette_for", "set_dpi_awareness", "spacing_px", "toggle_theme"]

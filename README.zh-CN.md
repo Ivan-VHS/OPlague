@@ -1,73 +1,85 @@
-# OPlague
+# OPlague — 设备与驱动证据检查工作台
+
+![OPlague — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
+
+**IVAN-VHS / IMPERIAL NOIR & GLASS.** 本项目采用统一的作品集视觉外壳，同时保留 OPlague 的只读边界、证据模型与技术限制。[作品集品牌规范](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md)。
+
+**只读硬件清单与驱动包分析工具。**
 
 
-## 🧸 儿童小课堂
+OPlague 是一款本地设备与驱动包检查工具。它以只读方式收集设备信息，检查用户选定的软件包元数据，比较硬件标识，并生成带来源信息的报告。它用于帮助用户理解数据，不负责安装驱动，也不会替用户自动作出结论。
 
-**这是什么？** OPlague 是一个谨慎的检查工具，用来读取电脑设备和驱动包的信息并比较标识；它不是维修工具。
+[快速开始](#开始使用) · [功能矩阵](docs/FEATURES.md) · [OPL 语言](docs/OPL_LANGUAGE_V1.md) · [UDRV 格式](docs/UDRV_FORMAT_V1.md) · [Evidence Case 指南](docs/OPLAGUE_EVIDENCE_CASE_V1.md) · [安全策略](SECURITY.md) · [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md)
 
-**怎样开始？** 先阅读上面的 **Requirements and quick start**。只检查你自己选择的文件，运行命令前请让成年人或维护者帮忙。
+## 可以检查什么
 
-**请记住：** 文档中的检查方式是只读的：不会安装、加载、解压或运行驱动。硬件 ID 匹配只表示一个候选项，不代表安全或兼容。
+- **设备清单。** 只读获取 Windows Plug-and-Play 标识、状态和制造商信息，不修改设备配置。
+- **驱动包元数据。** 在路径、条目数量、文件大小和压缩率限制内检查 INF、ZIP 和 UDRV 元数据。
+- **签名信息。** 读取所选文件的 Authenticode 状态、签名者和时间戳信息；这不是通用的恶意软件或安全结论。
+- **硬件 ID 候选项。** 规范化标识并查找精确匹配。匹配结果只是人工复核线索，不代表兼容性认证。
+- **本地证据。** 生成有序报告、版本化 JSON 快照、内容指纹和哈希链证据记录。
+- **可重复检查。** OPL 是用于支持格式的类型化、只读检查流程的受限语言。
+- **跨平台离线工作流。** 支持的文件和报告工作流可在 Windows、Linux 和 macOS 上运行；实时 Plug-and-Play 设备清单仅支持 Windows。
 
-**小词典：** driver = 帮助电脑与设备沟通的说明；hardware ID = 设备标签；只读 = 只看，不改。
+下图是仓库中保存的工作台界面截图。SVG 是补充界面预览，不替代实际应用截图。
 
+**要求：** Python 3.10 或更高版本。实时设备清单需要 Windows；离线文件与报告检查也可在其他平台运行。
 
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+启动桌面工作台：
 
-OPlague 是一款本地设备与驱动证据分析工作台，帮助你更清楚地了解系统底层硬件。它将只读设备盘点、受限驱动包检查、硬件 ID 匹配和带来源信息的遥测整合到一个专注的工作环境中。
+![OPlague 工作台界面预览](assets/oplague-workbench-preview.svg)
 
-OPlague 不会把文件名或标识符匹配当成最终结论，而是建立一条可检查的证据链：输入、规范化元数据、候选关系，以及可以独立审阅的本地报告。
+检查 UDRV 软件包并输出 JSON：
 
+| 主题 | 规范入口 |
+|---|---|
+| 已交付功能与成熟度 | [功能矩阵](docs/FEATURES.md) · [开发状态](docs/FEATURES.md) |
+| 系统边界与模块职责 | [架构](docs/ARCHITECTURE.md) |
+| 驱动包交换格式 | [UDRV v1](docs/UDRV_FORMAT_V1.md) |
+| OPL 语法与语义 | [OPL v1 语言规范](docs/OPL_LANGUAGE_V1.md) |
+| 数学与证据契约 | [数学索引](math/README.md) |
+| 已记录的工程决策 | [ADR](docs/adr/README.md) |
 
-## 先看证据，再做决定
-
-- **设备盘点。** 只读获取 Windows Plug-and-Play 信息，不更改设备配置。
-- **驱动包检查。** 在明确的条目数量、路径、大小和压缩限制下检查 INF、ZIP 与 UDRV 元数据。
-- **硬件 ID 分析。** 规范化标识符并建立精确匹配的候选关系，不把匹配结果包装成兼容性认证。
-- **本地证据报告。** 生成有序检查记录、版本化 JSON 快照和确定性的报告摘要。
-- **回滚就绪证据。** 将归档的软件包字节与基线快照进行哈希比对，不安装、删除或恢复驱动。
-- **带来源的遥测。** 保留受支持 GPU 遥测的数据来源；不可用的测量保持未知，不会被臆造。
-- **跨平台离线工作流。** 可在 Windows、Linux 和 macOS 上检查受支持的文件与报告；实时 Plug-and-Play 盘点仅适用于 Windows。
-- **原生扩展。** 可选集成只有在显式选择可信库时才会启用。
-
-## 更安全的驱动研究方式
-
-OPlague 是检查工具，不是驱动更新器、安装器或兼容性裁判。它不会安装、删除、启用、卸载或修改驱动；不会执行驱动包内容或解压导入的驱动归档，也不会把元数据匹配变成安全认证。
-
-导入文件均视为不可信输入。解析器会执行资源限制；哈希用于识别内容变化，但不是发行者签名。每个候选项都只是待审阅的证据，而不是自动执行的指令。
-
-## 开始使用
-
-**环境要求：** 当前工具需要 Python 3.10+。实时设备盘点需要 Windows；受支持的离线文件与报告工作流也可在其他平台运行。
-
-~~~sh
-python oplague_app.py
-~~~
-
-检查选定的 UDRV 软件包：
+检查并运行 OPL 示例：
 
 ~~~sh
-python tools/udrv_inspector.py path/to/package.udrv --json
+python -m oplague.lang check examples/config-audit.opl
+python -m oplague.lang run examples/config-audit.opl
 ~~~
 
-检查器会验证清单、声明的文件目录、大小、哈希以及路径/资源约束。它不会安装、加载、解压或执行软件包内容。
-
-检查之前保存的软件包是否仍以完全相同的字节存在：
+运行离线测试：
 
 ~~~sh
-python -m tools.rollback_evidence --snapshot path/to/before-change.snapshot.json --package archive/previous-driver.udrv
+python -m unittest discover -s tests -v
 ~~~
 
-这只是只读哈希证据，并不执行回滚。退出码 0 表示所有基线哈希均已找到；3 表示证据不完整；2 表示输入无效。
+OPL 当前支持的语言范围见 [OPL v1 参考](docs/OPL_LANGUAGE_V1.md)，本地证据记录见 [Evidence Case v1 指南](docs/OPLAGUE_EVIDENCE_CASE_V1.md)。
 
-## 探索工作台
+## 安全边界
 
-[功能矩阵](docs/FEATURES.md) · [架构](docs/ARCHITECTURE.md) · [信息架构](docs/INFORMATION_ARCHITECTURE.md) · [UDRV 格式](docs/UDRV_FORMAT_V1.md) · [设备兼容图](docs/DEVICE_COMPATIBILITY_GRAPH.md) · [GPU 遥测桥接](docs/GPU_TELEMETRY_BRIDGE_V1.md) · [文档索引](docs/README.md)
+OPlague 是检查工具，不是驱动管理器、更新器、安装程序或修复工具。
 
-集成与发行边界请参阅[联邦集成](docs/FEDERATED_INTEGRATION.md)、[发行分发](docs/RELEASE.md)和[安全政策](SECURITY.md)。
+- 不安装、删除、启用、禁用、卸载或修改驱动与设备。
+- 不加载或执行被检查的二进制文件，也不解压导入的驱动归档。
+- 将导入文件视为不可信数据，并对资源使用和路径进行限制。
+- 哈希用于识别内容及检测变化，不等同于发布者签名。
+- 哈希链可以帮助发现记录变化，但不是数字签名。
+- 硬件 ID 匹配和遥测数据仅供复核，不会自动批准操作。
 
-## OPlague 的原则
+## 视觉系统
 
-本地检查。保留来源。限制每一个解析器。区分候选项与结论。让检查路径远离设备修改。
+OPlague 的桌面界面采用 Ivan-VHS 产品共用的 **MORA** 设计系统。规范主题名称为 **MORA Light** 和 **MORA Dark**。设备状态、签名信息、警告和错误始终通过文字明确表达，而不会只依赖颜色。
 
-修改解析器、数据模式、匹配或遥测前，请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。OPlague 采用 [Apache-2.0 License](LICENSE)；请保留第三方声明与署名。
+## 项目文档
+
+[功能矩阵](docs/FEATURES.md) · [架构](docs/ARCHITECTURE.md) · [信息架构](docs/INFORMATION_ARCHITECTURE.md) · [OPL 语言参考](docs/OPL_LANGUAGE_V1.md) · [UDRV 格式](docs/UDRV_FORMAT_V1.md) · [发布说明](docs/RELEASE.md) · [文档索引](docs/README.md)
+
+许可证：[Apache-2.0](LICENSE)。
+
+## 新手资源
+
+- [入门指南](GETTING_STARTED.zh-CN.md)
+- [常见问题](FAQ.zh-CN.md)
+
+## 仓库工程完整性
+项目 0→100 验收地图见[工程完整性配置](docs/REPOSITORY_ENGINEERING_COMPLETENESS_V1.md)。路径与工作流机器契约见[repository-completeness.v1.json](repository-completeness.v1.json)。运行 `python tools/verify_repository_completeness.py` 进行检查。

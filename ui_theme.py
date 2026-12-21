@@ -25,6 +25,14 @@ MOTION_PANEL_MS = (160, 240)
 MOTION_CONTEXT_MS = (260, 380)
 ECO_VISUALS_MAX_MS = 80
 
+# Tk font sizes are points (not percentages); keep every surface within a
+# legible desktop scale so a 760x520 workbench never inherits oversized text.
+BASE_FONT_PT = 10
+TITLE_FONT_PT = 22
+SECTION_FONT_PT = 12
+LABEL_FRAME_FONT_PT = 11
+MONO_FONT_PT = 10
+
 
 def spacing_px(index: int) -> int:
     """Return one bounded spacing token by zero-based scale index."""
@@ -88,23 +96,38 @@ def contrast_ratio(foreground: str, background: str) -> float:
     return (first + 0.05) / (second + 0.05)
 
 
+PALETTES.update({
+    name: _make_triad_palette(*colors)
+    for name, colors in NATURAL_TRIADS.items()
+})
 
 
 
 def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
-    """Return WCAG AA violations for semantic text on its actual base surface."""
-    pairs = (
+    """Check text-bearing pairs; status hues are reserved for icons and boundaries."""
+    text_pairs = (
         ("fg", "bg"), ("fg", "surface"), ("muted", "bg"),
         ("heading", "bg"), ("on_blue", "blue"), ("on_red", "red"),
         ("selection_fg", "selection"), ("success", "bg"),
         ("warning", "bg"), ("error", "bg"), ("info", "bg"),
+        ("on_brand", "brand"), ("on_brand_secondary", "brand_secondary"),
     )
-    issues = []
+    issues: list[str] = []
     for foreground, background in pairs:
         if foreground not in palette or background not in palette:
             issues.append(f"missing token: {foreground}/{background}")
         elif contrast_ratio(palette[foreground], palette[background]) < 4.5:
             issues.append(f"{foreground}/{background} below 4.5:1")
+    for foreground, background in (("focus", "bg"), ("focus", "surface")):
+        if foreground not in palette or background not in palette:
+            issues.append(f"missing token: {foreground}/{background}")
+        elif contrast_ratio(palette[foreground], palette[background]) < 3.0:
+            issues.append(f"{foreground}/{background} below 3:1")
+    for signal in ("warning", "error", "info"):
+        if signal not in palette or "bg" not in palette:
+            issues.append(f"missing signal token: {signal}/bg")
+        elif contrast_ratio(palette[signal], palette["bg"]) < 3.0:
+            issues.append(f"{signal}/bg below 3:1")
     return issues
 
 
@@ -192,7 +215,7 @@ def _system_dark() -> bool:
             import winreg
             with winreg.OpenKey(
                 winreg.HKEY_CURRENT_USER,
-                r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+                r"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
             ) as key:
                 value, _ = winreg.QueryValueEx(key, "AppsUseLightTheme")
                 return int(value) == 0
@@ -220,6 +243,7 @@ def palette_for(mode: str | None = None, *, system_dark: bool | None = None) -> 
     if issues:
         raise ValueError("MORA palette fails WCAG AA text contrast: " + "; ".join(issues))
     return result
+
 
 def _walk(widget: tk.Misc) -> Iterator[tk.Misc]:
     for child in widget.winfo_children():
@@ -275,8 +299,38 @@ def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
 
     style.configure(".", font=(ui_font, 11), background=colors["bg"], foreground=colors["fg"])
     style.configure("TFrame", background=colors["bg"])
-    style.configure("Panel.TFrame", background=colors["surface"])
-    style.configure("Card.TFrame", background=colors["elevated"])
+    edge_light = "#62656A"
+    edge_shadow = "#080808"
+    style.configure(
+        "Panel.TFrame", background=colors["surface"], borderwidth=1,
+        bordercolor=colors["border"], lightcolor=edge_light,
+        darkcolor=edge_shadow, relief="raised",
+    )
+    style.configure(
+        "Card.TFrame", background=colors["elevated"], borderwidth=1,
+        bordercolor=colors["border"], lightcolor=edge_light,
+        darkcolor=edge_shadow, relief="raised",
+    )
+    style.configure(
+        "Workbench.TFrame", background=colors["surface"], borderwidth=2,
+        bordercolor=colors["border"], lightcolor=edge_light,
+        darkcolor=edge_shadow, relief="sunken",
+    )
+    style.configure(
+        "Inset.TFrame", background=colors["bg"], borderwidth=1,
+        bordercolor=colors["border"], lightcolor=edge_shadow,
+        darkcolor=edge_light, relief="sunken",
+    )
+    style.configure(
+        "Toolbar.TFrame", background=colors["elevated"], borderwidth=1,
+        bordercolor=colors["border"], lightcolor=edge_light,
+        darkcolor=edge_shadow, relief="raised",
+    )
+    style.configure(
+        "Status.TFrame", background=colors["elevated"], borderwidth=1,
+        bordercolor=colors["border"], lightcolor=edge_shadow,
+        darkcolor=edge_light, relief="sunken",
+    )
     style.configure("TLabel", background=colors["bg"], foreground=colors["fg"])
     style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, 24, "bold"))
     style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, 16, "bold"), padding=(4, 5))
@@ -285,28 +339,31 @@ def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
         token = status_name.lower()
         style.configure(
             f"Status.{status_name}.TLabel",
-            background=colors["bg"], foreground=colors[token], padding=(6, 3),
+            background=colors["surface"], foreground=colors["fg"], padding=(6, 3),
         )
     style.configure(
         "TButton", padding=(14, 13), focuscolor=colors["focus"],
         foreground=colors["fg"], background=colors["surface"],
-        bordercolor=colors["border"], lightcolor=colors["surface"],
-        darkcolor=colors["border"], borderwidth=1, relief="flat", focusthickness=2,
+        bordercolor=colors["border"], lightcolor=edge_light,
+        darkcolor=edge_shadow, borderwidth=1, relief="raised", focusthickness=2,
     )
     style.map(
         "TButton",
         foreground=[("disabled", colors["disabled"]), ("pressed", colors["selection_fg"]), ("active", colors["fg"])],
         background=[("disabled", colors["elevated"]), ("pressed", colors["selection"]), ("active", colors["elevated"])],
+        relief=[("pressed", "sunken"), ("!pressed", "raised")],
     )
     style.configure(
         "Primary.TButton", padding=(spacing_px(4), spacing_px(3)), foreground=colors["on_brand"],
         background=colors["brand"], bordercolor=colors["brand"],
-        lightcolor=colors["brand"], darkcolor=colors["brand"],
+        lightcolor=colors["brand_hover"], darkcolor=colors["brand_secondary"],
+        borderwidth=1, relief="raised",
     )
     style.map(
         "Primary.TButton",
-        foreground=[("disabled", colors["disabled"]), ("!disabled", colors["on_brand"])],
+        foreground=[("disabled", colors["disabled"]), ("pressed", colors["on_brand"]), ("active", colors["on_brand_hover"])],
         background=[("disabled", colors["elevated"]), ("pressed", colors["brand"]), ("active", colors["brand_hover"])],
+        relief=[("pressed", "sunken"), ("!pressed", "raised")],
     )
     style.configure(
         "Danger.TButton", padding=(14, 13), foreground=colors["fg"],
@@ -331,7 +388,7 @@ def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
     )
     style.map(
         "TNotebook.Tab",
-        background=[("selected", colors["surface"]), ("active", colors["selection"])],
+        background=[("selected", colors["surface"]), ("active", colors["surface_alt"])],
         foreground=[("selected", colors["fg"]), ("active", colors["fg"])],
     )
     style.configure("TLabelframe", background=colors["surface"], bordercolor=colors["border"])
@@ -339,7 +396,7 @@ def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
     style.configure(
         "Treeview", rowheight=MINIMUM_INTERACTIVE_TARGET_PX, background=colors["surface"],
         fieldbackground=colors["surface"], foreground=colors["fg"],
-        bordercolor=colors["border"], relief="flat",
+        bordercolor=colors["border"], relief="sunken", borderwidth=1,
     )
     style.map(
         "Treeview",
@@ -351,7 +408,7 @@ def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
         foreground=colors["fg"], relief="flat", font=(ui_font, 11, "bold"),
     )
     style.configure("TSeparator", background=colors["border"])
-    style.configure("Horizontal.TProgressbar", background=colors["brand"], troughcolor=colors["elevated"])
+    style.configure("Horizontal.TProgressbar", background=colors["brand"], troughcolor=colors["elevated"], bordercolor=colors["border"], lightcolor=colors["brand_hover"], darkcolor=colors["brand_secondary"])
 
     for widget in _walk(root):
         try:
@@ -394,7 +451,7 @@ def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
 
 
 def native_backdrop_policy(platform_name: str | None = None) -> str:
-    """Choose Windows 11 Mica when the native desktop supports it."""
+    """Use Windows Mica for the shell; all other hosts retain opaque surfaces."""
     import sys
     return "mica" if (platform_name or sys.platform) == "win32" else "opaque"
 
@@ -420,3 +477,19 @@ def apply_native_backdrop(root: tk.Misc) -> bool:
         return result == 0
     except (AttributeError, OSError, tk.TclError, TypeError, ValueError):
         return False
+
+
+# Premium shell materials and task chrome. These are not semantic status colors.
+MATERIAL_TOKENS: dict[str, str | int] = {
+    "chassis": "#0B1118",
+    "frame": "#111C26",
+    "frame_edge": "#526777",
+    "surface_glass": "rgba(17, 28, 38, .88)",
+    "surface_opaque": "#151F29",
+    "surface_raised": "#1E2D39",
+    "metal_edge": "#71899A",
+    "specular": "rgba(230, 241, 248, .10)",
+    "target_min_px": MINIMUM_INTERACTIVE_TARGET_PX,
+    "focus_ring_px": FOCUS_RING_WIDTH_PX,
+    "softkey_height_px": 44,
+}
