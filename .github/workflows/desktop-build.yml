@@ -5,13 +5,12 @@ on:
     tags: ["v*"]
     paths-ignore: ["README*", "docs/**"]
   pull_request:
-    paths: ["oplague_app.py", "oplage_app.py", "tests/**", ".github/workflows/desktop-build.yml", ".github/scripts/capture_desktop_screenshot.ps1"]
+    paths: ["oplague_app.py", "oplage_app.py", "oplague/**", "native/**", "tests/**", ".github/workflows/desktop-build.yml", ".github/scripts/capture_desktop_screenshot.ps1"]
   workflow_dispatch:
 permissions:
   contents: read
-
 concurrency:
-  group: oplague-desktop-${{ github.event.pull_request.number || github.ref }}
+  group: oplague-desktop-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -20,7 +19,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.head_ref || github.ref_name }}
       - uses: actions/setup-python@v5
@@ -28,44 +27,59 @@ jobs:
           python-version: "3.12"
       - name: Install packaging tool
         run: python -m pip install --upgrade pip pyinstaller
+      - name: Configure MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+      - name: Build native mutation request guard
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path native/build | Out-Null
+          cl /nologo /std:c11 /W4 /WX /O2 /LD native/oplague_driver_guard.c /link /OUT:native/build/oplague_driver_guard.dll
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Compile and test
         run: |
-          python -m compileall -q oplague_app.py oplage_app.py tests
+          python -m compileall -q oplague_app.py oplage_app.py oplague tests
           python tools/validate_visual_canon.py ui_theme.py
           python tools/validate_engineering_evolution.py
           python -m unittest discover -s tests -v
       - name: Build standalone executable
-        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name OPlague oplague_app.py
+        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --add-binary "native/build/oplague_driver_guard.dll;." --name OPlague oplague_app.py
       - name: Verify frozen desktop package imports
         shell: pwsh
         run: |
           $smoke = Start-Process -FilePath "dist/OPlague.exe" -ArgumentList "--smoke-test" -PassThru -Wait
           if ($smoke.ExitCode -ne 0) { throw "OPlague frozen package smoke test failed (exit $($smoke.ExitCode))." }
-      - name: Prepare distributable archive
+      - name: Prepare IVHS v1 application package
         shell: pwsh
         run: |
           Copy-Item README.md dist/README.md
           Copy-Item LICENSE dist/LICENSE
           Compress-Archive -Path dist/OPlague.exe, dist/README.md, dist/LICENSE -DestinationPath OPlague-windows-x64.zip -Force
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: OPlague-windows-x64
-          path: OPlague-windows-x64.zip
+          name: ivhs-oplague-workbench-windows-x64
+          path: dist/release-assets/ivhs-oplague-workbench-windows-x64.zip
           if-no-files-found: error
           retention-days: 30
   publish-release:
     if: startsWith(github.ref, 'refs/tags/')
     needs: build-windows
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - uses: actions/download-artifact@v4
         with:
-          name: OPlague-windows-x64
+          name: ivhs-oplague-workbench-windows-x64
           path: release-assets
+      - name: Create IVHS release index and checksums
+        shell: bash
+        run: python scripts/ivhs_release.py finalize --asset-dir release-assets --repository Ivan-VHS/OPlague --version "$GITHUB_REF_NAME" --commit "$GITHUB_SHA"
       - uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: release-assets/OPlague-windows-x64.zip
+          files: release-assets/*

@@ -1,6 +1,8 @@
 name: Verified Mainline Auto-Merge
 
 on:
+  pull_request_review:
+    types: [submitted, edited, dismissed]
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
@@ -26,7 +28,7 @@ jobs:
       contents: read
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -68,7 +70,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -80,7 +82,7 @@ jobs:
         run: |
           python -m compileall -q oplague_app.py oplage_app.py tests
           python -m unittest discover -s tests -v
-      - name: Build standalone executable
+      - name: Build standalone Windows executable
         run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name OPlague oplague_app.py
       - name: Prepare distributable archive
         shell: pwsh
@@ -96,7 +98,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Validate README entry point
@@ -110,7 +112,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Validate license text
@@ -123,7 +125,6 @@ jobs:
 
   auto-merge:
     name: Enable native GitHub auto-merge
-    # The Windows desktop build is owned by its own required workflow; cross-workflow needs are invalid here.
     needs: [linux-validation, readme, license]
     if: github.event_name != 'workflow_dispatch' && github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
@@ -134,54 +135,8 @@ jobs:
       pull-requests: write
       checks: write
     steps:
-      - name: Wait for every pull-request workflow on the validated head
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          REQUIRED_WORKFLOWS: '["CodeQL","Beelzebul security gate","Repository completeness gate"]'
-        shell: bash
-        run: |
-          set -euo pipefail
-          for attempt in $(seq 1 54); do
-            payload="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${PR_HEAD_SHA}&per_page=100")"
-            state="$(jq -r \
-              --arg self "${GITHUB_WORKFLOW}" \
-              --arg sha "${PR_HEAD_SHA}" \
-              --argjson required "${REQUIRED_WORKFLOWS}" '
-                [.workflow_runs[]
-                  | select(.event == "pull_request" and .head_sha == $sha and .name != $self)]
-                | sort_by(.updated_at)
-                | group_by(.name)
-                | map(.[-1]) as $latest
-                | [$required[] as $name
-                    | select(([ $latest[] | select(.name == $name) ] | length) == 0)] as $missing
-                | [$required[] as $name
-                    | select(([ $latest[] | select(.name == $name and .status == "completed" and .conclusion == "success") ] | length) == 0
-                        and ([ $latest[] | select(.name == $name and .status == "completed") ] | length) > 0)] as $required_failed
-                | [$latest[] | select(.status == "completed"
-                    and (.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral"))] as $failed
-                | [$latest[] | select(.status != "completed")] as $pending
-                | if ($failed | length) > 0 then
-                    "failed:" + ([ $failed[] | "\(.name)=\(.conclusion)" ] | join(","))
-                  elif ($required_failed | length) > 0 then
-                    "required-failed:" + ($required_failed | join(","))
-                  elif ($missing | length) > 0 then
-                    "missing:" + ($missing | join(","))
-                  elif ($pending | length) > 0 then
-                    "pending:" + ([ $pending[] | "\(.name)=\(.status)" ] | join(","))
-                  else "ready"
-                  end
-              ' <<< "$payload")"
-            echo "PR assurance attempt ${attempt}/54: ${state}"
-            case "$state" in
-              ready) exit 0 ;;
-              failed:*|required-failed:*) echo "::error::A pull-request workflow did not pass: ${state}"; exit 1 ;;
-              *) sleep 10 ;;
-            esac
-          done
-          echo "::error::Timed out waiting for all pull-request assurance workflows."
-          exit 1
-
+      - name: Defer pending checks to the event-driven Merge Conveyor
+        run: echo "Required workflow completions trigger an exact-head recheck; no polling delay is needed."
       - name: Confirm validated PR head is unchanged
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -195,7 +150,7 @@ jobs:
             exit 1
           fi
       - name: Check out trusted PNO evaluator from the base revision
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           path: .pno-trusted
