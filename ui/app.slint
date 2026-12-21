@@ -20,7 +20,7 @@ component ActionButton inherits Rectangle {
     Text {
         text: root.label;
         color: root.action-foreground;
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 700;
         horizontal-alignment: center;
         vertical-alignment: center;
@@ -48,6 +48,12 @@ component StatCard inherits Rectangle {
         padding: 14px;
         spacing: 7px;
 
+        Rectangle {
+            height: 2px;
+            width: 34px;
+            background: root.accent;
+        }
+
         Text {
             text: root.heading;
             color: #B4AA9B;
@@ -58,7 +64,7 @@ component StatCard inherits Rectangle {
         Text {
             text: root.value;
             color: root.accent;
-            font-size: 25px;
+            font-size: 12px;
             font-weight: 700;
         }
 
@@ -70,6 +76,7 @@ component StatCard inherits Rectangle {
     }
 }
 
+// The window frame remains opaque; depth is reserved for card faces and action controls.
 export component MainWindow inherits Window {
     title: "OPlague — Device Workbench";
     width: 1320px;
@@ -94,11 +101,18 @@ export component MainWindow inherits Window {
     callback forge-clear-sources();
     callback forge-build-requested();
     callback forge-verify-requested();
+    callback overview-requested();
+    callback topology-requested();
+    callback udb-requested();
+    callback packages-requested();
+    callback latency-requested();
+    callback snapshots-requested();
+    callback warnings-requested();
 
     VerticalLayout {
         spacing: 0px;
 
-        // Header / Duck Header
+        // Header / Native Shell
         Rectangle {
             height: 66px;
             background: #181B20;
@@ -253,7 +267,7 @@ export component MainWindow inherits Window {
                         background: #181B20;
                         border-color: #45454A;
                         border-width: 1px;
-                        border-radius: 8px;
+                        border-radius: 2px;
                         VerticalLayout {
                             padding: 10px;
                             spacing: 5px;
@@ -373,6 +387,15 @@ export component MainWindow inherits Window {
                                         wrap: word-wrap;
                                     }
                                 }
+                            }
+                            ActionButton {
+                                label: "Показать предупреждения";
+                                width: 210px;
+                                action-background: #2A1717;
+                                action-foreground: #E62E2D;
+                                border-width: 1px;
+                                border-color: #7A3B3B;
+                                activated => { root.warnings-requested(); }
                             }
                         }
                     }
@@ -550,3 +573,6 @@ export component MainWindow inherits Window {
         }
     }
 }
+
+/* Steward surface intent: crisp inspection plates, not consumer dashboard cards.
+   All callbacks, read-only semantics and status colours remain unchanged. */

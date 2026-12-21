@@ -1,12 +1,14 @@
 """MORA Light/Dark theme primitives for OPlague auxiliary Tk tools."""
 from __future__ import annotations
 
-import ctypes
-import json
+import importlib.util
 import os
 from pathlib import Path
-import tkinter as tk
-from tkinter import ttk
+import sys
+
+VISUAL_SPACING_SCALE_PX: tuple[int, ...] = (4, 8, 12, 16, 24, 32, 48)
+MINIMUM_INTERACTIVE_TARGET_PX = 44
+FOCUS_RING_WIDTH_PX = 2
 
 PALETTES: dict[str, dict[str, str]] = {
     "light": {
@@ -27,23 +29,25 @@ PALETTES: dict[str, dict[str, str]] = {
     },
 }
 
+_THEME = importlib.util.module_from_spec(_SPEC)
+sys.modules.setdefault(_SPEC.name, _THEME)
+_SPEC.loader.exec_module(_THEME)
 
-def contrast_ratio(foreground: str, background: str) -> float:
-    """Return WCAG contrast ratio for two #RRGGBB colors."""
-    def luminance(value: str) -> float:
-        raw = value.lstrip("#")
-        if len(raw) != 6:
-            raise ValueError(f"Expected #RRGGBB color, got {value!r}")
-        channels = [int(raw[i:i + 2], 16) / 255 for i in (0, 2, 4)]
-        linear = [
-            channel / 12.92 if channel <= 0.04045
-            else ((channel + 0.055) / 1.055) ** 2.4
-            for channel in channels
-        ]
-        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+PALETTES = _THEME.PALETTES
+BASE_FONT_PT = _THEME.BASE_FONT_PT
+TITLE_FONT_PT = _THEME.TITLE_FONT_PT
+SECTION_FONT_PT = _THEME.SECTION_FONT_PT
+LABEL_FRAME_FONT_PT = _THEME.LABEL_FRAME_FONT_PT
+MONO_FONT_PT = _THEME.MONO_FONT_PT
+apply_native_backdrop = _THEME.apply_native_backdrop
+native_backdrop_policy = _THEME.native_backdrop_policy
+_settings_path = _THEME._settings_path
 
-    first, second = sorted((luminance(foreground), luminance(background)), reverse=True)
-    return (first + 0.05) / (second + 0.05)
+def _save_preferred_theme(mode: str) -> None:
+    """Compatibility helper: validate legacy values, then persist the canonical theme."""
+    if str(mode or "").casefold() not in {"dak", "system", "light", "dark", "amber"}:
+        raise ValueError("Theme must be one of 'dak', 'system', 'light', 'dark' or 'amber'")
+    _save_theme("oplague", "dak")
 
 
 def set_dpi_awareness() -> None:
@@ -51,14 +55,15 @@ def set_dpi_awareness() -> None:
     if os.name != "nt":
         return
     try:
-        user32 = ctypes.windll.user32
-        setter = getattr(user32, "SetProcessDpiAwarenessContext", None)
-        if setter is not None:
-            setter(ctypes.c_void_p(-4))  # PER_MONITOR_AWARE_V2
-        else:
-            user32.SetProcessDPIAware()
-    except (AttributeError, OSError):
-        return
+        _THEME._save_preferred_theme(mode)
+    finally:
+        _THEME._settings_path = original
+contrast_ratio = _THEME.contrast_ratio
+load_preferred_theme = _THEME.load_preferred_theme
+palette_contrast_issues = _THEME.palette_contrast_issues
+palette_for = _THEME.palette_for
+apply_ui_theme = _THEME.apply_ui_theme
+apply_theme = _THEME.apply_ui_theme
 
 
 def _settings_path(app_key: str) -> Path:
@@ -238,9 +243,14 @@ def apply_theme(root: tk.Misc, app_key: str, theme: str | None = None) -> str:
     _paint_native_widgets(root, palette)
     _save_theme(app_key, selected)
     return selected
+set_dpi_awareness = _THEME.set_dpi_awareness
+spacing_px = _THEME.spacing_px
 
-
-def toggle_theme(root: tk.Misc, app_key: str) -> str:
-    """Toggle the current window between persisted light and dark themes."""
-    current = getattr(root, "_anatidae_theme", _load_theme(app_key))
-    return apply_theme(root, app_key, "dark" if current == "light" else "light")
+__all__ = [
+    "PALETTES", "BASE_FONT_PT", "TITLE_FONT_PT", "SECTION_FONT_PT",
+    "LABEL_FRAME_FONT_PT", "MONO_FONT_PT",
+    "apply_native_backdrop", "native_backdrop_policy", "_settings_path", "apply_theme",
+    "_save_preferred_theme", "contrast_ratio", "load_preferred_theme",
+    "palette_contrast_issues", "palette_for", "apply_ui_theme",
+    "set_dpi_awareness", "spacing_px", "toggle_theme", "os",
+]

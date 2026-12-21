@@ -5,6 +5,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 from ui_theme import (
+    BASE_FONT_PT,
+    TITLE_FONT_PT,
+    SECTION_FONT_PT,
+    LABEL_FRAME_FONT_PT,
+    MONO_FONT_PT,
     PALETTES,
     _save_preferred_theme,
     contrast_ratio,
@@ -77,7 +82,7 @@ class OPlagueMoraThemeTests(unittest.TestCase):
             original = '{"version": 1, "mode": "light"}\n'
             target.write_text(original, encoding="utf-8")
             with patch("ui_theme._settings_path", return_value=target):
-                with patch("ui_theme.os.replace", side_effect=OSError("simulated replace failure")):
+                with patch("tools.ui_theme.os.replace", side_effect=OSError("simulated replace failure")):
                     _save_preferred_theme("dark")
             self.assertEqual(target.read_text(encoding="utf-8"), original)
             self.assertEqual(sorted(path.name for path in Path(directory).iterdir()), ["ui-settings.json"])

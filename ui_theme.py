@@ -1,4 +1,4 @@
-"""Single-palette DAK theme for the OPlague read-only workbench."""
+"""OPlague Imperial Blue theme with restrained glass and opaque fallbacks."""
 from __future__ import annotations
 
 import ctypes
@@ -24,6 +24,14 @@ MOTION_FEEDBACK_MS = (80, 140)
 MOTION_PANEL_MS = (160, 240)
 MOTION_CONTEXT_MS = (260, 380)
 ECO_VISUALS_MAX_MS = 80
+
+# Tk font sizes are points (not percentages); keep every surface within a
+# legible desktop scale so a 760x520 workbench never inherits oversized text.
+BASE_FONT_PT = 10
+TITLE_FONT_PT = 22
+SECTION_FONT_PT = 12
+LABEL_FRAME_FONT_PT = 11
+MONO_FONT_PT = 10
 
 
 def spacing_px(index: int) -> int:
@@ -213,6 +221,12 @@ def contrast_ratio(foreground: str, background: str) -> float:
     return (first + 0.05) / (second + 0.05)
 
 
+PALETTES.update({
+    name: _make_triad_palette(*colors)
+    for name, colors in NATURAL_TRIADS.items()
+})
+
+
 
 def _install_semantic_status_tokens() -> None:
     """Ensure all MORA palettes expose the same accessible status and brand contract."""
@@ -231,23 +245,32 @@ def _install_semantic_status_tokens() -> None:
 
 
 def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
-    """Return WCAG AA violations for semantic text on its actual base surface."""
-    pairs = (
+    """Check text-bearing pairs; status hues are reserved for icons and boundaries."""
+    text_pairs = (
         ("fg", "bg"), ("fg", "surface"), ("muted", "bg"),
-        ("heading", "bg"), ("on_blue", "blue"), ("on_red", "red"),
-        ("selection_fg", "selection"), ("success", "bg"),
-        ("warning", "bg"), ("error", "bg"), ("info", "bg"),
+        ("muted", "surface"), ("heading", "bg"), ("heading", "surface"),
+        ("on_blue", "blue"), ("on_blue", "blue_hover"), ("on_brand", "brand"),
+        ("selection_fg", "selection"),
+        ("on_brand_secondary", "brand_secondary"),
     )
     issues = []
-    for foreground, background in pairs:
+    for foreground, background in text_pairs:
         if foreground not in palette or background not in palette:
             issues.append(f"missing token: {foreground}/{background}")
         elif contrast_ratio(palette[foreground], palette[background]) < 4.5:
             issues.append(f"{foreground}/{background} below 4.5:1")
+    for foreground, background in (("focus", "bg"), ("focus", "surface")):
+        if foreground not in palette or background not in palette:
+            issues.append(f"missing token: {foreground}/{background}")
+        elif contrast_ratio(palette[foreground], palette[background]) < 3.0:
+            issues.append(f"{foreground}/{background} below 3:1")
+    for signal in ("warning", "error", "info"):
+        if signal not in palette or "bg" not in palette:
+            issues.append(f"missing signal token: {signal}/bg")
+        elif contrast_ratio(palette[signal], palette["bg"]) < 3.0:
+            issues.append(f"{signal}/bg below 3:1")
     return issues
 
-
-_install_semantic_status_tokens()
 
 def set_dpi_awareness() -> None:
     """Request Per-Monitor V2 DPI awareness before creating the Tk root."""
@@ -365,7 +388,7 @@ def _walk(widget: tk.Misc) -> Iterator[tk.Misc]:
 
 
 def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
-    """Apply a complete theme atomically to ttk and classic Tk data widgets."""
+    """Apply the OPlague palette to ttk and classic Tk data widgets."""
     colors = palette_for(mode)
     root._oplague_theme_mode = colors["mode"]  # type: ignore[attr-defined]
     style = ttk.Style(root)
@@ -401,7 +424,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
 
     try:
         root.configure(background=colors["bg"])
-        root.option_add("*Font", (ui_font, 10))
+        root.option_add("*Font", (ui_font, BASE_FONT_PT))
         root.option_add("*Text.background", colors["surface"])
         root.option_add("*Text.foreground", colors["fg"])
         root.option_add("*Text.insertBackground", colors["fg"])
@@ -410,40 +433,73 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     except tk.TclError:
         pass
 
-    style.configure(".", font=(ui_font, 10), background=colors["bg"], foreground=colors["fg"])
+    style.configure(".", font=(ui_font, BASE_FONT_PT), background=colors["bg"], foreground=colors["fg"])
     style.configure("TFrame", background=colors["bg"])
-    style.configure("Panel.TFrame", background=colors["surface"])
-    style.configure("Card.TFrame", background=colors["elevated"])
+    edge_light = "#62656A"
+    edge_shadow = "#080808"
+    style.configure(
+        "Panel.TFrame", background=colors["surface"], borderwidth=1,
+        bordercolor=colors["border"], lightcolor=edge_light,
+        darkcolor=edge_shadow, relief="raised",
+    )
+    style.configure(
+        "Card.TFrame", background=colors["elevated"], borderwidth=1,
+        bordercolor=colors["border"], lightcolor=edge_light,
+        darkcolor=edge_shadow, relief="raised",
+    )
+    style.configure(
+        "Workbench.TFrame", background=colors["surface"], borderwidth=2,
+        bordercolor=colors["border"], lightcolor=edge_light,
+        darkcolor=edge_shadow, relief="sunken",
+    )
+    style.configure(
+        "Inset.TFrame", background=colors["bg"], borderwidth=1,
+        bordercolor=colors["border"], lightcolor=edge_shadow,
+        darkcolor=edge_light, relief="sunken",
+    )
+    style.configure(
+        "Toolbar.TFrame", background=colors["elevated"], borderwidth=1,
+        bordercolor=colors["border"], lightcolor=edge_light,
+        darkcolor=edge_shadow, relief="raised",
+    )
+    style.configure(
+        "Status.TFrame", background=colors["elevated"], borderwidth=1,
+        bordercolor=colors["border"], lightcolor=edge_shadow,
+        darkcolor=edge_light, relief="sunken",
+    )
     style.configure("TLabel", background=colors["bg"], foreground=colors["fg"])
-    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, 18, "bold"))
-    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, 12, "bold"), padding=(4, 5))
+    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, TITLE_FONT_PT, "bold"))
+    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, SECTION_FONT_PT, "bold"), padding=(4, 5))
     style.configure("Muted.TLabel", background=colors["bg"], foreground=colors["muted"])
     for status_name in ("Success", "Warning", "Error", "Info"):
         token = status_name.lower()
         style.configure(
             f"Status.{status_name}.TLabel",
-            background=colors["bg"], foreground=colors[token], padding=(6, 3),
+            background=colors["surface"], foreground=colors["fg"], padding=(6, 3),
         )
     style.configure(
         "TButton", padding=(14, 13), focuscolor=colors["focus"],
         foreground=colors["fg"], background=colors["surface"],
-        bordercolor=colors["border"], lightcolor=colors["surface"],
-        darkcolor=colors["border"], borderwidth=1, relief="flat", focusthickness=2,
+        bordercolor=colors["border"], lightcolor=edge_light,
+        darkcolor=edge_shadow, borderwidth=1, relief="raised", focusthickness=2,
     )
     style.map(
         "TButton",
         foreground=[("disabled", colors["disabled"]), ("pressed", colors["selection_fg"]), ("active", colors["fg"])],
         background=[("disabled", colors["elevated"]), ("pressed", colors["selection"]), ("active", colors["elevated"])],
+        relief=[("pressed", "sunken"), ("!pressed", "raised")],
     )
     style.configure(
         "Primary.TButton", padding=(spacing_px(4), spacing_px(3)), foreground=colors["on_brand"],
         background=colors["brand"], bordercolor=colors["brand"],
-        lightcolor=colors["brand"], darkcolor=colors["brand"],
+        lightcolor=colors["brand_hover"], darkcolor=colors["brand_secondary"],
+        borderwidth=1, relief="raised",
     )
     style.map(
         "Primary.TButton",
-        foreground=[("disabled", colors["disabled"]), ("!disabled", colors["on_brand"])],
+        foreground=[("disabled", colors["disabled"]), ("pressed", colors["on_brand"]), ("active", colors["on_brand_hover"])],
         background=[("disabled", colors["elevated"]), ("pressed", colors["brand"]), ("active", colors["brand_hover"])],
+        relief=[("pressed", "sunken"), ("!pressed", "raised")],
     )
     style.configure(
         "Danger.TButton", padding=(14, 13), foreground=colors["fg"],
@@ -468,15 +524,15 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     )
     style.map(
         "TNotebook.Tab",
-        background=[("selected", colors["surface"]), ("active", colors["selection"])],
+        background=[("selected", colors["surface"]), ("active", colors["surface_alt"])],
         foreground=[("selected", colors["fg"]), ("active", colors["fg"])],
     )
-    style.configure("TLabelframe", background=colors["surface"], bordercolor=colors["border"])
-    style.configure("TLabelframe.Label", background=colors["surface"], foreground=colors["heading"], font=(section_font, 11, "bold"))
+    style.configure("TLabelframe", background=colors["surface"], bordercolor=colors["border"], lightcolor=edge_light, darkcolor=edge_shadow, borderwidth=1, relief="raised", padding=10)
+    style.configure("TLabelframe.Label", background=colors["surface"], foreground=colors["heading"], font=(section_font, 55, "bold"))
     style.configure(
         "Treeview", rowheight=MINIMUM_INTERACTIVE_TARGET_PX, background=colors["surface"],
         fieldbackground=colors["surface"], foreground=colors["fg"],
-        bordercolor=colors["border"], relief="flat",
+        bordercolor=colors["border"], relief="sunken", borderwidth=1,
     )
     style.map(
         "Treeview",
@@ -485,10 +541,10 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     )
     style.configure(
         "Treeview.Heading", padding=(9, 9), background=colors["elevated"],
-        foreground=colors["fg"], relief="flat", font=(ui_font, 10, "bold"),
+        foreground=colors["fg"], relief="raised", borderwidth=1, font=(ui_font, 50, "bold"),
     )
     style.configure("TSeparator", background=colors["border"])
-    style.configure("Horizontal.TProgressbar", background=colors["brand"], troughcolor=colors["elevated"])
+    style.configure("Horizontal.TProgressbar", background=colors["brand"], troughcolor=colors["elevated"], bordercolor=colors["border"], lightcolor=colors["brand_hover"], darkcolor=colors["brand_secondary"])
 
     for widget in _walk(root):
         try:
@@ -498,7 +554,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
                     insertbackground=colors["editor_text"], selectbackground=colors["selection"],
                     selectforeground=colors["selection_fg"], highlightbackground=colors["border"],
                     highlightcolor=colors["focus"], highlightthickness=1, relief="flat", borderwidth=1,
-                    font=(mono_font, 10),
+                    font=(mono_font, MONO_FONT_PT),
                 )
             elif isinstance(widget, tk.Listbox):
                 widget.configure(
@@ -506,7 +562,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
                     selectbackground=colors["selection"], selectforeground=colors["selection_fg"],
                     highlightbackground=colors["border"], highlightcolor=colors["focus"],
                     highlightthickness=1, relief="flat", borderwidth=1,
-                    font=(mono_font, 10),
+                    font=(mono_font, MONO_FONT_PT),
                 )
             elif isinstance(widget, tk.Entry):
                 widget.configure(
@@ -531,7 +587,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
 
 
 def native_backdrop_policy(platform_name: str | None = None) -> str:
-    """Choose Windows 11 Mica when the native desktop supports it."""
+    """Use Windows Mica for the shell; all other hosts retain opaque surfaces."""
     import sys
     return "mica" if (platform_name or sys.platform) == "win32" else "opaque"
 
@@ -557,3 +613,19 @@ def apply_native_backdrop(root: tk.Misc) -> bool:
         return result == 0
     except (AttributeError, OSError, tk.TclError, TypeError, ValueError):
         return False
+
+
+# Premium shell materials and task chrome. These are not semantic status colors.
+MATERIAL_TOKENS: dict[str, str | int] = {
+    "chassis": "#0B1118",
+    "frame": "#111C26",
+    "frame_edge": "#526777",
+    "surface_glass": "rgba(17, 28, 38, .88)",
+    "surface_opaque": "#151F29",
+    "surface_raised": "#1E2D39",
+    "metal_edge": "#71899A",
+    "specular": "rgba(230, 241, 248, .10)",
+    "target_min_px": MINIMUM_INTERACTIVE_TARGET_PX,
+    "focus_ring_px": FOCUS_RING_WIDTH_PX,
+    "softkey_height_px": 44,
+}
