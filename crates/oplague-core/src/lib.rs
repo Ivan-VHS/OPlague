@@ -2,7 +2,9 @@
 
 #![forbid(unsafe_code)]
 
-pub mod facility_evidence;
+pub mod assembly;
+pub mod preservation;
+pub mod sensors;
 
 /// Hardware bus used to discover a device.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
