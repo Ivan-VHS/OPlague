@@ -4,11 +4,11 @@
   "product": "OPlague",
   "center": "Device Fabric Control Center",
   "tagline": "Единая точка инвентаризации устройств, анализа пакетов и доказательств.",
-  "description": "Объединяет не-мутирующую инвентаризацию и анализ пакетов, локальные evidence/report workflows, типизированное планирование изменений и отдельный gated hardware-lifecycle путь. Привилегированные операции недоступны до квалификации host broker.",
+  "description": "Нативный Rust/Slint Workbench, CLI и read-only инспекционные подсистемы. Desktop UI компилируется в приложение и не использует WebView.",
   "mainApplication": {
     "name": "OPlague Desktop Workbench",
     "path": "apps/desktop/src/main.rs",
-    "role": "Нативная Slint-поверхность; ограниченный desktop prototype.",
+    "role": "Собираемый Rust/Slint desktop UI (apps/desktop); нативный Workbench под хостовой ОС. Это не kernel-mode или driver-management authority.",
     "status": "partial"
   },
   "groups": [
