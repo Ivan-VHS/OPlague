@@ -79,82 +79,86 @@ def _evidence(value: Any, label: str) -> None:
         _require(target.is_file(), f"{label} references a missing file: {item}")
 
 
+SUPABASE_ADAPTER_PATH = ROOT / "federation" / "supabase-adapter.v1.json"
+SUPABASE_ADAPTER_SCHEMA_PATH = ROOT / "federation" / "schemas" / "supabase-adapter.v1.schema.json"
 
-def _validate_supabase_adapter(project_id: str) -> dict[str, Any]:
-    """Validate the local-first Supabase adapter boundary without network access."""
-    _require(project_id == "oplague", "Supabase adapter is only registered for OPlague")
+
+def _validate_supabase_adapter(project_id: str) -> None:
+    """Validate the local-first Supabase boundary; hosted sync stays disabled."""
+    schema = _load(SUPABASE_ADAPTER_SCHEMA_PATH)
     adapter = _load(SUPABASE_ADAPTER_PATH)
-    _require(isinstance(adapter, dict), "Supabase adapter root must be an object")
-    required = {
-        "schema", "project", "repository", "role", "status", "default_mode",
-        "supabase", "network_policy", "local_first", "contracts",
-        "data_domains", "excluded_data", "security",
-    }
-    _require(set(adapter) == required, "Supabase adapter fields do not match contract v1")
-    _require(adapter["schema"] == "ivan-vhs.supabase-adapter.v1", "unexpected Supabase adapter schema")
-    _require(adapter["project"] == project_id, "Supabase adapter project does not match its owner")
-    _require(adapter["repository"] == "Ivan-VHS/OPlague", "Supabase adapter repository does not match its owner")
-    _require(adapter["role"] == "producer", "OPlague Supabase adapter role must be producer")
-    _require(adapter["status"] == "contract-only", "Supabase adapter must remain contract-only until hosted verification is authorized")
-    _require(adapter["default_mode"] == "offline-only", "Supabase adapter must default to offline-only")
+    _require(isinstance(schema, dict), "Supabase adapter schema must be an object")
+    _require(schema.get("$schema") == "https://json-schema.org/draft/2020-12/schema",
+             "Supabase adapter schema must use JSON Schema 2020-12")
+    _require(isinstance(adapter, dict), "Supabase adapter contract must be an object")
 
-    supabase = adapter["supabase"]
-    _require(isinstance(supabase, dict), "supabase must be an object")
-    _require(set(supabase) == {"deployment", "url_env", "publishable_key_env", "service_role_key_in_client"},
-             "supabase fields do not match contract v1")
-    _require(supabase["deployment"] in {"not-configured", "local-ci-only", "hosted"},
-             "supabase.deployment is invalid")
-    _require(supabase["url_env"] == "SUPABASE_URL", "supabase.url_env is invalid")
-    _require(supabase["publishable_key_env"] == "SUPABASE_PUBLISHABLE_KEY",
-             "supabase.publishable_key_env is invalid")
-    _require(supabase["service_role_key_in_client"] is False,
-             "service-role keys must never be present in a client")
+    root_properties = schema.get("properties")
+    _require(isinstance(root_properties, dict), "Supabase adapter schema properties are missing")
+    _require(set(adapter) == set(root_properties),
+             "Supabase adapter contains missing or unknown root fields")
+    for key in schema.get("required", []):
+        _require(key in adapter, f"Supabase adapter is missing required field: {key}")
 
-    network = adapter["network_policy"]
+    _require(adapter.get("schema") == "ivan-vhs.supabase-adapter.v1",
+             "unsupported Supabase adapter schema")
+    _require(adapter.get("project") == project_id,
+             "Supabase adapter project does not match the project contract")
+    _require(adapter.get("repository") == REPOSITORIES.get(project_id),
+             "Supabase adapter repository does not match the project contract")
+    _require(adapter.get("role") in {"control-plane", "producer", "consumer", "producer-consumer"},
+             "Supabase adapter role is invalid")
+    _require(adapter.get("status") == "contract-only",
+             "Supabase adapter must remain contract-only until deployment verification")
+    _require(adapter.get("default_mode") == "offline-only",
+             "Supabase adapter must default to offline-only")
+
+    supabase = adapter.get("supabase")
+    _require(isinstance(supabase, dict), "Supabase settings must be an object")
+    supabase_properties = schema["properties"]["supabase"]["properties"]
+    _require(set(supabase) == set(supabase_properties),
+             "Supabase settings contain missing or unknown fields")
+    _require(supabase.get("service_role_key_in_client") is False,
+             "service-role credentials must never be used by a client")
+    _require(supabase.get("url_env") == "SUPABASE_URL"
+             and supabase.get("publishable_key_env") == "SUPABASE_PUBLISHABLE_KEY",
+             "Supabase client configuration must use public environment-variable names")
+
+    network = adapter.get("network_policy")
     _require(isinstance(network, dict), "network_policy must be an object")
-    _require(set(network) == {"enabled_by_default", "background_sync", "requires_user_action"},
-             "network_policy fields do not match contract v1")
-    _require(network["enabled_by_default"] is False, "network access must remain disabled by default")
-    _require(network["background_sync"] is False, "background sync must remain disabled")
-    _require(network["requires_user_action"] is True, "network operations must require explicit user action")
+    _require(set(network) == set(schema["properties"]["network_policy"]["properties"]),
+             "network_policy contains missing or unknown fields")
+    _require(network.get("enabled_by_default") is False
+             and network.get("background_sync") is False
+             and network.get("requires_user_action") is True,
+             "Supabase networking must remain opt-in and user-initiated")
 
-    local_first = adapter["local_first"]
+    local_first = adapter.get("local_first")
     _require(isinstance(local_first, dict), "local_first must be an object")
-    _require(set(local_first) == {"local_data_authoritative", "sync_model", "conflict_resolution"},
-             "local_first fields do not match contract v1")
-    _require(local_first["local_data_authoritative"] is True, "local data must remain authoritative")
-    _require(local_first["sync_model"] == "append-only-event-log", "local_first.sync_model is invalid")
-    _require(local_first["conflict_resolution"] == "domain-specific-versioned",
-             "local_first.conflict_resolution is invalid")
+    _require(set(local_first) == set(schema["properties"]["local_first"]["properties"]),
+             "local_first contains missing or unknown fields")
+    _require(local_first.get("local_data_authoritative") is True,
+             "local data must remain authoritative")
+    _require(local_first.get("sync_model") == "append-only-event-log",
+             "Supabase sync must use the append-only event model")
 
-    contracts = adapter["contracts"]
-    _require(isinstance(contracts, dict), "contracts must be an object")
-    _require(set(contracts) == {"event_envelope", "artifact_manifest"}, "contracts fields do not match contract v1")
-    _require(contracts["event_envelope"] == "ivan-vhs.ecosystem-event.v1", "event envelope contract is invalid")
-    _require(contracts["artifact_manifest"] == "ivan-vhs.ecosystem-artifact.v1", "artifact manifest contract is invalid")
-
-    _strings(adapter["data_domains"], "data_domains", minimum=1)
-    _strings(adapter["excluded_data"], "excluded_data", minimum=1)
-
-    security = adapter["security"]
+    security = adapter.get("security")
     _require(isinstance(security, dict), "security must be an object")
-    _require(set(security) == {
-        "rls_required", "service_role_key_never_in_client",
-        "explicit_upload_consent", "telemetry_default",
-    }, "security fields do not match contract v1")
-    _require(security["rls_required"] is True, "row-level security must be required")
-    _require(security["service_role_key_never_in_client"] is True,
-             "service-role keys must never be exposed to clients")
-    _require(security["explicit_upload_consent"] is True, "uploads must require explicit user consent")
-    _require(security["telemetry_default"] == "disabled", "telemetry must default to disabled")
+    _require(set(security) == set(schema["properties"]["security"]["properties"]),
+             "security contains missing or unknown fields")
+    _require(security.get("rls_required") is True
+             and security.get("service_role_key_never_in_client") is True
+             and security.get("explicit_upload_consent") is True
+             and security.get("telemetry_default") == "disabled",
+             "Supabase security defaults are weaker than the local-first contract")
 
-    return {
-        "valid": True,
-        "schema": adapter["schema"],
-        "project": project_id,
-        "status": adapter["status"],
-        "network_enabled_by_default": False,
-    }
+    for field in ("data_domains", "excluded_data"):
+        _strings(adapter.get(field), f"Supabase adapter.{field}", minimum=1)
+    _require(
+        {"raw_pnp_instance_ids", "device_serial_numbers", "driver_binaries",
+         "inf_zip_udrv_payloads", "executable_content", "credentials", "service_role_keys"}
+        .issubset(set(adapter["excluded_data"])),
+        "Supabase adapter must exclude raw hardware identifiers, payloads and credentials",
+    )
 
 
 def validate() -> dict[str, Any]:

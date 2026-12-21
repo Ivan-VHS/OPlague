@@ -41,167 +41,38 @@ def spacing_px(index: int) -> int:
     return VISUAL_SPACING_SCALE_PX[min(index, len(VISUAL_SPACING_SCALE_PX) - 1)]
 
 PALETTES: dict[str, dict[str, str]] = {
-    "dark": {
-      "bg": "#0B0C0E",
-      "surface": "#181B20",
-      "elevated": "#252A32",
-      "fg": "#F5F1E8",
-      "secondary": "#D7D0C5",
-      "muted": "#B4AA9B",
-      "heading": "#F5F1E8",
-      "blue": "#86B8D9",
-      "blue_hover": "#A8CBE4",
-      "on_blue": "#0B1B24",
-      "red": "#E17470",
-      "red_hover": "#F28E88",
-      "on_red": "#270D0A",
-      "border": "#45454A",
-      "focus": "#86B7AA",
-      "selection": "#3D2C17",
-      "selection_fg": "#F5F1E8",
-      "disabled": "#9D968C",
-      "log": "#101216",
-      "log_text": "#F5F1E8",
-      "mode": "dark",
-      "success": "#7EC49A",
-      "warning": "#E7B65F",
-      "error": "#E17470",
-      "info": "#86B8D9",
-      "brand": "#D7A34A",
-      "brand_hover": "#F0C26B",
-      "on_brand": "#1A1308",
-      "brand_secondary": "#86B7AA",
-      "on_brand_secondary": "#0D1B16",
-      "page": "#0B0C0E",
-      "surface_alt": "#252A32",
-      "text": "#F5F1E8",
-      "accent": "#D7A34A",
-      "accent_hover": "#F0C26B",
-      "danger": "#E17470",
-      "editor": "#181B20",
-      "editor_text": "#F5F1E8"
-    },
     "light": {
-      "bg": "#EDE7DC",
-      "surface": "#F8F4EC",
-      "elevated": "#FFFDF8",
-      "fg": "#272018",
-      "secondary": "#51463B",
-      "muted": "#706255",
-      "heading": "#272018",
-      "blue": "#285C82",
-      "blue_hover": "#3B739B",
-      "on_blue": "#FFFFFF",
-      "red": "#AA4541",
-      "red_hover": "#8E3532",
-      "on_red": "#FFFFFF",
-      "border": "#D5C7B4",
-      "focus": "#3E756B",
-      "selection": "#EBDCC5",
-      "selection_fg": "#272018",
-      "disabled": "#8C8175",
-      "log": "#EDE7DC",
-      "log_text": "#272018",
-      "mode": "light",
-      "success": "#286D4B",
-      "warning": "#805414",
-      "error": "#AA4541",
-      "info": "#285C82",
-      "brand": "#835719",
-      "brand_hover": "#A6752C",
-      "on_brand": "#FFFFFF",
-      "brand_secondary": "#3E756B",
-      "on_brand_secondary": "#FFFFFF",
-      "page": "#EDE7DC",
-      "surface_alt": "#FFFDF8",
-      "text": "#272018",
-      "accent": "#835719",
-      "accent_hover": "#A6752C",
-      "danger": "#AA4541",
-      "editor": "#F8F4EC",
-      "editor_text": "#272018"
+        "bg": "#F5F3FA", "surface": "#FFFFFF", "elevated": "#ECE9F5",
+        "fg": "#211F31", "secondary": "#4E4B63", "muted": "#66627A",
+        "heading": "#211F31", "blue": "#5B43B5", "blue_hover": "#49359D",
+        "on_blue": "#FFFFFF", "red": "#A91F49", "red_hover": "#8F1A3F",
+        "on_red": "#FFFFFF", "border": "#D6D0E7", "focus": "#5B43B5",
+        "selection": "#E6E0F7", "selection_fg": "#211F31", "disabled": "#66627A",
+        "log": "#F5F3FA", "log_text": "#211F31", "mode": "light",
+        "success": "#006F68", "warning": "#5B43B5", "error": "#A91F49", "info": "#4E4B63",
+        "brand": "#5B43B5", "brand_hover": "#49359D", "on_brand": "#FFFFFF",
+        "brand_secondary": "#526347", "on_brand_secondary": "#FFF3E2",
+        "page": "#F5F3FA", "surface_alt": "#ECE9F5", "text": "#211F31",
+        "accent": "#5B43B5", "accent_hover": "#49359D", "danger": "#A91F49",
+        "editor": "#FFFFFF", "editor_text": "#211F31",
     },
-    "mora": {
-      "bg": "#0B0C0E",
-      "surface": "#181B20",
-      "elevated": "#252A32",
-      "fg": "#F5F1E8",
-      "secondary": "#D7D0C5",
-      "muted": "#B4AA9B",
-      "heading": "#F5F1E8",
-      "blue": "#86B8D9",
-      "blue_hover": "#A8CBE4",
-      "on_blue": "#0B1B24",
-      "red": "#E17470",
-      "red_hover": "#F28E88",
-      "on_red": "#270D0A",
-      "border": "#45454A",
-      "focus": "#86B7AA",
-      "selection": "#3D2C17",
-      "selection_fg": "#F5F1E8",
-      "disabled": "#9D968C",
-      "log": "#101216",
-      "log_text": "#F5F1E8",
-      "mode": "dark",
-      "success": "#7EC49A",
-      "warning": "#E7B65F",
-      "error": "#E17470",
-      "info": "#86B8D9",
-      "brand": "#D7A34A",
-      "brand_hover": "#F0C26B",
-      "on_brand": "#1A1308",
-      "brand_secondary": "#86B7AA",
-      "on_brand_secondary": "#0D1B16",
-      "page": "#0B0C0E",
-      "surface_alt": "#252A32",
-      "text": "#F5F1E8",
-      "accent": "#D7A34A",
-      "accent_hover": "#F0C26B",
-      "danger": "#E17470",
-      "editor": "#181B20",
-      "editor_text": "#F5F1E8"
-    },
-    "dak": {
-      "bg": "#0B0C0E",
-      "surface": "#181B20",
-      "elevated": "#252A32",
-      "fg": "#F5F1E8",
-      "secondary": "#D7D0C5",
-      "muted": "#B4AA9B",
-      "heading": "#F5F1E8",
-      "blue": "#86B8D9",
-      "blue_hover": "#A8CBE4",
-      "on_blue": "#0B1B24",
-      "red": "#E17470",
-      "red_hover": "#F28E88",
-      "on_red": "#270D0A",
-      "border": "#45454A",
-      "focus": "#86B7AA",
-      "selection": "#3D2C17",
-      "selection_fg": "#F5F1E8",
-      "disabled": "#9D968C",
-      "log": "#101216",
-      "log_text": "#F5F1E8",
-      "mode": "dark",
-      "success": "#7EC49A",
-      "warning": "#E7B65F",
-      "error": "#E17470",
-      "info": "#86B8D9",
-      "brand": "#D7A34A",
-      "brand_hover": "#F0C26B",
-      "on_brand": "#1A1308",
-      "brand_secondary": "#86B7AA",
-      "on_brand_secondary": "#0D1B16",
-      "page": "#0B0C0E",
-      "surface_alt": "#252A32",
-      "text": "#F5F1E8",
-      "accent": "#D7A34A",
-      "accent_hover": "#F0C26B",
-      "danger": "#E17470",
-      "editor": "#181B20",
-      "editor_text": "#F5F1E8"
+    "dark": {
+        "bg": "#10142A", "surface": "#191E39", "elevated": "#252B4B",
+        "fg": "#F5F4FF", "secondary": "#D5D6EB", "muted": "#A8ADC8",
+        "heading": "#F5F4FF", "blue": "#A78BFA", "blue_hover": "#C1AEFF",
+        "on_blue": "#211F31", "red": "#FF8EAC", "red_hover": "#FFAAC0",
+        "on_red": "#211F31", "border": "#3B4262", "focus": "#C1AEFF",
+        "selection": "#353054", "selection_fg": "#F5F4FF", "disabled": "#A8ADC8",
+        "log": "#10142A", "log_text": "#F5F4FF", "mode": "dark",
+        "success": "#38D4B7", "warning": "#C1AEFF", "error": "#FF8EAC", "info": "#D5D6EB",
+        "brand": "#A78BFA", "brand_hover": "#C1AEFF", "on_brand": "#211F31",
+        "brand_secondary": "#526347", "on_brand_secondary": "#FFF3E2",
+        "page": "#10142A", "surface_alt": "#252B4B", "text": "#F5F4FF",
+        "accent": "#A78BFA", "accent_hover": "#C1AEFF", "danger": "#FF8EAC",
+        "editor": "#191E39", "editor_text": "#F5F4FF",
     },
 }
+
 
 def contrast_ratio(foreground: str, background: str) -> float:
     """Return WCAG contrast ratio for two #RRGGBB colors."""
@@ -228,33 +99,17 @@ PALETTES.update({
 
 
 
-def _install_semantic_status_tokens() -> None:
-    """Ensure all MORA palettes expose the same accessible status and brand contract."""
-    defaults = {
-        "success": "#7EC49A", "warning": "#E7B65F",
-        "error": "#E17470", "info": "#86B8D9",
-    }
-    for palette in PALETTES.values():
-        for key, value in defaults.items():
-            palette.setdefault(key, value)
-        palette.setdefault("brand", palette["blue"])
-        palette.setdefault("brand_hover", palette["blue_hover"])
-        palette.setdefault("on_brand", palette["on_blue"])
-        palette.setdefault("brand_secondary", palette["focus"])
-        palette.setdefault("on_brand_secondary", palette["fg"])
-
-
 def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
     """Check text-bearing pairs; status hues are reserved for icons and boundaries."""
     text_pairs = (
         ("fg", "bg"), ("fg", "surface"), ("muted", "bg"),
-        ("muted", "surface"), ("heading", "bg"), ("heading", "surface"),
-        ("on_blue", "blue"), ("on_blue", "blue_hover"), ("on_brand", "brand"),
-        ("selection_fg", "selection"),
-        ("on_brand_secondary", "brand_secondary"),
+        ("heading", "bg"), ("on_blue", "blue"), ("on_red", "red"),
+        ("selection_fg", "selection"), ("success", "bg"),
+        ("warning", "bg"), ("error", "bg"), ("info", "bg"),
+        ("on_brand", "brand"), ("on_brand_secondary", "brand_secondary"),
     )
-    issues = []
-    for foreground, background in text_pairs:
+    issues: list[str] = []
+    for foreground, background in pairs:
         if foreground not in palette or background not in palette:
             issues.append(f"missing token: {foreground}/{background}")
         elif contrast_ratio(palette[foreground], palette[background]) < 4.5:
@@ -293,59 +148,13 @@ def _settings_path() -> Path:
     return root / "oplague" / "ui-settings.json"
 
 
-def load_preferred_theme() -> str:
-    """Load MORA Light/Dark preference; legacy DAK aliases normalize safely."""
-    try:
-        payload = json.loads(_settings_path().read_text(encoding="utf-8"))
-        saved = payload.get("mode") if isinstance(payload, dict) else None
-    except (OSError, ValueError, TypeError):
-        saved = None
-    aliases = {"dak": "dark", "mora": "dark", "amber": "dark", "night": "dark", "dawn": "light", "sunset": "light"}
-    normalized = aliases.get(str(saved or "").casefold(), str(saved or "").casefold())
-    if normalized in {"dark", "light"}:
-        return normalized
-    return "dark" if _system_dark() else "light"
-
-
-def _save_preferred_theme(mode: str) -> None:
-    """Persist only the canonical MORA Light/Dark selection using atomic replacement."""
-    aliases = {"dak": "dark", "mora": "dark", "amber": "dark", "night": "dark", "dawn": "light", "sunset": "light"}
-    normalized = aliases.get(str(mode or "").casefold(), str(mode or "").casefold())
-    if normalized not in {"dark", "light"}:
-        raise ValueError("Theme must be MORA Dark or MORA Light")
-
-    temporary: Path | None = None
-    try:
-        path = _settings_path()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", prefix=f".{path.name}.", suffix=".tmp",
-            dir=path.parent, delete=False,
-        ) as stream:
-            temporary = Path(stream.name)
-            json.dump({"version": 2, "mode": normalized}, stream, ensure_ascii=False, indent=2)
-            stream.write(chr(10))
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(temporary, path)
-        temporary = None
-    except OSError:
-        return
-    finally:
-        if temporary is not None:
-            try:
-                temporary.unlink(missing_ok=True)
-            except OSError:
-                pass
-
-
 def _system_dark() -> bool:
     if sys.platform == "win32":
         try:
             import winreg
             with winreg.OpenKey(
                 winreg.HKEY_CURRENT_USER,
-                r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+                r"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
             ) as key:
                 value, _ = winreg.QueryValueEx(key, "AppsUseLightTheme")
                 return int(value) == 0
@@ -364,20 +173,76 @@ def _system_dark() -> bool:
     return gtk_theme.endswith(":dark") or "-dark" in gtk_theme
 
 
-def palette_for(mode: str = "system", *, system_dark: bool | None = None) -> dict[str, str]:
-    """Resolve a canonical MORA palette while accepting historical theme aliases."""
-    requested = str(mode or "system").casefold()
-    aliases = {"dak": "dark", "mora": "dark", "amber": "dark", "night": "dark", "dawn": "light", "sunset": "light"}
-    requested = aliases.get(requested, requested)
-    if requested == "system":
-        requested = "dark" if (_system_dark() if system_dark is None else system_dark) else "light"
-    if requested not in {"dark", "light"}:
-        raise ValueError("Theme must be 'system', 'dark' (MORA Dark) or 'light' (MORA Light)")
-    result = dict(PALETTES[requested])
-    result["mode"] = requested
+def _normalize_theme(mode: str | None, *, system_dark: bool | None = None) -> str:
+    requested = str(mode or "").strip().casefold()
+    if requested in {"dark", "night", "dak"}:
+        return "dark"
+    if requested in {"light", "dawn", "sunset", "amber"}:
+        return "light"
+    if requested in {"system", "mora", ""}:
+        is_dark = _system_dark() if system_dark is None else bool(system_dark)
+        return "dark" if is_dark else "light"
+    raise ValueError("Theme must be 'light' or 'dark' (MORA Light / MORA Dark)")
+
+
+def load_preferred_theme() -> str:
+    """Load the MORA preference, migrating legacy names and invalid values safely."""
+    override = os.environ.get(THEME_ENV)
+    if override:
+        try:
+            return _normalize_theme(override)
+        except ValueError:
+            pass
+    try:
+        payload = json.loads(_settings_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        return "light"
+    mode = payload.get("mode", payload.get("theme")) if isinstance(payload, dict) else None
+    try:
+        return _normalize_theme(mode)
+    except ValueError:
+        return "light"
+
+
+def _save_preferred_theme(mode: str) -> None:
+    """Persist a normalized MORA Light/Dark preference using atomic replacement."""
+    normalized = _normalize_theme(mode)
+    temporary: Path | None = None
+    try:
+        path = _settings_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            dir=path.parent,
+            delete=False,
+        ) as stream:
+            temporary = Path(stream.name)
+            json.dump({"version": 2, "mode": normalized}, stream, ensure_ascii=False, indent=2)
+            stream.write(chr(10))
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+        temporary = None
+    except OSError:
+        return
+    finally:
+        if temporary is not None:
+            try:
+                temporary.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+
+def palette_for(mode: str = "light", *, system_dark: bool | None = None) -> dict[str, str]:
+    """Return a complete MORA Light or MORA Dark semantic palette."""
+    resolved = _normalize_theme(mode, system_dark=system_dark)
+    result = dict(PALETTES[resolved])
     issues = palette_contrast_issues(result)
     if issues:
-        raise ValueError("MORA palette fails WCAG AA: " + "; ".join(issues))
+        raise ValueError(f"MORA {resolved.title()} palette fails contrast requirements: " + "; ".join(issues))
     return result
 
 
@@ -387,10 +252,11 @@ def _walk(widget: tk.Misc) -> Iterator[tk.Misc]:
         yield from _walk(child)
 
 
-def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
-    """Apply the OPlague palette to ttk and classic Tk data widgets."""
-    colors = palette_for(mode)
-    root._oplague_theme_mode = colors["mode"]  # type: ignore[attr-defined]
+def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
+    """Apply a complete theme atomically to ttk and classic Tk data widgets."""
+    resolved_mode = _normalize_theme(mode if mode is not None else load_preferred_theme())
+    colors = palette_for(resolved_mode)
+    root._oplague_theme_mode = resolved_mode  # type: ignore[attr-defined]
     style = ttk.Style(root)
     try:
         installed = {family.casefold(): family for family in tkfont.families(root)}
@@ -581,7 +447,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
             continue
 
     root._oplague_native_backdrop = apply_native_backdrop(root)  # type: ignore[attr-defined]
-    _save_preferred_theme(colors["mode"])
+    _save_preferred_theme(resolved_mode)
     return colors
 
 

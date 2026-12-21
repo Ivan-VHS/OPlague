@@ -12,12 +12,11 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 from tkinter.scrolledtext import ScrolledText
 from tools.authenticode_inspector import inspect_signatures
-from ui_theme import apply_ui_theme, set_dpi_awareness
 from tools.i18n import LocaleContext
 from ui_motion import MotionController, MotionPreferences, fade_in_window
 from budget_planner import open_budget_planner
 from typing import Any
-from tools.ui_theme import apply_theme, set_dpi_awareness, toggle_theme, load_preferred_theme
+from ui_theme import apply_ui_theme as apply_theme, load_preferred_theme, set_dpi_awareness
 
 import oplague.inspection as package_inspection
 
@@ -436,10 +435,8 @@ class OPlagueApp(tk.Tk):
         window.geometry(f"+{self.winfo_rootx() + 120}+{self.winfo_rooty() + 100}")
 
     def apply_visual_theme(self) -> None:
-        """Apply the selected natural triad across ttk and native Tk data widgets."""
-        label = self.theme_choice.get() if hasattr(self, "theme_choice") else ""
-        self._theme_mode = NATURAL_THEME_OPTIONS.get(label, self._theme_mode)
-        apply_ui_theme(self, self._theme_mode)
+        """Apply the fixed DAK palette to tabs, tables and report editors."""
+        apply_theme(self, self._theme_mode)
 
     def _layout_metric_inputs(self, event: tk.Event | None = None) -> None:
         width = int(getattr(event, "width", 0) or self.winfo_width())
