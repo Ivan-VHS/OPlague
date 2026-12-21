@@ -13,20 +13,23 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   capture-live-workbench:
     name: Build and capture the Rust/Slint desktop application
     runs-on: windows-2022
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
-      - uses: dtolnay/rust-toolchain@1.85.0
-      - name: Build OPlague desktop
-        run: cargo build -p oplague-desktop
-      - name: Capture the running Slint application
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify OPlague source files before desktop capture
+        run: python -m compileall -q oplague_app.py oplage_app.py tools
+      - name: Capture running OPlague workbench
         shell: pwsh
         run: .github/scripts/capture_desktop_screenshot.ps1 -FilePath "target/debug/oplague-desktop.exe" -OutputPath "assets/screenshots/oplague-workbench.png" -StartupSeconds 12
       - name: Commit fresh capture to the pull request
@@ -35,25 +38,13 @@ jobs:
         env:
           TARGET_BRANCH: ${{ github.head_ref }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/screenshots/oplague-workbench.png
-          git diff --cached --quiet
-          if ($LASTEXITCODE -ne 0) {
-            git commit -m "docs(readme): refresh live OPlague screenshot"
-            # The capture process can leave Windows display-side files dirty.
-            # Keep only the committed screenshot before rebasing onto concurrent PR updates.
-            git reset --hard HEAD
-            git fetch origin "$env:TARGET_BRANCH"
-          if ($LASTEXITCODE -ne 0) { throw "Could not fetch the current PR branch before adding the screenshot." }
-          git rebase "origin/$env:TARGET_BRANCH"
-          if ($LASTEXITCODE -ne 0) { throw "Screenshot commit conflicts with newer PR changes; refusing to force-push." }
-          git push origin "HEAD:$env:TARGET_BRANCH"
-          }
+          $python = (Get-Command python).Source
+          $pythonw = $python -replace 'python.exe$', 'pythonw.exe'
+          if (-not (Test-Path $pythonw)) { throw "pythonw.exe was not found beside the configured Python runtime." }
+          .github/scripts/capture_desktop_screenshot.ps1 -FilePath $pythonw -Arguments @("oplague_app.py") -OutputPath "assets/screenshots/oplague-workbench.png" -StartupSeconds 12
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
         with:
-          name: oplague-live-workbench
+          name: readme-screenshot-oplage
           path: assets/screenshots/oplague-workbench.png
           if-no-files-found: error
           retention-days: 30
