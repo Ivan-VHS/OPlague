@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import os
 import re
@@ -135,7 +136,7 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
     try:
         descriptor = os.open(path, flags)
     except OSError as error:
-        if getattr(error, "errno", None) == getattr(os, "ELOOP", object()):
+        if error.errno == errno.ELOOP:
             raise ValueError("Package path must not be a symbolic link") from error
         raise
 
