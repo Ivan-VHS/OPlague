@@ -1,143 +1,98 @@
-# OPlague driver transaction architecture v1
+# OPlague device and driver transaction architecture v1
 
-**Workstream:** RPR-PYT-MIGRATION-2026 · **Track:** drivers  
-**Status:** target design; current product remains read-only.  
-**Product:** OPlague · **Policy owner:** Reaper · **Native mechanism owner:** Pytyliki
+**Status:** partially implemented Windows transaction path; real-device qualification remains outstanding.
+**Product owner:** OPlague · **Cross-project policy:** Reaper · **Native request guard:** C11.
 
-## 1. Purpose and boundary
+## 1. Product model
 
-OPlague is the driver-evidence workbench: it inventories devices, inspects packages, verifies metadata and signatures, compares exact hardware identifiers, and presents explainable evidence.
+OPlague is a Windows-first device and driver management workbench. It combines non-mutating evidence collection with a separate, explicitly approved management path. Inspect and Change are distinct operations; inspection does not silently acquire write capabilities.
 
-Driver mutation is a separate, explicitly privileged transaction path. The workbench UI and Reaper policy layer must never gain ambient administrator rights or perform device writes directly.
+The desktop process is never elevated automatically. A user must launch OPlague in an elevated Windows session to apply a prepared plan. Inspection remains available without elevation where the operating system allows it.
 
-Ownership:
+## 2. Implemented capability surface
 
-| Layer | Responsibility |
-|---|---|
-| OPlague | Device/package evidence, candidate comparison, transaction preview, user-visible result and audit navigation |
-| Reaper | Typed request, policy decision, approval, dry-run presentation, transaction orchestration and recovery workflow |
-| Pytyliki | Native Windows device/package primitives, signature/hash verification, bounded IPC, privileged broker and verified install/rollback mechanisms |
-| DAK | Future OS-native device/capability services; no dependency is assumed for the current Windows workbench |
+| Capability | Current implementation | Platform / limitation |
+|---|---|---|
+| Device inventory | PnP identity, status, class, Hardware/Compatible IDs, parent, service and current driver properties | Windows |
+| Device enable / disable / restart | Exact PnP instance ID via PnPUtil; refreshed state is checked after the command | Windows; critical system classes are blocked for disable/restart |
+| Driver package staging | Verified package-local catalog signature, package digest and INF model evidence; PnPUtil /add-driver | Windows; adds to Driver Store without forcing a device binding |
+| Driver install / update | One direct-ID target candidate, known current OEM package, exported previous package, PnPUtil /add-driver ... /install, post-state verification | Windows; Windows retains driver ranking and may update other matching devices |
+| Unused package removal | Exact oem#.inf only, current users and boot-critical state checked, export first, then PnPUtil /delete-driver | Windows; no /uninstall or /force in normal removal |
+| Driver update rollback | Explicit second confirmation, verifies the new package is bound only to the target, removes it and re-adds the exported old INF | Windows; limited to the verified single-device case |
+| Audit | Append-only JSONL transaction events under the local OPlague data directory | Local machine |
 
-The current read-only behavior remains the default and remains usable without the privileged broker.
+This is not a driver certification system. INF ID matches are candidate evidence; Windows SetupAPI ranking, OS build constraints, signature policy and runtime stability remain distinct.
 
-## 2. P0 — evidence and trust
+## 3. Transaction protocol
 
-- Inventory present devices and retain Hardware IDs, Compatible IDs, instance identity, bus, class, provider, driver version and problem state with source provenance.
-- Preserve unknown/unavailable values as unknown; never infer missing hardware or firmware information.
-- Normalize hardware identifiers deterministically. Exact Hardware ID matches may produce candidate evidence but must not be presented as a compatibility certification or a replacement for the operating system's driver-ranking rules.
-- Parse INF and UDRV metadata with entry, path, file-size, aggregate-size, nesting and decompression limits before consuming payload bytes.
-- Verify declared package hashes and catalogue membership. Distinguish byte integrity from publisher authenticity.
-- Verify Authenticode/catalogue trust through the Pytyliki native boundary. Report signer, chain, timestamp and verification status separately from suitability.
-- Record the source and version of the vulnerable-driver block policy used during review. A valid signature does not override a locally applicable block policy.
-- Quarantine or flag unsigned, malformed, revoked, blocked or mismatched packages. Missing trust data is not a pass.
-- Keep all evidence local by default. Network source discovery is a separate explicit user action with visible source attribution.
+Every mutating operation follows:
 
-## 3. P1 — privileged transaction broker
+1. **Target** — exact PnP instance ID or exact published OEM INF name. Wildcards and broad selectors are rejected.
+2. **Preflight** — refresh device and Driver Store state; verify package path, type, catalog and signature when applicable; calculate bounded hashes.
+3. **Plan** — create an expiring transaction plan with a before-state fingerprint, affected objects, warnings and a random typed confirmation challenge.
+4. **Review** — show the exact plan and risk warnings in the UI. The user must confirm the plan and type its challenge.
+5. **Authorization** — require an already elevated Windows process; OPlague does not invoke UAC or relaunch itself.
+6. **Revalidation** — re-read the selected device/package and compare fingerprints to the plan. A stale target or changed package cancels the action.
+7. **Apply** — call a fixed, allowlisted PnPUtil argument vector with shell disabled; no command strings from INF, ZIP, UDRV or user text are executed.
+8. **Verify** — query PnP and Driver Store state again. A successful process exit alone is not enough to label a driver update verified.
+9. **Audit** — record transaction ID, action, target, package digest, before/after evidence, command result and verification status.
+10. **Recover** — offer only an inverse supported by retained evidence; otherwise state that manual recovery is required.
 
-The mutation path is a separate Pytyliki-owned native service. It is not an extension of the read-only inspector and it is not a privileged GUI process.
+The Python service is in oplague/device_management.py; the desktop panel is in oplague/device_management_ui.py; the request allowlist is in native/oplague_driver_guard.c.
 
-### Request contract
+## 4. Windows command boundary
 
-A Reaper request carries:
+OPlague calls the installed Windows pnputil.exe using argument arrays:
 
-- contract version and structure size;
-- transaction ID and request nonce;
-- target device instance and expected hardware identifiers;
-- package path selected by the user and its expected SHA-256;
-- requested operation and bounded scope;
-- preflight policy and expiry;
-- an explicit user-approval record.
+- /enable-device <instance-id>
+- /disable-device <instance-id>
+- /restart-device <instance-id>
+- /add-driver <absolute-inf-path>
+- /add-driver <absolute-inf-path> /install
+- /export-driver <oem#.inf> <backup-directory>
+- /delete-driver <oem#.inf> for an unused package only
 
-The broker treats every client field as untrusted. It independently re-reads the target and package, recomputes hashes, verifies signatures/catalogues, checks OS/device compatibility and the applicable vulnerable-driver policy, then rejects stale or mismatched requests.
+OPlague does not pass /force, /reboot, /subdirs or /uninstall in normal user-requested operations. The narrowly scoped driver-update rollback is the only path that invokes /uninstall, after checking that the new package is bound only to the transaction target. Firmware flashing, arbitrary registry writes, service manipulation, raw device IOCTLs and device removal are not part of this release.
 
-### Transaction states
+PnPUtil /install follows Windows driver ranking; it does not force a lower-ranked driver. The UI warns that Windows may update other devices to which the selected package is a better match. The preflight exact-ID candidate list is evidence, not a substitute for Windows' complete ranking engine.
 
-The state machine is monotonic and journaled:
+## 5. Package trust and backup
 
-1. proposed;
-2. preflighted;
-3. snapshot-created or snapshot-unavailable-with-reason;
-4. dry-run-ready;
-5. awaiting-explicit-approval;
-6. applying;
-7. verifying;
-8. awaiting-user-confirmation where loss of display/network access is possible;
-9. committed, rolled-back or recovery-required.
+- The selected input must be a regular .inf file; symbolic links and path traversal are rejected.
+- The INF must declare a simple package-local CatalogFile; the catalog must exist and Windows Authenticode must return Valid.
+- Package files are hashed with file-count and aggregate-size bounds. The package tree is re-hashed immediately before applying the plan.
+- The previous driver must be an identifiable, non-boot-critical oem#.inf for an update.
+- Before update/removal, OPlague exports the old package via PnPUtil and checks that the export contains an INF. The export is retained beneath the local transaction directory.
+- A valid signature establishes a trust-provider result at inspection time; it does not prove compatibility, quality or safety.
 
-Every transition is recorded with a transaction ID, timestamp source, operation, target fingerprint, package digest, result code and recovery reference. Retries are bounded and idempotent where the underlying OS operation permits it.
+## 6. Deny conditions
 
-### Dry run
+OPlague refuses to proceed when the target is ambiguous or stale; a plan has expired or has already been consumed; the typed challenge is wrong; the process is not elevated; the native C11 guard is unavailable or rejects the request; package hashes change; catalog verification fails; the selected driver is boot-critical; a removal target is still bound to a device; or rollback scope is wider than the recorded target.
 
-Before approval, show the exact device instances and driver packages affected, version/provider/signing changes, dependent services, expected file-store changes, reboot requirement, backup status and known rollback limitations. A dry run is not allowed to silently mutate the driver store.
+Critical device classes are blocked from disable/restart or update operations. Display, network and input-class changes are presented with explicit interruption warnings. No auto-elevation, hidden service, network download, package-payload execution or signature-enforcement weakening is performed.
 
-### Snapshot and rollback
+## 7. Rollback limits
 
-- Export the current driver package and record the device/driver inventory before mutation.
-- Attempt an OS restore point only when the OS reports that it is available and permitted.
-- Show when System Protection is disabled, the restore operation is rate-limited, or a snapshot could not be created. A restore point is an additional recovery aid, not the sole backup.
-- Retain transaction logs and exported packages outside normal cleanup.
-- After installation, verify the expected package binding and device problem state.
-- For display and network changes, use a confirmation window with a safe rollback path when the platform supports it. If confirmation is not received, initiate the documented rollback attempt and report whether it succeeded.
-- Never promise recovery from every boot failure. Provide a separate safe-mode/recovery-environment procedure for cases where the running service cannot execute.
-- Rollback is available only when the previous package and required platform state were successfully retained; report limitations before approval.
+A driver update can be automatically rolled back only if:
+- the old published package was exported before the change;
+- the new package is still bound to exactly one device, the transaction target;
+- the backup contains an unambiguous INF; and
+- the explicit rollback challenge is supplied.
 
-## 4. Explicitly prohibited behavior
+If the new package is shared, the old backup is missing, the device is inaccessible, or Windows refuses the operation, OPlague reports manual recovery. A device restart is not reversible. Enable/disable have inverse operations but still require a fresh plan and separate confirmation.
 
-- No installation, removal, loading, firmware write, device reset or policy weakening from the default read-only mode.
-- No shell command strings from manifests or downloaded packages.
-- No silent elevation, hidden background service, automatic source download or background telemetry.
-- No trust decision based only on a SHA-256 match or a valid signature.
-- No claim that a driver is safe or compatible solely because its INF contains a matching ID.
-- No automatic deletion of old driver-store packages.
-- No firmware update in this driver transaction path.
+The transaction service does not promise recovery from boot failure, all display/network outages or unsupported device states. A restore point is not assumed to exist.
 
-## 5. Platform sequence
+## 8. Verification status
 
-### Windows first
+Unit tests cover request validation, exact target selection, plan expiry, typed confirmation, stale-device rejection, admin gating, critical-class denial, removal preflight and native C guard behavior. The Windows desktop workflow compiles the C guard with MSVC and runs the Python suite.
 
-P0 stays read-only: PnP inventory, INF/UDRV inspection, catalogue/signature evidence, package hashing, deterministic candidate comparison and report export.
+**Not yet established:** end-to-end behavior on physical hardware; every Windows build/vendor combination; every rollback path in disposable VMs; restore after boot failure; or Linux/macOS mutation support. These remain qualification work and must not be represented as complete.
 
-P1 adds an opt-in native broker using Windows-supported device/driver interfaces. The broker must verify the target and package again at the point of mutation. The client remains unprivileged.
+## 9. Future extensions
 
-### Linux later
-
-Linux support is a separate backend and policy profile. Prefer the platform package manager and supported firmware-management facilities. DKMS build/signing and Secure Boot/MOK states must be reported explicitly. Do not generalize Windows package-store or rollback assumptions to Linux.
-
-## 6. Migration from current sources
-
-Current PowerShell-based Authenticode inspection, Python package inspection, Python PnP collection and Python/Rust integration code are compatibility sources. Their behaviors are migrated to Reaper/Pytyliki only after the replacement has:
-
-- matching positive, negative, malformed and resource-boundary fixtures;
-- stable error mapping and report vectors;
-- signature/hash and device-evidence parity tests;
-- read-only tests proving no device or driver mutation;
-- transaction fault-injection tests before any write capability is enabled;
-- clean-build evidence without the legacy runtime after the retirement gate.
-
-Do not remove existing behavior by changing file extensions. The target source must execute in its actual Reaper/Pytyliki toolchain.
-
-## 7. Acceptance criteria
-
-### P0 read-only workbench
-
-- [ ] Device evidence is source-attributed and preserves unknown fields.
-- [ ] INF/ZIP/UDRV parsers reject malformed, oversized and adversarial inputs.
-- [ ] Signature, catalogue integrity, package hash, compatibility and block-policy results are distinct fields.
-- [ ] Exact-ID matches remain candidate evidence only.
-- [ ] Default workflows cannot mutate drivers, devices or firmware.
-- [ ] Reports are deterministic, local-first and reproducible.
-
-### P1 transaction service
-
-- [ ] The client runs without administrator rights.
-- [ ] The broker validates every request and re-checks target/package evidence independently.
-- [ ] Dry run and approval precede any mutation.
-- [ ] Snapshot limitations are visible and backups are verified before installation.
-- [ ] Installation is followed by device/package verification.
-- [ ] Rollback, interrupted-transaction and recovery-required paths are tested in disposable virtual machines.
-- [ ] No transaction is marked committed before verification.
-
-## 8. Non-goals
-
-This document does not claim that OPlague currently installs or rolls back drivers, that every Windows device supports rollback, that System Restore is always available, or that Linux/firmware management is implemented. The current product remains read-only until the separate native broker is implemented and qualified.
+- Verified export and restore for individual device states where Windows provides a supported API.
+- Broader driver ranking evidence before multi-device install.
+- Recovery workflows tested in disposable VMs.
+- A Windows-native broker only if a future requirement needs privilege separation beyond explicit elevated desktop sessions.
+- Separate Linux package-manager backend; do not reuse Windows Driver Store assumptions.
