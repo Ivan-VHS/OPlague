@@ -1,6 +1,7 @@
 # OPlague — 设备与驱动证据检查工作台
 
-**先收集证据，再决定是否更改系统。**
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS — OPlague" width="100%"></p>
+
 
 OPlague 是一款本地设备与驱动包检查工具。它以只读方式收集设备信息，检查用户选定的软件包元数据，比较硬件标识，并生成带来源信息的报告。它用于帮助用户理解数据，不负责安装驱动，也不会替用户自动作出结论。
 
