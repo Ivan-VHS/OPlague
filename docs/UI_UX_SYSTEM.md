@@ -22,3 +22,7 @@ See [UI_UX_2026_CONVERGENCE.md](UI_UX_2026_CONVERGENCE.md) for shared tokens, ac
 ## Anatidae desktop visual refinement
 
 The workbench uses the shared 5 px white-blue-red identity band and theme-aware data surfaces. Device inventory rows may use subtle alternating surfaces for scanability, but selected rows and status text must remain readable. The visual layer must not imply installation, modification or certification: inspection stays read-only.
+
+## Technical Atlas adapter
+
+The shared [Ivan-VHS Technical Atlas Visual System](https://github.com/Ivan-VHS/DAK/blob/main/docs/TECHNICAL_ATLAS_VISUAL_SYSTEM_V1.md) supplies the grid, semantic state colors, opaque surfaces, monospace metadata and accessible focus rules. OPlague intentionally keeps one fixed high-contrast dark palette; historical light/dark/amber preference names normalize to that same palette for backward compatibility. The Slint desktop surface and Tk workbench share the same visual hierarchy. No presentation state may imply installation, modification or compatibility certification.
