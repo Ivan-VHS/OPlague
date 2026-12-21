@@ -1,28 +1,27 @@
 # OPlague documentation
 
-## Executable implementation
+The root [README](../README.md) is the product entry point for purpose, capability maturity, safety boundaries and the supported workflow. The [OPlague workbench screenshot](../assets/screenshots/oplague-workbench.png) shows the repository's captured UI; the interface preview SVG is supplemental artwork.
 
-- [Executable sensor and replica evidence v1](EXECUTABLE_SENSOR_REPLICA_EVIDENCE_V1.md) — read-only Rust sensor assessment and replica-fixity comparison.
+## Start here
 
-
-
-- [Architectural restructuring program v1](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — repository-specific module boundaries, dependency direction, migration gates and acceptance criteria.
-- [Module-boundary registry](../.architecture/module-boundaries.v1.json) — separated inspection/inventory modules and remaining desktop/tooling hotspots.
-- [Inspection language and workbench architecture](INSPECTION_LANGUAGE_AND_WORKBENCH.md) — proposed OPQ plan language, typed effects, OPIR and the existing desktop workbench integration; not yet implemented.
-
-## Environmental sensor evidence
-
-- [AETHER-PULSE device evidence boundary v1](AETHER_PULSE_DEVICE_EVIDENCE_BOUNDARY_V1.md) — read-only capability inventory only; no sensor collection, driver control or presence inference.
-
-- [Digital Necropolis infrastructure evidence v2](DIGITAL_NECROPOLIS_INFRASTRUCTURE_EVIDENCE_V2.md) — read-only inventory/evidence for storage, network, optical transceivers, facility sensors, power and robotics hardware.
-
-- [Crystalline Pact sensor evidence](ENVIRONMENTAL_SENSOR_EVIDENCE_LCO_V1.md#crystalline-pact-sensor-evidence-profile) — read-only evidence for low-light, thermal, water-analysis and spectroscopy instruments; central ontology: [Kaskad CP v1](https://github.com/Ivan-VHS/Kaskad/blob/main/docs/CRYSTALLINE_PACT_ALPHA_GENESIS_V1.md).
+- [Feature matrix](FEATURES.md) — delivered inspection, evidence and reporting behavior.
+- [Architecture](ARCHITECTURE.md) — read-only evidence flow, module ownership and trust boundaries.
+- [OPL Language v1](OPL_LANGUAGE_V1.md) — declarative inspection syntax, typed IR and execution limits.
+- [UDRV format v1](UDRV_FORMAT_V1.md) — package manifest, path rules and resource bounds.
+- [Development status](FEATURES.md) — use the feature matrix as the current source for implementation maturity.
 
 - [LCO environmental sensor evidence profile](ENVIRONMENTAL_SENSOR_EVIDENCE_LCO_V1.md) — read-only inspection of environmental instrumentation and driver/package provenance; preserves the no-install/no-flash boundary.
+- [Facility Evidence Snapshot v1](../schemas/oplage.facility-snapshot.v1.schema.json) — device inventory and declared sensor capabilities only; actual measurement streams stay in Pytyliki/DAK.
+- [LCO scientific continuity NEXT-10](engineering/next10/lco-scientific-continuity-v1.md) — ten evidence-gated repository-specific stages, dependencies, risks and Known/Inferred/Unknown status.
 
-## 🧸 Kids’ Corner
+- [Device compatibility graph](DEVICE_COMPATIBILITY_GRAPH.md) — exact hardware-ID candidates, not a compatibility certificate.
+- [Authenticode](AUTHENTICODE.md) — selected-file signature metadata and trust boundary.
+- [Rollback evidence](ROLLBACK_EVIDENCE_V1.md) — compare archived driver bytes with a baseline without changing the system.
+- [GPU telemetry bridge](GPU_TELEMETRY_BRIDGE_V1.md) — read-only snapshot contract.
+- [Mathematical and evidence contracts](../math/README.md) — matching, provenance and derived-observation limits.
+- [Security policy](../SECURITY.md) — repository assurance and disclosure process.
 
-**What is this?** This page is a map of OPlague’s guides. It points to pages about features, architecture, file formats and safety.
+## Architecture and integrations
 
 **How do I use it?** Choose one topic, open its link, and read that page before using a tool. Start with the project README for the big picture.
 
@@ -37,6 +36,7 @@
 
 - [Source decomposition v1](SOURCE_DECOMPOSITION_V1.md) — Rust diagnostics ABI module split and read-only workbench ownership boundaries.
 - [OPL Language v1](OPL_LANGUAGE_V1.md) — grammar, types, typed IR, CLI, artifact fields and execution boundaries.
+- [OPLAG Cloud Language v2](OPLAG_CLOUD_LANGUAGE_V2.md) — English cloud-planning grammar, twenty named language capabilities, bounded semantics and data-only manifest contract.
 - [OPL Language roadmap](OPL_LANGUAGE_ROADMAP.md) — staged PE, driver-package, configuration, tooling and native-backend evolution.
 - [OPL / OPQ language evolution v2 proposal](OPL_LANGUAGE_EVOLUTION_V2_PROPOSAL.md) — safe adaptation of workflow constructs to declarative, read-only inspection; no OPL v1 syntax change.
 - [OPL v1 design](superpowers/specs/2026-12-02-opl-language-design.md) — architecture decisions and acceptance criteria.
@@ -78,7 +78,7 @@
 - [Integration and federation](clusters/integration-federation.md)
 - [Governance and planning](clusters/governance-planning.md)
 
-## Operational references
+## Documentation rule
 
 - [UDRV format v1](UDRV_FORMAT_V1.md) — bounded manifest and payload-integrity inspection.
 - [Device compatibility graph](DEVICE_COMPATIBILITY_GRAPH.md) — exact-ID candidate relationships, not certification.
@@ -94,3 +94,7 @@ Read-only inspection is not installation or remediation. Hardware-ID matches are
 ## Repository structure
 
 - [Repository structure profile](REPOSITORY_STRUCTURE_PROFILE.md) — maps the standard to the Python workbench, Rust crates, inspection tools, schemas and evidence tests.
+
+## Human continuity research
+
+- [HC-CRG Device Evidence Contract v1](HC_CRG_DEVICE_EVIDENCE_V1.md) — read-only inspection evidence for facility sensor equipment; no driver/firmware/device mutation and no certification claim.
