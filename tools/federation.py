@@ -7,8 +7,10 @@ import hmac
 import json
 import math
 import os
+import secrets
 import shutil
 import stat
+import tempfile
 import subprocess
 import sys
 import secrets
@@ -109,6 +111,79 @@ def _read_json(path: str | os.PathLike[str]) -> Any:
                           parse_constant=lambda value: (_ for _ in ()).throw(ValueError(f"non-finite JSON number: {value}")))
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise ValueError(f"invalid UTF-8 JSON: {error}") from error
+
+
+def _identity_key_path() -> Path:
+    """Resolve the per-user persistent key location without using the repository."""
+    base = (
+        os.environ.get("LOCALAPPDATA")
+        or os.environ.get("APPDATA")
+        or os.environ.get("XDG_STATE_HOME")
+    )
+    if base:
+        return Path(base).expanduser() / "OPlague" / "identity.key"
+    return Path.home() / ".local" / "state" / "oplague" / "identity.key"
+
+
+def load_identity_key(path: str | os.PathLike[str] | None = None) -> bytes:
+    """Load or securely create the stable 256-bit local HMAC identity key.
+
+    The key never leaves the local machine through this function. It is kept
+    outside the repository, created with owner-only POSIX permissions, and
+    read without following a symbolic link.
+    """
+    target = Path(path).expanduser() if path is not None else _identity_key_path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.is_symlink():
+        raise ValueError("identity key path must not be a symbolic link")
+
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
+    try:
+        descriptor = os.open(target, flags, 0o600)
+    except FileExistsError:
+        descriptor = None
+
+    if descriptor is not None:
+        key = secrets.token_bytes(32)
+        try:
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(key)
+                stream.flush()
+                os.fsync(stream.fileno())
+        except Exception:
+            try:
+                target.unlink(missing_ok=True)
+            except OSError:
+                pass
+            raise
+        if os.name != "nt":
+            os.chmod(target, 0o600)
+        return key
+
+    if target.is_symlink():
+        raise ValueError("identity key path must not be a symbolic link")
+    read_flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        read_descriptor = os.open(target, read_flags)
+    except OSError as error:
+        raise ValueError(f"cannot safely open identity key: {error}") from error
+    try:
+        metadata = os.fstat(read_descriptor)
+        if not stat.S_ISREG(metadata.st_mode):
+            raise ValueError("identity key must be a regular file")
+        if metadata.st_size != 32:
+            raise ValueError("identity key must contain exactly 32 bytes")
+        if os.name != "nt" and stat.S_IMODE(metadata.st_mode) & 0o077:
+            os.chmod(target, 0o600)
+            metadata = os.fstat(read_descriptor)
+            if stat.S_IMODE(metadata.st_mode) & 0o077:
+                raise ValueError("identity key permissions must be owner-only")
+        key = os.read(read_descriptor, 33)
+        if len(key) != 32 or os.read(read_descriptor, 1):
+            raise ValueError("identity key must contain exactly 32 bytes")
+        return key
+    finally:
+        os.close(read_descriptor)
 
 
 def capture_pnp_devices(*, timeout_seconds: int = 30) -> list[dict[str, Any]]:
@@ -345,6 +420,18 @@ def _validate_snapshot_fingerprint(snapshot: Mapping[str, Any], label: str) -> N
 def _validated_metrics(snapshot: Any, label: str) -> Mapping[str, Any]:
     if not isinstance(snapshot, Mapping) or snapshot.get("schema") != SNAPSHOT_SCHEMA:
         raise ValueError(f"{label} must use schema {SNAPSHOT_SCHEMA}")
+    supplied_digest = snapshot.get("snapshot_sha256")
+    if not isinstance(supplied_digest, str) or len(supplied_digest) != 64:
+        raise ValueError(f"{label} snapshot fingerprint is missing or malformed")
+    if any(character not in "0123456789abcdef" for character in supplied_digest):
+        raise ValueError(f"{label} snapshot fingerprint is not lowercase SHA-256")
+    canonical = json.dumps(
+        {key: value for key, value in snapshot.items() if key != "snapshot_sha256"},
+        ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False,
+    ).encode("utf-8")
+    actual_digest = hashlib.sha256(canonical).hexdigest()
+    if not hmac.compare_digest(supplied_digest, actual_digest):
+        raise ValueError(f"{label} snapshot fingerprint does not match its content")
     metrics = snapshot.get("metrics")
     if not isinstance(metrics, Mapping) or not 1 <= len(metrics) <= 128:
         raise ValueError(f"{label}.metrics must contain 1..128 normalized metrics")
@@ -357,6 +444,24 @@ def _validated_metrics(snapshot: Any, label: str) -> Mapping[str, Any]:
             raise ValueError(f"{label}.metrics.{name} must be finite and within [0, 1]")
     _validate_snapshot_fingerprint(snapshot, label)
     return metrics
+
+
+def _validated_snapshot(snapshot: Any, label: str) -> Mapping[str, Any]:
+    """Validate one normalized snapshot and its canonical SHA-256 fingerprint."""
+    _validated_metrics(snapshot, label)
+    supplied = snapshot.get("snapshot_sha256")
+    if not isinstance(supplied, str) or len(supplied) != 64:
+        raise ValueError(f"{label} fingerprint is missing or invalid")
+    canonical_value = dict(snapshot)
+    canonical_value.pop("snapshot_sha256", None)
+    canonical = json.dumps(
+        canonical_value, ensure_ascii=False, sort_keys=True,
+        separators=(",", ":"), allow_nan=False,
+    ).encode("utf-8")
+    actual = hashlib.sha256(canonical).hexdigest()
+    if not hmac.compare_digest(actual, supplied):
+        raise ValueError(f"{label} fingerprint does not match its contents")
+    return snapshot
 
 
 def compare_device_snapshots(
@@ -458,9 +563,10 @@ def _package_reports(paths: Sequence[str]) -> list[dict[str, Any]]:
             digest_state = _package_archive_digest(source)
             package_sha256 = None
             if digest_state is not None:
-                package_sha256, file_state = digest_state
-                # Revalidate after hashing and ensure the path still names the
-                # exact regular file whose bytes were hashed.
+                package_sha256, _file_state = digest_state
+                # Revalidate both package structure and byte identity after hashing.
+                # Windows and POSIX expose different inode/ctime semantics, so
+                # compare content digests rather than platform-specific stat tuples.
                 if inspect_package(source) != report or source.is_symlink():
                     raise ValueError("package changed between validation and hashing")
                 current = source.stat()

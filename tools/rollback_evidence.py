@@ -12,7 +12,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from tools.federation import _read_json, _validated_metrics
+from tools.federation import _read_json, _validated_snapshot
 
 ROLLBACK_SCHEMA = "oplage.rollback-evidence.v1"
 MAX_PACKAGE_FILES = 256
@@ -86,7 +86,7 @@ def build_rollback_evidence(
     The function only reads the snapshot and package files. It never stages,
     extracts, installs, removes or restores a driver.
     """
-    _validated_metrics(snapshot, "snapshot")
+    _validated_snapshot(snapshot, "snapshot")
     if (
         not isinstance(package_paths, (list, tuple))
         or len(package_paths) > MAX_PACKAGE_FILES
