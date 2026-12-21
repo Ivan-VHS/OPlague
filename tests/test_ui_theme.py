@@ -20,12 +20,25 @@ palette_for = ui_theme.palette_for
 
 
 class OPlagueThemeTests(unittest.TestCase):
-    def test_only_two_canonical_mora_appearance_modes_are_exposed(self):
-        self.assertEqual(set(("light", "dark")) & set(PALETTES), {"light", "dark"})
-        self.assertEqual(palette_for("dak"), palette_for("dark"))
-        self.assertEqual(palette_for("night"), palette_for("dark"))
-        self.assertEqual(palette_for("dawn"), palette_for("light"))
-        self.assertEqual(palette_for("sunset"), palette_for("light"))
+    def test_only_the_dak_palette_is_available(self):
+        self.assertEqual(set(PALETTES), {"dak"})
+        palette = palette_for("dak")
+        self.assertEqual(palette["bg"], "#050505")
+        self.assertEqual(palette["surface"], "#141414")
+        self.assertEqual(palette["elevated"], "#1F1F1F")
+        self.assertEqual(palette["fg"], "#FFFFFF")
+        self.assertEqual(palette["secondary"], "#F5EED6")
+        self.assertEqual(palette["muted"], "#D4D4D4")
+        self.assertEqual(palette["brand"], "#FFE600")
+        self.assertEqual(palette["brand_hover"], "#E09F00")
+        self.assertEqual(palette["border"], "#4A4A4A")
+        self.assertEqual(palette["selection"], "#2E2E2E")
+        self.assertEqual(palette["glass"], "#141414")
+        self.assertEqual(palette["glass_elevated"], "#1F1F1F")
+        self.assertEqual(palette["glass_border"], "#4A4A4A")
+        self.assertEqual(palette["gold_glint"], "#FFE600")
+        self.assertEqual(palette["gold_soft"], "#2E2E2E")
+        self.assertEqual(palette["progress_track"], "#2E2E2E")
 
     def test_mora_dark_preserves_the_oplague_gold_brand(self):
         palette = palette_for("dark")
@@ -48,22 +61,22 @@ class OPlagueThemeTests(unittest.TestCase):
         for name, palette in PALETTES.items():
             self.assertEqual(palette_contrast_issues(palette), [], name)
 
-    def test_semantic_statuses_use_distinct_hues_and_explicit_labels(self):
+    def test_semantic_statuses_use_canonical_dak_tokens_and_explicit_labels(self):
         palette = palette_for()
         expected = {
-            "success": "#2EAD68",
-            "warning": "#FFD400",
-            "error": "#FF6B72",
-            "info": "#6CA8FF",
-            "brand": "#FFD400",
-            "blue": "#FFD400",
-            "red": "#C43A45",
+            "success": "#CCA000",
+            "warning": "#FFE600",
+            "error": "#A66A00",
+            "info": "#F5EED6",
+            "brand": "#FFE600",
+            "blue": "#FFE600",
+            "red": "#FFC400",
         }
         for token, color in expected.items():
             with self.subTest(token=token):
                 self.assertEqual(palette[token], color)
-        self.assertEqual(palette["on_blue"], "#070707")
-        self.assertEqual(palette["on_red"], "#FFFFFF")
+        self.assertEqual(palette["on_blue"], "#0A0A0A")
+        self.assertEqual(palette["on_red"], "#0A0A0A")
 
     def test_legacy_user_settings_are_normalized_to_dak(self):
         for old_mode in ("system", "light", "dark", "amber", "dak"):
