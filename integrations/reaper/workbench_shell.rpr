@@ -121,3 +121,53 @@ export craft saas_inspection_page(records, page, page_size) {
 export craft saas_inspection_public_record(record, allowed_fields) {
     yield saas["pick_public_fields"](record, allowed_fields)
 }
+
+
+# Experience-shell extension preserves strict static-inspection semantics.
+export craft inspection_ephemeral_surface_valid(surface) {
+    when kind(surface) != "list" or size(surface) != 5 { yield false }
+    when kind(surface[0]) != "text" or kind(surface[1]) != "text" or kind(surface[2]) != "number" or kind(surface[3]) != "number" or kind(surface[4]) != "boolean" { yield false }
+    when surface[0] == "" or surface[1] == "" or surface[2] < 1 or surface[2] > 8 or surface[3] < 1 or surface[3] > 900 { yield false }
+    yield surface[4] == true
+}
+
+export craft inspection_intent_decision(screen, action, capability, local_only, previewed, approved) {
+    when not screen_valid(screen) or not action_valid(screen, action) { yield "deny-unknown-inspection-action" }
+    when kind(capability) != "text" or kind(local_only) != "boolean" or kind(previewed) != "boolean" or kind(approved) != "boolean" { yield "deny-invalid-authority" }
+    when capability != screen_capability(screen) { yield "deny-capability" }
+    when local_only != true or previewed != true { yield "deny-unreviewed-or-remote-plan" }
+    when forbidden_operation(action) == "deny-non-inspection-operation" { yield "deny-non-inspection-operation" }
+    when (action == "export-local" or action == "create-local") and approved != true { yield "deny-user-approval" }
+    yield "dispatch-bounded-static-inspector"
+}
+
+export craft inspection_semantic_snapshot_valid(snapshot) {
+    when kind(snapshot) != "list" or size(snapshot) != 7 { yield false }
+    when snapshot[0] != "oplag.inspection.snapshot.v1" { yield false }
+    when kind(snapshot[1]) != "text" or kind(snapshot[2]) != "text" or kind(snapshot[3]) != "number" or kind(snapshot[4]) != "boolean" or kind(snapshot[5]) != "boolean" or kind(snapshot[6]) != "boolean" { yield false }
+    when snapshot[1] == "" or snapshot[2] == "" or snapshot[3] < 0 { yield false }
+    # Preserve source hashes and evidence references; do not embed package payloads or secrets.
+    yield snapshot[4] == true and snapshot[5] == false and snapshot[6] == false
+}
+
+export craft inspection_snapshot_restore_decision(snapshot, owner, same_user, confirmed) {
+    when not inspection_semantic_snapshot_valid(snapshot) { yield "deny-invalid-snapshot" }
+    when kind(owner) != "text" or snapshot[1] != owner { yield "deny-owner-mismatch" }
+    when same_user != true { yield "deny-user-mismatch" }
+    when confirmed != true { yield "deny-confirmation" }
+    yield "restore-inspection-view-only"
+}
+
+export craft inspection_privacy_flow(source, destination, local_only, consent, capability) {
+    when kind(source) != "text" or kind(destination) != "text" or kind(local_only) != "boolean" or kind(consent) != "boolean" or kind(capability) != "boolean" { yield "deny-invalid-flow" }
+    when destination == "remote-network" or destination == "third-party" { yield "deny-external-transfer" }
+    when local_only != true or consent != true or capability != true { yield "deny-by-default" }
+    yield "allow-declared-local-inspection-flow"
+}
+
+export craft inspection_surface_data_classification(kind_name, sensitive, payload_included) {
+    when kind(kind_name) != "text" or kind(sensitive) != "boolean" or kind(payload_included) != "boolean" { yield "deny-invalid-classification" }
+    when sensitive == true or payload_included == true { yield "deny-sensitive-or-binary-payload" }
+    when kind_name == "source-hash" or kind_name == "manifest-metadata" or kind_name == "view-state" { yield "allow-minimal-inspection-metadata" }
+    yield "deny-unclassified-data"
+}

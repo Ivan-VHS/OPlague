@@ -4,11 +4,11 @@
   "product": "OPlague",
   "center": "Device Fabric Control Center",
   "tagline": "Единая точка инвентаризации устройств, анализа пакетов и доказательств.",
-  "description": "Объединяет read-only Workbench, Rust/Slint desktop, CLI и инспекционные подсистемы. Установка и изменение драйверов не выполняются.",
+  "description": "Нативный Rust/Slint Workbench, CLI и read-only инспекционные подсистемы. Desktop UI компилируется в приложение и не использует WebView.",
   "mainApplication": {
     "name": "OPlague Desktop Workbench",
     "path": "apps/desktop/src/main.rs",
-    "role": "Нативная Slint-поверхность; ограниченный desktop prototype.",
+    "role": "Собираемый Rust/Slint desktop UI (apps/desktop); нативный Workbench под хостовой ОС. Это не kernel-mode или driver-management authority.",
     "status": "partial"
   },
   "groups": [
@@ -16,6 +16,12 @@
       "id": "apps",
       "title": "Системные приложения",
       "items": [
+        {
+          "name": "OPlague Field Kit",
+          "path": "mini-apps/index.html",
+          "detail": "Отдельное приложение-контейнер с 6 мини-приложениями OPlague.",
+          "status": "host"
+        },
         {
           "name": "OPlague CLI",
           "path": "tools/oplague_cli.py",

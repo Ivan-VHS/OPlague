@@ -1,32 +1,9 @@
-# Mora Amber theme profile — OPlague
+# Mora Amber — legacy compatibility profile
 
-**Maintainer:** Ivan-VHS
+**Status: superseded.** This document is retained as historical design context for the former OPlague Mora Amber appearance. Mora Amber is no longer the active product theme.
 
-OPlague's default theme is now Mora Amber. The existing System, Light and Dark profiles remain selectable and persisted through the same atomic settings store. The setting can also be selected with `OPLAGUE_UI_THEME=mora`.
+The current OPlague visual source of truth is [Mora Imperial Blue & Glass](MORA_DESIGN_SYSTEM.md) and the product contract [OPLAGUE_IMPERIAL_NOIR_GLASS_V1.md](uiux/OPLAGUE_IMPERIAL_NOIR_GLASS_V1.md).
 
-## Semantic palette
+The old theme identifier and persisted configuration value may still appear in user settings. For compatibility, the application accepts legacy identifiers such as \`amber\`, \`light\`, and \`dark\`, but normalizes them to the current OPlague palette. The legacy alias does not reactivate the old amber colors.
 
-| Role | Value |
-|---|---|
-| Workspace | `#211913` |
-| Main panel | `#33261D` |
-| Raised panel | `#493326` |
-| Primary text | `#FFF3E2` |
-| Supporting text | `#E7D2B8` |
-| Muted text | `#C4A98A` |
-| Main action | `#D58B3D` |
-| Hover / focus | `#EAA653` / `#F3C16B` |
-| Critical state | `#B64A40` |
-| Muted olive | `#526347` |
-| Selection | `#60442E` |
-| Diagnostic log | `#18120D` |
-
-Amber represents normal actions. Red remains reserved for critical/destructive states. Diagnostic logs, hashes, package metadata and evidence tables stay opaque and readable.
-
-## Composition and motion
-
-Use stable work areas and clear panel boundaries; do not cover inventory or evidence with decoration. The warm profile uses the shared 8 px spacing rhythm, restrained focus feedback and existing motion preferences. Reduced Motion and Eco remain authoritative.
-
-## Safety boundary
-
-The theme changes appearance only. Device inventory, package analysis, signature review and evidence handling remain read-only.
+The appearance-only boundary remains unchanged: device inventory, package analysis and signature/evidence inspection remain non-mutating. Local report/case writes and typed lifecycle change plans are separate application workflows. Driver/device mutation remains gated on a qualified host broker, authorization, recovery and post-change verification.
