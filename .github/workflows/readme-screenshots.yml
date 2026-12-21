@@ -6,6 +6,64 @@ on:
     paths:
       - ".github/workflows/readme-screenshots.yml"
       - ".github/scripts/capture_desktop_screenshot.ps1"
+      - "oplage_app.py"
+      - "oplague_app.py"
+      - "ui_theme.py"
+      - "tools/**"
+      - "README*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: readme-screenshot-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  capture-live-workbench:
+    name: Build and capture the Rust/Slint desktop application
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pip pytest
+      - name: Verify OPlague sources and tests
+        run: |
+          python -m compileall -q oplague_app.py oplage_app.py tools tests
+          python -m unittest discover -s tests -v
+      - name: Capture running OPlague workbench
+        shell: pwsh
+        run: .github/scripts/capture_desktop_screenshot.ps1 -FilePath "target/debug/oplague-desktop.exe" -OutputPath "assets/screenshots/oplague-workbench.png" -StartupSeconds 12
+      - name: Commit fresh capture to the pull request
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        shell: pwsh
+        env:
+          TARGET_BRANCH: ${{ github.head_ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/screenshots/oplague-workbench.png
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "docs(readme): refresh live OPlague screenshot"
+            # Push normally. If the PR branch advanced after checkout, Git rejects
+            # the non-fast-forward update; the screenshot artifact remains available
+            # and a fresh run can capture against the newer head. Never rewrite PR history.
+            git push origin "HEAD:$env:TARGET_BRANCH"
+            if ($LASTEXITCODE -ne 0) {
+              throw "The PR branch advanced during capture; rerun the screenshot workflow on the latest head."
+            }quest:
+    branches: [main]
+    paths:
+      - ".github/workflows/readme-screenshots.yml"
+      - ".github/scripts/capture_desktop_screenshot.ps1"
       - "Cargo.toml"
       - "apps/desktop/**"
       - "crates/**"
@@ -20,7 +78,7 @@ jobs:
     name: Build and capture the Rust/Slint desktop application
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
       - uses: dtolnay/rust-toolchain@1.85.0
@@ -41,16 +99,21 @@ jobs:
           git diff --cached --quiet
           if ($LASTEXITCODE -ne 0) {
             git commit -m "docs(readme): refresh live OPlague screenshot"
+            # The capture process can leave Windows display-side files dirty.
+            # Keep only the committed screenshot before rebasing onto concurrent PR updates.
+            git reset --hard HEAD
+            # The disposable screenshot runner must also drop untracked capture/build outputs.
+            git clean -fd
             git fetch origin "$env:TARGET_BRANCH"
           if ($LASTEXITCODE -ne 0) { throw "Could not fetch the current PR branch before adding the screenshot." }
           git -c rebase.autoStash=true rebase "origin/$env:TARGET_BRANCH"
           if ($LASTEXITCODE -ne 0) { throw "Screenshot commit conflicts with newer PR changes; refusing to force-push." }
           git push origin "HEAD:$env:TARGET_BRANCH"
           }
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: oplague-live-workbench
+          name: readme-screenshot-oplage
           path: assets/screenshots/oplague-workbench.png
           if-no-files-found: error
           retention-days: 30
