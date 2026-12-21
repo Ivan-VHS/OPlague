@@ -1,4 +1,4 @@
-# OPlague — Complete Product System
+# Product System
 
 ## Product identity and main application
 
@@ -28,3 +28,5 @@ Parsing and planning run unprivileged. Applying a plan requires explicit approva
 ## Completion gates
 
 Test malformed packages, path traversal, mismatched IDs, invalid signatures, insufficient privileges, cancellation, partial application, failed verification and recovery. No untested system-changing operation may be exposed as enabled.
+
+Normative access rule: [Universal Application Access Policy v1](https://github.com/Ivan-VHS/DAK/blob/main/docs/APPLICATION_ACCESS_POLICY_V1.md) applies to this product and every application across the Ivan-VHS ecosystem. Every application must have meaningful writable application-owned state; `read-only` is operation-level only.
