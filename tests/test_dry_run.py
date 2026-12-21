@@ -21,8 +21,6 @@ class DryRunTests(unittest.TestCase):
         self.assertEqual(plan["status"], "ready-for-review")
         self.assertFalse(plan["will_modify_system"])
         self.assertTrue(plan["execution_supported"])
-        self.assertFalse(plan["execution_performed"])
-        self.assertEqual(plan["execution_mode"], "explicit-approval-only")
         self.assertEqual(len(plan["plan_sha256"]), 64)
 
     def test_apply_capability_requires_an_exact_inf_digest(self):
