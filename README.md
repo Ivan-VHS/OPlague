@@ -1,121 +1,86 @@
-# OPlague — read-only hardware inventory and driver package analysis
+# OPlague
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS engineering portfolio — OPlague" width="100%"></p>
 
-OPlague is a read-only workbench for inspecting local hardware and analyzing selected driver-package files. It collects Windows Plug-and-Play metadata, parses bounded INF/ZIP/UDRV inputs, compares exact hardware identifiers and produces evidence-oriented reports without installing or loading drivers.
+[Ivan-VHS brand standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_BRAND_STANDARD_V1.md)
 
 ## Primary use cases
 
-- Inspect local Plug-and-Play device identity, status and manufacturer metadata on Windows.
-- Review selected driver-package metadata and archive structure without extracting or executing payloads.
-- Compare normalized hardware IDs to produce candidates for manual review.
-- Preserve ordered, source-attributed inspection evidence and local snapshots.
-- Run bounded, read-only OPL inspection programs and export structured reports.
+[Quick start](#get-started) · [Feature matrix](docs/FEATURES.md) · [OPL language](docs/OPL_LANGUAGE_V1.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Evidence Case guide](docs/OPLAGUE_EVIDENCE_CASE_V1.md) · [Security](SECURITY.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-## Capabilities and boundaries
+## What OPlague helps you inspect
 
-| Component | Scope | What it does not establish |
-|---|---|---|
-| Device inventory | Windows PnP identifiers, status and manufacturer | Driver health certification |
-| INF and ZIP inspection | Bounded metadata, paths, sizes, hashes and archive-risk indicators | Malware verdict or package safety guarantee |
-| Authenticode inspection | Signature, signer and timestamp metadata for selected files | Proof that a signed driver is safe |
-| Hardware-ID matching | Exact normalized identifiers and candidate relationships | Full device compatibility |
-| UDRV v1 | Versioned manifest and file-integrity metadata | Driver installation or loading |
-| OPL v1 | Typed, bounded, workspace-confined inspection plans for supported file formats | Arbitrary host-code execution |
-| Evidence Case v1 | Local JSON evidence records and append-only hash chain | Digital signature or non-repudiation |
-| Rust desktop workspace | Slint-based inventory front end | The Python workbench's complete inspection feature set |
+- **Device inventory.** Read Windows Plug-and-Play identifiers, status and manufacturer metadata without changing device configuration.
+- **Driver-package metadata.** Inspect INF, ZIP and UDRV metadata under explicit limits for paths, entry counts, sizes and compression.
+- **Signature information.** Read Authenticode signer, timestamp and signature-status metadata for selected files. This is not a general malware or safety verdict.
+- **Hardware-ID candidates.** Normalize identifiers and show exact-match relationships. A match is a lead for manual review, not proof of compatibility.
+- **Local evidence.** Produce ordered reports, versioned JSON snapshots, content fingerprints and hash-linked evidence cases.
+- **Repeatable inspection.** Use OPL, a bounded language for typed, read-only inspection workflows over supported package and configuration formats.
+- **Offline workflows across platforms.** Supported file and report workflows run on Windows, Linux and macOS. Live Plug-and-Play inventory is Windows-only.
 
-Live Windows Plug-and-Play collection is Windows-specific. Offline package and saved-report workflows are designed for cross-platform analysis. OPlague does not install, remove, enable, disable or modify drivers; flash firmware; execute package payloads; load inspected DLLs; or certify hardware compatibility. A hash identifies file bytes; it is not a publisher signature.
+## Get started
 
-## Architecture
+**Requirements:** Python 3.10+. Windows is required for live device inventory; supported offline file and report workflows can run on other platforms.
 
-```text
-Selected device / package / saved report
-                 │
-                 ▼
-       bounded read-only adapters
-                 │
-        ┌────────┴────────┐
-        ▼                 ▼
- device identity     package metadata
-        │                 │
-        └────────┬────────┘
-                 ▼
-       candidate and evidence model
-                 │
-                 ▼
-         local report / JSON
-```
+Launch the desktop workbench:
 
-The Python workbench is implemented in the repository's Tkinter application entry point. The Rust workspace contains `oplague-core`, `oplague-hardware` and the Slint desktop target; these are distinct UI and adapter surfaces.
-
-## Requirements
-
-- Python 3.10 or newer for the Python workbench and inspection tools.
-- Rust 1.85 or newer for the Cargo workspace (edition 2024).
-- Cargo and Git.
-- Windows for live PnP collection from the Python workbench.
-
-## Run the Python workbench
-
-From the repository root:
-
-```sh
+~~~sh
 python oplague_app.py
-```
+~~~
 
-Inspect a selected UDRV package and print JSON:
+Inspect a UDRV package and emit JSON:
 
-```sh
+~~~sh
 python tools/udrv_inspector.py path/to/package.udrv --json
-```
+~~~
 
-Run an OPL inspection example:
+Validate and run the included OPL example:
 
-```sh
+~~~sh
 python -m oplague.lang check examples/config-audit.opl
 python -m oplague.lang run examples/config-audit.opl
-```
+~~~
 
-Run the Python test suite:
+Run the offline test suite:
 
-```sh
+~~~sh
 python -m unittest discover -s tests -v
-```
+~~~
 
-## Desktop screenshot generation
+See the [OPL v1 reference](docs/OPL_LANGUAGE_V1.md) for the supported language slice and the [Evidence Case guide](docs/OPLAGUE_EVIDENCE_CASE_V1.md) for local evidence-ledger commands.
 
-The Windows capture workflow builds the Slint desktop target with `cargo build -p oplague-desktop`, launches the compiled application and writes `assets/screenshots/oplague-workbench.png`. The image is added to the documentation only after a successful build and visible-window capture.
+## Safety model — read-only by design
 
-## Build the Rust workspace
+OPlague is an inspection tool, not a driver manager, updater, installer or repair utility.
 
-```sh
-cargo build --workspace
-cargo test --workspace
-cargo run -p oplague-desktop
-```
+- It does not install, remove, enable, disable, unload or modify drivers or devices.
+- It does not load or execute inspected binaries and does not extract imported driver archives.
+- Parsers treat imported files as untrusted data and enforce resource/path limits.
+- Hashes identify content and help detect changes; they are not publisher signatures.
+- Evidence ledgers are hash-linked and tamper-evident, but a hash chain is not a digital signature.
+- Compatibility candidates and telemetry are evidence for review, not automatic approval or instructions to apply.
 
-The workspace is configured with Rust edition 2024, Rust 1.85 and a policy that forbids unsafe Rust in workspace crates. The Slint desktop application is under `apps/desktop`.
+## Interface identity
 
-## Evidence and configuration
+OPlague's desktop presentation belongs to **MORA**, the shared Ivan-VHS design system. The common theme names are **MORA Light** and **MORA Dark**; device state, signature information, warnings and errors remain explicitly labelled and are never communicated by brand colour alone.
 
-Inspection is deliberately bounded. Package-size, archive-entry, expanded-size, compression-ratio and INF-size limits are defined by the inspection implementation. Treat imported files as untrusted input and review the report's source, warnings and unknown fields before drawing conclusions.
+## Explore the project
 
-The rollback-evidence tool accepts an explicit snapshot and package path:
+[Feature matrix](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [Information architecture](docs/INFORMATION_ARCHITECTURE.md) · [OPL language reference](docs/OPL_LANGUAGE_V1.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Release distribution](docs/RELEASE.md) · [Documentation index](docs/README.md)
 
-```sh
-python -m tools.rollback_evidence --snapshot path/to/before-change.snapshot.json --package archive/previous-driver.udrv
-```
-
-The generated result is evidence for review; it does not perform a rollback or change driver state.
-
-## Documentation
-
+- [Architecture](docs/ARCHITECTURE.md)
 - [Feature matrix](docs/FEATURES.md)
-- [Architecture and inspection pipeline](docs/ARCHITECTURE.md)
 - [UDRV v1 format](docs/UDRV_FORMAT_V1.md)
 - [OPL language](docs/OPL_LANGUAGE_V1.md)
 - [Evidence Case v1](docs/OPLAGUE_EVIDENCE_CASE_V1.md)
 - [Security policy](SECURITY.md)
+- [Contributing](CONTRIBUTING.md)
 
-## Contributing and license
+OPlague is distributed under [Apache-2.0](LICENSE).
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing parsers, schemas, matching or evidence semantics. OPlague is distributed under [Apache-2.0](LICENSE).
+## Shared visual system
+
+This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
+
+## Ecosystem mesh
+
+This repository participates in the reciprocal [Ivan-VHS eight-repository mesh](docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md). The local peer profile defines its exports, imports and boundaries; runtime integration is claimed only after pair-level verification.

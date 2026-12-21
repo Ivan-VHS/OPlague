@@ -1,59 +1,73 @@
-# OPlague — 只读硬件清单与驱动包检查工具
+# OPlague — 设备与驱动证据检查工作台
 
-OPlague 是一款本地优先的 Windows 设备清单和跨平台离线驱动包分析工作站。它读取设备与驱动包元数据、比较 hardware ID 并生成带来源记录的证据报告，不会安装或修改驱动。
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS — OPlague" width="100%"></p>
 
-## 儿童小课堂
 
-OPlague 用于查看设备和驱动包信息。它不是驱动安装器、修复工具或兼容性认证器。
+OPlague 是一款本地设备与驱动包检查工具。它以只读方式收集设备信息，检查用户选定的软件包元数据，比较硬件标识，并生成带来源信息的报告。它用于帮助用户理解数据，不负责安装驱动，也不会替用户自动作出结论。
 
-## 先看证据，再做决定
+[快速开始](#开始使用) · [功能矩阵](docs/FEATURES.md) · [OPL 语言](docs/OPL_LANGUAGE_V1.md) · [UDRV 格式](docs/UDRV_FORMAT_V1.md) · [Evidence Case 指南](docs/OPLAGUE_EVIDENCE_CASE_V1.md) · [安全策略](SECURITY.md) · [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md)
 
-- Windows Plug-and-Play 清单：设备标识、状态和制造商元数据。
-- 离线检查 INF、ZIP 和 UDRV，并限制路径、条目、大小和压缩资源。
-- hardware ID 精确匹配只生成待审查候选，不构成兼容认证。
-- Evidence cases 保存有序 JSON 记录、来源信息和 hash chain。
-- 不可用的 telemetry 数值保持未知，不会被伪造。
-- OPL 可表达类型化、受限、只读的检查与报告工作流。
+## 可以检查什么
 
-## 更安全的驱动研究方式
+- **设备清单。** 只读获取 Windows Plug-and-Play 标识、状态和制造商信息，不修改设备配置。
+- **驱动包元数据。** 在路径、条目数量、文件大小和压缩率限制内检查 INF、ZIP 和 UDRV 元数据。
+- **签名信息。** 读取所选文件的 Authenticode 状态、签名者和时间戳信息；这不是通用的恶意软件或安全结论。
+- **硬件 ID 候选项。** 规范化标识并查找精确匹配。匹配结果只是人工复核线索，不代表兼容性认证。
+- **本地证据。** 生成有序报告、版本化 JSON 快照、内容指纹和哈希链证据记录。
+- **可重复检查。** OPL 是用于支持格式的类型化、只读检查流程的受限语言。
+- **跨平台离线工作流。** 支持的文件和报告工作流可在 Windows、Linux 和 macOS 上运行；实时 Plug-and-Play 设备清单仅支持 Windows。
 
-OPlague 不安装、删除、启用、禁用、卸载或修改驱动。它不会运行包 payload、加载检查中的 DLL 或刷写 firmware。导入文件始终视为不可信数据，并受到 parser 和资源限制。Hash 用于识别字节，不代表发布者签名。
+下图是仓库中保存的工作台界面截图。SVG 是补充界面预览，不替代实际应用截图。
 
-实时 Plug-and-Play 清单仅支持 Windows。离线文件和报告分析可在支持的桌面平台运行。
+**要求：** Python 3.10 或更高版本。实时设备清单需要 Windows；离线文件与报告检查也可在其他平台运行。
 
-## 开始使用
+启动桌面工作台：
 
-**要求：** Python 3.10+。
+![OPlague 工作台界面预览](assets/oplague-workbench-preview.svg)
+
+检查 UDRV 软件包并输出 JSON：
+
+| 主题 | 规范入口 |
+|---|---|
+| 已交付功能与成熟度 | [功能矩阵](docs/FEATURES.md) · [开发状态](docs/FEATURES.md) |
+| 系统边界与模块职责 | [架构](docs/ARCHITECTURE.md) |
+| 驱动包交换格式 | [UDRV v1](docs/UDRV_FORMAT_V1.md) |
+| OPL 语法与语义 | [OPL v1 语言规范](docs/OPL_LANGUAGE_V1.md) |
+| 数学与证据契约 | [数学索引](math/README.md) |
+| 已记录的工程决策 | [ADR](docs/adr/README.md) |
+
+检查并运行 OPL 示例：
 
 ~~~sh
-python oplague_app.py
+python -m oplague.lang check examples/config-audit.opl
+python -m oplague.lang run examples/config-audit.opl
 ~~~
 
-检查选定的 UDRV 包：
+运行离线测试：
 
 ~~~sh
-python tools/udrv_inspector.py path/to/package.udrv --json
+python -m unittest discover -s tests -v
 ~~~
 
-比较 evidence snapshot 与驱动包：
+OPL 当前支持的语言范围见 [OPL v1 参考](docs/OPL_LANGUAGE_V1.md)，本地证据记录见 [Evidence Case v1 指南](docs/OPLAGUE_EVIDENCE_CASE_V1.md)。
 
-~~~sh
-python -m tools.rollback_evidence --snapshot path/to/before-change.snapshot.json --package archive/previous-driver.udrv
-~~~
+## 安全边界
 
-OPL 计划可通过 python -m oplague.lang check examples/config-audit.opl 校验，并通过 python -m oplague.lang run examples/config-audit.opl 执行。离线测试命令为 python -m unittest discover -s tests -v。
+OPlague 是检查工具，不是驱动管理器、更新器、安装程序或修复工具。
 
-## 探索工作台
+- 不安装、删除、启用、禁用、卸载或修改驱动与设备。
+- 不加载或执行被检查的二进制文件，也不解压导入的驱动归档。
+- 将导入文件视为不可信数据，并对资源使用和路径进行限制。
+- 哈希用于识别内容及检测变化，不等同于发布者签名。
+- 哈希链可以帮助发现记录变化，但不是数字签名。
+- 硬件 ID 匹配和遥测数据仅供复核，不会自动批准操作。
 
-- [功能矩阵](docs/FEATURES.md) · [架构](docs/ARCHITECTURE.md)
-- [UDRV 格式](docs/UDRV_FORMAT_V1.md) · [OPL 语言](docs/OPL_LANGUAGE_V1.md)
-- [Evidence Case v1](docs/OPLAGUE_EVIDENCE_CASE_V1.md) · [设备兼容性图](docs/DEVICE_COMPATIBILITY_GRAPH.md)
-- [GPU telemetry bridge](docs/GPU_TELEMETRY_BRIDGE_V1.md) · [安全策略](SECURITY.md)
+## 视觉系统
 
-CI、Windows desktop 和 CodeQL 徽章链接到实时 workflow。2026-12-08 最近一次 mainline 检查中，CI 与 desktop build 失败，而 CodeQL 成功。截图刷新 workflow 也未能成功完成。
+OPlague 的桌面界面采用 Ivan-VHS 产品共用的 **MORA** 设计系统。规范主题名称为 **MORA Light** 和 **MORA Dark**。设备状态、签名信息、警告和错误始终通过文字明确表达，而不会只依赖颜色。
 
-## OPlague 的原则
+## 项目文档
 
-本地检查。保存来源。限制每个 parser。区分候选与结论。不要在检查工具中执行会改变设备的操作。
+[功能矩阵](docs/FEATURES.md) · [架构](docs/ARCHITECTURE.md) · [信息架构](docs/INFORMATION_ARCHITECTURE.md) · [OPL 语言参考](docs/OPL_LANGUAGE_V1.md) · [UDRV 格式](docs/UDRV_FORMAT_V1.md) · [发布说明](docs/RELEASE.md) · [文档索引](docs/README.md)
 
-修改 parser、schema、matching 或 telemetry 前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。OPlague 使用 [Apache-2.0](LICENSE) 许可证。
+提交更改前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题请参阅 [SECURITY.md](SECURITY.md)。

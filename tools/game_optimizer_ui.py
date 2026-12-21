@@ -42,7 +42,7 @@ def open_game_optimizer(parent: tk.Misc) -> None:
 
     actions = ttk.Frame(window, padding=(16, 0, 16, 10))
     actions.pack(fill="x")
-    output = ScrolledText(window, wrap="word", font=("Consolas", 20), height=24, state="disabled")
+    output = ScrolledText(window, wrap="word", font=("Consolas", 10), height=24, state="disabled")
     output.pack(fill="both", expand=True, padx=16, pady=(0, 16))
 
     def show(value: object) -> None:

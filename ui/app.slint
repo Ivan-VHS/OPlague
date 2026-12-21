@@ -4,10 +4,10 @@
 component ActionButton inherits Rectangle {
     in property <string> label;
     in property <color> action-background: #0052CC;
-    in property <color> action-foreground: #FFFFFF;
+    in property <color> action-foreground: #FFF9F1;
     callback activated();
 
-    height: 40px;
+    height: 44px;
     background: action-background;
     border-radius: 6px;
 
@@ -29,12 +29,12 @@ component StatCard inherits Rectangle {
     in property <string> heading;
     in property <string> value;
     in property <string> note;
-    in property <color> accent: #0052CC;
+    in property <color> accent: #FFE600;
 
     height: 112px;
-    background: #FFFFFF;
+    background: #FFF9F1;
     border-width: 1px;
-    border-color: #DCE5F2;
+    border-color: #D7C8B7;
     border-radius: 12px;
 
     VerticalLayout {
@@ -67,7 +67,7 @@ export component MainWindow inherits Window {
     title: "DAK Driver Core";
     width: 1320px;
     height: 980px;
-    background: #FFFFFF;
+    background: #FFF9F1;
 
     in-out property <string> status-text: "Ready · no system changes have been made";
     in-out property <string> device-count: "—";
@@ -85,14 +85,21 @@ export component MainWindow inherits Window {
     callback forge-clear-sources();
     callback forge-build-requested();
     callback forge-verify-requested();
+    callback overview-requested();
+    callback topology-requested();
+    callback udb-requested();
+    callback packages-requested();
+    callback latency-requested();
+    callback snapshots-requested();
+    callback warnings-requested();
 
     VerticalLayout {
         spacing: 0px;
 
-        // Header / Duck Header
+        // Header / DAK Header
         Rectangle {
             height: 66px;
-            background: #FFFFFF;
+            background: #FFF9F1;
 
             HorizontalLayout {
                 padding-left: 20px;
@@ -103,7 +110,7 @@ export component MainWindow inherits Window {
                     width: 34px;
                     height: 34px;
                     border-radius: 17px;
-                    background: #0052CC;
+                    background: #FFE600;
                     Text {
                         text: "D";
                         color: #FFFFFF;
@@ -134,7 +141,7 @@ export component MainWindow inherits Window {
 
                 Rectangle {
                     border-radius: 6px;
-                    background: #E6F0FF;
+                    background: #E9E0D3;
                     VerticalLayout {
                         padding: 8px;
                         Text {
@@ -148,7 +155,7 @@ export component MainWindow inherits Window {
 
                 Rectangle {
                     border-radius: 6px;
-                    background: #FFF1F0;
+                    background: #F7E9E3;
                     VerticalLayout {
                         padding: 8px;
                         Text {
@@ -162,10 +169,10 @@ export component MainWindow inherits Window {
 
                 ActionButton {
                     label: "Export snapshot";
-                    action-background: #FFFFFF;
+                    action-background: #FFF9F1;
                     action-foreground: #0052CC;
                     border-width: 1px;
-                    border-color: #0052CC;
+                    border-color: #FFE600;
                     width: 142px;
                     activated => { root.export-requested(); }
                 }
@@ -174,7 +181,7 @@ export component MainWindow inherits Window {
 
         Rectangle {
             height: 1px;
-            background: #DCE5F2;
+            background: #D7C8B7;
         }
 
         HorizontalLayout {
@@ -183,8 +190,8 @@ export component MainWindow inherits Window {
             // Wing Sidebar
             Rectangle {
                 width: 220px;
-                background: #F4F7FB;
-                border-color: #DCE5F2;
+                background: #F5F0E8;
+                border-color: #D7C8B7;
                 border-width: 1px;
 
                 VerticalLayout {
@@ -200,7 +207,7 @@ export component MainWindow inherits Window {
 
                     Rectangle {
                         height: 38px;
-                        background: #E6F0FF;
+                        background: #E9E0D3;
                         border-radius: 6px;
                         HorizontalLayout {
                             padding-left: 10px;
@@ -238,8 +245,8 @@ export component MainWindow inherits Window {
                     Rectangle { vertical-stretch: 1; background: transparent; }
 
                     Rectangle {
-                        background: #FFFFFF;
-                        border-color: #DCE5F2;
+                        background: #FFF9F1;
+                        border-color: #D7C8B7;
                         border-width: 1px;
                         border-radius: 8px;
                         VerticalLayout {
@@ -261,7 +268,7 @@ export component MainWindow inherits Window {
             // Main workspace
             Rectangle {
                 horizontal-stretch: 1;
-                background: #FFFFFF;
+                background: #FFF9F1;
 
                 VerticalLayout {
                     padding: 22px;
@@ -313,13 +320,13 @@ export component MainWindow inherits Window {
                             heading: "DPC / ISR LATENCY";
                             value: "N/A";
                             note: "ETW-провайдер ещё не подключён";
-                            accent: #E62E2D;
+                            accent: #7A3E47;
                         }
                     }
 
                     Rectangle {
-                        background: #FFFFFF;
-                        border-color: #DCE5F2;
+                        background: #FFF9F1;
+                        border-color: #D7C8B7;
                         border-width: 1px;
                         border-radius: 12px;
 
@@ -348,7 +355,7 @@ export component MainWindow inherits Window {
                                 font-size: 12px;
                             }
                             Rectangle {
-                                background: #F4F7FB;
+                                background: #F5F0E8;
                                 border-radius: 8px;
                                 height: 235px;
                                 VerticalLayout {
@@ -362,13 +369,22 @@ export component MainWindow inherits Window {
                                     }
                                 }
                             }
+                            ActionButton {
+                                label: "Показать предупреждения";
+                                width: 210px;
+                                action-background: #2A1717;
+                                action-foreground: #E62E2D;
+                                border-width: 1px;
+                                border-color: #7A3B3B;
+                                activated => { root.warnings-requested(); }
+                            }
                         }
                     }
 
                     // Omni-Forge: safe, data-only UDRV v1 packaging.
                     Rectangle {
-                        background: #FFFFFF;
-                        border-color: #DCE5F2;
+                        background: #FFF9F1;
+                        border-color: #D7C8B7;
                         border-width: 1px;
                         border-radius: 12px;
                         VerticalLayout {
@@ -396,41 +412,41 @@ export component MainWindow inherits Window {
                                 ActionButton {
                                     label: "Добавить папку";
                                     width: 124px;
-                                    action-background: #FFFFFF;
+                                    action-background: #FFF9F1;
                                     action-foreground: #0052CC;
                                     border-width: 1px;
-                                    border-color: #0052CC;
+                                    border-color: #FFE600;
                                     activated => { root.forge-add-folder(); }
                                 }
                                 ActionButton {
                                     label: "Добавить файлы";
                                     width: 124px;
-                                    action-background: #FFFFFF;
+                                    action-background: #FFF9F1;
                                     action-foreground: #0052CC;
                                     border-width: 1px;
-                                    border-color: #0052CC;
+                                    border-color: #FFE600;
                                     activated => { root.forge-add-files(); }
                                 }
                                 ActionButton {
                                     label: "Собрать .UDRV";
                                     width: 132px;
-                                    action-background: #E62E2D;
+                                    action-background: #7A3E47;
                                     activated => { root.forge-build-requested(); }
                                 }
                                 ActionButton {
                                     label: "Проверить";
                                     width: 104px;
-                                    action-background: #FFFFFF;
-                                    action-foreground: #E62E2D;
+                                    action-background: #FFF9F1;
+                                    action-foreground: #7A3E47;
                                     border-width: 1px;
-                                    border-color: #E62E2D;
+                                    border-color: #7A3E47;
                                     activated => { root.forge-verify-requested(); }
                                 }
                                 ActionButton {
                                     label: "Очистить";
                                     width: 88px;
-                                    action-background: #F4F7FB;
-                                    action-foreground: #0A1F44;
+                                    action-background: #F5F0E8;
+                                    action-foreground: #2D211B;
                                     activated => { root.forge-clear-sources(); }
                                 }
                             }
@@ -442,8 +458,8 @@ export component MainWindow inherits Window {
 
                         Rectangle {
                             horizontal-stretch: 1;
-                            background: #FFFFFF;
-                            border-color: #DCE5F2;
+                            background: #FFF9F1;
+                            border-color: #D7C8B7;
                             border-width: 1px;
                             border-radius: 12px;
                             VerticalLayout {
@@ -460,8 +476,8 @@ export component MainWindow inherits Window {
                         }
                         Rectangle {
                             horizontal-stretch: 1;
-                            background: #FFFFFF;
-                            border-color: #DCE5F2;
+                            background: #FFF9F1;
+                            border-color: #D7C8B7;
                             border-width: 1px;
                             border-radius: 12px;
                             VerticalLayout {
@@ -478,8 +494,8 @@ export component MainWindow inherits Window {
                         }
                         Rectangle {
                             horizontal-stretch: 1;
-                            background: #FFFFFF;
-                            border-color: #DCE5F2;
+                            background: #FFF9F1;
+                            border-color: #D7C8B7;
                             border-width: 1px;
                             border-radius: 12px;
                             VerticalLayout {
@@ -497,8 +513,8 @@ export component MainWindow inherits Window {
                     }
 
                     Rectangle {
-                        background: #FFF1F0;
-                        border-color: #FFD6D2;
+                        background: #F7E9E3;
+                        border-color: #D9B7AA;
                         border-width: 1px;
                         border-radius: 8px;
                         VerticalLayout {
@@ -517,7 +533,7 @@ export component MainWindow inherits Window {
                     Rectangle { vertical-stretch: 1; background: transparent; }
 
                     Rectangle {
-                        background: #F4F7FB;
+                        background: #F5F0E8;
                         border-radius: 6px;
                         VerticalLayout {
                             padding: 9px;
