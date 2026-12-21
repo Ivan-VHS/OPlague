@@ -34,26 +34,21 @@ def spacing_px(index: int) -> int:
 
 PALETTES: dict[str, dict[str, str]] = {
     "dak": {
-        "bg": "#070707", "surface": "#111315", "elevated": "#1A1C20",
-        "fg": "#FFFFFF", "secondary": "#E5E5E5", "muted": "#A6A6A6",
-        "heading": "#FFFFFF", "blue": "#FFD400", "blue_hover": "#FFE45C",
-        "on_blue": "#070707", "red": "#C43A45", "red_hover": "#D64C57",
-        "on_red": "#FFFFFF", "border": "#34373D", "focus": "#FFE45C",
-        "selection": "#332A00", "selection_fg": "#FFFFFF",
-        "disabled": "#A6A6A6", "log": "#070707", "log_text": "#FFFFFF",
-        "mode": "dak", "success": "#2EAD68", "warning": "#FFD400",
-        "error": "#FF6B72", "info": "#6CA8FF", "brand": "#FFD400",
-        "brand_hover": "#FFE45C", "on_brand": "#070707",
-        "brand_secondary": "#3A3100", "on_brand_secondary": "#FFFFFF",
-        "page": "#070707", "surface_alt": "#1A1C20", "text": "#FFFFFF",
-        "accent": "#FFD400", "accent_hover": "#FFE45C", "danger": "#C43A45",
-        "editor": "#111315", "editor_text": "#FFFFFF", "glass": "#111315",
-        "glass_elevated": "#1A1C20", "glass_border": "#34373D",
-        "gold_glint": "#FFD700", "gold_soft": "#332A00",
-        "progress_track": "#292B2F",
+        "bg": "#081B29", "surface": "#102B3D", "elevated": "#17384B",
+        "fg": "#EDF4F7", "secondary": "#C6D5DE", "muted": "#A1B6C1",
+        "heading": "#F3F8FA", "blue": "#7EB9D1", "blue_hover": "#9ACBE0", "on_blue": "#08202C",
+        "red": "#FF9A90", "red_hover": "#FFC0B6", "on_red": "#241012",
+        "border": "#3F6172", "focus": "#F0C27B", "selection": "#254A5E",
+        "selection_fg": "#FFFFFF", "disabled": "#92A3AE", "log": "#081B29",
+        "log_text": "#EDF4F7", "mode": "dak",
+        "success": "#8AC9A8", "warning": "#F0C27B", "error": "#FF938E", "info": "#8CBEDC",
+        "brand": "#7EB9D1", "brand_hover": "#9ACBE0", "on_brand": "#08202C",
+        "brand_secondary": "#F0C27B", "on_brand_secondary": "#1D1A11",
+        "page": "#081B29", "surface_alt": "#17384B", "text": "#EDF4F7",
+        "accent": "#7EB9D1", "accent_hover": "#9ACBE0", "danger": "#FF9A90",
+        "editor": "#102B3D", "editor_text": "#EDF4F7",
     },
 }
-
 
 def contrast_ratio(foreground: str, background: str) -> float:
     """Return WCAG contrast ratio for two #RRGGBB colors."""
@@ -74,6 +69,22 @@ def contrast_ratio(foreground: str, background: str) -> float:
 
 
 
+def _install_semantic_status_tokens() -> None:
+    """Normalize the fixed OPlague palette to Technical Atlas semantic roles."""
+    palette = PALETTES["dak"]
+    palette.update({
+        "success": "#8AC9A8",
+        "warning": "#F0C27B",
+        "error": "#FF938E",
+        "info": "#8CBEDC",
+        "brand": palette["blue"],
+        "brand_hover": palette["blue_hover"],
+        "on_brand": palette["on_blue"],
+        "brand_secondary": palette["focus"],
+        "on_brand_secondary": "#1D1A11",
+    })
+
+
 def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
     """Return WCAG AA violations for semantic text on its actual base surface."""
     pairs = (
@@ -81,6 +92,7 @@ def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
         ("heading", "bg"), ("on_blue", "blue"), ("on_red", "red"),
         ("selection_fg", "selection"), ("success", "bg"),
         ("warning", "bg"), ("error", "bg"), ("info", "bg"),
+        ("on_brand", "brand"), ("on_brand_secondary", "brand_secondary"),
     )
     issues = []
     for foreground, background in pairs:

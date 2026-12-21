@@ -8,7 +8,7 @@ It is an inspection and evidence tool—not a driver installer, repair utility, 
 
 [Feature matrix](docs/FEATURES.md) · [Feature matrix](docs/FEATURES.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [OPL language](docs/OPL_LANGUAGE_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Security policy](SECURITY.md) · [Documentation index](docs/README.md)
 
-## Core workflow
+[Technical Atlas design standard](https://github.com/Ivan-VHS/DAK/blob/main/docs/TECHNICAL_ATLAS_VISUAL_SYSTEM_V1.md) · [Quick start](#quick-start) · [Feature matrix](docs/FEATURES.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [OPL language](docs/OPL_LANGUAGE_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md)
 
 1. **Select the input.** Use an explicitly chosen local device source, package or file.
 2. **Inspect within bounds.** Parsers enforce limits on paths, archive entries, expanded sizes and input lengths.
@@ -27,7 +27,15 @@ It is an inspection and evidence tool—not a driver installer, repair utility, 
 
 Offline package and report workflows are designed to run on Windows, Linux and macOS. Platform-specific live device inventory is clearly separated from portable file inspection. The [feature matrix](docs/FEATURES.md) and [implementation status](docs/FEATURES.md) are the source of truth for detailed maturity.
 
-## Safety and trust model
+## Workbench visual system
+
+OPlague adopts the shared [Technical Atlas visual standard](https://github.com/Ivan-VHS/DAK/blob/main/docs/TECHNICAL_ATLAS_VISUAL_SYSTEM_V1.md) as a restrained inspection-workbench language: numbered sections, opaque evidence surfaces, resizable tables, annotated relationships and explicit state labels. The palette is fixed for this read-only workbench; it does not imply that a device or driver has been changed or certified.
+
+![OPlague workbench screenshot](assets/screenshots/oplague-workbench.png)
+
+*Existing native workbench capture. The live Windows screenshot workflow remains the capture source; the design standard itself is not presented as a runtime screenshot.*
+
+## Evidence before action
 
 - **No driver execution.** OPlague does not load, install, update or execute driver packages or DLLs.
 - **No device mutation.** Inventory and inspection do not change device configuration, firmware or driver state.
