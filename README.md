@@ -1,19 +1,21 @@
 # OPlague
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS engineering portfolio — OPlague" width="100%"></p>
+
+![Ivan-VHS](assets/ivan-vhs-brand.svg)
 
 **Windows hardware inventory, driver-package analysis and managed device lifecycle.**
 
 OPlague collects local device metadata, inspects signed driver packages and produces source-attributed evidence. On Windows, its managed operation layer installs and updates verified packages, enables/disables/restarts/removes exact PnP device instances, exports the previous driver package, verifies the resulting state and records recovery outcomes.
 
-[![CI](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml)
-[![Desktop build](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml)
-[![CodeQL](https://github.com/Ivan-VHS/OPlague/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/codeql.yml)
+[Quick start](#get-started) · [Feature matrix](docs/FEATURES.md) · [OPL language](docs/OPL_LANGUAGE_V1.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Evidence Case guide](docs/OPLAGUE_EVIDENCE_CASE_V1.md) · [Security](SECURITY.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-## Desktop application
+## Desktop build and release
 
-[**Download OPlague Workbench — Windows x64**](https://github.com/Ivan-VHS/OPlague/releases)
+[**Windows x64 desktop build workflow**](.github/workflows/desktop-build.yml) · [GitHub Releases](https://github.com/Ivan-VHS/OPlague/releases)
 
-The portable release contains the Windows desktop workbench packaged with its Python runtime. Version tags (v*) build and attach OPlague-windows-x64.zip. The Rust/Slint desktop remains separately buildable with `cargo run -p oplague-desktop`.
+The desktop workflow tests and packages the Windows workbench and publishes `OPlague-windows-x64.zip` on `v*` tags. The separately buildable Rust/Slint desktop remains available from source with `cargo run -p oplague-desktop`. As of 2026-12-09, the published Releases page contains only a source-only preview and no attached Windows binary; the source archive is not the packaged Workbench download.
 
+**Requirements:** Python 3.10+. Windows is required for live device inventory; supported offline file and report workflows can run on other platforms.
 
 ## Primary workflows
 
@@ -37,6 +39,7 @@ The portable release contains the Windows desktop workbench packaged with its Py
 | Hardware-ID matching | Exact normalized identifiers and candidate relations | Complete hardware compatibility |
 | UDRV v1 | Versioned manifest and file-integrity metadata | Driver installation or loading |
 | OPL v1 | Typed, bounded, workspace-confined inspection plans | Arbitrary host-code execution |
+| OPLAG v2 | Typed, provider-neutral cloud resource and workload plans | Cloud API access, provisioning or remote execution |
 | Evidence Case v1 | Local JSON records and append-only hash chain | Digital signature or non-repudiation |
 | Rust desktop workspace | Slint-based inventory front end | Full parity with every Python inspection path |
 
@@ -96,11 +99,18 @@ Inspect a UDRV package and emit JSON:
 python tools/udrv_inspector.py path/to/package.udrv --json
 ~~~
 
-Check and run the OPL example:
+Validate and run the included OPL example:
 
 ~~~sh
 python -m oplague.lang check examples/config-audit.opl
 python -m oplague.lang run examples/config-audit.opl
+~~~
+
+Check and compile a provider-neutral OPLAG v2 cloud plan:
+
+~~~sh
+python -m oplag check examples/cloud-platform.oplag
+python -m oplag build examples/cloud-platform.oplag --output build/cloud-platform.manifest.json
 ~~~
 
 Run Python tests:
@@ -109,46 +119,65 @@ Run Python tests:
 python -m unittest discover -s tests -v
 ~~~
 
-## Build the Rust workspace
+See the [OPL v1 reference](docs/OPL_LANGUAGE_V1.md) for the supported language slice and the [Evidence Case guide](docs/OPLAGUE_EVIDENCE_CASE_V1.md) for local evidence-ledger commands.
 
-~~~sh
-cargo build --workspace
-cargo test --workspace
-~~~
+## Safety model — read-only by design
 
-Run the Slint desktop target:
+OPlague is an inspection tool, not a driver manager, updater, installer or repair utility.
 
-~~~sh
-cargo run -p oplague-desktop
-~~~
+- It does not install, remove, enable, disable, unload or modify drivers or devices.
+- It does not load or execute inspected binaries and does not extract imported driver archives.
+- Parsers treat imported files as untrusted data and enforce resource/path limits.
+- Hashes identify content and help detect changes; they are not publisher signatures.
+- Evidence ledgers are hash-linked and tamper-evident, but a hash chain is not a digital signature.
+- Compatibility candidates and telemetry are evidence for review, not automatic approval or instructions to apply.
 
-The workspace uses Rust edition 2024 and forbids unsafe Rust in workspace crates. The desktop target does not make Windows-only device collection portable.
+## Interface identity
 
-## Evidence review
+OPlague's desktop presentation belongs to **MORA**, the shared Ivan-VHS design system. The common theme names are **MORA Light** and **MORA Dark**; device state, signature information, warnings and errors remain explicitly labelled and are never communicated by brand colour alone.
 
-Review input provenance, parser warnings, unknown fields and resource-limit outcomes before acting on a report. A candidate match is not a compatibility decision. A hash chain provides integrity linkage, not a digital signature.
+## Explore the project
+
+## Folder Command Deck
+
+See [apps/desktop/COMMAND_DECK.md](apps/desktop/COMMAND_DECK.md) for the app-specific Capability Index, Context Workbench and Live State / Schema / Execution Log contract. The deck preserves the current implementation and adapter boundaries.
 
 ## Documentation and license
 
-- [Documentation index](docs/README.md) — complete topic catalog and implementation boundaries.
-- [Documentation control](docs/DOCUMENTATION_CONTROL.md) — evidence, maturity, safety and localization gates.
-- [Compression and integrity standard](docs/DOCUMENTATION_COMPRESSION_STANDARD.md) — lossless documentation maintenance.
 - [Architecture](docs/ARCHITECTURE.md)
 - [Feature matrix](docs/FEATURES.md)
 - [UDRV v1 format](docs/UDRV_FORMAT_V1.md)
 - [OPL language](docs/OPL_LANGUAGE_V1.md)
+- [OPLAG Cloud Language v2](docs/OPLAG_CLOUD_LANGUAGE_V2.md) — typed cloud resource declarations, deterministic manifests and strict no-provisioning boundaries.
 - [Evidence Case v1](docs/OPLAGUE_EVIDENCE_CASE_V1.md)
 - [Security policy](SECURITY.md)
 - [Contributing](CONTRIBUTING.md)
 
 OPlague is distributed under [Apache-2.0](LICENSE).
 
-## Shared visual system
+## Sovereign repository operations
 
 This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
 
 
-## New contributor resources
+## Driver & Shell Manager v1
 
-- [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
-- [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
+OPlague now includes a platform-independent policy/planning layer for deterministic
+driver-candidate review, exact hardware-ID matching, version pinning, offline
+catalog metadata, protected cache-retention plans, preflight checks, a transaction
+state machine, explicit-consent aggregate telemetry and quiet shell-notification
+rules.
+
+This layer is deliberately **plan-only**. It does not install, remove, enable,
+disable, load or roll back drivers. No privileged system service, production cloud
+provider, artifact downloader or native tray/context-menu provider is claimed as
+implemented. A successful preflight is not an execution authorization.
+
+- [Driver & Shell Manager v1 architecture](docs/DRIVER_SHELL_MANAGER_V1.md)
+- [ADR-0003: plan-only driver operation boundary](docs/adr/0003-driver-manager-plan-only-boundary.md)
+- Rust crate: crates/oplague-manager/
+
+Reaper now supplies both the bounded UDRV resource-budget policy and a fail-closed
+operation-preflight contract that can only admit a plan for display;
+ Pytyliki processor evidence and MEMENTO local-first records are optional peer
+contracts, not implicit runtime dependencies.

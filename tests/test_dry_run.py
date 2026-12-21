@@ -16,11 +16,24 @@ class DryRunTests(unittest.TestCase):
 
     def test_trusted_exact_match_produces_non_applying_plan(self):
         plan = build_dry_run_plan(device=self.device, package=self.package, match=self.match,
-                                  audit_status="passed", signature_status="trusted", inventory_revision=8)
+                                  audit_status="passed", signature_status="trusted", inventory_revision=8,
+                                  inf_sha256="b" * 64)
         self.assertEqual(plan["status"], "ready-for-review")
         self.assertFalse(plan["will_modify_system"])
         self.assertTrue(plan["execution_supported"])
         self.assertEqual(len(plan["plan_sha256"]), 64)
+
+    def test_apply_capability_requires_an_exact_inf_digest(self):
+        plan = build_dry_run_plan(device=self.device, package=self.package, match=self.match,
+                                  audit_status="passed", signature_status="trusted")
+        self.assertFalse(plan["execution_supported"])
+        self.assertIsNone(plan["preconditions"]["inf_sha256"])
+        fresh = check_plan_freshness(plan, current_package_sha256="a" * 64,
+                                     current_device_instance_id=self.device["instance_id"])
+        self.assertTrue(fresh["fresh"])
+        with self.assertRaisesRegex(DryRunError, "inf_sha256"):
+            build_dry_run_plan(device=self.device, package=self.package, match=self.match,
+                               audit_status="passed", signature_status="trusted", inf_sha256="bad")
 
     def test_unknown_or_unsigned_signature_is_blocked_by_default(self):
         unknown = build_dry_run_plan(device=self.device, package=self.package, match=self.match, audit_status="passed")
@@ -69,7 +82,7 @@ class DryRunTests(unittest.TestCase):
         self.assertFalse(check["fresh"])
         self.assertIn("content digest", check["reasons"][0])
 
-    def test_freshness_rejects_blocked_or_executable_plans(self):
+    def test_freshness_rejects_blocked_or_modified_to_apply_plans(self):
         blocked = build_dry_run_plan(device=self.device, package=self.package, match=self.match,
                                      audit_status="passed", signature_status="unknown", inventory_revision=7)
         result = check_plan_freshness(blocked, current_package_sha256="a" * 64,
@@ -87,7 +100,7 @@ class DryRunTests(unittest.TestCase):
         result = check_plan_freshness(unsafe, current_package_sha256="a" * 64,
                                       current_device_instance_id=self.device["instance_id"], current_inventory_revision=7)
         self.assertFalse(result["fresh"])
-        self.assertTrue(any("non-applying" in reason for reason in result["reasons"]))
+        self.assertTrue(any("preflight contract" in reason for reason in result["reasons"]))
 
 if __name__ == "__main__":
     unittest.main()

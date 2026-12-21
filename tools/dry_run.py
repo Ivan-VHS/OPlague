@@ -35,7 +35,8 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
                        operation: str = "install", audit_status: str = "not-run",
                        signature_status: str = "unknown", allow_unsigned: bool = False,
                        require_trusted_signature: bool = True, inventory_revision: str | int | None = None,
-                       created_at: str | None = None) -> dict[str, Any]:
+                       created_at: str | None = None,
+                       inf_sha256: str | None = None) -> dict[str, Any]:
     """Build a plan document only. This function never performs system actions."""
     if not isinstance(operation, str) or operation not in _OPERATIONS:
         raise DryRunError(f"operation must be one of {sorted(_OPERATIONS)}")
@@ -52,6 +53,7 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
     if not instance_id or len(instance_id) > 2048:
         raise DryRunError("device must include a stable instance_id / pnp_id")
     digest = _sha(package.get("sha256"), "package.sha256")
+    inf_digest = _sha(inf_sha256, "inf_sha256") if inf_sha256 is not None else None
     package_name = str(package.get("package_id") or package.get("file_name") or "").strip()
     if not package_name:
         raise DryRunError("package must include package_id or file_name")
@@ -125,6 +127,7 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
         },
         "preconditions": {
             "package_sha256": digest,
+            "inf_sha256": inf_digest,
             "device_instance_id": instance_id,
             "inventory_revision": inventory_revision,
             "revalidate_before_any_future_apply": True,
@@ -145,6 +148,7 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
             "The Windows backend uses PnPUtil without shell interpolation or force flags",
             "Physical device reset, firmware flashing, and arbitrary registry editing are not part of this driver workflow",
             "Direct ID equality is not a Windows SetupAPI rank or compatibility guarantee",
+            "The operating system's driver-signing and installation policy remains the final enforcement gate",
         ],
     }
     plan["plan_sha256"] = hashlib.sha256(_canonical(plan)).hexdigest()

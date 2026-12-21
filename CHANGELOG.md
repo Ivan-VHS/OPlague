@@ -5,7 +5,7 @@ Notable delivered changes to OPlague are recorded here. Entries describe inspect
 ## [Unreleased]
 
 ### Added
-- No release entries yet.
+- OPLAG Cloud v2: typed, bounded cloud resource planning and deterministic data-only manifests, with no provider API calls or provisioning.
 
 ### Changed
 - No release entries yet.

@@ -2,8 +2,11 @@
 
 #![forbid(unsafe_code)]
 
+pub mod assembly;
 pub mod preservation;
 pub mod sensors;
+/// Guarded install, update and rollback planning for platform driver adapters.
+pub mod driver_transaction;
 
 /// Hardware bus used to discover a device.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
