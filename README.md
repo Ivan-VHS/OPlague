@@ -9,17 +9,11 @@ OPlague collects local device metadata, inspects selected driver-package files a
 
 [Quick start](#get-started) · [Feature matrix](docs/FEATURES.md) · [OPL language](docs/OPL_LANGUAGE_V1.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Evidence Case guide](docs/OPLAGUE_EVIDENCE_CASE_V1.md) · [Security](SECURITY.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-## What OPlague helps you inspect
+## Desktop build and release
 
-- **Device inventory.** Read Windows Plug-and-Play identifiers, status and manufacturer metadata without changing device configuration.
-- **Driver-package metadata.** Inspect INF, ZIP and UDRV metadata under explicit limits for paths, entry counts, sizes and compression.
-- **Signature information.** Read Authenticode signer, timestamp and signature-status metadata for selected files. This is not a general malware or safety verdict.
-- **Hardware-ID candidates.** Normalize identifiers and show exact-match relationships. A match is a lead for manual review, not proof of compatibility.
-- **Local evidence.** Produce ordered reports, versioned JSON snapshots, content fingerprints and hash-linked evidence cases.
-- **Repeatable inspection.** Use OPL, a bounded language for typed, read-only inspection workflows over supported package and configuration formats.
-- **Offline workflows across platforms.** Supported file and report workflows run on Windows, Linux and macOS. Live Plug-and-Play inventory is Windows-only.
+[**Windows x64 desktop build workflow**](.github/workflows/desktop-build.yml) · [GitHub Releases](https://github.com/Ivan-VHS/OPlague/releases)
 
-## Get started
+The desktop workflow tests and packages the Windows workbench and publishes `OPlague-windows-x64.zip` on `v*` tags. The separately buildable Rust/Slint desktop remains available from source with `cargo run -p oplague-desktop`. As of 2026-12-09, the published Releases page contains only a source-only preview and no attached Windows binary; the source archive is not the packaged Workbench download.
 
 **Requirements:** Python 3.10+. Windows is required for live device inventory; supported offline file and report workflows can run on other platforms.
 
