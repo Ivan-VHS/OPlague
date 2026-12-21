@@ -222,10 +222,17 @@ fn export_snapshot() -> Result<String, String> {
     Err("Не удалось создать уникальный файл снимка.".to_owned())
 }
 
+fn dashboard_message(detail: String) -> String {
+    let manager = oplague_manager::DashboardStatus::local_defaults();
+    format!("{detail}\n\n{}", manager.summary())
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let window = MainWindow::new()?;
     let initial = oplague_hardware::discover();
-    apply_snapshot(&window, &initial);
+    let (summary, detail) = inventory_text(&initial);
+    window.set_devices_summary(summary.into());
+    window.set_status_message(dashboard_message(detail).into());
 
     let scan_window = window.as_weak();
     window.on_scan_requested(move || {

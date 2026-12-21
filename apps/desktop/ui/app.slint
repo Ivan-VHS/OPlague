@@ -24,11 +24,9 @@ component PrimaryAction inherits Button {
 }
 
 export component MainWindow inherits Window {
-    title: "OPlague — DAK Driver Core";
-    preferred-width: 1440px;
-    preferred-height: 900px;
-    min-width: 1024px;
-    min-height: 640px;
+    title: "OPlague — Driver & Shell Manager";
+    width: 1440px;
+    height: 900px;
     background: #070707;
 
     in-out property <string> current-page: "Обзор и пульс";
@@ -63,8 +61,8 @@ export component MainWindow inherits Window {
                     vertical-alignment: center;
                 }
                 Text {
-                    text: "DAK DRIVER CORE";
-                    color: #FF7B7B;
+                    text: "DRIVER & SHELL MANAGER";
+                    color: #FF6B72;
                     font-size: 11px;
                     vertical-alignment: center;
                 }
@@ -78,7 +76,75 @@ export component MainWindow inherits Window {
             }
         }
 
-        Rectangle { height: 1px; background: #2A3640; }
+        Rectangle { height: 1px; background: #34373D; }
+
+        Rectangle {
+            height: 44px;
+            background: #0D0F11;
+            HorizontalLayout {
+                padding-left: 24px;
+                padding-right: 24px;
+                spacing: 7px;
+
+                MenuButton {
+                    label: "Файл";
+                    active: root.current-page == "Журнал";
+                    activated => { root.current-page = "Журнал"; }
+                }
+                MenuButton {
+                    label: "Вид";
+                    active: root.current-page == "Обзор и пульс";
+                    activated => { root.current-page = "Обзор и пульс"; }
+                }
+                MenuButton {
+                    label: "Структура";
+                    active: root.current-page == "Топология шин";
+                    activated => { root.current-page = "Топология шин"; }
+                }
+                MenuButton {
+                    label: "Выполнение";
+                    active: false;
+                    activated => {
+                        root.status-message = "Запрошено сканирование оборудования.";
+                        root.scan-requested();
+                    }
+                }
+                MenuButton {
+                    label: "Диагностика";
+                    active: root.current-page == "Диагностика" || root.current-page == "Лаборатория задержек";
+                    activated => { root.current-page = "Диагностика"; }
+                }
+                MenuButton {
+                    label: "Устройства";
+                    active: root.current-page == "Унификатор UDB" || root.current-page == "Пакеты драйверов";
+                    activated => { root.current-page = "Унификатор UDB"; }
+                }
+                MenuButton {
+                    label: "Профили";
+                    active: root.current-page == "Профили";
+                    activated => { root.current-page = "Профили"; }
+                }
+                MenuButton {
+                    label: "Настройка";
+                    active: root.current-page == "Настройки";
+                    activated => { root.current-page = "Настройки"; }
+                }
+                MenuButton {
+                    label: "Система";
+                    active: root.current-page == "Состояние системы";
+                    activated => { root.current-page = "Состояние системы"; }
+                }
+                Rectangle { horizontal-stretch: 1; background: transparent; }
+                Text {
+                    text: "READ-ONLY CONTROL";
+                    color: #747A82;
+                    font-size: 10px;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        Rectangle { height: 1px; background: #34373D; }
 
         HorizontalLayout {
             spacing: 0px;
@@ -118,9 +184,9 @@ export component MainWindow inherits Window {
                         activated => { root.previous-page = root.current-page; root.current-page = "Лаборатория задержек"; }
                     }
                     NavButton {
-                        label: "Временная шкала";
-                        active: root.current-page == "Временная шкала";
-                        activated => { root.previous-page = root.current-page; root.current-page = "Временная шкала"; }
+                        label: "Состояние системы";
+                        active: root.current-page == "Состояние системы";
+                        activated => { root.current-page = "Состояние системы"; }
                     }
                     NavButton {
                         label: "Диагностика";
@@ -313,8 +379,8 @@ export component MainWindow inherits Window {
                     Rectangle { vertical-stretch: 1; background: transparent; }
                     Rectangle { height: 1px; background: #2A3640; }
                     Text {
-                        text: "OPlague · Native Desktop Hardware Orchestrator · Local-first";
-                        color: #B4B8BC;
+                        text: "OPlague · Driver & Shell Manager · Local-first";
+                        color: #A6A6A6;
                         font-size: 11px;
                     }
                 }
