@@ -2,6 +2,10 @@
 
 This directory contains the shared repository/runtime security contract for **OPlague**.
 
+## BAV suite role
+
+Veelsevul is OPlague's **application-policy / AppGuard component** in the Ivan-VHS BAV suite, not a malware-signature engine. The canonical endpoint file engine and component map are maintained in [DAK](https://github.com/Ivan-VHS/DAK/blob/main/docs/BAV_REPOSITORY_INTEGRATION.md). Preserve OPlague's archive/path guard call sites and structured audit behavior; do not promote policy registry entries into malware detections.
+
 ## Coverage model
 
 - **66 repository rules**: A-01..A-15, M-01..M-15, Я-01..Я-15, K-01..K-15 and O-01..O-06.
@@ -23,6 +27,8 @@ This directory contains the shared repository/runtime security contract for **OP
 ## Runtime API
 
 The dependency-free C11 ABI in `runtime/appguard.h` and `runtime/appguard.c` provides payload and collection ceilings, identifier allowlists, relative-path traversal rejection, explicit authorization decisions and structured audit callbacks.
+
+Identifier and relative-path checks stop scanning at their configured byte ceilings; inputs beyond the ceiling fail closed. The C smoke suite covers the exact accepted boundary and the first rejected length beyond it.
 
 Build and execute the smoke tests:
 
