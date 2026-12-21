@@ -17,14 +17,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: readme-screenshot-${{ github.event.pull_request.head.ref || github.ref }}
+  group: readme-screenshot-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   capture-live-workbench:
     name: Build and capture the Rust/Slint desktop application
     runs-on: windows-2022
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -48,7 +48,7 @@ jobs:
           TARGET_BRANCH: ${{ github.head_ref }}
         run: |
           $python = (Get-Command python).Source
-          $pythonw = $python -replace 'python.exe$', 'pythonw.exe'
+          $pythonw = $python -replace 'python\.exe$', 'pythonw.exe'
           if (-not (Test-Path $pythonw)) { throw "pythonw.exe was not found beside the configured Python runtime." }
           .github/scripts/capture_desktop_screenshot.ps1 -FilePath $pythonw -Arguments @("oplage_app.py") -OutputPath "assets/screenshots/oplague-workbench.png" -StartupSeconds 12
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

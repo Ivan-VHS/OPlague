@@ -78,6 +78,8 @@ PALETTES: dict[str, dict[str, str]] = {
     "sunset": dict(_LIGHT_PALETTE),
 }
 
+
+
 def contrast_ratio(foreground: str, background: str) -> float:
     """Return WCAG contrast ratio for two #RRGGBB colors."""
     def luminance(value: str) -> float:
@@ -100,8 +102,6 @@ PALETTES.update({
     name: _make_triad_palette(*colors)
     for name, colors in NATURAL_TRIADS.items()
 })
-
-
 
 def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
     """Check text-bearing pairs; status hues are reserved for icons and boundaries."""
@@ -129,6 +129,7 @@ def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
         elif contrast_ratio(palette[signal], palette["bg"]) < 3.0:
             issues.append(f"{signal}/bg below 3:1")
     return issues
+
 
 
 def set_dpi_awareness() -> None:
@@ -179,8 +180,10 @@ def load_preferred_theme() -> str:
 
 
 def _save_preferred_theme(mode: str) -> None:
-    """Persist only the two canonical MORA appearance modes atomically."""
-    canonical = _normalize_theme_mode(mode)
+    """Persist the fixed DAK palette with same-directory atomic replacement."""
+    if str(mode or "").casefold() not in {"system", "light", "dark", "amber", "dak"}:
+        raise ValueError("Theme mode must be one of: system, light, dark, amber, dak")
+
     temporary: Path | None = None
     try:
         path = _settings_path()

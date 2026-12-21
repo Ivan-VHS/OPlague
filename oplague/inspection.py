@@ -116,14 +116,18 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
                 _safe_archive_name(entry.filename)
                 canonical_name = entry.filename.replace("\\", "/").rstrip("/")
                 folded_name = canonical_name.casefold()
-                duplicate = folded_name in seen_paths
-                if duplicate:
+                if folded_name in seen_paths:
                     duplicate_paths.append(entry.filename)
-                else:
-                    seen_paths.add(folded_name)
+                    continue
+                seen_paths.add(folded_name)
 
                 mode = (entry.external_attr >> 16) & 0xFFFF
                 file_type = stat.S_IFMT(mode)
+                if file_type == stat.S_IFLNK:
+                    symbolic_links.append(entry.filename)
+                    continue
+                if file_type not in (0, stat.S_IFREG, stat.S_IFDIR):
+                    raise ValueError(f"Non-regular archive entry is not allowed: {entry.filename}")
                 if entry.is_dir():
                     if file_type not in (0, stat.S_IFDIR):
                         raise ValueError(f"Archive directory has an invalid file type: {entry.filename}")
@@ -142,6 +146,12 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
                     continue
                 if entry.flag_bits & 0x1:
                     raise ValueError(f"Encrypted archive entry is not supported: {entry.filename}")
+
+                suffix = PurePosixPath(entry.filename).suffix.casefold()
+                if suffix in {".ps1", ".bat", ".cmd", ".vbs", ".js", ".sh"}:
+                    script_candidates.append(entry.filename)
+                if suffix in {".cab", ".zip", ".7z", ".rar"}:
+                    nested_archives.append(entry.filename)
 
                 expanded += entry.file_size
                 if expanded > MAX_EXPANDED_BYTES:
@@ -204,15 +214,16 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
                 "archive_security": {
                     "schema": "oplage.archive-risk.v1",
                     "metadata_only": True,
-                    "disposition": "manual_review" if warning_count else "no_obvious_metadata_risk",
+                    "disposition": "manual_review" if warning_count else "no_structural_warnings",
                     "duplicate_paths": duplicate_paths,
                     "symbolic_links": symbolic_links,
                     "script_candidates": script_candidates,
                     "nested_archives": nested_archives,
                     "warning_count": warning_count,
                     "limitations": [
+                        "structural metadata review only",
                         "not malware detection",
-                        "metadata-only inspection does not establish package safety."
+                        "archive contents were not extracted or executed",
                     ],
                 },
             })

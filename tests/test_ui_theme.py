@@ -1,23 +1,22 @@
+import importlib.util
 import json
-import os
-from pathlib import Path
-import re
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
-from tools.ui_theme import (
-    PALETTES,
-    MINIMUM_INTERACTIVE_TARGET_PX,
-    VISUAL_SPACING_SCALE_PX,
-    _save_preferred_theme,
-    contrast_ratio,
-    load_preferred_theme,
-    native_backdrop_policy,
-    palette_contrast_issues,
-    palette_for,
-    spacing_px,
-)
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location("_oplague_root_ui_theme", ROOT / "ui_theme.py")
+ui_theme = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(ui_theme)
+PALETTES = ui_theme.PALETTES
+apply_native_backdrop = ui_theme.apply_native_backdrop
+native_backdrop_policy = ui_theme.native_backdrop_policy
+_save_preferred_theme = ui_theme._save_preferred_theme
+contrast_ratio = ui_theme.contrast_ratio
+load_preferred_theme = ui_theme.load_preferred_theme
+palette_contrast_issues = ui_theme.palette_contrast_issues
+palette_for = ui_theme.palette_for
 
 
 class OPlagueThemeTests(unittest.TestCase):
@@ -45,10 +44,74 @@ class OPlagueThemeTests(unittest.TestCase):
         self.assertEqual(palette["mode"], "light")
         self.assertGreaterEqual(contrast_ratio(palette["on_brand"], palette["brand"]), 4.5)
 
-    def test_both_mora_palettes_meet_wcag_aa_text_contrast(self):
-        for mode in ("light", "dark"):
-            palette = palette_for(mode)
-            self.assertEqual(palette_contrast_issues(palette), [], mode)
+    def test_every_palette_meets_ui_ux_40026_text_contrast(self):
+        for name, palette in PALETTES.items():
+            self.assertEqual(palette_contrast_issues(palette), [], name)
+
+    def test_semantic_statuses_use_distinct_hues_and_explicit_labels(self):
+        palette = palette_for()
+        expected = {
+            "success": "#2EAD68",
+            "warning": "#FFD400",
+            "error": "#FF6B72",
+            "info": "#6CA8FF",
+            "brand": "#FFD400",
+            "blue": "#FFD400",
+            "red": "#C43A45",
+        }
+        for token, color in expected.items():
+            with self.subTest(token=token):
+                self.assertEqual(palette[token], color)
+        self.assertEqual(palette["on_blue"], "#070707")
+        self.assertEqual(palette["on_red"], "#FFFFFF")
+
+    def test_legacy_user_settings_are_normalized_to_dak(self):
+        for old_mode in ("system", "light", "dark", "amber", "dak"):
+            with tempfile.TemporaryDirectory() as directory:
+                target = Path(directory) / "ui-settings.json"
+                target.write_text(json.dumps({"version": 1, "mode": old_mode}), encoding="utf-8")
+                with patch("ui_theme._settings_path", return_value=target):
+                    _save_preferred_theme(old_mode)
+                self.assertEqual(json.loads(target.read_text(encoding="utf-8"))["mode"], "dak")
+                self.assertEqual(load_preferred_theme(), "dak")
+                self.assertEqual(sorted(path.name for path in Path(directory).iterdir()),
+                                 ["ui-settings.json"])
+
+    def test_failed_atomic_replace_preserves_previous_settings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "ui-settings.json"
+            original = '{"version": 1, "mode": "light"}\\n'
+            target.write_text(original, encoding="utf-8")
+            with patch("ui_theme._settings_path", return_value=target):
+                with patch("ui_theme.os.replace", side_effect=OSError("simulated replace failure")):
+                    _save_preferred_theme("dark")
+            self.assertEqual(target.read_text(encoding="utf-8"), original)
+            self.assertEqual(sorted(path.name for path in Path(directory).iterdir()),
+                             ["ui-settings.json"])
+
+    def test_theme_saver_rejects_unknown_mode(self):
+        with self.assertRaisesRegex(ValueError, "system"):
+            _save_preferred_theme("neon")
+
+    def test_preferred_theme_loader_returns_the_canonical_dak_mode(self):
+        self.assertEqual(load_preferred_theme(), "dak")
+
+    def test_mora_brand_tokens_are_available_and_contrast_safe(self):
+        for name, palette in PALETTES.items():
+            self.assertIn('brand', palette, name)
+            self.assertIn('brand_hover', palette, name)
+            self.assertIn('on_brand', palette, name)
+            self.assertIn('brand_secondary', palette, name)
+            self.assertGreaterEqual(contrast_ratio(palette['on_brand'], palette['brand']), 4.5, name)
+            self.assertGreaterEqual(
+                contrast_ratio(palette['on_brand_secondary'], palette['brand_secondary']), 4.5, name
+            )
+    def test_legacy_light_and_dark_aliases_resolve_to_canonical_dak(self):
+        expected = palette_for("dak")
+        self.assertEqual(palette_for("light"), expected)
+        self.assertEqual(palette_for("dark"), expected)
+    def test_focus_and_supporting_text_have_semantic_contrast(self):
+        for palette in PALETTES.values():
             self.assertGreaterEqual(contrast_ratio(palette["focus"], palette["bg"]), 3.0)
             self.assertGreaterEqual(contrast_ratio(palette["muted"], palette["bg"]), 4.5)
 
