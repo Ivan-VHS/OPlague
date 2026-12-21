@@ -1,6 +1,8 @@
 name: Verified Mainline Auto-Merge
 
 on:
+  pull_request_review:
+    types: [submitted, edited, dismissed]
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
@@ -26,7 +28,7 @@ jobs:
       contents: read
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -68,7 +70,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -80,7 +82,7 @@ jobs:
         run: |
           python -m compileall -q oplague_app.py oplage_app.py tests
           python -m unittest discover -s tests -v
-      - name: Build standalone executable
+      - name: Build standalone Windows executable
         run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name OPlague oplague_app.py
       - name: Prepare distributable archive
         shell: pwsh
@@ -96,7 +98,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Validate README entry point
@@ -110,7 +112,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Validate license text
@@ -123,7 +125,6 @@ jobs:
 
   auto-merge:
     name: Enable native GitHub auto-merge
-    # The Windows desktop build is owned by its own required workflow; cross-workflow needs are invalid here.
     needs: [linux-validation, readme, license]
     if: github.event_name != 'workflow_dispatch' && github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
@@ -149,7 +150,7 @@ jobs:
             exit 1
           fi
       - name: Check out trusted PNO evaluator from the base revision
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           path: .pno-trusted

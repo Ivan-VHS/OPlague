@@ -12,7 +12,7 @@
   "allow_fork_prs": false,
   "required_workflows": [
     "Repository completeness gate",
-    "CodeQL",
+    "CodeQL Security Analysis",
     "Beelzebul security gate",
     "Project maturity gates",
     "Repository quality",
