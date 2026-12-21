@@ -19,3 +19,7 @@ winresource = "0.1.34"
 [lints]
 workspace = true
 
+# Slint's generated UI contains a scoped allow(unsafe_code); keep denial for
+# application code while allowing that generated module to compile.
+[lints.rust]
+unsafe_code = { level = "deny", priority = 1 }
