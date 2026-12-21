@@ -26,4 +26,4 @@
 | Pytyliki | native metric cross-check | explicit trusted library; read-only |
 | MEMENTO | local-first record model | optional future adapter; not wired into runtime |
 
-No feature certifies a driver or changes device state. See [Driver & Shell Manager v1](DRIVER_SHELL_MANAGER_V1.md) for implemented scope and remaining platform gates.
+No inspection feature changes device state. The Workbench is not globally read-only: it supports local evidence/report writes and defines a controlled lifecycle path. Driver/device mutation remains unavailable until its platform broker and recovery/verification tests are qualified. No feature certifies a driver.

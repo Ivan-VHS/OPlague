@@ -18,8 +18,9 @@ OPlague collects local device metadata, inspects signed driver packages and prod
 
 **OPlague visual identity:** the product-local Imperial Blue / Charcoal / Alabaster palette and restrained glass rules are documented in [OPlague Imperial Noir & Glass](docs/uiux/OPLAGUE_IMPERIAL_NOIR_GLASS_V1.md). This scoped palette does not replace the shared IVHS Triad 22 for other repositories.
 
+**Hardware inventory, driver intelligence and controlled lifecycle workbench.**
 
-**OPlague Steward — device inventory, driver intelligence and controlled hardware-lifecycle workbench.**
+OPlague is not globally read-only. The Workbench combines device inventory, package inspection, evidence records, change planning and a controlled hardware-lifecycle path. Inventory and package inspection remain non-mutating; install, remove, enable, disable and update actions belong to a separate typed host broker and require operator approval, administrator authorization, exact device matching, integrity checks, recovery and post-change verification. The current packaged inspection adapters do not yet ship a qualified driver/device mutation backend.
 
 OPlague brings device discovery, package evidence, compatibility reasoning, change planning and recovery review into one operator station. Inspection remains non-mutating by default. System-changing driver operations are a separate lifecycle path and must not be exposed until the Pytyliki-owned native privilege broker, recovery checks, exact-plan approval and post-operation verification are implemented and qualified.
 
@@ -38,8 +39,7 @@ The current HTML/JavaScript/CSS, Slint and Tkinter surfaces are tracked in [Inte
 - Inspect selected Authenticode signature metadata.
 - Preserve ordered inspection evidence in local JSON records.
 - Check and run bounded OPL inspection plans for supported inputs.
-- Prepare reviewable install/update/restore plans with package, device and recovery preconditions.
-- Use the ChatGPT × GitHub Steward Station to review code, create feature-branch patches, open PRs and inspect CI with explicit `/oplage implement` commands.
+- Prepare typed hardware/driver change plans for operator review; execution is gated on a qualified platform broker.
 
 ## Capabilities and boundaries
 
@@ -50,14 +50,13 @@ The current HTML/JavaScript/CSS, Slint and Tkinter surfaces are tracked in [Inte
 | Signature inspection | Signer, signature and timestamp metadata | That a signed driver is safe |
 | Hardware-ID matching | Exact normalized identifiers and candidate relations | Complete hardware compatibility |
 | UDRV v1 | Versioned manifest and file-integrity metadata | Driver installation or loading |
-| OPL v1 | Typed, bounded, workspace-confined inspection plans | Arbitrary host-code execution |
-| OPLAG v2 | Typed, provider-neutral cloud resource and workload plans | Cloud API access, provisioning or remote execution |
+| OPL v1 | Typed, bounded, workspace-confined inspection and change-planning flows | Arbitrary host-code execution; privileged changes require a separate qualified broker |
 | Evidence Case v1 | Local JSON records and append-only hash chain | Digital signature or non-repudiation |
 | Rust desktop workspace | Slint-based inventory front end | Full parity with every Python inspection path |
 
 Live Plug-and-Play collection is Windows-specific. Offline package and saved-report workflows can run on supported hosts. Imported files are untrusted input and remain subject to parser and resource limits.
 
-OPlague inspection and OPL execution do not install, remove, enable, disable or modify drivers; flash firmware; execute package payloads; or load inspected DLLs. A controlled driver transaction may be enabled only through the separate native broker after its security and recovery acceptance gates pass. A hash identifies bytes; it is not a publisher signature.
+The shipped inspection adapters do not install, remove, enable, disable or modify drivers; flash firmware; execute package payloads; or load inspected DLLs. The Workbench is designed to support controlled lifecycle operations through a separate allow-listed broker, but those operations remain unavailable until their platform adapter, authorization path, recovery behavior and verification tests are qualified. OPlague does not certify device compatibility. A hash identifies bytes; it is not a publisher signature.
 
 ## Architecture
 
@@ -65,18 +64,23 @@ OPlague inspection and OPL execution do not install, remove, enable, disable or 
 device / driver package / saved report
                   |
                   v
-        bounded discovery and management adapters
+        bounded inspection adapters
                   |
           +-------+-------+
           v               v
       device facts    package facts
           +-------+-------+
                   v
-          candidate + evidence model
+          evidence + change plan
                   |
-                  v
-             local JSON report
-```
+          operator review / approval
+                  |
+          qualified host broker
+                  |
+        verify + recovery receipt
+                  |
+             local JSON case
+~~~
 
 The Python workbench is launched from `oplague_app.py`. The Rust workspace contains `oplague-core`, `oplague-hardware` and `oplague-desktop`; it is a separate application and adapter surface.
 
