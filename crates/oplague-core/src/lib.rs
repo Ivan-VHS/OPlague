@@ -186,58 +186,13 @@ impl HealthScore {
     }
 }
 
-/// Types of operations exposed by the future orchestration service.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum OperationKind {
-    /// Read-only inventory.
-    Inventory,
-    /// Read-only package inspection.
-    AnalyzePackage,
-    /// Install a driver package.
-    InstallDriver,
-    /// Remove a driver package.
-    RemoveDriver,
-    /// Restore a previously captured driver/configuration snapshot.
-    RestoreSnapshot,
-    /// Write an allowed device configuration.
-    WriteDeviceConfiguration,
-}
-
-/// Safety gates that must be satisfied before an operation may execute.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct OperationPolicy {
-    /// Whether the operation requires an elevated system service.
-    pub requires_elevation: bool,
-    /// Whether a verified recovery point must exist before execution.
-    pub requires_snapshot: bool,
-    /// Whether the user must explicitly confirm the exact change set.
-    pub requires_confirmation: bool,
-    /// Whether this operation may change OS or device state.
-    pub mutates_system: bool,
-}
-
-impl OperationKind {
-    /// Return the conservative default policy for this operation.
-    pub const fn policy(self) -> OperationPolicy {
-        match self {
-            Self::Inventory | Self::AnalyzePackage => OperationPolicy {
-                requires_elevation: false,
-                requires_snapshot: false,
-                requires_confirmation: false,
-                mutates_system: false,
-            },
-            Self::InstallDriver
-            | Self::RemoveDriver
-            | Self::RestoreSnapshot
-            | Self::WriteDeviceConfiguration => OperationPolicy {
-                requires_elevation: true,
-                requires_snapshot: true,
-                requires_confirmation: true,
-                mutates_system: true,
-            },
-        }
-    }
-}
+// Execution policy is kept in its own domain module so every caller shares
+// the same fail-closed authorization contract.
+pub mod authorization;
+pub use authorization::{
+    AuthorizationEvidence, AuthorizationError, OperationAuthorization, OperationKind,
+    OperationPolicy,
+};
 
 #[cfg(test)]
 mod tests {
