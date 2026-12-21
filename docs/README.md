@@ -39,4 +39,21 @@ The root [README](../README.md) is the product entry point for purpose, capabili
 
 ## Documentation rule
 
-An exact hardware-ID match is a candidate, not a compatibility or safety verdict. A digest establishes byte identity, not publisher authenticity. Read-only inspection is not installation or remediation. Unknown telemetry remains unknown. OPQ remains proposed until an implementation and conformance suite are delivered.
+- [UDRV format v1](UDRV_FORMAT_V1.md) — bounded manifest and payload-integrity inspection.
+- [Device compatibility graph](DEVICE_COMPATIBILITY_GRAPH.md) — exact-ID candidate relationships, not certification.
+- [Reaper runtime integration](REAPER_RUNTIME_INTEGRATION.md) — versioned snapshot and telemetry policy boundaries.
+- [Drive Lens evidence ledger](DRIVE_LENS_EVIDENCE_LEDGER.md)
+- [Hardware ID lint](HARDWARE_ID_LINT.md)
+- [Quality remediation standard](QUALITY_REMEDIATION_STANDARD.md) · [Quality repeatability native](QUALITY_REPEATABILITY_NATIVE.md)
+
+## Contribution and security
+
+Read-only inspection is not installation or remediation. Hardware-ID matches are candidates, metadata checks are not certifications, SHA-256 is not a signature, and a static repository scanner is not endpoint protection.
+
+## Repository structure
+
+- [Repository structure profile](REPOSITORY_STRUCTURE_PROFILE.md) — maps the standard to the Python workbench, Rust crates, inspection tools, schemas and evidence tests.
+
+## Human continuity research
+
+- [HC-CRG Device Evidence Contract v1](HC_CRG_DEVICE_EVIDENCE_V1.md) — read-only inspection evidence for facility sensor equipment; no driver/firmware/device mutation and no certification claim.
