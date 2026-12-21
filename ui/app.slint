@@ -7,14 +7,14 @@ component ActionButton inherits Rectangle {
     in property <color> action-foreground: #FFF9F1;
     callback activated();
 
-    height: 40px;
+    height: 44px;
     background: action-background;
     border-radius: 6px;
 
     Text {
         text: root.label;
         color: root.action-foreground;
-        font-size: 26px;
+        font-size: 13px;
         font-weight: 700;
         horizontal-alignment: center;
         vertical-alignment: center;
@@ -29,7 +29,7 @@ component StatCard inherits Rectangle {
     in property <string> heading;
     in property <string> value;
     in property <string> note;
-    in property <color> accent: #0052CC;
+    in property <color> accent: #FFE600;
 
     height: 112px;
     background: #FFF9F1;
@@ -51,7 +51,7 @@ component StatCard inherits Rectangle {
         Text {
             text: root.value;
             color: root.accent;
-            font-size: 50px;
+            font-size: 25px;
             font-weight: 700;
         }
 
@@ -85,6 +85,13 @@ export component MainWindow inherits Window {
     callback forge-clear-sources();
     callback forge-build-requested();
     callback forge-verify-requested();
+    callback overview-requested();
+    callback topology-requested();
+    callback udb-requested();
+    callback packages-requested();
+    callback latency-requested();
+    callback snapshots-requested();
+    callback warnings-requested();
 
     VerticalLayout {
         spacing: 0px;
@@ -103,7 +110,7 @@ export component MainWindow inherits Window {
                     width: 34px;
                     height: 34px;
                     border-radius: 17px;
-                    background: #0052CC;
+                    background: #FFE600;
                     Text {
                         text: "D";
                         color: #FFF9F1;
@@ -139,8 +146,8 @@ export component MainWindow inherits Window {
                         padding: 8px;
                         Text {
                             text: "UDB · READ-ONLY MVP";
-                            color: #0052CC;
-                            font-size: 20px;
+                            color: #FFE600;
+                            font-size: 10px;
                             font-weight: 700;
                         }
                     }
@@ -165,7 +172,7 @@ export component MainWindow inherits Window {
                     action-background: #FFF9F1;
                     action-foreground: #0052CC;
                     border-width: 1px;
-                    border-color: #0052CC;
+                    border-color: #FFE600;
                     width: 142px;
                     activated => { root.export-requested(); }
                 }
@@ -252,7 +259,7 @@ export component MainWindow inherits Window {
                                 font-size: 20px;
                                 wrap: word-wrap;
                             }
-                            Text { text: "● SAFE MODE"; color: #0052CC; font-size: 20px; font-weight: 700; }
+                            Text { text: "● SAFE MODE"; color: #FFE600; font-size: 10px; font-weight: 700; }
                         }
                     }
                 }
@@ -337,8 +344,8 @@ export component MainWindow inherits Window {
                                 Rectangle { horizontal-stretch: 1; background: transparent; }
                                 Text {
                                     text: "READ-ONLY";
-                                    color: #0052CC;
-                                    font-size: 20px;
+                                    color: #FFE600;
+                                    font-size: 10px;
                                     font-weight: 800;
                                 }
                             }
@@ -362,6 +369,15 @@ export component MainWindow inherits Window {
                                     }
                                 }
                             }
+                            ActionButton {
+                                label: "Показать предупреждения";
+                                width: 210px;
+                                action-background: #2A1717;
+                                action-foreground: #E62E2D;
+                                border-width: 1px;
+                                border-color: #7A3B3B;
+                                activated => { root.warnings-requested(); }
+                            }
                         }
                     }
 
@@ -383,7 +399,7 @@ export component MainWindow inherits Window {
                                     font-weight: 800;
                                 }
                                 Rectangle { horizontal-stretch: 1; background: transparent; }
-                                Text { text: "ZSTD · BLAKE3 · READ-ONLY"; color: #0052CC; font-size: 20px; font-weight: 800; }
+                                Text { text: "ZSTD · BLAKE3 · READ-ONLY"; color: #FFE600; font-size: 10px; font-weight: 800; }
                             }
                             HorizontalLayout {
                                 spacing: 8px;
@@ -399,7 +415,7 @@ export component MainWindow inherits Window {
                                     action-background: #FFF9F1;
                                     action-foreground: #0052CC;
                                     border-width: 1px;
-                                    border-color: #0052CC;
+                                    border-color: #FFE600;
                                     activated => { root.forge-add-folder(); }
                                 }
                                 ActionButton {
@@ -408,7 +424,7 @@ export component MainWindow inherits Window {
                                     action-background: #FFF9F1;
                                     action-foreground: #0052CC;
                                     border-width: 1px;
-                                    border-color: #0052CC;
+                                    border-color: #FFE600;
                                     activated => { root.forge-add-files(); }
                                 }
                                 ActionButton {
@@ -449,7 +465,7 @@ export component MainWindow inherits Window {
                             VerticalLayout {
                                 padding: 14px;
                                 spacing: 7px;
-                                Text { text: "UDB · Единая шина"; color: #0052CC; font-size: 26px; font-weight: 800; }
+                                Text { text: "UDB · Единая шина"; color: #FFE600; font-size: 13px; font-weight: 800; }
                                 Text {
                                     text: "Контракт адаптеров и нормализованная модель устройств готовы к расширению. Управляющие операции пока отключены.";
                                     color: #5C4539;
@@ -485,7 +501,7 @@ export component MainWindow inherits Window {
                             VerticalLayout {
                                 padding: 14px;
                                 spacing: 7px;
-                                Text { text: "Clean-Extract · Карантин"; color: #0052CC; font-size: 26px; font-weight: 800; }
+                                Text { text: "Clean-Extract · Карантин"; color: #FFE600; font-size: 13px; font-weight: 800; }
                                 Text {
                                     text: "Архивы и подписи не меняются. Проверка пакетов будет добавлена отдельным недеструктивным этапом.";
                                     color: #5C4539;
