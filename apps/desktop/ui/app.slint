@@ -1,7 +1,29 @@
-// OPlague Workbench — Imperial Blue / Prism Field evidence interface.
-// Graphic grammar adapted from KUNGEN Brandbook v3 geometry:
-// axis, 45-degree direction, point route, measured spacing and negative space.
-// OPlague retains its own palette, hardware domain and read-only product boundary.
+import { ScrollView } from "std-widgets.slint";
+
+component MetricCard inherits Rectangle {
+    in property <string> eyebrow;
+    in property <string> value;
+    in property <string> detail;
+
+    height: 126px;
+    background: #111315;
+    border-width: 1px;
+    border-color: #34373D;
+    border-radius: 12px;
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 8px;
+        Text { text: root.eyebrow; color: #A6A6A6; font-size: 11px; }
+        Text { text: root.value; color: #FFFFFF; font-size: 18px; }
+        Text {
+            text: root.detail;
+            color: #A6A6A6;
+            font-size: 11px;
+            wrap: word-wrap;
+        }
+    }
+}
 
 component NavButton inherits Rectangle {
     in property <string> label;
@@ -9,10 +31,10 @@ component NavButton inherits Rectangle {
     callback activated();
 
     height: 44px;
-    border-radius: 3px;
-    background: active ? #605F5E : #0A2463;
-    border-width: active ? 2px : 0px;
-    border-color: #E2E2E2;
+    border-radius: 9px;
+    border-width: active ? 1px : 0px;
+    border-color: #806B16;
+    background: active ? #332A00 : #111315;
 
     Text {
         x: 14px;
@@ -34,10 +56,8 @@ component MenuButton inherits Rectangle {
 
     width: 108px;
     height: 36px;
-    border-radius: 3px;
-    background: active ? #605F5E : #0A2463;
-    border-width: active ? 1px : 0px;
-    border-color: #E2E2E2;
+    border-radius: 8px;
+    background: active ? #332A00 : #17191C;
 
     Text {
         width: parent.width;
@@ -57,8 +77,8 @@ component PrimaryAction inherits Rectangle {
     text: root.label;
     primary: true;
     height: 44px;
-    border-radius: 3px;
-    background: #E2E2E2;
+    border-radius: 8px;
+    background: #FFD700;
 
     Text {
         width: parent.width;
@@ -204,10 +224,12 @@ component EvidenceState inherits Rectangle {
 }
 
 export component MainWindow inherits Window {
-    title: "OPlague — Hardware Evidence Workbench";
-    width: 1440px;
-    height: 900px;
-    background: #0A2463;
+    title: "OPlague — Hardware Inspection Workbench";
+    preferred-width: 1440px;
+    preferred-height: 900px;
+    min-width: 960px;
+    min-height: 620px;
+    background: #070707;
 
     in-out property <string> current-page: "Обзор и пульс";
     in-out property <string> devices-summary: "Инвентаризация…";
@@ -306,8 +328,7 @@ export component MainWindow inherits Window {
 
         Rectangle { height: 1px; background: #247BA0; }
 
-        // Compact menu strip.
-        Rectangle {
+        if root.width >= 1180px: Rectangle {
             height: 44px;
             background: #605F5E;
             HorizontalLayout {
@@ -375,8 +396,8 @@ export component MainWindow inherits Window {
 
             // Product navigation: high contrast, compact, task-oriented.
             Rectangle {
-                width: 220px;
-                background: #605F5E;
+                width: root.width < 1180px ? 196px : 220px;
+                background: #111315;
                 VerticalLayout {
                     padding: 14px;
                     spacing: 7px;
@@ -437,15 +458,17 @@ export component MainWindow inherits Window {
 
             Rectangle {
                 horizontal-stretch: 1;
-                background: #0A2463;
-                VerticalLayout {
-                    padding: 28px;
-                    spacing: 18px;
+                background: #070707;
+                ScrollView {
+                    VerticalLayout {
+                        width: 100%;
+                        padding: root.width < 1180px ? 18px : 28px;
+                        spacing: root.width < 1180px ? 12px : 18px;
 
                     Text {
                         text: root.current-page;
-                        color: #E2E2E2;
-                        font-size: 28px;
+                        color: #FFFFFF;
+                        font-size: root.width < 1180px ? 23px : 28px;
                     }
 
                     if root.current-page == "Обзор и пульс": VerticalLayout {
@@ -455,10 +478,10 @@ export component MainWindow inherits Window {
                             height: 148px;
                             background: #605F5E;
                             border-width: 1px;
-                            border-color: #E2E2E2;
-                            border-radius: 5px;
+                            border-color: #34373D;
+                            border-radius: 12px;
                             VerticalLayout {
-                                padding: 20px;
+                                padding: root.width < 1180px ? 16px : 20px;
                                 spacing: 8px;
                                 Text { text: "УТИНЫЙ РАДАР ЗДОРОВЬЯ"; color: #E2E2E2; font-size: 11px; }
                                 Text { text: "Индекс здоровья пока не рассчитан"; color: #E2E2E2; font-size: 23px; }
@@ -470,265 +493,55 @@ export component MainWindow inherits Window {
                             }
                         }
 
-                        // 01 Focus + 02 Context + 03 Passport.
-                        HorizontalLayout {
-                            spacing: 12px;
-
-                            VerticalLayout {
-                                spacing: 3px;
-                                Text {
-                                    text: "FOCUS / HARDWARE INSPECTION";
-                                    color: #247BA0;
-                                    font-size: 9px;
-                                    font-weight: 800;
-                                }
-                                Text {
-                                    text: "Обзор оборудования";
-                                    color: #0A2463;
-                                    font-size: 25px;
-                                    font-weight: 800;
-                                }
-                                Text {
-                                    text: "Инвентаризация · происхождение · проверяемые свидетельства";
-                                    color: #605F5E;
-                                    font-size: 11px;
-                                }
+                        if root.width >= 1180px: HorizontalLayout {
+                            height: 126px;
+                            spacing: 14px;
+                            MetricCard {
+                                horizontal-stretch: 1;
+                                eyebrow: "ОБОРУДОВАНИЕ";
+                                value: root.devices-summary;
+                                detail: "PCI · USB · локальная инвентаризация";
                             }
-
-                            Rectangle { horizontal-stretch: 1; background: transparent; }
-
-                            PrimaryAction {
-                                label: "Сканировать оборудование";
-                                width: 220px;
-                                activated => { root.scan-requested(); }
+                            MetricCard {
+                                horizontal-stretch: 1;
+                                eyebrow: "DRIVER VAULT";
+                                value: "Не подключён";
+                                detail: "Каталог пакетов — следующий этап";
+                            }
+                            MetricCard {
+                                horizontal-stretch: 1;
+                                eyebrow: "LATENCY LAB";
+                                value: "Не подключена";
+                                detail: "ETW и DPC/ISR — следующий этап";
                             }
                         }
-
-                        // Passport cards. Unknown values remain explicit rather than fabricated.
-                        HorizontalLayout {
-                            height: 105px;
+                        if root.width < 1180px: VerticalLayout {
                             spacing: 10px;
-
-                            EvidenceMetric {
+                            MetricCard {
                                 horizontal-stretch: 1;
-                                eyebrow: "DEVICE COUNT / PnP";
-                                value: root.device-count;
-                                detail: root.scan-summary;
-                                marker: #247BA0;
+                                eyebrow: "ОБОРУДОВАНИЕ";
+                                value: root.devices-summary;
+                                detail: "PCI · USB · локальная инвентаризация";
                             }
-                            EvidenceMetric {
+                            MetricCard {
                                 horizontal-stretch: 1;
-                                eyebrow: "PCI / PCIe";
-                                value: root.pci-count;
-                                detail: "Bus records from last scan";
-                                marker: #0A2463;
+                                eyebrow: "DRIVER VAULT";
+                                value: "Не подключён";
+                                detail: "Каталог пакетов — следующий этап";
                             }
-                            EvidenceMetric {
+                            MetricCard {
                                 horizontal-stretch: 1;
-                                eyebrow: "USB INVENTORY";
-                                value: root.usb-count;
-                                detail: "USB records from last scan";
-                                marker: #0A2463;
-                            }
-                            EvidenceMetric {
-                                horizontal-stretch: 1;
-                                eyebrow: "HOST STATUS";
-                                value: "INSPECTION";
-                                detail: root.status-text;
-                                marker: #0A2463;
-                            }
-                        }
-
-                        // 04 Route — an information map, explicitly not a live progress bar.
-                        Rectangle {
-                            height: 180px;
-                            background: #E2E2E2;
-                            border-width: 1px;
-                            border-color: #605F5E;
-                            border-radius: 7px;
-
-                            VerticalLayout {
-                                padding: 13px;
-                                spacing: 9px;
-
-                                HorizontalLayout {
-                                    Text {
-                                        text: "04 / EVIDENCE ROUTE";
-                                        color: #0A2463;
-                                        font-size: 10px;
-                                        font-weight: 800;
-                                    }
-                                    Rectangle { horizontal-stretch: 1; background: transparent; }
-                                    Text {
-                                        text: "STATIC WORKFLOW MAP · NOT LIVE PROGRESS";
-                                        color: #605F5E;
-                                        font-size: 8px;
-                                        font-weight: 700;
-                                    }
-                                }
-
-                                HorizontalLayout {
-                                    spacing: 7px;
-
-                                    EvidenceStage { number: "01"; label: "Область"; detail: "Scope"; }
-                                    Rectangle { width: 10px; height: 2px; background: #247BA0; }
-                                    EvidenceStage { number: "02"; label: "Источник"; detail: "Origin"; }
-                                    Rectangle { width: 10px; height: 2px; background: #247BA0; }
-                                    EvidenceStage { number: "03"; label: "Инспекция"; detail: "Parse"; }
-                                    Rectangle { width: 10px; height: 2px; background: #247BA0; }
-                                    EvidenceStage { number: "04"; label: "Нормализация"; detail: "Normalize"; }
-                                    Rectangle { width: 10px; height: 2px; background: #247BA0; }
-                                    EvidenceStage { number: "05"; label: "Сопоставление"; detail: "Compare"; }
-                                    Rectangle { width: 10px; height: 2px; background: #247BA0; }
-                                    EvidenceStage { number: "06"; label: "Проверка"; detail: "Verify"; }
-                                    Rectangle { width: 10px; height: 2px; background: #247BA0; }
-                                    EvidenceStage { number: "07"; label: "Отчёт"; detail: "Report"; }
-                                }
-
-                                HorizontalLayout {
-                                    height: 34px;
-                                    spacing: 10px;
-                                    Image {
-                                        source: @image-url("../../../assets/ui/oplague-ecosystem-motifs.svg");
-                                        width: 224px;
-                                        height: 36px;
-                                        image-fit: contain;
-                                    }
-                                    Text {
-                                        text: "POINT ROUTE / MEASURED AXIS / FLAT FACETS";
-                                        color: #605F5E;
-                                        font-size: 8px;
-                                        vertical-alignment: center;
-                                    }
-                                }
-                            }
-                        }
-
-                        // 05 Method + 06 Check + 07 Continuation.
-                        HorizontalLayout {
-                            height: 180px;
-                            spacing: 10px;
-
-                            Rectangle {
-                                horizontal-stretch: 2;
-                                background: #E2E2E2;
-                                border-width: 1px;
-                                border-color: #605F5E;
-                                border-radius: 7px;
-
-                                VerticalLayout {
-                                    padding: 15px;
-                                    spacing: 8px;
-
-                                    Text {
-                                        text: "05 / CURRENT INSPECTION";
-                                        color: #247BA0;
-                                        font-size: 9px;
-                                        font-weight: 800;
-                                    }
-                                    Text {
-                                        text: "Локальная инвентаризация";
-                                        color: #0A2463;
-                                        font-size: 18px;
-                                        font-weight: 800;
-                                    }
-                                    Text {
-                                        text: root.scan-summary;
-                                        color: #605F5E;
-                                        font-size: 11px;
-                                        wrap: word-wrap;
-                                    }
-                                    Rectangle {
-                                        height: 78px;
-                                        background: #E2E2E2;
-                                        border-width: 1px;
-                                        border-color: #247BA0;
-                                        border-radius: 5px;
-                                        VerticalLayout {
-                                            padding: 8px;
-                                            Text {
-                                                text: root.device-list;
-                                                color: #605F5E;
-                                                font-size: 9px;
-                                                font-family: "monospace";
-                                                wrap: word-wrap;
-                                            }
-                                        }
-                                    }
-                                    Text {
-                                        text: "WARNINGS / " + root.warnings-text;
-                                        color: #605F5E;
-                                        font-size: 9px;
-                                        wrap: word-wrap;
-                                    }
-                                    Rectangle { vertical-stretch: 1; background: transparent; }
-                                    HorizontalLayout {
-                                        spacing: 8px;
-                                        Rectangle {
-                                            width: 7px;
-                                            height: 7px;
-                                            border-radius: 4px;
-                                            background: #FB3640;
-                                        }
-                                        Text {
-                                            text: "Неполные данные остаются UNKNOWN, а не превращаются в OK.";
-                                            color: #605F5E;
-                                            font-size: 9px;
-                                            vertical-alignment: center;
-                                        }
-                                    }
-                                }
-                            }
-
-                            Rectangle {
-                                horizontal-stretch: 1;
-                                background: #605F5E;
-                                border-width: 1px;
-                                border-color: #E2E2E2;
-                                border-radius: 5px;
-                                VerticalLayout {
-                                    padding: 16px;
-                                    spacing: 8px;
-                                    Text { text: "ОБОРУДОВАНИЕ"; color: #E2E2E2; font-size: 11px; }
-                                    Text { text: root.devices-summary; color: #E2E2E2; font-size: 18px; }
-                                    Text { text: "PCI · USB · локальная инвентаризация"; color: #E2E2E2; font-size: 11px; }
-                                }
-                            }
-                            Rectangle {
-                                horizontal-stretch: 1;
-                                background: #605F5E;
-                                border-width: 1px;
-                                border-color: #E2E2E2;
-                                border-radius: 5px;
-                                VerticalLayout {
-                                    padding: 16px;
-                                    spacing: 8px;
-                                    Text { text: "DRIVER VAULT"; color: #E2E2E2; font-size: 11px; }
-                                    Text { text: "Не подключён"; color: #E2E2E2; font-size: 18px; }
-                                    Text { text: "Каталог пакетов — следующий этап"; color: #E2E2E2; font-size: 11px; }
-                                }
-                            }
-                            Rectangle {
-                                horizontal-stretch: 1;
-                                background: #605F5E;
-                                border-width: 1px;
-                                border-color: #E2E2E2;
-                                border-radius: 5px;
-                                VerticalLayout {
-                                    padding: 16px;
-                                    spacing: 8px;
-                                    Text { text: "LATENCY LAB"; color: #E2E2E2; font-size: 11px; }
-                                    Text { text: "Не подключена"; color: #E2E2E2; font-size: 18px; }
-                                    Text { text: "ETW и DPC/ISR — следующий этап"; color: #E2E2E2; font-size: 11px; }
-                                }
+                                eyebrow: "LATENCY LAB";
+                                value: "Не подключена";
+                                detail: "ETW и DPC/ISR — следующий этап";
                             }
                         }
 
                         Rectangle {
                             background: #605F5E;
                             border-width: 1px;
-                            border-color: #E2E2E2;
-                            border-radius: 5px;
+                            border-color: #34373D;
+                            border-radius: 12px;
                             VerticalLayout {
                                 padding: 18px;
                                 spacing: 12px;
@@ -744,8 +557,8 @@ export component MainWindow inherits Window {
 
                         Rectangle {
                             height: 72px;
-                            background: #605F5E;
-                            border-radius: 3px;
+                            background: #1A1C20;
+                            border-radius: 8px;
                             VerticalLayout {
                                 padding: 12px;
                                 Text {
@@ -760,8 +573,8 @@ export component MainWindow inherits Window {
                         Rectangle {
                             background: #605F5E;
                             border-width: 1px;
-                            border-color: #E2E2E2;
-                            border-radius: 5px;
+                            border-color: #34373D;
+                            border-radius: 12px;
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
@@ -787,8 +600,8 @@ export component MainWindow inherits Window {
                             height: 130px;
                             background: #605F5E;
                             border-width: 1px;
-                            border-color: #E2E2E2;
-                            border-radius: 5px;
+                            border-color: #34373D;
+                            border-radius: 12px;
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 8px;
@@ -811,9 +624,10 @@ export component MainWindow inherits Window {
                     Rectangle { vertical-stretch: 1; background: transparent; }
                     Rectangle { height: 1px; background: #E2E2E2; }
                     Text {
-                        text: "OPlague · Native Desktop Hardware Orchestrator · Local-first";
-                        color: #E2E2E2;
+                        text: "OPlague · Native Desktop Inspection Workbench · Local-first";
+                        color: #A6A6A6;
                         font-size: 11px;
+                    }
                     }
                 }
             }
