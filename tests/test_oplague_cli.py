@@ -1,5 +1,6 @@
 from __future__ import annotations
 import contextlib
+import hashlib
 import io
 import json
 import tempfile
@@ -61,6 +62,37 @@ class OPlagueCliTests(unittest.TestCase):
                              "--current-device", "PCI\\A", "--current-revision", "3"])
             self.assertEqual(code, 0)
             self.assertTrue(json.loads(output.getvalue())["fresh"])
+
+    def test_dry_run_plan_binds_selected_inf_digest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            inf = Path(directory) / "network.inf"
+            inf.write_text(
+                '[Version]\\nSignature="$Windows NT$"\\n'
+                '[Manufacturer]\\n%Vendor%=Models,NTamd64\\n'
+                '[Models.NTamd64]\\n%Device%=Install,PCI\\\\VEN_1234&DEV_5678\\n',
+                encoding="utf-8",
+            )
+            payload = {
+                "device": {"instance_id": r"PCI\\VEN_1234&DEV_5678",
+                           "hardware_ids": [r"PCI\\VEN_1234&DEV_5678"]},
+                "package": {"package_id": "example", "sha256": "a" * 64,
+                            "device_ids": [r"PCI\\VEN_1234&DEV_5678"]},
+                "match": {"matched": True, "match_type": "hardware-id",
+                          "matched_device_id": r"PCI\\VEN_1234&DEV_5678",
+                          "matched_inf_id": r"PCI\\VEN_1234&DEV_5678"},
+                "audit_status": "passed",
+                "signature_status": "trusted",
+            }
+            source = Path(directory) / "plan-input.json"
+            self._write(source, payload)
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                code = main(["dry-run", "plan", str(source), "--inf", str(inf)])
+            result = json.loads(output.getvalue())
+            self.assertEqual(code, 0)
+            self.assertTrue(result["execution_supported"])
+            self.assertEqual(result["preconditions"]["inf_sha256"],
+                             hashlib.sha256(inf.read_bytes()).hexdigest())
 
     def test_dry_run_plan_returns_blocked_exit_code_for_unknown_signature(self):
         with tempfile.TemporaryDirectory() as directory:

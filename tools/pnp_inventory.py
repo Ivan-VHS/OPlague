@@ -17,7 +17,7 @@ $keys = @(
   'DEVPKEY_Device_Manufacturer', 'DEVPKEY_Device_ClassGuid',
   'DEVPKEY_Device_Parent', 'DEVPKEY_Device_Service',
   'DEVPKEY_Device_DriverVersion', 'DEVPKEY_Device_DriverDate',
-  'DEVPKEY_Device_DriverProvider'
+  'DEVPKEY_Device_DriverProvider', 'DEVPKEY_Device_DriverInfPath'
 )
 $devices = @(Get-PnpDevice | ForEach-Object {
   $device = $_
@@ -44,6 +44,7 @@ $devices = @(Get-PnpDevice | ForEach-Object {
     driver_version = [string]$properties['DEVPKEY_Device_DriverVersion']
     driver_date = [string]$properties['DEVPKEY_Device_DriverDate']
     driver_provider = [string]$properties['DEVPKEY_Device_DriverProvider']
+    driver_inf_name = [string]$properties['DEVPKEY_Device_DriverInfPath']
   }
 })
 ConvertTo-Json -InputObject $devices -Depth 6 -Compress
@@ -116,6 +117,7 @@ def normalize_pnp_devices(payload: Any) -> list[dict[str, Any]]:
             "driver_version": str(row.get("driver_version") or "")[:128],
             "driver_date": str(row.get("driver_date") or "")[:128],
             "driver_provider": str(row.get("driver_provider") or "")[:512],
+            "driver_inf_name": str(row.get("driver_inf_name") or "")[:128],
         })
     return result
 
