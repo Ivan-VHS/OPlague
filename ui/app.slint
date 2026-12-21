@@ -7,9 +7,11 @@ component ActionButton inherits Rectangle {
     in property <color> action-foreground: #0A0A0A;
     callback activated();
 
-    height: 44px;
+    height: 46px;
     background: action-background;
-    border-radius: 2px;
+    border-width: 1px;
+    border-color: #D8B900;
+    border-radius: 4px;
 
     Text {
         text: root.label;
@@ -32,10 +34,10 @@ component StatCard inherits Rectangle {
     in property <color> accent: #0A0A0A;
 
     height: 112px;
-    background: #141414;
+    background: #1A1A1A;
     border-width: 1px;
     border-color: #4A4A4A;
-    border-radius: 3px;
+    border-radius: 8px;
 
     VerticalLayout {
         padding: 14px;
@@ -69,11 +71,12 @@ component StatCard inherits Rectangle {
     }
 }
 
+// The window frame remains opaque; depth is reserved for card faces and action controls.
 export component MainWindow inherits Window {
     title: "DAKDriver OmniCore";
     width: 1320px;
     height: 980px;
-    background: #141414;
+    background: #0A0A0A;
 
     in-out property <string> status-text: "Ready · no system changes have been made";
     in-out property <string> device-count: "—";
