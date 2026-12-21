@@ -22,6 +22,13 @@ MAX_FILE_BYTES = 512 * 1024 * 1024
 _ALLOWED_ARCHITECTURES = {"x86", "x64", "arm64", "any"}
 _ALLOWED_CONFIG_FORMATS = {"json", "toml", "yaml", "ini"}
 _ALLOWED_LIBRARY_ABIS = {"cdecl", "stdcall", "win64", "system"}
+_ALLOWED_SURFACE_LANGUAGES = {"html", "javascript", "css", "slint", "rust", "python", "reaper", "pytyliki", "toml"}
+_ALLOWED_SURFACE_RENDERERS = {
+    "browser_dom", "slint_native", "tk_native", "native_host",
+    "reaper_ui_ir", "pytyliki_native",
+}
+_ALLOWED_SURFACE_OWNERS = {"reaper", "pytyliki"}
+_ALLOWED_SURFACE_STATUSES = {"legacy", "internal", "generated"}
 _ID_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]{0,127}$")
 _TARGET_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.+-]{0,127}$")
 _PATH_COMPONENT_RE = re.compile(r"^[A-Za-z0-9_.@+-]+$")
@@ -319,6 +326,9 @@ def parse_source(source: str) -> dict[str, Any]:
     language_version = 0
     project: dict[str, str] | None = None
     resources: list[dict[str, Any]] = []
+    surfaces: list[dict[str, Any]] = []
+    surface_ids: set[str] = set()
+    surface_paths: set[str] = set()
     requirements: list[str] = []
     policies: dict[str, bool | int] = {}
     resource_ids: set[str] = set()
@@ -388,6 +398,57 @@ def parse_source(source: str) -> dict[str, Any]:
             if not _TARGET_RE.fullmatch(target):
                 _fail("OPLAG-E0014", "target must be a bounded ASCII target triple", tokens[5].line, tokens[5].column, tokens[5].start)
             project = {"id": project_id, "version": version, "target": target}
+            continue
+
+        if command == "surface":
+            _expect_count(tokens, {12}, "surface")
+            surface_id = _validate_id(
+                str(_value(tokens, 1, "identifier", "surface identifier")),
+                tokens[1],
+            )
+            _keyword(tokens, 2, "source")
+            source_path = _safe_relative_path(
+                str(_value(tokens, 3, "string", "quoted frontend source path")),
+                tokens[3],
+                "frontend source path",
+            )
+            _keyword(tokens, 4, "language")
+            source_language = str(_value(tokens, 5, "identifier", "frontend source language"))
+            if source_language not in _ALLOWED_SURFACE_LANGUAGES:
+                _fail("OPLAG-E0044", f"unsupported frontend source language {source_language!r}", tokens[5].line, tokens[5].column, tokens[5].start)
+            _keyword(tokens, 6, "renderer")
+            renderer = str(_value(tokens, 7, "identifier", "frontend renderer"))
+            if renderer not in _ALLOWED_SURFACE_RENDERERS:
+                _fail("OPLAG-E0045", f"unsupported frontend renderer {renderer!r}", tokens[7].line, tokens[7].column, tokens[7].start)
+            _keyword(tokens, 8, "owner")
+            owner = str(_value(tokens, 9, "identifier", "internal language owner"))
+            if owner not in _ALLOWED_SURFACE_OWNERS:
+                _fail("OPLAG-E0046", f"unsupported frontend owner {owner!r}", tokens[9].line, tokens[9].column, tokens[9].start)
+            _keyword(tokens, 10, "status")
+            status = str(_value(tokens, 11, "identifier", "frontend migration status"))
+            if status not in _ALLOWED_SURFACE_STATUSES:
+                _fail("OPLAG-E0047", f"unsupported frontend migration status {status!r}", tokens[11].line, tokens[11].column, tokens[11].start)
+            if status == "internal" and (
+                source_language not in {"reaper", "pytyliki"}
+                or renderer not in {"reaper_ui_ir", "pytyliki_native"}
+            ):
+                _fail("OPLAG-E0050", "an internal surface must use Reaper or Pytyliki source and an internal renderer", tokens[5].line, tokens[5].column, tokens[5].start)
+            if surface_id in surface_ids:
+                _fail("OPLAG-E0048", f"duplicate frontend surface identifier {surface_id!r}", tokens[1].line, tokens[1].column, tokens[1].start)
+            folded_source = source_path.casefold()
+            if folded_source in surface_paths:
+                _fail("OPLAG-E0049", f"duplicate frontend source path {source_path!r}", tokens[3].line, tokens[3].column, tokens[3].start)
+            surface_ids.add(surface_id)
+            surface_paths.add(folded_source)
+            surfaces.append({
+                "id": surface_id,
+                "source": source_path,
+                "language": source_language,
+                "renderer": renderer,
+                "owner": owner,
+                "status": status,
+                "_source": {"line": command_token.line, "column": command_token.column, "byte_offset": command_token.start},
+            })
             continue
 
         if command in {"config", "driver", "library"}:
@@ -541,6 +602,7 @@ def parse_source(source: str) -> dict[str, Any]:
         "language_version": language_version,
         "project": project,
         "resources": resources,
+        "surfaces": sorted(surfaces, key=lambda item: item["id"]),
         "requirements": sorted(requirements),
         "dependency_order": dependency_order,
         "policy": policy,
@@ -561,24 +623,30 @@ def parse_source(source: str) -> dict[str, Any]:
 def validate_references(program: dict[str, Any], root: str | os.PathLike[str]) -> None:
     """Check declared resource files without opening or executing their contents."""
     root_path = Path(root).resolve(strict=True)
+    declarations: list[tuple[dict[str, Any], list[str]]] = []
     for resource in program["resources"]:
         paths = [resource["path"]]
         if "schema" in resource:
             paths.append(resource["schema"])
+        declarations.append((resource, paths))
+    for surface in program.get("surfaces", []):
+        declarations.append((surface, [surface["source"]]))
+
+    for declaration, paths in declarations:
         for relative in paths:
             current = root_path
             for part in relative.split("/"):
                 current = current / part
                 if current.is_symlink():
-                    source = resource["_source"]
+                    source = declaration["_source"]
                     _fail("OPLAG-E0040", f"symbolic links are not accepted for declared path {relative!r}", source["line"], source["column"], source["byte_offset"])
             try:
                 resolved = current.resolve(strict=True)
             except FileNotFoundError:
-                source = resource["_source"]
+                source = declaration["_source"]
                 _fail("OPLAG-E0041", f"declared file does not exist: {relative!r}", source["line"], source["column"], source["byte_offset"])
             if root_path not in resolved.parents or not resolved.is_file():
-                source = resource["_source"]
+                source = declaration["_source"]
                 _fail("OPLAG-E0042", f"declared path is not a regular file inside the project root: {relative!r}", source["line"], source["column"], source["byte_offset"])
 
 
@@ -589,27 +657,10 @@ def build_manifest(source: str) -> dict[str, Any]:
         {key: value for key, value in resource.items() if not key.startswith("_")}
         for resource in program["resources"]
     ]
-    if program["language_version"] == 1:
-        return {
-            "schema": "oplag.manifest.v1",
-            "language": {
-                "id": "oplag",
-                "version": LANGUAGE_VERSION,
-                "source_sha256": hashlib.sha256(source.encode("utf-8")).hexdigest(),
-            },
-            "project": program["project"],
-            "resources": clean_resources,
-            "requirements": program["requirements"],
-            "policy": program["policy"],
-            "execution": {
-                "mode": "static_inspection_only",
-                "driver_install_attempted": False,
-                "native_library_loaded": False,
-                "payload_executed": False,
-                "network_accessed": False,
-            },
-        }
-
+    clean_surfaces = [
+        {key: value for key, value in surface.items() if not key.startswith("_")}
+        for surface in program.get("surfaces", [])
+    ]
     return {
         "schema": "oplag.manifest.v2",
         "language": {
@@ -620,6 +671,7 @@ def build_manifest(source: str) -> dict[str, Any]:
         },
         "project": program["project"],
         "resources": clean_resources,
+        "surfaces": clean_surfaces,
         "requirements": program["requirements"],
         "dependency_order": program["dependency_order"],
         "policy": program["policy"],

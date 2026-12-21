@@ -9,6 +9,7 @@
     "language",
     "project",
     "resources",
+    "surfaces",
     "requirements",
     "policy",
     "execution",
@@ -272,13 +273,65 @@
         }
       }
     },
-    "dependency_order": {
+    "surfaces": {
       "type": "array",
       "items": {
-        "type": "string",
-        "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
-      },
-      "uniqueItems": true
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "source",
+          "language",
+          "renderer",
+          "owner",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+          },
+          "source": {
+            "$ref": "#/$defs/path"
+          },
+          "language": {
+            "enum": [
+              "html",
+              "javascript",
+              "css",
+              "slint",
+              "rust",
+              "python",
+              "reaper",
+              "pytyliki",
+              "toml"
+            ]
+          },
+          "renderer": {
+            "enum": [
+              "browser_dom",
+              "slint_native",
+              "tk_native",
+              "native_host",
+              "reaper_ui_ir",
+              "pytyliki_native"
+            ]
+          },
+          "owner": {
+            "enum": [
+              "reaper",
+              "pytyliki"
+            ]
+          },
+          "status": {
+            "enum": [
+              "legacy",
+              "internal",
+              "generated"
+            ]
+          }
+        }
+      }
     }
   },
   "$defs": {
