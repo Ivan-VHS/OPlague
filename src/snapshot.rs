@@ -7,8 +7,34 @@ use crate::HardwareReport;
 use std::error::Error;
 use std::fs::{self, OpenOptions};
 use std::io::Write;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
+
+fn write_temporary_and_replace(
+    temporary: &Path,
+    destination: &Path,
+    payload: &[u8],
+) -> std::io::Result<()> {
+    let mut file = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(temporary)?;
+
+    let write_result = file.write_all(payload).and_then(|()| file.sync_all());
+    drop(file);
+
+    if let Err(error) = write_result {
+        let _ = fs::remove_file(temporary);
+        return Err(error);
+    }
+
+    if let Err(error) = fs::rename(temporary, destination) {
+        let _ = fs::remove_file(temporary);
+        return Err(error);
+    }
+
+    Ok(())
+}
 
 pub fn default_snapshot_dir() -> PathBuf {
     #[cfg(target_os = "windows")]
@@ -69,21 +95,11 @@ pub fn export_report(report: &HardwareReport) -> Result<PathBuf, Box<dyn Error +
         }
 
         let temporary = directory.join(format!(".{file_name}.tmp"));
-        let mut file = match OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(&temporary)
-        {
-            Ok(file) => file,
+        match write_temporary_and_replace(&temporary, &destination, &payload) {
+            Ok(()) => return Ok(destination),
             Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
             Err(error) => return Err(Box::new(error)),
-        };
-
-        file.write_all(&payload)?;
-        file.sync_all()?;
-        drop(file);
-        fs::rename(&temporary, &destination)?;
-        return Ok(destination);
+        }
     }
 
     Err("Could not allocate a unique inventory snapshot filename.".into())
@@ -93,6 +109,33 @@ pub fn export_report(report: &HardwareReport) -> Result<PathBuf, Box<dyn Error +
 mod tests {
     use super::*;
     use crate::HardwareReport;
+
+    #[test]
+    fn failed_replace_removes_only_its_own_temporary_file() {
+        let root = std::env::temp_dir().join(format!(
+            "oplague-snapshot-cleanup-{}-{}",
+            std::process::id(),
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .expect("clock after epoch")
+                .as_nanos()
+        ));
+        fs::create_dir(&root).expect("create test directory");
+        let temporary = root.join(".partial-report.tmp");
+        let destination = root.join("existing-directory");
+        fs::create_dir(&destination).expect("create destination directory");
+
+        write_temporary_and_replace(
+            &temporary,
+            &destination,
+            b"partial report",
+        )
+        .expect_err("replacing a directory with a file must fail");
+
+        assert!(!temporary.exists());
+        assert!(destination.is_dir());
+        fs::remove_dir_all(&root).expect("remove test directory");
+    }
 
     #[test]
     fn snapshot_directory_is_not_the_current_working_directory() {
