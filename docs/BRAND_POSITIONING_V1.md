@@ -51,6 +51,12 @@ Use **OPlague** as the product identifier and pair it with “read-only device d
 
 Keep the voice cautious, precise, operator-focused and transparent. Prefer diagrams of evidence flow, sanitized package metadata and neutral device-inventory screenshots. Do not use skulls, infection imagery or alarmist visual signals that could make a non-destructive inspection tool look like malware.
 
+### Imperial Noir & Glass application layer
+
+Use the portfolio's near-black graphite shell, fine neutral edges and restrained Signal Gold highlights for focus, selection and primary navigation where the native host supports them. This material treatment must not replace OPlague's calm, evidence-first identity or its explicit red critical state. Keep status meanings labelled, preserve the distinct unknown/unsupported states and avoid horror, malware or infection imagery.
+
+Glass belongs only to transient navigation and context chrome. Device identifiers, package metadata, evidence tables, hashes, logs and reports stay opaque and easy to inspect. The reference's object-first hierarchy may guide inventory detail, provenance and related evidence cards; media playback controls, ratings and decorative progress indicators are not part of OPlague's product language.
+
 ## Promotion sequence
 
 - Publish a complete read-only inventory and package-inspection walkthrough.
