@@ -17,6 +17,12 @@
       "title": "Системные приложения",
       "items": [
         {
+          "name": "OPlague Field Kit",
+          "path": "mini-apps/index.html",
+          "detail": "Отдельное приложение-контейнер с 6 мини-приложениями OPlague.",
+          "status": "host"
+        },
+        {
           "name": "OPlague CLI",
           "path": "tools/oplague_cli.py",
           "detail": "Командная точка входа для инспекций.",

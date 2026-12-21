@@ -5,14 +5,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 from ui_theme import (
-    PALETTES,
-    apply_native_backdrop,
-    native_backdrop_policy,
-    _save_preferred_theme,
-    contrast_ratio,
-    load_preferred_theme,
-    palette_contrast_issues,
-    palette_for,
+    NATURAL_TRIADS, PALETTES, apply_native_backdrop,
+    native_backdrop_policy, _save_preferred_theme, contrast_ratio,
+    load_preferred_theme, palette_contrast_issues, palette_for,
 )
 
 
@@ -47,9 +42,17 @@ class OPlagueThemeTests(unittest.TestCase):
         expected = palette_for("dak")
         for mode in ("system", "light", "dark", "amber"):
             with self.subTest(mode=mode):
-                self.assertEqual(palette_for(mode), expected)
-        self.assertEqual(palette_for("system", system_dark=True), expected)
-        self.assertEqual(palette_for("system", system_dark=False), expected)
+                palette = palette_for(mode)
+                self.assertEqual(palette["bg"], dominant)
+                self.assertEqual(palette["dominant"], dominant)
+                self.assertEqual(palette["structure"], structure)
+                self.assertEqual(palette["cta"], cta)
+                self.assertEqual(palette["mode"], mode)
+                self.assertEqual(palette["surface"], palette["glass"])
+                self.assertEqual(palette["elevated"], palette["glass_elevated"])
+                self.assertEqual(palette_contrast_issues(palette), [])
+                self.assertGreaterEqual(contrast_ratio(palette["on_brand"], palette["brand"]), 4.5)
+                self.assertGreaterEqual(contrast_ratio(palette["muted"], palette["bg"]), 4.5)
 
     def test_text_and_focus_pairs_meet_contrast_contract(self):
         palette = palette_for()
@@ -78,8 +81,7 @@ class OPlagueThemeTests(unittest.TestCase):
                 target.write_text(json.dumps({"version": 1, "mode": old_mode}), encoding="utf-8")
                 with patch("ui_theme._settings_path", return_value=target):
                     _save_preferred_theme(old_mode)
-                self.assertEqual(json.loads(target.read_text(encoding="utf-8"))["mode"], "dak")
-                self.assertEqual(load_preferred_theme(), "dak")
+                    self.assertEqual(load_preferred_theme(), expected)
                 self.assertEqual(sorted(path.name for path in Path(directory).iterdir()),
                                  ["ui-settings.json"])
 
@@ -95,8 +97,10 @@ class OPlagueThemeTests(unittest.TestCase):
             self.assertEqual(sorted(path.name for path in Path(directory).iterdir()),
                              ["ui-settings.json"])
 
-    def test_theme_saver_rejects_unknown_mode(self):
-        with self.assertRaisesRegex(ValueError, "system"):
+    def test_unknown_theme_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "triad"):
+            palette_for("neon")
+        with self.assertRaisesRegex(ValueError, "triad"):
             _save_preferred_theme("neon")
 
     def test_preferred_theme_loader_returns_compatible_mode_key(self):

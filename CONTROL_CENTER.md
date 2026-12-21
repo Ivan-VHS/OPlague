@@ -1,6 +1,6 @@
-# OPlague — System Control Center
+# System Control Center
 
-**Главное приложение-навигатор:** control-center/index.html
+Open the interactive navigator at [control-center/](control-center/). Its local validation entry point is `control-center/validate.py`.
 
 Объединяет Workbench, Rust/Slint desktop, CLI и инспекционные подсистемы. Инвентаризация и анализ пакетов не изменяют систему; локальные отчёты и типизированные планы жизненного цикла могут сохраняться. Изменение драйверов/устройств недоступно до квалификации отдельного host broker, авторизации, восстановления и post-change verification.
 
@@ -17,9 +17,9 @@ python control-center/validate.py
 
 ## Слои проекта
 ### Системные приложения
-- **OPlague CLI** — `tools/oplague_cli.py`: Командная точка входа для инспекций. [primary]
+- **OPlague CLI** — `tools/oplague_cli.py`: Командная точка входа для inventory, evidence, registry, snapshots and dry-run plans. [primary]
 - **Rust / Slint Desktop** — `apps/desktop/src/main.rs`: Native UI-поверхность. [partial]
-- **Slint UI** — `ui/app.slint`: Декларация desktop-интерфейса. [partial]
+- **Slint UI** — `apps/desktop/ui/app.slint`: Декларация desktop-интерфейса, собранного через `apps/desktop/build.rs`. [partial]
 
 ### Вспомогательные приложения
 - **PnP Inventory** — `tools/pnp_inventory.py`: Read-only инвентаризация устройств. [tool]
@@ -31,6 +31,8 @@ python control-center/validate.py
 - **Windows Inventory** — `src/inventory/windows.rs`: Windows PnP-инвентаризация. [partial]
 - **UDRV Contract** — `src/udrv.rs`: Проверка manifest и целостности. [partial]
 - **Driver Compatibility** — `tools/driver_compatibility.py`: Сопоставление hardware ID. [tool]
+- **Steward Station** — `integrations/reaper/oplage_steward_station.rpr`: Reaper policy for repository engineering and controlled lifecycle transaction gates. [contract]
+- **Privilege Broker** — Pytyliki-owned native service boundary; not yet enabled in this build. [planned]
 
 ### Фреймворки и контракты
 - **Cargo Workspace** — `Cargo.toml`: Корневой Rust workspace. [primary]
@@ -39,8 +41,10 @@ python control-center/validate.py
 
 ### Графика и дизайн
 - **Slint Workbench UI** — `ui/app.slint`: Native UI-слой. [partial]
-- **IVHS Color System** — `design-system/ivhs-color-system-v1.css`: Общие цветовые токены. [primary]
-- **Ivan-VHS Brand** — `assets/ivan-vhs-brand.svg`: Общий брендовый знак. [docs]
+- **Imperial Blue palette** — `design-system/oplague-imperial-blue.v1.json`: Канонические пять цветовых и семантических токенов OPlague. [primary]
+- **Ecosystem Visual Synthesis v2** — `docs/uiux/OPLAGUE_ECOSYSTEM_VISUAL_SYNTHESIS_V2.md`: Геометрия орбит, lattice, оси, ворот, временных капсул и provenance, адаптированная из десяти репозиториев. [design]
+- **Portfolio motif atlas** — `assets/ui/oplague-ecosystem-motifs.svg`: Исходная векторная геометрия для native Workbench. [asset]
+- **Workbench preview** — `docs/uiux/oplague-ecosystem-workbench-preview.svg`: Векторный макет с host-driven placeholders. [preview]
 
 ### Остальные программные слои
 - **Tools** — `tools`: CLI-утилиты и адаптеры. [partial]
