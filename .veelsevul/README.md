@@ -24,6 +24,8 @@ This directory contains the shared repository/runtime security contract for **OP
 
 The dependency-free C11 ABI in `runtime/appguard.h` and `runtime/appguard.c` provides payload and collection ceilings, identifier allowlists, relative-path traversal rejection, explicit authorization decisions and structured audit callbacks.
 
+Identifier and relative-path checks stop scanning at their configured byte ceilings; inputs beyond the ceiling fail closed. The C smoke suite covers the exact accepted boundary and the first rejected length beyond it.
+
 Build and execute the smoke tests:
 
 ```sh

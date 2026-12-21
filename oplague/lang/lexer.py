@@ -187,6 +187,12 @@ class Lexer:
             raise OplDiagnostic("OPL-E006", f"unexpected character {char!r}", SourceSpan(start, 1, line, column))
 
         eof_span = SourceSpan(self.offset, 0, self.line, self.column)
+        if len(self.tokens) >= MAX_TOKENS:
+            raise OplDiagnostic(
+                "OPL-E002",
+                f"token count exceeds {MAX_TOKENS}",
+                eof_span,
+            )
         self.tokens.append(Token("EOF", None, "", eof_span))
         return self.tokens
 
