@@ -1,7 +1,8 @@
 # OPlague
 <p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS engineering portfolio — OPlague" width="100%"></p>
 
-![Ivan-VHS](assets/ivan-vhs-brand.svg)
+> **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md)
+> **Competitive readiness:** [COMPETITIVE_READINESS.md](COMPETITIVE_READINESS.md)
 
 **Windows hardware inventory, driver-package analysis and managed device lifecycle.**
 
