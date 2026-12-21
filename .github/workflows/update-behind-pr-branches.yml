@@ -6,13 +6,11 @@ on:
     paths:
       - ".github/workflows/update-behind-pr-branches.yml"
       - ".github/auto-merge-omega-policy.v1.json"
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/update-behind-pr-branches.yml"
-      - ".github/auto-merge-omega-policy.v1.json"
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "23 */6 * * *"
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
 
 # Updating a same-repository PR branch requires write access to contents
@@ -23,8 +21,8 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: update-behind-pr-branches-${{ github.repository }}
-  cancel-in-progress: false
+  group: update-behind-pr-branches-${{ github.repository }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   update:
@@ -58,8 +56,8 @@ jobs:
             while IFS= read -r required_workflow; do
               [[ -n "$required_workflow" ]] || continue
               local workflow_id
-              workflow_id="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows?per_page=100" \
-                --jq --arg name "$required_workflow" '.workflows[] | select(.name == $name and .state == "active") | .id' | head -n 1)"
+              workflow_id="$(WORKFLOW_NAME="$required_workflow" gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows?per_page=100" \
+                --jq '.workflows[] | select(.name == env.WORKFLOW_NAME and .state == "active") | .id')"
               if [[ -z "$workflow_id" ]]; then
                 echo "ERROR PR #$pr_number: required workflow is missing or inactive: $required_workflow" >&2
                 return 1
@@ -119,9 +117,20 @@ jobs:
 
             if (( behind_by > 0 )); then
               echo "UPDATE PR #$number: branch is behind main by $behind_by commit(s) (ahead=$ahead_by, compare=$compare_status, mergeable_state=$state)."
-              gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$number/update-branch" \
-                -f "expected_head_sha=$current_sha" >/dev/null
-              dispatch_required_workflows "$number" "$head_branch"
+              local update_output update_status
+              if update_output="$(gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$number/update-branch" \
+                -f "expected_head_sha=$current_sha" 2>&1)"; then
+                echo "Updated PR #$number; dispatching required validation workflows."
+                dispatch_required_workflows "$number" "$head_branch"
+              else
+                update_status=$?
+                if grep -Fq "HTTP 422" <<< "$update_output"; then
+                  echo "::notice::PR #$number could not be updated automatically because GitHub reported a merge conflict; leaving it for maintainer resolution."
+                  return 0
+                fi
+                echo "::error::PR #$number branch update failed: $update_output" >&2
+                return "$update_status"
+              fi
               return 0
             fi
 
