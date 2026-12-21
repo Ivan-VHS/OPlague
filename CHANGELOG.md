@@ -7,7 +7,7 @@ Notable delivered changes to OPlague are recorded here. Entries describe inspect
 - Added the local knowledge graph, project-specific learning paths, glossary and offline knowledge CLI; the repository-completeness workflow now validates these contracts.
 
 ### Added
-- No release entries yet.
+- OPLAG Cloud v2: typed, bounded cloud resource planning and deterministic data-only manifests, with no provider API calls or provisioning.
 
 ### Changed
 - No release entries yet.
