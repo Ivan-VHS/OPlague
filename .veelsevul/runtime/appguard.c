@@ -17,6 +17,20 @@ static int vee_valid_context(unsigned level, const char *rule, const char *objec
     return level >= 1U && level <= 666U && rule != NULL && rule[0] != '\0' &&
            object != NULL && object[0] != '\0';
 }
+
+/* Never scan an application identifier or path beyond its configured ceiling. */
+static int vee_bounded_length(const char *value, size_t maximum, size_t *length) {
+    size_t index = 0U;
+    if (value == NULL || length == NULL) return 0;
+    for (;;) {
+        if (value[index] == '\0') {
+            *length = index;
+            return 1;
+        }
+        if (index == maximum) return 0;
+        ++index;
+    }
+}
 static vee_decision vee_emit(const vee_guard *guard, unsigned level, const char *rule,
                              const char *object, vee_decision decision, const char *reason) {
     if (guard != NULL && guard->audit != NULL && vee_valid_context(level, rule, object)) {
