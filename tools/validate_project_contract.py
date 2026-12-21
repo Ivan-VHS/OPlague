@@ -14,6 +14,7 @@ SCHEMA_PATH = ROOT / "schemas" / "unified-project-contract.v1.schema.json"
 MANIFEST_PATH = ROOT / "project-contract.json"
 SCHEMA_ID = "urn:ivan-vhs:unified-project-contract:v1"
 CONTRACT_ID = "unified.project-contract.v1"
+SUPABASE_ADAPTER_PATH = ROOT / "federation" / "supabase-adapter.v1.json"
 REPOSITORIES = {
     "pytyliki": "Ivan-VHS/Pytyliki",
     "reaper": "Ivan-VHS/Reaper",

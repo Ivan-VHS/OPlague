@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate UI source colors against the Duck Sovereign Canon."""
+"""Validate UI source colors against the Duck Sovereign / Technical Atlas canon."""
 
 from __future__ import annotations
 
@@ -76,6 +76,7 @@ ALLOWED = {
     "#FF9AA2",
     "#FFAAC0",
     "#FFD400",
+    "#FFD700",
     "#FFE45C",
     "#FFF3E2",
     "#FFFFFF",

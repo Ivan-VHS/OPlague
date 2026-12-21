@@ -104,7 +104,9 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
             entries = archive.infolist()
             if len(entries) > MAX_ARCHIVE_ENTRIES:
                 raise ValueError("Archive contains more than 10,000 entries")
-            expanded, inf_files = 0, []
+
+            expanded = 0
+            inf_files: list[dict[str, Any]] = []
             seen_paths: set[str] = set()
             duplicate_paths: list[str] = []
             symbolic_links: list[str] = []
@@ -148,12 +150,23 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
                     raise ValueError(f"Suspicious compressed entry: {entry.filename}")
                 if entry.compress_size and entry.file_size / entry.compress_size > MAX_COMPRESSION_RATIO:
                     raise ValueError(f"Suspicious compression ratio: {entry.filename}")
-                if entry.filename.casefold().endswith(".inf"):
+
+                suffix_name = entry.filename.casefold()
+                if suffix_name.endswith((".ps1", ".bat", ".cmd", ".vbs", ".js", ".wsf")):
+                    script_candidates.append(entry.filename)
+                if suffix_name.endswith((".cab", ".zip", ".7z", ".rar", ".msi")):
+                    nested_archives.append(entry.filename)
+                if suffix_name.endswith(".cat"):
+                    catalog_files.append(entry.filename)
+
+                # Keep metadata report deterministic and avoid choosing one of
+                # multiple colliding payloads on case-insensitive Windows paths.
+                if duplicate:
+                    continue
+
+                if suffix_name.endswith(".inf"):
                     if entry.file_size > MAX_INF_BYTES:
                         raise ValueError(f"INF file is too large to inspect: {entry.filename}")
-                    # Bound decompression as well as the declared ZIP size. A
-                    # malformed central directory must not trigger an unbounded
-                    # archive.read() allocation for an INF inspection.
                     with archive.open(entry, "r") as source:
                         raw_inf = source.read(MAX_INF_BYTES + 1)
                     if len(raw_inf) > MAX_INF_BYTES or len(raw_inf) != entry.file_size:
@@ -168,7 +181,8 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
                 + len(script_candidates) + len(nested_archives)
             )
             report.update({
-                "entry_count": len(entries), "expanded_size_bytes": expanded,
+                "entry_count": len(entries),
+                "expanded_size_bytes": expanded,
                 "inf_files": inf_files,
                 "catalog_files": [item.filename for item in entries if not item.is_dir() and item.filename.casefold().endswith(".cat")],
                 "archive_security": {
@@ -187,6 +201,20 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
                     ],
                 },
                 "inspection": "Metadata-only; contents were not extracted or executed",
+                "archive_security": {
+                    "schema": "oplage.archive-risk.v1",
+                    "metadata_only": True,
+                    "disposition": "manual_review" if warning_count else "no_obvious_metadata_risk",
+                    "duplicate_paths": duplicate_paths,
+                    "symbolic_links": symbolic_links,
+                    "script_candidates": script_candidates,
+                    "nested_archives": nested_archives,
+                    "warning_count": warning_count,
+                    "limitations": [
+                        "not malware detection",
+                        "metadata-only inspection does not establish package safety."
+                    ],
+                },
             })
             return report
     except zipfile.BadZipFile as error:

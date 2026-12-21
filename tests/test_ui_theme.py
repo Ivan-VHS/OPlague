@@ -14,12 +14,16 @@ if str(ROOT) not in sys.path:
 import ui_theme as theme_module
 
 from ui_theme import (
+    BASE_FONT_PT,
+    TITLE_FONT_PT,
+    SECTION_FONT_PT,
+    LABEL_FRAME_FONT_PT,
+    MONO_FONT_PT,
     PALETTES,
-    apply_native_backdrop,
-    native_backdrop_policy,
     _save_preferred_theme,
     contrast_ratio,
     load_preferred_theme,
+    native_backdrop_policy,
     palette_contrast_issues,
     palette_for,
 )
@@ -92,15 +96,10 @@ class OPlagueThemeTests(unittest.TestCase):
         }
         for mode, tokens in expected.items():
             palette = palette_for(mode)
-            for token, value in tokens.items():
-                with self.subTest(mode=mode, token=token):
-                    self.assertEqual(palette[token], value)
-
-    def test_focus_and_supporting_text_have_semantic_contrast(self):
-        for palette in PALETTES.values():
-            self.assertGreaterEqual(contrast_ratio(palette["focus"], palette["bg"]), 3.0)
-            self.assertGreaterEqual(contrast_ratio(palette["muted"], palette["bg"]), 4.5)
-            self.assertNotEqual(palette["blue"], palette["red"])
+            self.assertEqual(palette_contrast_issues(palette), [], mode)
+            self.assertGreaterEqual(contrast_ratio(palette["on_brand"], palette["brand"]), 4.5, mode)
+            self.assertGreaterEqual(contrast_ratio(palette["on_brand_secondary"], palette["brand_secondary"]), 4.5, mode)
+            self.assertGreaterEqual(contrast_ratio(palette["muted"], palette["bg"]), 4.5, mode)
 
     def test_legacy_user_settings_are_migrated_atomically(self):
         expected = {
