@@ -7,14 +7,14 @@ component ActionButton inherits Rectangle {
     in property <color> action-foreground: #FFFFFF;
     callback activated();
 
-    height: 40px;
+    height: 44px;
     background: action-background;
     border-radius: 6px;
 
     Text {
         text: root.label;
         color: root.action-foreground;
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 700;
         horizontal-alignment: center;
         vertical-alignment: center;
@@ -51,7 +51,7 @@ component StatCard inherits Rectangle {
         Text {
             text: root.value;
             color: root.accent;
-            font-size: 25px;
+            font-size: 12px;
             font-weight: 700;
         }
 
@@ -67,7 +67,7 @@ export component MainWindow inherits Window {
     title: "DAK Driver OmniCore";
     width: 1320px;
     height: 980px;
-    background: #FFFFFF;
+    background: #FFF9F1;
 
     in-out property <string> status-text: "Ready · no system changes have been made";
     in-out property <string> device-count: "—";
@@ -85,6 +85,13 @@ export component MainWindow inherits Window {
     callback forge-clear-sources();
     callback forge-build-requested();
     callback forge-verify-requested();
+    callback overview-requested();
+    callback topology-requested();
+    callback udb-requested();
+    callback packages-requested();
+    callback latency-requested();
+    callback snapshots-requested();
+    callback warnings-requested();
 
     VerticalLayout {
         spacing: 0px;
@@ -92,7 +99,7 @@ export component MainWindow inherits Window {
         // Header / DAK Header
         Rectangle {
             height: 66px;
-            background: #FFFFFF;
+            background: #FFF9F1;
 
             HorizontalLayout {
                 padding-left: 20px;
@@ -107,7 +114,7 @@ export component MainWindow inherits Window {
                     Text {
                         text: "D";
                         color: #FFFFFF;
-                        font-size: 18px;
+                        font-size: 12px;
                         font-weight: 800;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -261,7 +268,7 @@ export component MainWindow inherits Window {
             // Main workspace
             Rectangle {
                 horizontal-stretch: 1;
-                background: #FFFFFF;
+                background: #FFF9F1;
 
                 VerticalLayout {
                     padding: 22px;
@@ -361,6 +368,15 @@ export component MainWindow inherits Window {
                                         wrap: word-wrap;
                                     }
                                 }
+                            }
+                            ActionButton {
+                                label: "Показать предупреждения";
+                                width: 210px;
+                                action-background: #2A1717;
+                                action-foreground: #E62E2D;
+                                border-width: 1px;
+                                border-color: #7A3B3B;
+                                activated => { root.warnings-requested(); }
                             }
                         }
                     }

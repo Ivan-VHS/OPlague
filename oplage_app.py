@@ -1,5 +1,7 @@
 """OPlague read-only Windows desktop workbench."""
 from __future__ import annotations
+
+import ctypes
 import json
 import os
 import platform
@@ -108,13 +110,48 @@ def _driver_records_from_report(report: dict[str, Any]) -> list[dict[str, Any]]:
         })
     return records
 
+
+def _fit_window_16_9(window: tk.Tk) -> None:
+    """Center a 16:9 workspace inside the monitor work area, not behind the taskbar."""
+    window.update_idletasks()
+    left = top = 0
+    screen_width = max(640, int(window.winfo_screenwidth()))
+    screen_height = max(480, int(window.winfo_screenheight()))
+    work_width, work_height = screen_width, screen_height
+
+    if os.name == "nt":
+        class _Rect(ctypes.Structure):
+            _fields_ = [
+                ("left", ctypes.c_long), ("top", ctypes.c_long),
+                ("right", ctypes.c_long), ("bottom", ctypes.c_long),
+            ]
+
+        rect = _Rect()
+        try:
+            get_work_area = ctypes.windll.user32.SystemParametersInfoW
+            if get_work_area(0x0030, 0, ctypes.byref(rect), 0):
+                left, top = int(rect.left), int(rect.top)
+                work_width = max(640, int(rect.right - rect.left))
+                work_height = max(480, int(rect.bottom - rect.top))
+        except (AttributeError, OSError, TypeError):
+            pass
+
+    max_width = min(int(work_width * 0.94), 2560)
+    max_height = min(int(work_height * 0.92), 1440)
+    # Choose whole 16:9 units so the initial geometry has no rounding drift.
+    units = max(40, min(max_width // 16, max_height // 9))
+    width, height = 16 * units, 9 * units
+    x = left + max(0, (work_width - width) // 2)
+    y = top + max(0, (work_height - height) // 2)
+    window.geometry(f"{width}x{height}+{x}+{y}")
+
+
 class OPlagueApp(tk.Tk):
     def __init__(self) -> None:
         set_dpi_awareness()
         super().__init__()
         self.locale = LocaleContext.load()
         self.title(self.locale.message("oplague.window.title") + " · Ivan-VHS")
-        self.geometry("1120x720")
         self.minsize(760, 520)
         self._theme_mode = load_preferred_theme()
         self._text_size = 10

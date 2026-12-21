@@ -1,11 +1,15 @@
-component NavButton inherits Rectangle {
+import { TextEdit } from "std-widgets.slint";
+
+export component NavButton inherits Rectangle {
     in property <string> label;
     in property <bool> active: false;
     callback activated();
 
     height: 44px;
-    border-radius: 3px;
-    background: active ? #332A00 : #111315;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: active ? #6B98AF : #3B5160;
+    background: active ? #263B49 : #14212C;
 
     Text {
         x: 14px;
@@ -46,12 +50,15 @@ component PrimaryAction inherits Rectangle {
 }
 
 export component MainWindow inherits Window {
-    title: "OPlague — DAK Driver Core";
+    title: "OPlague — DAK Hardware Inspector";
     width: 1440px;
     height: 900px;
     background: #06121E;
 
     in-out property <string> current-page: "Обзор и пульс";
+    in-out property <string> previous-page: "";
+    in-out property <string> saved-page: "";
+    in-out property <string> transition-page: "";
     in-out property <string> devices-summary: "Инвентаризация…";
     in-out property <string> status-message: "Подготовка локального адаптера…";
     callback scan-requested();
@@ -112,47 +119,47 @@ export component MainWindow inherits Window {
                     NavButton {
                         label: "Обзор и пульс";
                         active: root.current-page == "Обзор и пульс";
-                        activated => { root.current-page = "Обзор и пульс"; }
+                        activated => { root.previous-page = root.current-page; root.current-page = "Обзор и пульс"; }
                     }
                     NavButton {
                         label: "Топология шин";
                         active: root.current-page == "Топология шин";
-                        activated => { root.current-page = "Топология шин"; }
+                        activated => { root.previous-page = root.current-page; root.current-page = "Топология шин"; }
                     }
                     NavButton {
                         label: "Унификатор UDB";
                         active: root.current-page == "Унификатор UDB";
-                        activated => { root.current-page = "Унификатор UDB"; }
+                        activated => { root.previous-page = root.current-page; root.current-page = "Унификатор UDB"; }
                     }
                     NavButton {
                         label: "Пакеты драйверов";
                         active: root.current-page == "Пакеты драйверов";
-                        activated => { root.current-page = "Пакеты драйверов"; }
+                        activated => { root.previous-page = root.current-page; root.current-page = "Пакеты драйверов"; }
                     }
                     NavButton {
                         label: "Лаборатория задержек";
                         active: root.current-page == "Лаборатория задержек";
-                        activated => { root.current-page = "Лаборатория задержек"; }
+                        activated => { root.previous-page = root.current-page; root.current-page = "Лаборатория задержек"; }
                     }
                     NavButton {
-                        label: "Time DAK";
-                        active: root.current-page == "Time DAK";
-                        activated => { root.current-page = "Time DAK"; }
+                        label: "Временная шкала";
+                        active: root.current-page == "Временная шкала";
+                        activated => { root.previous-page = root.current-page; root.current-page = "Временная шкала"; }
                     }
                     NavButton {
                         label: "Диагностика";
                         active: root.current-page == "Диагностика";
-                        activated => { root.current-page = "Диагностика"; }
+                        activated => { root.previous-page = root.current-page; root.current-page = "Диагностика"; }
                     }
                     NavButton {
                         label: "Профили";
                         active: root.current-page == "Профили";
-                        activated => { root.current-page = "Профили"; }
+                        activated => { root.previous-page = root.current-page; root.current-page = "Профили"; }
                     }
                     NavButton {
                         label: "Журнал";
                         active: root.current-page == "Журнал";
-                        activated => { root.current-page = "Журнал"; }
+                        activated => { root.previous-page = root.current-page; root.current-page = "Журнал"; }
                     }
 
                     Rectangle { vertical-stretch: 1; background: transparent; }
@@ -170,8 +177,8 @@ export component MainWindow inherits Window {
 
                     Text {
                         text: root.current-page;
-                        color: #FFFFFF;
-                        font-size: 28px;
+                        color: #E5EDF2;
+                        font-size: 12px;
                     }
 
                     if root.current-page == "Обзор и пульс": VerticalLayout {
@@ -270,13 +277,13 @@ export component MainWindow inherits Window {
                                 padding: 12px;
                                 Text {
                                     text: "Безопасный режим: приложение только читает сведения об оборудовании. Установка, удаление и перенастройка драйверов пока не выполняются.";
-                                    color: #FFFFFF;
+                                    color: #E5EDF2;
                                     font-size: 12px;
                                 }
                             }
                         }
-                    } if root.current-page != "Обзор и пульс": VerticalLayout {
-                        spacing: 12px;
+                    } if root.current-page == "Настройки": VerticalLayout {
+                        spacing: 14px;
                         Rectangle {
                             height: 130px;
                             background: #1C2933;
@@ -292,6 +299,31 @@ export component MainWindow inherits Window {
                                     text: "Архитектурный контракт и критерии готовности опубликованы в docs/. Функциональный адаптер будет включён после реализации и тестирования.";
                                     color: #B4B8BC;
                                     font-size: 13px;
+                                }
+                                PrimaryAction {
+                                    label: "Повторить инвентаризацию";
+                                    width: 250px;
+                                    activated => { root.scan-requested(); }
+                                }
+                            }
+                        }
+                    } if root.current-page != "Обзор и пульс" && root.current-page != "Настройки": VerticalLayout {
+                        spacing: 12px;
+                        Rectangle {
+                            height: 130px;
+                            background: #17384B;
+                            border-width: 1px;
+                            border-color: #3F6172;
+                            border-radius: 4px;
+                            VerticalLayout {
+                                padding: 20px;
+                                spacing: 8px;
+                                Text { text: "МОДУЛЬ В СПЕЦИФИКАЦИИ"; color: #8BC4D5; font-size: 12px; }
+                                Text { text: root.current-page; color: #E5EDF2; font-size: 12px; }
+                                Text {
+                                    text: "Архитектурный контракт и критерии готовности опубликованы в docs/. Функциональный адаптер будет включён после реализации и тестирования.";
+                                    color: #A5B5C1;
+                                    font-size: 12px;
                                 }
                             }
                         }
