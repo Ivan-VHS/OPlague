@@ -8,9 +8,11 @@
 | Architecture | x86/amd64/arm/arm64/ia64 mapping | target evidence |
 | Compatibility | exact normalized hardware-ID edges | candidate only |
 | UDRV v1 | manifest, file sizes, SHA-256 | no install/load |
-| OPL v1 | typed inspection programs for INF/UDRV/PE/SYS/DLL and JSON/INI; static PE imports/exports | workspace-confined, bounded, read-only; no binary loading or device mutation |
+| OPL v1 | typed inspection programs for INF/UDRV/PE/SYS/DLL and JSON/INI; static PE imports/exports | workspace-confined and bounded; inspection operations are non-mutating; no binary loading |
 | Batch reports | ordered summaries and fingerprint | local only |
 | Evidence Case v1 | bounded local JSON case file, per-entry SHA-256 and append-only hash chain | CLI/library; hash chain is not a signature; desktop integration pending |
+| Change Planner | typed, reviewable install/remove/enable/disable/update requests with preconditions and recovery steps | plan generation is separate from execution; each apply requires a qualified OS broker and explicit approval |
+| Lifecycle Broker | narrow allow-listed platform operations, post-change verification and receipts | not shipped as an enabled driver/device mutation adapter in the current build |
 | DRIVE-LENS | HMAC pseudonyms and provenance | no verdict |
 | Snapshots | versioned device JSON | offline compare |
 | Metrics | weighted distance, cosine, variance | supplied values |

@@ -20,8 +20,15 @@
 | Validate | paths, size, architecture, hashes, imports and exports |
 | Report | evidence, unknowns, manual-review flag |
 | Export | explicit confirmation; versioned JSON |
+| Plan | typed device/driver lifecycle change request with exact target and preconditions | reviewable plan; no implicit action |
+| Authorize | operator approval, administrator authorization, integrity and recovery checks | separate from parsing and planning |
+| Apply | narrow allow-listed platform broker | disabled until a platform adapter is qualified |
+| Verify | inspect post-change device/driver state | report observed result, never assume success |
+| Record | append change receipt and recovery evidence | local audit record; a hash chain is not a digital signature |
 
-Flow: OPL source → lexer/parser → typed IR → workspace-confined inspector adapters → evidence report. OPL expressions are evaluated by a closed interpreter; arbitrary host code is never evaluated. Package payloads are never extracted, executed, installed or loaded. DLL imports and exports are read from static PE tables; the DLL itself is never loaded. Linux/macOS can inspect saved data; live PnP collection is Windows-only.
+Inspection flow: OPL source → lexer/parser → typed IR → workspace-confined inspector adapters → evidence report. OPL expressions are evaluated by a closed interpreter; arbitrary host code is never evaluated. Package payloads are never extracted or executed; DLL imports and exports are read from static PE tables, and the DLL itself is never loaded. Linux/macOS can inspect saved data; live PnP collection is Windows-only.
+
+The application is not assigned a global read-only mode. Local evidence and report workflows can write app-owned records. Hardware lifecycle changes use a separate typed plan → approval → platform broker → verification → receipt path. This is the product-level architecture; the current packaged build does not yet expose a qualified driver/device mutation adapter.
 
 
 ## Package inspection boundary
