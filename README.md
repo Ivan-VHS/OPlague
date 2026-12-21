@@ -68,4 +68,20 @@ OPlague's desktop presentation belongs to **MORA**, the shared Ivan-VHS design s
 
 [Feature matrix](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [Information architecture](docs/INFORMATION_ARCHITECTURE.md) · [OPL language reference](docs/OPL_LANGUAGE_V1.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Release distribution](docs/RELEASE.md) · [Documentation index](docs/README.md)
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing changes. Use [SECURITY.md](SECURITY.md) for vulnerability reports.
+- [Architecture](docs/ARCHITECTURE.md)
+- [Feature matrix](docs/FEATURES.md)
+- [UDRV v1 format](docs/UDRV_FORMAT_V1.md)
+- [OPL language](docs/OPL_LANGUAGE_V1.md)
+- [Evidence Case v1](docs/OPLAGUE_EVIDENCE_CASE_V1.md)
+- [Security policy](SECURITY.md)
+- [Contributing](CONTRIBUTING.md)
+
+OPlague is distributed under [Apache-2.0](LICENSE).
+
+## Shared visual system
+
+This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
+
+## Ecosystem mesh
+
+This repository participates in the reciprocal [Ivan-VHS eight-repository mesh](docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md). The local peer profile defines its exports, imports and boundaries; runtime integration is claimed only after pair-level verification.
