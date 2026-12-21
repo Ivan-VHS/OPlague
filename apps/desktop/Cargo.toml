@@ -10,6 +10,7 @@ build = "build.rs"
 slint = "1.19.0"
 oplague-core = { path = "../../crates/oplague-core" }
 oplague-hardware = { path = "../../crates/oplague-hardware" }
+oplague-manager = { path = "../../crates/oplague-manager" }
 
 [build-dependencies]
 slint-build = "1.19.0"
