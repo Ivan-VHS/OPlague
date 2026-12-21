@@ -51,3 +51,8 @@ The following is an engineering sequence, not a promise of calendar delivery. A 
 ## Release policy
 
 Each language revision increments the grammar/IR compatibility version when semantics change. Artifact adapters and report schemas are independently versioned. A backend cannot claim conformance until it passes the same parser, type, execution, safety and deterministic-output suite.
+
+
+## Parallel application-language track
+
+OPL Internet Fullstack v2 is a separate application profile and does not change the inspection guarantees above. Its current executable preview and feature maturity are tracked in [OPL Internet Fullstack Language v1](OPL_INTERNET_FULLSTACK_LANGUAGE_V1.md) and [the O7–O14 roadmap](OPL_FULLSTACK_ROADMAP.md). Existing OPL v1 inspection source remains supported without migration.
