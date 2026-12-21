@@ -77,7 +77,7 @@ fn apply_snapshot(window: &MainWindow, snapshot: &InventorySnapshot) {
     window.set_device_count(snapshot.devices.len().to_string().into());
     window.set_pci_count(pci_count.to_string().into());
     window.set_usb_count(usb_count.to_string().into());
-    window.set_scan_summary(summary.into());
+    window.set_devices_summary(summary.into());
     window.set_device_list(detail.into());
     window.set_warnings_text(warnings_text(snapshot).into());
 
@@ -86,7 +86,7 @@ fn apply_snapshot(window: &MainWindow, snapshot: &InventorySnapshot) {
     } else {
         "provider unavailable"
     };
-    window.set_status_text(
+    window.set_status_message(
         format!(
             "{} · {} · coverage complete: {}",
             snapshot.platform, provider_state, snapshot.coverage_complete
@@ -125,8 +125,7 @@ fn export_snapshot() -> Result<String, String> {
         .unwrap_or_default()
         .as_millis();
     for attempt in 0..8_u8 {
-        let path =
-            std::env::temp_dir().join(format!("oplague-inventory-{timestamp}-{attempt}.txt"));
+        let path = std::env::temp_dir().join(format!("oplague-inventory-{timestamp}-{attempt}.txt"));
         match OpenOptions::new().write(true).create_new(true).open(&path) {
             Ok(mut file) => {
                 if let Err(error) = file.write_all(payload.as_bytes()) {
@@ -164,7 +163,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Err(error) => format!("Экспорт снимка не выполнен: {}", error),
         };
         if let Some(window) = export_window.upgrade() {
-            window.set_status_text(message.into());
+            window.set_status_message(message.into());
         }
     });
 
@@ -185,14 +184,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 window.get_usb_count(),
                 window.get_device_count()
             );
-            window.set_status_text(message.into());
+            window.set_status_message(message.into());
         }
     });
 
     let udb_window = window.as_weak();
     window.on_udb_requested(move || {
         if let Some(window) = udb_window.upgrade() {
-            window.set_status_text(
+            window.set_status_message(
                 "UDB · нормализованная модель устройств доступна только для чтения; управляющие операции не подключены."
                     .into(),
             );
@@ -202,7 +201,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let packages_window = window.as_weak();
     window.on_packages_requested(move || {
         if let Some(window) = packages_window.upgrade() {
-            window.set_status_text(
+            window.set_status_message(
                 "Пакеты и обновления · API проверки и установки пакетов не подключён. Системных изменений не выполнялось."
                     .into(),
             );
@@ -212,7 +211,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let latency_window = window.as_weak();
     window.on_latency_requested(move || {
         if let Some(window) = latency_window.upgrade() {
-            window.set_status_text(
+            window.set_status_message(
                 "Лаборатория задержек · ETW/DPC/ISR провайдер ещё не подключён; значения не подменяются."
                     .into(),
             );
@@ -222,7 +221,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let snapshots_window = window.as_weak();
     window.on_snapshots_requested(move || {
         if let Some(window) = snapshots_window.upgrade() {
-            window.set_status_text(
+            window.set_status_message(
                 "Time Duck · история сохранённых снимков ещё не подключена. Используйте Export snapshot для создания локального файла."
                     .into(),
             );
@@ -233,7 +232,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     window.on_warnings_requested(move || {
         if let Some(window) = warnings_window.upgrade() {
             let warnings = window.get_warnings_text();
-            window.set_status_text(warnings);
+            window.set_status_message(warnings);
         }
     });
 
