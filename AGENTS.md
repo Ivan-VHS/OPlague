@@ -26,11 +26,11 @@ Apply [Infernal Style naming standard](docs/INFERNAL_NAMING_STANDARD.md) to code
 Use the [VHS Language Work Router v1.1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_WORK_ROUTER_V1.md), central registry and this repository's `.vhs/workstream-map.v1.json` before every non-trivial task. Validate the local map with `.vhs/workstream-map.v1.schema.json`.
 
 - Classify each task into Language Engineering, Hardware & Native Engineering, or Domain & Integration Engineering; name one primary owner.
-- OPlague is primary for OPL/OPLAG language work and read-only device, driver-package and hardware-evidence inspection. Keep OPL `.opl` and OPLAG `.oplag` distinct until a versioned migration says otherwise. Inspection status does not make separately reviewed user-mode source non-executable: where a qualified runner exists, an operator may explicitly launch it as a bounded, isolated process. Do not claim that runner exists until it is implemented and tested.
-- A broad “улучшить железо” implementation request routes first to Pytyliki. OPlague joins only when read-only inventory, package metadata, device-ID candidates or evidence reports are part of the task.
+- OPlague is primary for OPL/OPLAG language work, device and driver evidence, transaction previews, and explicit Windows device/driver lifecycle operations. Keep OPL `.opl` and OPLAG `.oplag` distinct until a versioned migration says otherwise.
+- A broad “улучшить железо” implementation request routes first to Pytyliki. OPlague joins when device inventory, package metadata, device-ID candidates, transaction review or device lifecycle actions are part of the task.
 - Reaper owns cross-project policy and workflow semantics; Pytyliki owns bounded generic native mechanisms; VentuSample owns offline audio/DSP; Ynifed records decisions and provenance.
-- Never install, remove, enable, unload or mutate drivers, devices, firmware or host configuration. Never load a kernel driver or execute driver/installer package payloads as part of inspection. Do not turn a metadata match into compatibility certification.
-- Use registry paths as discovery hints, not relocation instructions. Preserve parser bounds, provenance, read-only guarantees and current maturity labels.
+- Never install, remove, enable, unload, mutate or execute drivers, devices or package payloads. Do not turn a metadata match into compatibility certification.
+- Use registry paths as discovery hints, not relocation instructions. Preserve parser bounds, provenance, precise effect boundaries and evidence-backed maturity labels.
 
 ## VHS Language Fabric v1
 
@@ -38,7 +38,7 @@ The authoritative ecosystem language contract is [VHS Language Fabric](https://g
 
 - Reaper is the canonical language for new general product logic, domain policy, applications, workflow orchestration and canonical tests.
 - Pytyliki is the canonical language for bounded native mechanisms, target-specific operations, native host supervision and low-level execution services.
-- OPlague remains an inspection-first hardware and package workbench; importing or scanning input never launches it. This is not a ban on a separate, explicitly requested run of reviewed user-mode code through a qualified host runner. Reaper owns admission policy, package rules and evidence workflows; Pytyliki owns bounded native parsers and OS-facing read-only mechanisms. Never let a language adapter install, load or mutate a driver.
+- OPlague owns device/package evidence, Windows PnPUtil operations, transaction preview, approval prompts, journaling and recovery presentation. Reaper owns admission policy and cross-project workflow semantics; Pytyliki owns bounded native mechanisms and capability contracts. Parsers and language adapters do not perform hidden device writes; explicit effects run only through the managed operation boundary.
 - Existing bootstrap and compatibility sources may remain only under the repository's declared migration boundary. Do not add new third-language product logic or retire existing implementations without parity evidence.
 - Imported or newly registered foreign-language code may be launched as a separate process through an explicitly selected, installed matching toolchain when a qualified supervisor enforces isolation and resource limits. A versioned adapter, semantic bridge, source maps/diagnostics and conformance evidence are required for semantic import, lowering or in-process execution; their absence must not be described as a blanket ban on external execution.
 - A language catalogue entry, syntax parser or metadata validation does not establish OPlague-native or integrated execution support. Report external-process execution and language-adapter integration as distinct capabilities, backed by actual runtime and test evidence.
@@ -58,15 +58,9 @@ This section translates the owner's durable engineering preferences into reposit
 
 ### Execution and prioritization
 
-1. Inspect the real repository, working state, ownership map, dependency graph, contracts, tests and CI before editing.
-2. Rank work by user value, risk reduction, dependency leverage, maintainability and evidence—not by novelty or apparent size.
-3. Make the smallest semantically complete change that advances the larger roadmap. Avoid unrelated refactors, speculative frameworks and parallel edits to shared contracts.
-4. Complete a vertical slice end-to-end where feasible: implementation, negative/boundary tests, integration, docs and automated verification.
-5. When a broader capability is not yet supportable, implement and verify the strongest bounded slice; document the precise gap and next dependency rather than simulating completion.
-6. Use parallel contributors only for genuinely independent work with frozen interfaces, separate file ownership and an integration test. The coordinator owns contract reconciliation and final verification.
-7. Repair failures by root cause. After repeated attempts reveal an external or architectural blocker, stop looping, preserve logs and report the reproducible blocker and recovery path.
+Apply [Quality and Clarity Assurance](docs/QUALITY_AND_CLARITY_ASSURANCE.md) to inspection, package evidence, identity reconciliation and all operator-facing diagnostics. Preserve non-mutating analysis behavior, distinguish fact from inference and report unknown evidence explicitly. A quality fix must never trigger a device operation as a hidden side effect; approved device operations are owned by the managed lifecycle boundary.
 
-### Quality and completion invariants
+## AutoForge evidence and managed-operation hardening
 
 - Every change must preserve or improve architectural clarity, reliability, security, reproducibility, modularity or developer efficiency; explain the trade-off when it cannot.
 - Keep public API/ABI, syscall, file-format, numerical, timing and hardware contracts versioned and regression-tested.
@@ -75,7 +69,7 @@ This section translates the owner's durable engineering preferences into reposit
 - Keep user data and existing repository changes safe; review the full diff and verify the resulting branch/PR/CI state before reporting.
 - A task is complete only when its stated acceptance criteria pass or the remaining blocker is precisely documented with evidence, impact and a concrete next step.
 
-- Preserve the read-only product boundary: parsers, language adapters and quality automation must never install, load, unload or mutate drivers, devices, firmware or host configuration.
+- Keep parsers, language adapters and quality automation free of hidden host effects. Device/driver changes must use the managed transaction layer with independent target/package verification, elevation, exact confirmation, backup, post-operation validation and a journaled recovery outcome.
 - Treat package and device inputs as hostile. Bound archive expansion, entry count, paths, offsets, recursion, file size and integer arithmetic before parsing or copying.
 - Preserve source provenance and deterministic fingerprints. Unknown telemetry remains unknown; hardware-ID matches remain candidates, not certification.
 - Distinguish offline cross-platform parsing from Windows-only live inventory and test each boundary independently.
