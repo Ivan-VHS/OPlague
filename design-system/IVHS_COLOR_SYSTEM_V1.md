@@ -73,3 +73,8 @@ The ratio describes visual area, not pixel-perfect quotas. Dense editors, termin
 4. Test dark and light surfaces at actual text size and verify contrast.
 5. Keep data visualizations and measured values semantically honest.
 6. Run existing tests and native desktop smoke checks after theme changes.
+
+
+## Scoped OPlague palette exception
+
+OPlague has a user-approved, product-local five-color palette documented in OPLAGUE_IMPERIAL_NOIR_GLASS_V1.md: Imperial Blue, Strawberry Red, Charcoal, Cerulean and Alabaster Grey. This exception applies only to OPlague's own workbench, compiled desktop surface, product site and identity artwork. It does not add colors to the 22-color catalog, change the machine-readable IVHS Triad 22 tokens, or authorize propagation to other products. Other repositories continue to use the canonical system unless they have their own explicitly approved product contract.
