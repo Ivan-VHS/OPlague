@@ -53,7 +53,6 @@ PALETTES: dict[str, dict[str, str]] = {
     },
 }
 
-
 def contrast_ratio(foreground: str, background: str) -> float:
     """Return WCAG contrast ratio for two #RRGGBB colors."""
     def luminance(value: str) -> float:
@@ -74,28 +73,19 @@ def contrast_ratio(foreground: str, background: str) -> float:
 
 
 def _install_semantic_status_tokens() -> None:
-    """Use Mora's teal, purple and danger roles; labels keep status meaning explicit."""
-    for theme_name, palette in PALETTES.items():
-        if theme_name == "dak":
-            # The canonical DAK tokens are authored with their own contrast-safe hues.
-            continue
-        if theme_name == "mora":
-            palette.update({
-                "success": "#9EC39A", "warning": "#F0BE73",
-                "error": "#EF8E7C", "info": "#E8C99F",
-                "brand": "#D58B3D", "brand_hover": "#EAA653",
-                "on_brand": "#211913", "brand_secondary": "#526347",
-                "on_brand_secondary": "#FFF3E2",
-            })
-            continue
-
-        dark = theme_name == "dark"
-        palette.update({
-            "success": "#38D4B7" if dark else "#006F68",
-            "warning": "#C1AEFF" if dark else "#5B43B5",
-            "error": "#FF8EAC" if dark else "#A91F49",
-            "info": "#D5D6EB" if dark else "#4E4B63",
-        })
+    """Normalize the fixed OPlague palette to Technical Atlas semantic roles."""
+    palette = PALETTES["dak"]
+    palette.update({
+        "success": "#8AC9A8",
+        "warning": "#F0C27B",
+        "error": "#FF938E",
+        "info": "#8CBEDC",
+        "brand": palette["blue"],
+        "brand_hover": palette["blue_hover"],
+        "on_brand": palette["on_blue"],
+        "brand_secondary": palette["focus"],
+        "on_brand_secondary": "#1D1A11",
+    })
 
 
 def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
@@ -105,6 +95,7 @@ def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
         ("heading", "bg"), ("on_blue", "blue"), ("on_red", "red"),
         ("selection_fg", "selection"), ("success", "bg"),
         ("warning", "bg"), ("error", "bg"), ("info", "bg"),
+        ("on_brand", "brand"), ("on_brand_secondary", "brand_secondary"),
     )
     issues = []
     for foreground, background in pairs:
@@ -114,8 +105,6 @@ def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
             issues.append(f"{foreground}/{background} below 4.5:1")
     return issues
 
-
-_install_semantic_status_tokens()
 
 def set_dpi_awareness() -> None:
     """Request Per-Monitor V2 DPI awareness before creating the Tk root."""
@@ -276,13 +265,13 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     except tk.TclError:
         pass
 
-    style.configure(".", font=(ui_font, 50), background=colors["bg"], foreground=colors["fg"])
+    style.configure(".", font=(ui_font, 12), background=colors["bg"], foreground=colors["fg"])
     style.configure("TFrame", background=colors["bg"])
     style.configure("Panel.TFrame", background=colors["surface"])
     style.configure("Card.TFrame", background=colors["elevated"])
     style.configure("TLabel", background=colors["bg"], foreground=colors["fg"])
-    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, 90, "bold"))
-    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, 60, "bold"), padding=(4, 5))
+    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, 20, "bold"))
+    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, 12, "bold"), padding=(4, 5))
     style.configure("Muted.TLabel", background=colors["bg"], foreground=colors["muted"])
     for status_name in ("Success", "Warning", "Error", "Info"):
         token = status_name.lower()
@@ -338,7 +327,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
         foreground=[("selected", colors["fg"]), ("active", colors["fg"])],
     )
     style.configure("TLabelframe", background=colors["surface"], bordercolor=colors["border"])
-    style.configure("TLabelframe.Label", background=colors["surface"], foreground=colors["heading"], font=(section_font, 55, "bold"))
+    style.configure("TLabelframe.Label", background=colors["surface"], foreground=colors["heading"], font=(section_font, 12, "bold"))
     style.configure(
         "Treeview", rowheight=MINIMUM_INTERACTIVE_TARGET_PX, background=colors["surface"],
         fieldbackground=colors["surface"], foreground=colors["fg"],
@@ -351,7 +340,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     )
     style.configure(
         "Treeview.Heading", padding=(9, 9), background=colors["elevated"],
-        foreground=colors["fg"], relief="flat", font=(ui_font, 50, "bold"),
+        foreground=colors["fg"], relief="flat", font=(ui_font, 12, "bold"),
     )
     style.configure("TSeparator", background=colors["border"])
     style.configure("Horizontal.TProgressbar", background=colors["brand"], troughcolor=colors["elevated"])
@@ -364,7 +353,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
                     insertbackground=colors["editor_text"], selectbackground=colors["selection"],
                     selectforeground=colors["selection_fg"], highlightbackground=colors["border"],
                     highlightcolor=colors["focus"], highlightthickness=1, relief="flat", borderwidth=1,
-                    font=(mono_font, 50),
+                    font=(mono_font, 12),
                 )
             elif isinstance(widget, tk.Listbox):
                 widget.configure(
@@ -423,3 +412,19 @@ def apply_native_backdrop(root: tk.Misc) -> bool:
         return result == 0
     except (AttributeError, OSError, tk.TclError, TypeError, ValueError):
         return False
+
+
+# Premium shell materials and task chrome. These are not semantic status colors.
+MATERIAL_TOKENS: dict[str, str | int] = {
+    "chassis": "#0B1118",
+    "frame": "#111C26",
+    "frame_edge": "#526777",
+    "surface_glass": "rgba(17, 28, 38, .88)",
+    "surface_opaque": "#151F29",
+    "surface_raised": "#1E2D39",
+    "metal_edge": "#71899A",
+    "specular": "rgba(230, 241, 248, .10)",
+    "target_min_px": MINIMUM_INTERACTIVE_TARGET_PX,
+    "focus_ring_px": FOCUS_RING_WIDTH_PX,
+    "softkey_height_px": 44,
+}
