@@ -44,12 +44,18 @@ pub struct FixityResult {
 }
 
 fn valid_sha256(value: &str) -> bool {
-    value.len() == 64 && value.bytes().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
+    value.len() == 64
+        && value
+            .bytes()
+            .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
 }
 
 fn valid_token(value: &str) -> bool {
-    !value.is_empty() && value.len() <= 96 &&
-        value.bytes().all(|c| c.is_ascii_alphanumeric() || b"._-".contains(&c))
+    !value.is_empty()
+        && value.len() <= 96
+        && value
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || b"._-".contains(&c))
 }
 
 fn parse_two_digits(bytes: &[u8]) -> Option<u32> {
@@ -136,18 +142,34 @@ pub fn compare_fixity(
     observation: &ReplicaObservation,
 ) -> FixityResult {
     let result = |status, reason| FixityResult {
-        replica_id: observation.replica_id.clone(), status, reason,
+        replica_id: observation.replica_id.clone(),
+        status,
+        reason,
     };
-    if !valid_sha256(expected_sha256) || !valid_token(&observation.replica_id) ||
-        !valid_token(&observation.failure_domain) {
-        return result(FixityStatus::Indeterminate, "invalid_manifest_or_replica_identity");
+    if !valid_sha256(expected_sha256)
+        || !valid_token(&observation.replica_id)
+        || !valid_token(&observation.failure_domain)
+    {
+        return result(
+            FixityStatus::Indeterminate,
+            "invalid_manifest_or_replica_identity",
+        );
     }
     if !observation.complete {
-        return result(FixityStatus::Indeterminate, "provider_observation_incomplete");
+        return result(
+            FixityStatus::Indeterminate,
+            "provider_observation_incomplete",
+        );
     }
-    let (Some(actual_sha), Some(actual_size), Some(timestamp)) =
-        (&observation.sha256, observation.byte_size, &observation.observed_at_utc) else {
-        return result(FixityStatus::Indeterminate, "digest_size_or_timestamp_missing");
+    let (Some(actual_sha), Some(actual_size), Some(timestamp)) = (
+        &observation.sha256,
+        observation.byte_size,
+        &observation.observed_at_utc,
+    ) else {
+        return result(
+            FixityStatus::Indeterminate,
+            "digest_size_or_timestamp_missing",
+        );
     };
     if !valid_sha256(actual_sha) || !valid_timestamp(timestamp) {
         return result(FixityStatus::Indeterminate, "malformed_provider_evidence");
@@ -159,14 +181,21 @@ pub fn compare_fixity(
 }
 
 /// Count independent failure domains represented by verified replicas.
-pub fn independent_verified_domains(results: &[FixityResult], observations: &[ReplicaObservation]) -> usize {
-    let verified: BTreeSet<&str> = results.iter()
+pub fn independent_verified_domains(
+    results: &[FixityResult],
+    observations: &[ReplicaObservation],
+) -> usize {
+    let verified: BTreeSet<&str> = results
+        .iter()
         .filter(|r| r.status == FixityStatus::Verified)
-        .map(|r| r.replica_id.as_str()).collect();
-    observations.iter()
+        .map(|r| r.replica_id.as_str())
+        .collect();
+    observations
+        .iter()
         .filter(|o| verified.contains(o.replica_id.as_str()))
         .map(|o| o.failure_domain.as_str())
-        .collect::<BTreeSet<_>>().len()
+        .collect::<BTreeSet<_>>()
+        .len()
 }
 
 #[cfg(test)]
@@ -175,37 +204,64 @@ mod tests {
 
     fn observation(id: &str, domain: &str, digest: &str, size: u64) -> ReplicaObservation {
         ReplicaObservation {
-            replica_id: id.into(), failure_domain: domain.into(),
-            sha256: Some(digest.into()), byte_size: Some(size),
-            observed_at_utc: Some("2026-12-05T12:00:00Z".into()), complete: true,
+            replica_id: id.into(),
+            failure_domain: domain.into(),
+            sha256: Some(digest.into()),
+            byte_size: Some(size),
+            observed_at_utc: Some("2026-12-05T12:00:00Z".into()),
+            complete: true,
         }
     }
 
     #[test]
     fn exact_digest_and_size_are_verified() {
         let digest = "a".repeat(64);
-        let result = compare_fixity(&digest, 42, &observation("replica-a","zone-a",&digest,42));
+        let result = compare_fixity(
+            &digest,
+            42,
+            &observation("replica-a", "zone-a", &digest, 42),
+        );
         assert_eq!(result.status, FixityStatus::Verified);
     }
 
     #[test]
     fn size_or_digest_difference_is_a_mismatch() {
         let digest = "a".repeat(64);
-        assert_eq!(compare_fixity(&digest,42,&observation("replica-a","zone-a",&"b".repeat(64),42)).status,
-                   FixityStatus::Mismatch);
-        assert_eq!(compare_fixity(&digest,42,&observation("replica-b","zone-b",&digest,41)).status,
-                   FixityStatus::Mismatch);
+        assert_eq!(
+            compare_fixity(
+                &digest,
+                42,
+                &observation("replica-a", "zone-a", &"b".repeat(64), 42)
+            )
+            .status,
+            FixityStatus::Mismatch
+        );
+        assert_eq!(
+            compare_fixity(
+                &digest,
+                42,
+                &observation("replica-b", "zone-b", &digest, 41)
+            )
+            .status,
+            FixityStatus::Mismatch
+        );
     }
 
     #[test]
     fn missing_or_malformed_observation_is_indeterminate() {
         let digest = "a".repeat(64);
-        let mut item = observation("replica-a","zone-a",&digest,42);
+        let mut item = observation("replica-a", "zone-a", &digest, 42);
         item.complete = false;
-        assert_eq!(compare_fixity(&digest,42,&item).status, FixityStatus::Indeterminate);
+        assert_eq!(
+            compare_fixity(&digest, 42, &item).status,
+            FixityStatus::Indeterminate
+        );
         item.complete = true;
         item.observed_at_utc = Some("tomorrow".into());
-        assert_eq!(compare_fixity(&digest,42,&item).status, FixityStatus::Indeterminate);
+        assert_eq!(
+            compare_fixity(&digest, 42, &item).status,
+            FixityStatus::Indeterminate
+        );
     }
 
     #[test]
@@ -249,11 +305,14 @@ mod tests {
     fn only_distinct_failure_domains_count_as_independent() {
         let digest = "a".repeat(64);
         let observations = vec![
-            observation("replica-a","zone-a",&digest,42),
-            observation("replica-b","zone-a",&digest,42),
-            observation("replica-c","zone-b",&digest,42),
+            observation("replica-a", "zone-a", &digest, 42),
+            observation("replica-b", "zone-a", &digest, 42),
+            observation("replica-c", "zone-b", &digest, 42),
         ];
-        let results: Vec<_> = observations.iter().map(|o| compare_fixity(&digest,42,o)).collect();
-        assert_eq!(independent_verified_domains(&results,&observations),2);
+        let results: Vec<_> = observations
+            .iter()
+            .map(|o| compare_fixity(&digest, 42, o))
+            .collect();
+        assert_eq!(independent_verified_domains(&results, &observations), 2);
     }
 }
