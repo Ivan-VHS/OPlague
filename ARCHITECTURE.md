@@ -1,6 +1,6 @@
-# OPlague — Steward Device Lifecycle Architecture
+# OPlague — System Core
 
-## Product identity
+**OPlague** is a device-inventory, driver-intelligence and controlled hardware-lifecycle workbench. Its single lifecycle is **Steward**:
 
 **OPlague is a device inventory, driver intelligence and controlled hardware-lifecycle workbench.** Its architecture supports a progression from read-only inspection to carefully authorized device changes, with explicit recovery and evidence boundaries.
 
@@ -12,9 +12,9 @@ The repository's delivered inspection path is read-only: device/package inspecti
 - **Planned / gated:** privileged staging and application of device or driver changes, recovery-point creation, and post-change verification.
 - **Unsupported:** arbitrary package execution, unrestricted shell commands, antivirus verdicts, universal compatibility certification, or guaranteed atomic hardware rollback.
 
-The new organizing model is **Steward**:
+Read-only inspection is a safe operating mode; it is not a license for unreviewed host mutation.
 
-`Discover → Identify → Inspect → Plan → Authorize → Stage → Apply → Verify → Recover`
+## Compact domain model
 
 Read-only inspection is the safe baseline and remains available independently of any future mutation feature.
 
@@ -41,7 +41,7 @@ The privileged broker exposes a narrow allow-listed command set. It does not acc
 
 Signature validity, publisher identity, package integrity, and device compatibility are separate facts. None alone proves that a driver is safe or correct. The product must not present an antivirus verdict or certify driver health.
 
-## Ownership boundaries
+The operator surface combines device graph, package inspection, compatibility, change planning and recovery review. **OPlague owns** inventory, package inspection, compatibility reasoning and approved device/driver lifecycle plans. Pytyliki owns benchmark evidence; DAK owns kernel driver ABI and OS device policy; Reaper owns general language/compiler semantics; VentuSample owns audio workloads. Integrate through versioned, validated artifacts rather than importing another repository's private implementation.
 
 - **OPlague owns** device/driver inventory, package inspection, compatibility reasoning, approved lifecycle plans, and change receipts.
 - **Pytyliki owns** benchmark evidence and general processor characterization. OPlague may consume a versioned hardware profile, but its device graph remains authoritative for PnP/device relationships.
@@ -51,7 +51,7 @@ Signature validity, publisher identity, package integrity, and device compatibil
 
 Cross-repository exchange must use explicit, versioned contracts. No peer may treat another project's internal file layout or private implementation as a public API.
 
-## First vertical slice
+Test malformed packages, path traversal, mismatched hardware IDs, signature failures, insufficient privilege, cancellation, partial application, failed verification and recovery. Keep inspection side-effect-free.
 
 1. Keep every existing inspection flow working as a no-side-effect mode.
 2. Specify versioned `driver-plan.v1`, `recovery-point.v1`, and `change-receipt.v1` contracts before implementation.
