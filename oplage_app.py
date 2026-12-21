@@ -157,9 +157,9 @@ class OPlagueApp(tk.Tk):
         self._text_size = 10
         self._mono_font = tkfont.Font(self, family="Consolas", size=self._text_size)
         self._device_sort_state: dict[str, bool] = {}
-        header = ttk.Frame(self, padding=(16, 12)); header.pack(fill="x")
-        ttk.Label(header, text="OPLAGUE", style="Title.TLabel").pack(side="left")
-        ttk.Label(header, text=self.locale.message("oplague.header.subtitle"), style="Muted.TLabel").pack(side="left", padx=16)
+        header = ttk.Frame(self, style="Hero.TFrame", padding=(20, 14)); header.pack(fill="x", padx=14, pady=(12, 8))
+        ttk.Label(header, text="OPLAGUE", style="HeroTitle.TLabel").pack(side="left")
+        ttk.Label(header, text=self.locale.message("oplague.header.subtitle"), style="Eyebrow.TLabel").pack(side="left", padx=16)
         ttk.Label(header, text="DAK", style="Brand.TLabel").pack(side="right")
         self.theme_choice = ttk.Combobox(
             header, state="readonly", width=27, values=tuple(NATURAL_THEME_OPTIONS),
@@ -226,7 +226,7 @@ class OPlagueApp(tk.Tk):
         self.hardware_game_names = ttk.Entry(game_row)
         self.hardware_game_names.pack(side="left", fill="x", expand=True, padx=(8, 0))
         self.hardware_game_names.insert(0, "Cyberpunk2077, cs2, r5apex")
-        hardware_actions = ttk.Frame(hardware_stack)
+        hardware_actions = ttk.Frame(hardware_stack, style="Toolbar.TFrame")
         hardware_actions.pack(fill="x", pady=(0, 8))
         self.hardware_collect_button = ttk.Button(
             hardware_actions, text="Снять аппаратный профиль",
@@ -283,7 +283,7 @@ class OPlagueApp(tk.Tk):
         ).pack(side="left", padx=12)
         self.metric_result = ScrolledText(metrics, wrap="word", font=("Consolas", 10), height=14, state="disabled")
         self.metric_result.pack(fill="both", expand=True)
-        bar = ttk.Frame(inventory); bar.pack(fill="x", pady=(0, 10))
+        bar = ttk.Frame(inventory, style="Toolbar.TFrame"); bar.pack(fill="x", pady=(0, 10))
         ttk.Button(bar, text="Обновить список устройств", command=self.refresh_devices, style="Primary.TButton").pack(side="left")
         ttk.Label(bar, text="Список устройств Windows Plug and Play — только чтение", style="Muted.TLabel").pack(side="left", padx=12)
         filter_row = ttk.Frame(inventory)
@@ -320,7 +320,7 @@ class OPlagueApp(tk.Tk):
         self.device_empty_state = ttk.Label(inventory, text="", style="Muted.TLabel")
         self.device_empty_state.pack(fill="x", pady=(6, 0))
         self.device_filter_var.trace_add("write", lambda *_: self._render_devices())
-        tools = ttk.Frame(packages); tools.pack(fill="x", pady=(0, 10))
+        tools = ttk.Frame(packages, style="Toolbar.TFrame"); tools.pack(fill="x", pady=(0, 10))
         ttk.Button(tools, text="Проверить INF / ZIP…", command=self.choose_package, style="Primary.TButton").pack(side="left")
         ttk.Button(tools, text="Пакетная проверка…", command=self.choose_packages).pack(side="left", padx=(8, 0))
         ttk.Label(tools, text="Только метаданные и хеши — без распаковки и запуска содержимого", style="Muted.TLabel").pack(side="left", padx=12)
@@ -328,12 +328,8 @@ class OPlagueApp(tk.Tk):
         self.report.pack(fill="both", expand=True)
         footer = ttk.Frame(self, padding=(14, 4, 14, 10)); footer.pack(fill="x")
         self.status = tk.StringVar(value=self.locale.message("oplague.status.readOnly"))
-        ttk.Label(footer, textvariable=self.status, style="Muted.TLabel").pack(side="left")
-        ttk.Label(
-            footer,
-            text="Ctrl+F поиск · Ctrl+R обновить · Ctrl+O INF/ZIP · Ctrl+Shift+O пакетная · Ctrl+, движение",
-            style="Muted.TLabel",
-        ).pack(side="right")
+        ttk.Label(footer, textvariable=self.status, style="Status.TLabel").pack(side="left")
+        ttk.Label(footer, text="Разработчик: Ivan-VHS", style="Muted.TLabel").pack(side="right")
         self.apply_visual_theme()
         self._motion = MotionController(self, app_key="oplague")
         self.drapery_accent.set_preferences(self._motion.preferences)

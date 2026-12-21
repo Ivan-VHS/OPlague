@@ -380,7 +380,9 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     style.configure(".", font=(ui_font, 12), background=colors["bg"], foreground=colors["fg"])
     style.configure("TFrame", background=colors["bg"])
     style.configure("Panel.TFrame", background=colors["surface"])
-    style.configure("Card.TFrame", background=colors["elevated"])
+    style.configure("Toolbar.TFrame", background=colors["elevated"], borderwidth=1, bordercolor=colors["border"], relief="raised", padding=(10, 8))
+    style.configure("Brand.TLabel", background=colors["surface"], foreground=colors["brand"], font=(ui_font, 10, "bold"), padding=(8, 5))
+    style.configure("Card.TFrame", background=colors["elevated"], borderwidth=1, bordercolor=colors["border"], relief="raised", padding=(14, 12))
     style.configure("TLabel", background=colors["bg"], foreground=colors["fg"])
     style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, 20, "bold"))
     style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, 12, "bold"), padding=(4, 5))
@@ -503,6 +505,57 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
         "Horizontal.TScrollbar", background=colors["elevated"], troughcolor=colors["bg"],
         bordercolor=colors["border"], arrowcolor=colors["muted"], width=12,
     )
+
+    style.configure(
+        "Hero.TFrame", background=colors["surface"], borderwidth=1,
+        bordercolor=colors["border"], relief="solid", padding=(18, 14),
+    )
+    style.configure(
+        "Inspector.TFrame", background=colors["elevated"], borderwidth=1,
+        bordercolor=colors["border"], relief="sunken", padding=(12, 10),
+    )
+    style.configure(
+        "Instrument.TFrame", background=colors["surface"], borderwidth=1,
+        bordercolor=colors["border"], relief="raised", padding=(14, 12),
+    )
+    style.configure(
+        "HeroTitle.TLabel", background=colors["surface"],
+        foreground=colors["heading"], font=(display_font, 24, "bold"),
+    )
+    style.configure(
+        "Eyebrow.TLabel", background=colors["surface"],
+        foreground=colors["brand"], font=(mono_font, 9, "bold"),
+    )
+    style.configure(
+        "Metric.TLabel", background=colors["elevated"],
+        foreground=colors["brand"], font=(mono_font, 18, "bold"),
+        padding=(8, 6),
+    )
+    style.configure(
+        "Status.TLabel", background=colors["elevated"],
+        foreground=colors["secondary"], font=(mono_font, 9),
+        padding=(8, 5),
+    )
+    style.configure(
+        "Quiet.TButton", padding=(12, 10), foreground=colors["secondary"],
+        background=colors["surface"], bordercolor=colors["border"],
+        lightcolor=colors["surface"], darkcolor=colors["border"],
+    )
+    style.map(
+        "Quiet.TButton",
+        foreground=[("disabled", colors["disabled"]), ("active", colors["fg"])],
+        background=[("disabled", colors["elevated"]), ("pressed", colors["selection"]), ("active", colors["elevated"])],
+    )
+    style.configure(
+        "Treeview.Heading", padding=(10, 9),
+        background=colors["elevated"], foreground=colors["secondary"],
+        font=(ui_font, 10, "bold"), relief="flat",
+    )
+    style.configure(
+        "Vertical.TScrollbar", background=colors["elevated"],
+        troughcolor=colors["bg"], bordercolor=colors["border"],
+    )
+
 
     for widget in _walk(root):
         try:
