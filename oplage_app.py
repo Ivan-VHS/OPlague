@@ -1,5 +1,7 @@
 """OPlague read-only Windows desktop workbench."""
 from __future__ import annotations
+
+import ctypes
 import json
 import os
 import platform
@@ -15,7 +17,7 @@ from tools.i18n import LocaleContext
 from ui_motion import MotionController, MotionPreferences, fade_in_window
 from budget_planner import open_budget_planner
 from typing import Any
-from tools.ui_theme import apply_theme, set_dpi_awareness, toggle_theme
+from tools.ui_theme import apply_theme, set_dpi_awareness, toggle_theme, load_preferred_theme
 
 import oplague.inspection as package_inspection
 
@@ -36,6 +38,18 @@ from tools.authenticode import inspect_authenticode_files
 
 TEXT_SIZE_MIN = 9
 TEXT_SIZE_MAX = 18
+
+NATURAL_THEME_OPTIONS = {
+    "01 · Вулканический янтарь": "triad-1-volcanic-amber",
+    "02 · Фьорд и медь": "triad-2-fjord-copper",
+    "03 · Хвоя и шафран": "triad-3-pine-saffron",
+    "04 · Альпийский кобальт": "triad-4-alpine-cobalt",
+    "05 · Дюна и терракота": "triad-5-dune-terracotta",
+    "06 · Эвкалипт и коралл": "triad-6-eucalyptus-coral",
+    "07 · Океанская биолюминесценция": "triad-7-ocean-bioluminescence",
+    "08 · Инжир и нектар": "triad-8-fig-nectar",
+    "09 · Базальт и мох": "triad-9-basalt-moss",
+}
 
 
 def bounded_text_size(current: int, delta: int) -> int:
@@ -96,15 +110,50 @@ def _driver_records_from_report(report: dict[str, Any]) -> list[dict[str, Any]]:
         })
     return records
 
+
+def _fit_window_16_9(window: tk.Tk) -> None:
+    """Center a 16:9 workspace inside the monitor work area, not behind the taskbar."""
+    window.update_idletasks()
+    left = top = 0
+    screen_width = max(640, int(window.winfo_screenwidth()))
+    screen_height = max(480, int(window.winfo_screenheight()))
+    work_width, work_height = screen_width, screen_height
+
+    if os.name == "nt":
+        class _Rect(ctypes.Structure):
+            _fields_ = [
+                ("left", ctypes.c_long), ("top", ctypes.c_long),
+                ("right", ctypes.c_long), ("bottom", ctypes.c_long),
+            ]
+
+        rect = _Rect()
+        try:
+            get_work_area = ctypes.windll.user32.SystemParametersInfoW
+            if get_work_area(0x0030, 0, ctypes.byref(rect), 0):
+                left, top = int(rect.left), int(rect.top)
+                work_width = max(640, int(rect.right - rect.left))
+                work_height = max(480, int(rect.bottom - rect.top))
+        except (AttributeError, OSError, TypeError):
+            pass
+
+    max_width = min(int(work_width * 0.94), 2560)
+    max_height = min(int(work_height * 0.92), 1440)
+    # Choose whole 16:9 units so the initial geometry has no rounding drift.
+    units = max(40, min(max_width // 16, max_height // 9))
+    width, height = 16 * units, 9 * units
+    x = left + max(0, (work_width - width) // 2)
+    y = top + max(0, (work_height - height) // 2)
+    window.geometry(f"{width}x{height}+{x}+{y}")
+
+
 class OPlagueApp(tk.Tk):
     def __init__(self) -> None:
         set_dpi_awareness()
         super().__init__()
         self.locale = LocaleContext.load()
         self.title(self.locale.message("oplague.window.title") + " · Ivan-VHS")
-        self.geometry("1120x720")
         self.minsize(760, 520)
-        self._theme_mode = "dak"
+        self._theme_mode = load_preferred_theme()
         self._text_size = 10
         self._mono_font = tkfont.Font(self, family="Consolas", size=self._text_size)
         self._device_sort_state: dict[str, bool] = {}
@@ -112,6 +161,17 @@ class OPlagueApp(tk.Tk):
         ttk.Label(header, text="OPLAGUE", style="Title.TLabel").pack(side="left")
         ttk.Label(header, text=self.locale.message("oplague.header.subtitle"), style="Muted.TLabel").pack(side="left", padx=16)
         ttk.Label(header, text="DAK", style="Brand.TLabel").pack(side="right")
+        self.theme_choice = ttk.Combobox(
+            header, state="readonly", width=27, values=tuple(NATURAL_THEME_OPTIONS),
+        )
+        selected_label = next(
+            (label for label, theme_id in NATURAL_THEME_OPTIONS.items()
+             if theme_id == self._theme_mode),
+            next(iter(NATURAL_THEME_OPTIONS)),
+        )
+        self.theme_choice.set(selected_label)
+        self.theme_choice.pack(side="right", padx=(0, 8))
+        self.theme_choice.bind("<<ComboboxSelected>>", lambda _event: self.apply_visual_theme())
         self.motion_button = ttk.Button(header, text="Движение · Ctrl+,", command=self.show_motion_settings)
         ttk.Button(header, text="Профиль качества", command=self.show_project_quality).pack(side="right", padx=(0, 8))
         self.motion_button.pack(side="right", padx=(0, 8))
@@ -304,8 +364,10 @@ class OPlagueApp(tk.Tk):
         window.geometry(f"+{self.winfo_rootx() + 120}+{self.winfo_rooty() + 100}")
 
     def apply_visual_theme(self) -> None:
-        """Apply the fixed DAK palette to tabs, tables and report editors."""
-        apply_ui_theme(self, "dak")
+        """Apply the selected natural triad across ttk and native Tk data widgets."""
+        label = self.theme_choice.get() if hasattr(self, "theme_choice") else ""
+        self._theme_mode = NATURAL_THEME_OPTIONS.get(label, self._theme_mode)
+        apply_ui_theme(self, self._theme_mode)
 
     def _layout_metric_inputs(self, event: tk.Event | None = None) -> None:
         width = int(getattr(event, "width", 0) or self.winfo_width())
