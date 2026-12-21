@@ -9,7 +9,9 @@ component ActionButton inherits Rectangle {
 
     height: 44px;
     background: action-background;
-    border-radius: 6px;
+    border-width: 1px;
+    border-color: #E09F00;
+    border-radius: 8px;
 
     Text {
         text: root.label;
@@ -32,10 +34,10 @@ component StatCard inherits Rectangle {
     in property <color> accent: #FFE600;
 
     height: 112px;
-    background: #141414;
+    background: #191919;
     border-width: 1px;
-    border-color: #4A4A4A;
-    border-radius: 12px;
+    border-color: #565656;
+    border-radius: 10px;
 
     VerticalLayout {
         padding: 14px;
