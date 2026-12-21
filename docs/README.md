@@ -1,6 +1,14 @@
 # OPlague documentation
 
-## Shared ecosystem architecture
+## Controlled architecture
+
+- [Controlled Implosion Standard v1](CONTROLLED_IMPLOSION_V1.md) — provenance-preserving convergence of bounded read-only evidence.
+
+## Documentation governance
+
+- [Unified documentation standard](UNIFIED_DOCUMENTATION_STANDARD.md) — shared vocabulary, evidence and consolidation rules.
+- [Documentation control](DOCUMENTATION_CONTROL.md) — OPlague-specific safety, evidence and localization gates.
+- [Compression and integrity](DOCUMENTATION_COMPRESSION_STANDARD.md) — lossless documentation maintenance.
 
 - [Ivan-VHS ecosystem architecture v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_ECOSYSTEM_ARCHITECTURE_V1.md) — shared ownership, module boundaries, versioned contracts, compatibility and CI rules across the eight repositories.
 
