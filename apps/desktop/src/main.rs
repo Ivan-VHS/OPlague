@@ -257,8 +257,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let snapshots_window = window.as_weak();
     window.on_snapshots_requested(move || {
         if let Some(window) = snapshots_window.upgrade() {
-            window.set_status_message(
-                "Time Duck · история сохранённых снимков ещё не подключена. Используйте Export snapshot для создания локального файла."
+            window.set_status_text(
+                "Time DAK · история сохранённых снимков ещё не подключена. Используйте Export snapshot для создания локального файла."
                     .into(),
             );
         }
