@@ -5,7 +5,7 @@ on:
     tags: ["v*"]
     paths-ignore: ["README*", "docs/**"]
   pull_request:
-    paths: ["oplague_app.py", "oplage_app.py", "tests/**", ".github/workflows/desktop-build.yml", ".github/scripts/capture_desktop_screenshot.ps1"]
+    paths: ["oplague_app.py", "oplage_app.py", "apps/desktop/**", "tests/**", ".github/workflows/desktop-build.yml", ".github/scripts/capture_desktop_screenshot.ps1"]
   workflow_dispatch:
 permissions:
   contents: read
