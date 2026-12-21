@@ -77,11 +77,13 @@ Tri-Color Duck UI — чистый инженерный интерфейс с о
 
 Первый Slint экран использует базовую палитру, sidebar, dashboard, карточки, read-only summary и сканирование. Полный набор 180 SVG-иконок, анимация маскота, граф топологии, Inspector Drawer, tray и HiDPI QA остаются задачами roadmap.
 
-## Imperial Noir & Glass material layer
 
-The native workbench may frame its content with the shared Ivan-VHS Imperial Noir shell: canvas `#050505`, shell `#070707`, opaque panel `#111315`, elevated surface `#1A1C20`, white text and graphite edge `#34373D`. Signal Gold `#FFD700` is a restrained focus/selection glint, not an alert colour and not a substitute for OPlague's explicit critical red.
+## 9. Retro-Future Luxury shell layer
 
-Use glass only for the top context bar, transient drawers and compact non-critical context cards. The device inventory, package bytes, hashes, signatures, driver metadata, event history and reports remain opaque. Provide an opaque fallback when native backdrop material is unavailable; use no more than two translucent layers and never reduce contrast behind dense evidence.
+The shared [Retro-Future Luxury UI Standard v1](RETRO_FUTURE_LUXURY_UI_STANDARD_V1.md) is applied as a material/interaction layer over Tri-Color Duck UI. The OPlague identity remains read-only, with cyan structural/measurement cues, amber attention, red critical states and neutral graphite/porcelain surfaces.
 
-Translate the supplied reference as an information hierarchy: persistent context, dominant inventory/evidence workspace, labelled actions close to the selected item, and a compact related-evidence list. Do not copy the media-player layout, imagery, ratings or playback controls. No visual state may imply that a driver was installed, a device changed, a package was trusted or a compatibility candidate was certified.
+The native Slint application compiles from `apps/desktop/ui/app.slint` (see `apps/desktop/build.rs`). The desktop receives a 68 px title/status band, graphite metal surfaces, slightly rounded active navigation, a 44 px action baseline and a restrained warm-metal primary action. The Tk utility theme exposes separate `MATERIAL_TOKENS`; the one-palette `PALETTES["dak"]` semantic contract is deliberately unchanged.
 
+Symbian/Pocket PC interaction influence is limited to predictable option hierarchy, direct navigation and explicit command surfaces. Primary actions remain keyboard-focusable and labelled. XP-like depth is reserved for title chrome and pressed/active controls. Workbench data panes remain opaque.
+
+Read-only scope, package provenance, driver signatures, compatibility evidence and telemetry truth are unchanged. Material styling never implies that a driver operation or hardware scan occurred.

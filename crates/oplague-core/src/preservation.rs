@@ -263,6 +263,43 @@ mod tests {
     }
 
     #[test]
+    fn utc_timestamp_requires_a_real_calendar_date_and_clock() {
+        assert!(valid_timestamp("2024-02-29T23:59:59Z"));
+        assert!(valid_timestamp("2024-02-29T23:59:59.1Z"));
+        assert!(valid_timestamp("2024-02-29T23:59:59.123456789Z"));
+        assert!(valid_timestamp("2000-02-29T00:00:00Z"));
+
+        for invalid in [
+            "2023-02-29T12:00:00Z",
+            "1900-02-29T12:00:00Z",
+            "2024-04-31T12:00:00Z",
+            "2024-00-10T12:00:00Z",
+            "2024-13-10T12:00:00Z",
+            "2024-01-00T12:00:00Z",
+            "2024-01-01T24:00:00Z",
+            "2024-01-01T23:60:00Z",
+            "2024-01-01T23:59:60Z",
+            "2024-01-01T12:00:00+00:00",
+            "2024-01-01T12:00:00.Z",
+            "2024-01-01T12:00:00.1234567890Z",
+            "0000-01-01T00:00:00Z",
+        ] {
+            assert!(!valid_timestamp(invalid), "accepted invalid timestamp: {invalid}");
+        }
+    }
+
+    #[test]
+    fn impossible_provider_timestamp_never_verifies_fixity() {
+        let digest = "a".repeat(64);
+        let mut item = observation("replica-a", "zone-a", &digest, 42);
+        item.observed_at_utc = Some("2026-99-99T99:99:99Z".into());
+        assert_eq!(
+            compare_fixity(&digest, 42, &item).status,
+            FixityStatus::Indeterminate
+        );
+    }
+
+    #[test]
     fn only_distinct_failure_domains_count_as_independent() {
         let digest = "a".repeat(64);
         let observations = vec![

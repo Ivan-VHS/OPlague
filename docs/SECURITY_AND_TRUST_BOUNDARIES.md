@@ -2,7 +2,7 @@
 
 ## Scope and current operating model
 
-OPlague is currently a **read-only Windows workbench** for device inventory, driver-package inspection and evidence-based comparison. It does not install, load, stage or modify drivers. Any future privileged workflow is out of scope until separately implemented, reviewed and explicitly approved by an operator.
+OPlague is an **inspection-first Windows workbench** for device inventory, driver-package inspection and evidence-based comparison. Its inspection path does not install, load, stage or modify drivers and never launches imported files as a side effect. A separately requested run of reviewed user-mode code may use a qualified isolated test runner when available; that is distinct from package inspection. Driver installation/loading, firmware flashing, device-state changes and host-configuration writes remain outside the inspection path.
 
 ## Assets and trust boundaries
 
@@ -20,9 +20,9 @@ OPlague is currently a **read-only Windows workbench** for device inventory, dri
 
 - No driver installation, loading, service creation, registry modification or system configuration write is performed by the current workbench.
 - Never disable Windows driver-signature enforcement or silently elevate privileges.
-- Package contents remain untrusted even when the archive opens or a SHA-256 digest matches.
+- Package contents remain untrusted even when the archive opens or a SHA-256 digest matches. Static inspection does not make code permanently non-executable; it keeps execution separate, explicit and subject to the relevant user-mode test runner.
 - A digest proves byte identity, not source authenticity, publisher identity, compatibility or safety.
-- INF parsing is metadata inspection, not execution of installation directives.
+- INF parsing is metadata inspection, not execution of installation directives. An inspected source file may be built or run only in a separate, explicitly requested and isolated user-mode test workflow; INF directives, driver payloads and installer payloads are never executed by the inspector.
 - Resource limits must be applied before extraction or large allocation; reject path traversal and decompression bombs.
 
 ## Future privileged workflows
