@@ -37,7 +37,11 @@ sys.modules.setdefault(_SPEC.name, _THEME)
 _SPEC.loader.exec_module(_THEME)
 
 PALETTES = _THEME.PALETTES
-NATURAL_TRIADS = _THEME.NATURAL_TRIADS
+BASE_FONT_PT = _THEME.BASE_FONT_PT
+TITLE_FONT_PT = _THEME.TITLE_FONT_PT
+SECTION_FONT_PT = _THEME.SECTION_FONT_PT
+LABEL_FRAME_FONT_PT = _THEME.LABEL_FRAME_FONT_PT
+MONO_FONT_PT = _THEME.MONO_FONT_PT
 apply_native_backdrop = _THEME.apply_native_backdrop
 native_backdrop_policy = _THEME.native_backdrop_policy
 _settings_path = _THEME._settings_path
@@ -81,7 +85,9 @@ set_dpi_awareness = _THEME.set_dpi_awareness
 spacing_px = _THEME.spacing_px
 
 __all__ = [
-    "PALETTES", "NATURAL_TRIADS", "apply_native_backdrop", "native_backdrop_policy", "_settings_path", "apply_theme",
+    "PALETTES", "BASE_FONT_PT", "TITLE_FONT_PT", "SECTION_FONT_PT",
+    "LABEL_FRAME_FONT_PT", "MONO_FONT_PT",
+    "apply_native_backdrop", "native_backdrop_policy", "_settings_path", "apply_theme",
     "_save_preferred_theme", "contrast_ratio", "load_preferred_theme",
     "palette_contrast_issues", "palette_for", "apply_ui_theme",
     "set_dpi_awareness", "spacing_px", "toggle_theme", "os",
