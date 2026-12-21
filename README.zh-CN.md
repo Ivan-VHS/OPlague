@@ -16,21 +16,24 @@ OPlague 是一款本地设备与驱动包检查工具。它以只读方式收集
 - **可重复检查。** OPL 是用于支持格式的类型化、只读检查流程的受限语言。
 - **跨平台离线工作流。** 支持的文件和报告工作流可在 Windows、Linux 和 macOS 上运行；实时 Plug-and-Play 设备清单仅支持 Windows。
 
-## 开始使用
+下图是仓库中保存的工作台界面截图。SVG 是补充界面预览，不替代实际应用截图。
 
 **要求：** Python 3.10 或更高版本。实时设备清单需要 Windows；离线文件与报告检查也可在其他平台运行。
 
 启动桌面工作台：
 
-~~~sh
-python oplague_app.py
-~~~
+![OPlague 工作台界面预览](assets/oplague-workbench-preview.svg)
 
 检查 UDRV 软件包并输出 JSON：
 
-~~~sh
-python tools/udrv_inspector.py path/to/package.udrv --json
-~~~
+| 主题 | 规范入口 |
+|---|---|
+| 已交付功能与成熟度 | [功能矩阵](docs/FEATURES.md) · [开发状态](docs/FEATURES.md) |
+| 系统边界与模块职责 | [架构](docs/ARCHITECTURE.md) |
+| 驱动包交换格式 | [UDRV v1](docs/UDRV_FORMAT_V1.md) |
+| OPL 语法与语义 | [OPL v1 语言规范](docs/OPL_LANGUAGE_V1.md) |
+| 数学与证据契约 | [数学索引](math/README.md) |
+| 已记录的工程决策 | [ADR](docs/adr/README.md) |
 
 检查并运行 OPL 示例：
 

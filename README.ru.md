@@ -16,28 +16,30 @@ OPlague — локальная рабочая среда для исследов
 - **Повторяемые проверки.** OPL — ограниченный язык типизированных сценариев инспекции поддерживаемых форматов только для чтения.
 - **Офлайн-работа на разных платформах.** Поддерживаемые файловые и отчётные сценарии работают в Windows, Linux и macOS. Live-инвентаризация Plug-and-Play доступна только в Windows.
 
-## Начало работы
+```sh
+python -m unittest discover -s tests -v
+```
 
 **Требования:** Python 3.10 или новее. Для live-инвентаризации устройств нужна Windows; офлайн-проверка файлов и отчётов поддерживается и на других платформах.
 
 Запустите рабочую среду:
 
-~~~sh
-python oplague_app.py
-~~~
+## Интерфейс рабочей среды OPlague
 
 Проверьте пакет UDRV и создайте JSON-отчёт:
 
-~~~sh
-python tools/udrv_inspector.py path/to/package.udrv --json
-~~~
+![Снимок интерфейса рабочей среды OPlague](assets/screenshots/oplague-workbench.png)
 
 Проверьте и запустите пример OPL:
 
-~~~sh
-python -m oplague.lang check examples/config-audit.opl
-python -m oplague.lang run examples/config-audit.opl
-~~~
+| Тема | Нормативный документ |
+|---|---|
+| Реализованные возможности и зрелость | [Матрица возможностей](docs/FEATURES.md) · [Статус разработки](docs/FEATURES.md) |
+| Архитектура и границы модулей | [Архитектура](docs/ARCHITECTURE.md) |
+| Формат пакетов драйверов | [UDRV v1](docs/UDRV_FORMAT_V1.md) |
+| Синтаксис и семантика OPL | [Язык OPL v1](docs/OPL_LANGUAGE_V1.md) |
+| Математические и доказательные контракты | [Математический индекс](math/README.md) |
+| Зафиксированные инженерные решения | [ADR](docs/adr/README.md) |
 
 Запустите офлайн-тесты:
 
