@@ -1,7 +1,14 @@
 # Unified Documentation and Semantics Standard
 
-**Canonical specification:** [DAK — Unified Documentation and Semantics Standard](https://github.com/Ivan-VHS/DAK/blob/main/docs/UNIFIED_DOCUMENTATION_STANDARD.md).
+**Canonical specification:** [Ivan-VHS Unified Documentation and Semantics Standard v1.2](https://github.com/Ivan-VHS/DAK/blob/main/docs/UNIFIED_DOCUMENTATION_STANDARD.md).
 
-Use the shared vocabulary for implementation maturity, runtime state, verification outcome, integration policy and evidence. OPlague source, tests, schemas, the release workflow and SECURITY.md remain authoritative for device/package inspection and security boundaries.
+This local page delegates shared terminology, maturity states, evidence, compression, monolithization and unification to the DAK canonical standard. OPlague keeps its own inspection, package, device and security contracts.
 
-The shared policy includes the 50-point README publication checklist for identity, release provenance, architecture/contracts, breaking changes, limitations, reproducible evidence, localization, navigation, legal attribution and clean-environment verification. See [Documentation Control](DOCUMENTATION_CONTROL.md) for OPlague-specific gates.
+## OPlague application
+
+- **Canonical owners:** architecture, feature matrix, Evidence Case, file/package format contracts, SECURITY.md and operator guidance.
+- **Compression:** remove repeated explanations while preserving exact commands, formats, parser limits, hash/fixity provenance, permissions, failure modes and recovery.
+- **Monolithization:** gather each inspection workflow into a complete operator/topic module; keep package inspection, device inventory, gaming power-plan session and environmental evidence as separate bounded capabilities.
+- **Unification:** use the same evidence and maturity terms in source, schemas, tests, CLI help, README and translations. Distinguish read-only inventory from explicitly reversible actions, metadata matches from authenticity and checksums from security certification.
+
+A diagram is not a capture; an inventory is not an operation; a passing parser test is not proof of device safety. Use [Documentation Control](DOCUMENTATION_CONTROL.md) and [Documentation Compression and Integrity Standard](DOCUMENTATION_COMPRESSION_STANDARD.md) for local acceptance gates.

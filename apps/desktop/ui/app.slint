@@ -1,3 +1,5 @@
+import { TextEdit } from "std-widgets.slint";
+
 export component NavButton inherits Rectangle {
     in property <string> label;
     in property <bool> active: false;
@@ -22,7 +24,32 @@ export component NavButton inherits Rectangle {
     }
 }
 
-export component PrimaryAction inherits Rectangle {
+component MenuButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> active: false;
+    callback activated();
+
+    width: 108px;
+    height: 36px;
+    border-radius: 3px;
+    background: active ? #332A00 : #17191C;
+
+    Text {
+        x: 12px;
+        y: 0px;
+        height: parent.height;
+        vertical-alignment: center;
+        text: root.label;
+        color: root.active ? #FFD700 : #E4E4E4;
+        font-size: 13px;
+    }
+
+    TouchArea {
+        clicked => { root.activated(); }
+    }
+}
+
+component PrimaryAction inherits Rectangle {
     in property <string> label;
     callback activated();
 
@@ -46,7 +73,7 @@ export component PrimaryAction inherits Rectangle {
 }
 
 export component MainWindow inherits Window {
-    title: "OPlague — DuckDriver Core";
+    title: "OPlague — DAK Driver Core";
     width: 1440px;
     height: 900px;
     min-width: 1100px;
@@ -137,9 +164,9 @@ export component MainWindow inherits Window {
                         activated => { root.current-page = "Лаборатория задержек"; }
                     }
                     NavButton {
-                        label: "Time Duck";
-                        active: root.current-page == "Time Duck";
-                        activated => { root.current-page = "Time Duck"; }
+                        label: "Time DAK";
+                        active: root.current-page == "Time DAK";
+                        activated => { root.current-page = "Time DAK"; }
                     }
                     NavButton {
                         label: "Диагностика";
@@ -277,7 +304,31 @@ export component MainWindow inherits Window {
                                 }
                             }
                         }
-                    } else: VerticalLayout {
+                    } if root.current-page == "Настройки": VerticalLayout {
+                        spacing: 14px;
+                        Rectangle {
+                            background: #111315;
+                            border-width: 1px;
+                            border-color: #34373D;
+                            border-radius: 5px;
+                            VerticalLayout {
+                                padding: 20px;
+                                spacing: 10px;
+                                Text { text: "НАСТРОЙКИ БЕЗОПАСНОГО РЕЖИМА"; color: #FFD700; font-size: 11px; }
+                                Text { text: "Локальная инвентаризация · только чтение"; color: #FFFFFF; font-size: 21px; }
+                                Text {
+                                    text: "Изменение драйверов, установка пакетов и перенастройка устройств недоступны в текущей сборке. Интерфейс не имитирует операции, для которых ещё нет проверенного адаптера.";
+                                    color: #A6A6A6;
+                                    font-size: 13px;
+                                }
+                                PrimaryAction {
+                                    label: "Повторить инвентаризацию";
+                                    width: 250px;
+                                    activated => { root.scan-requested(); }
+                                }
+                            }
+                        }
+                    } if root.current-page != "Обзор и пульс" && root.current-page != "Настройки": VerticalLayout {
                         spacing: 12px;
                         Rectangle {
                             height: 130px;

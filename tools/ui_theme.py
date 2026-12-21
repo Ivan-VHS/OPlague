@@ -1,12 +1,14 @@
-"""Anatidae white-blue-red theme primitives for Tk desktop applications."""
+"""Compatibility import for the canonical OPlague DAK theme.
+
+The application theme is maintained once at the repository root. This module
+keeps legacy tools-first import paths on that same implementation.
+"""
 from __future__ import annotations
 
-import ctypes
-import json
+import importlib.util
 import os
 from pathlib import Path
-import tkinter as tk
-from tkinter import ttk
+import sys
 
 VISUAL_SPACING_SCALE_PX: tuple[int, ...] = (4, 8, 12, 16, 24, 32, 48)
 MINIMUM_INTERACTIVE_TARGET_PX = 44
@@ -30,6 +32,9 @@ PALETTES: dict[str, dict[str, str]] = {
     },
 }
 
+_THEME = importlib.util.module_from_spec(_SPEC)
+sys.modules.setdefault(_SPEC.name, _THEME)
+_SPEC.loader.exec_module(_THEME)
 
 def spacing_px(index: int) -> int:
     """Return a bounded Technical Atlas spacing token by zero-based index."""
@@ -104,15 +109,23 @@ def set_dpi_awareness() -> None:
     if os.name != "nt":
         return
     try:
-        user32 = ctypes.windll.user32
-        setter = getattr(user32, "SetProcessDpiAwarenessContext", None)
-        if setter is not None:
-            setter(ctypes.c_void_p(-4))  # PER_MONITOR_AWARE_V2
-        else:
-            user32.SetProcessDPIAware()
-    except (AttributeError, OSError):
-        return
+        _THEME._save_preferred_theme(mode)
+    finally:
+        _THEME._settings_path = original
+contrast_ratio = _THEME.contrast_ratio
+load_preferred_theme = _THEME.load_preferred_theme
+palette_contrast_issues = _THEME.palette_contrast_issues
+palette_for = _THEME.palette_for
+apply_ui_theme = _THEME.apply_ui_theme
+apply_theme = _THEME.apply_ui_theme
 
+def toggle_theme(root, mode: str = "dak") -> str:
+    """Apply the canonical DAK palette and return its persisted mode."""
+    apply_theme(root, mode)
+    _save_preferred_theme("dak")
+    return "dak"
+set_dpi_awareness = _THEME.set_dpi_awareness
+spacing_px = _THEME.spacing_px
 
 def _settings_path(app_key: str) -> Path:
     base = os.environ.get("APPDATA")
