@@ -24,13 +24,12 @@ component NavButton inherits Rectangle {
 
 component PrimaryAction inherits Rectangle {
     in property <string> label;
-    in property <bool> active: false;
+    in property <bool> action-enabled: true;
     callback activated();
 
-    width: 108px;
-    height: 36px;
-    border-radius: 8px;
-    background: active ? #332A00 : #17191C;
+    height: 44px;
+    border-radius: 3px;
+    background: root.action-enabled ? #FFD700 : #514600;
 
     Text {
         width: parent.width;
@@ -64,8 +63,8 @@ component PrimaryAction inherits Rectangle {
         horizontal-alignment: center;
         vertical-alignment: center;
         text: root.label;
-        color: #101820;
-        font-size: 16px;
+        color: root.action-enabled ? #070707 : #B8B8B8;
+        font-size: 14px;
     }
 
     TouchArea {
@@ -86,10 +85,6 @@ export component MainWindow inherits Window {
     in-out property <string> devices-summary: "Инвентаризация…";
     in-out property <string> status-message: "Подготовка локального адаптера…";
     in-out property <bool> scan-busy: false;
-    in-out property <string> topology-summary: "Нет результата сканирования.";
-    in-out property <string> topology-details: "Выполните сканирование для построения топологии.";
-    in-out property <string> normalized-devices: "Нет нормализованных записей.";
-    in-out property <string> diagnostics-summary: "Диагностика появится после сканирования.";
     callback scan-requested();
     callback export-requested();
     callback forge-add-folder();
