@@ -1,4 +1,4 @@
-"""Conservative, read-only extraction of device-ID evidence from Windows INF files.
+"""Conservative, bounded extraction of device-ID evidence from Windows INF files.
 
 This parser deliberately implements a documented subset of INF syntax. It does
 not evaluate directives, expand arbitrary strings, follow Include/Needs, or
