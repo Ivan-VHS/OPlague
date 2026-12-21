@@ -45,5 +45,27 @@ jobs:
       - name: Cache Cargo
         uses: Swatinem/rust-cache@v2
 
-      - name: Run the unified workbench test contour
-        run: make check
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run tests
+        run: cargo test --workspace
+
+      - name: Run Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Build native desktop application
+        run: cargo build -p oplague-desktop
+
+
+  federated-toolchain-contract:
+    name: VHS toolchain manifest contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate OPlague component manifest
+        run: python -m unittest discover -s tests -p "test_vhs_toolchain_manifest.py" -v

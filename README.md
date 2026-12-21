@@ -195,4 +195,16 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing parsers, schemas, matchi
 
 ## Native C11 + Swift archive preflight
 
-[`native/`](native/README.md) contains a bounded C11 archive-entry policy and a Swift 6 typed facade. It rejects traversal, absolute and drive-qualified paths, forbidden path bytes, and entry/aggregate size overruns. It is metadata preflight only: it does not extract archives or install/load drivers. Run `swift test --package-path native`.
+- [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
+- [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
+
+
+## Federated toolchain
+
+OPlague publishes its read-only Python, Rust and OPL verification stages in .vhs/toolchain.json. From a local Reaper checkout, invoke:
+
+~~~sh
+python tools/federated_toolchain.py --project oplague
+~~~
+
+The shared runner does not install, remove, enable, disable or load drivers. See [VHS Federated Toolchain](docs/VHS_FEDERATED_TOOLCHAIN.md).
