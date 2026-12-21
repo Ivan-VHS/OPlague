@@ -35,7 +35,8 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
                        operation: str = "install", audit_status: str = "not-run",
                        signature_status: str = "unknown", allow_unsigned: bool = False,
                        require_trusted_signature: bool = True, inventory_revision: str | int | None = None,
-                       created_at: str | None = None) -> dict[str, Any]:
+                       created_at: str | None = None,
+                       inf_sha256: str | None = None) -> dict[str, Any]:
     """Build a plan document only. This function never performs system actions."""
     if not isinstance(operation, str) or operation not in _OPERATIONS:
         raise DryRunError(f"operation must be one of {sorted(_OPERATIONS)}")
@@ -52,6 +53,7 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
     if not instance_id or len(instance_id) > 2048:
         raise DryRunError("device must include a stable instance_id / pnp_id")
     digest = _sha(package.get("sha256"), "package.sha256")
+    inf_digest = _sha(inf_sha256, "inf_sha256") if inf_sha256 is not None else None
     package_name = str(package.get("package_id") or package.get("file_name") or "").strip()
     if not package_name:
         raise DryRunError("package must include package_id or file_name")
@@ -105,7 +107,14 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
         "operation": operation,
         "status": status,
         "will_modify_system": False,
-        "execution_supported": False,
+        "execution_supported": (
+            operation in {"install", "update"}
+            and inf_digest is not None
+            and match.get("matched") is True
+            and match.get("match_type") == "hardware-id"
+        ),
+        "execution_performed": False,
+        "execution_mode": "explicit-approval-only",
         "target": {
             "device_instance_id": instance_id,
             "device_name": str(device.get("name") or "")[:1024],
@@ -121,6 +130,7 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
         },
         "preconditions": {
             "package_sha256": digest,
+            "inf_sha256": inf_digest,
             "device_instance_id": instance_id,
             "inventory_revision": inventory_revision,
             "revalidate_before_any_future_apply": True,
@@ -128,14 +138,19 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
         "actions": [
             {"stage": "validate-target", "description": "Verify target device identity and current PnP state", "mutates_system": False},
             {"stage": "verify-package", "description": "Recompute SHA-256 and re-check package audit/signature evidence", "mutates_system": False},
-            {"stage": "review", "description": "Require explicit human approval in a future deployment implementation", "mutates_system": False},
+            {"stage": "bind-inf", "description": "Bind the selected INF file SHA-256 to the plan", "mutates_system": False},
+            {"stage": "review", "description": "Require the full plan digest as explicit operator confirmation", "mutates_system": False},
+            {"stage": "apply", "description": "Use the fixed Windows System32 pnputil.exe adapter after all preconditions pass", "mutates_system": True},
+        ] if operation in {"install", "update"} and inf_digest is not None else [
+            {"stage": "validate-target", "description": "Validate target/package evidence; no INF-bound apply capability is enabled", "mutates_system": False},
         ],
         "warnings": warnings,
         "blockers": blockers,
         "limitations": [
-            "This is a planning document, not an installer",
-            "No SetupAPI, pnputil, DISM, service, registry, or kernel operation is invoked",
+            "Plan creation never changes the host; install/update apply is enabled only when the selected INF SHA-256 is bound to the plan and the operator separately confirms its full plan digest",
+            "The apply adapter supports install/update through Windows pnputil only; rollback, firmware, registry, service and arbitrary payload operations are not implemented",
             "Direct ID equality is not a Windows SetupAPI rank or compatibility guarantee",
+            "The operating system's driver-signing and installation policy remains the final enforcement gate",
         ],
     }
     plan["plan_sha256"] = hashlib.sha256(_canonical(plan)).hexdigest()
@@ -159,8 +174,12 @@ def check_plan_freshness(plan: Mapping[str, Any], *, current_package_sha256: str
         reasons.append("operation plan content digest is invalid or the plan was modified")
     if plan.get("status") != "ready-for-review":
         reasons.append("operation plan is blocked or has not passed review gates")
-    if plan.get("will_modify_system") is not False or plan.get("execution_supported") is not False:
-        reasons.append("operation plan violates the non-applying dry-run contract")
+    if plan.get("will_modify_system") is not False or plan.get("execution_performed") is not False:
+        reasons.append("operation plan violates the non-applying preflight contract")
+    if plan.get("execution_mode") != "explicit-approval-only":
+        reasons.append("operation plan has no explicit-approval execution policy")
+    if plan.get("operation") not in {"install", "update", "rollback"}:
+        reasons.append("operation plan names an unsupported operation")
     if not isinstance(plan.get("blockers"), list) or plan.get("blockers"):
         reasons.append("operation plan contains blocking policy findings")
     if not isinstance(current_device_instance_id, str) or not current_device_instance_id.strip():
