@@ -21,6 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
         include:
           - os: ubuntu-latest
             label: Linux
@@ -60,6 +61,7 @@ jobs:
                   "-m",
                   "compileall",
                   "oplague_app.py",
+              "oplage_app.py",
                   "oplague",
                   "tests"
                 ],
