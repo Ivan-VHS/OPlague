@@ -120,18 +120,31 @@ pub struct SensorCoverage {
 
 /// Narrow RFC 3339 UTC timestamp profile: YYYY-MM-DDTHH:MM:SS[.fraction]Z.
 fn valid_utc_timestamp(value: &str) -> bool {
-    let Some(clock) = value.strip_suffix('Z') else { return false; };
-    let Some((date, time)) = clock.split_once('T') else { return false; };
+    let Some(clock) = value.strip_suffix('Z') else {
+        return false;
+    };
+    let Some((date, time)) = clock.split_once('T') else {
+        return false;
+    };
     if date.len() != 10 || time.len() < 8 {
         return false;
     }
     let date_ok = date.bytes().enumerate().all(|(i, c)| {
-        if i == 4 || i == 7 { c == b'-' } else { c.is_ascii_digit() }
+        if i == 4 || i == 7 {
+            c == b'-'
+        } else {
+            c.is_ascii_digit()
+        }
     });
     let time_base = time.split('.').next().unwrap_or("");
-    let time_ok = time_base.len() == 8 && time_base.bytes().enumerate().all(|(i, c)| {
-        if i == 2 || i == 5 { c == b':' } else { c.is_ascii_digit() }
-    });
+    let time_ok = time_base.len() == 8
+        && time_base.bytes().enumerate().all(|(i, c)| {
+            if i == 2 || i == 5 {
+                c == b':'
+            } else {
+                c.is_ascii_digit()
+            }
+        });
     let fraction_ok = match time.split_once('.') {
         Some((_, fraction)) => !fraction.is_empty() && fraction.bytes().all(|c| c.is_ascii_digit()),
         None => true,
@@ -142,9 +155,13 @@ fn valid_utc_timestamp(value: &str) -> bool {
 /// Validate and classify a single provider observation.
 pub fn evaluate_sensor(evidence: &SensorEvidence) -> SensorEvidenceResult {
     let mut reasons = Vec::new();
-    if evidence.sensor_id.trim().is_empty() || evidence.sensor_id.len() > 96 ||
-        evidence.provider_id.trim().is_empty() || evidence.provider_id.len() > 96 ||
-        evidence.metric.trim().is_empty() || evidence.metric.len() > 128 {
+    if evidence.sensor_id.trim().is_empty()
+        || evidence.sensor_id.len() > 96
+        || evidence.provider_id.trim().is_empty()
+        || evidence.provider_id.len() > 96
+        || evidence.metric.trim().is_empty()
+        || evidence.metric.len() > 128
+    {
         reasons.push(SensorEvidenceReason::MissingIdentity);
     }
     if evidence.domain == SensorDomain::Unknown {
@@ -164,21 +181,24 @@ pub fn evaluate_sensor(evidence: &SensorEvidence) -> SensorEvidenceResult {
     }
     match evidence.calibration {
         CalibrationState::Due => reasons.push(SensorEvidenceReason::CalibrationDue),
-        CalibrationState::Expired | CalibrationState::Unknown =>
-            reasons.push(SensorEvidenceReason::CalibrationUnverified),
+        CalibrationState::Expired | CalibrationState::Unknown => {
+            reasons.push(SensorEvidenceReason::CalibrationUnverified)
+        }
         CalibrationState::Valid | CalibrationState::NotApplicable => {}
     }
     match evidence.quality {
         ObservationQuality::Qualified => reasons.push(SensorEvidenceReason::QualityQualified),
-        ObservationQuality::Invalid | ObservationQuality::Stale | ObservationQuality::Unknown =>
-            reasons.push(SensorEvidenceReason::QualityUnacceptable),
+        ObservationQuality::Invalid | ObservationQuality::Stale | ObservationQuality::Unknown => {
+            reasons.push(SensorEvidenceReason::QualityUnacceptable)
+        }
         ObservationQuality::Valid => {}
     }
 
     match evidence.observed_value {
         Some(value) if value.is_finite() => {
             if let (Some(minimum), Some(maximum)) =
-                (evidence.declared_minimum, evidence.declared_maximum) {
+                (evidence.declared_minimum, evidence.declared_maximum)
+            {
                 if !minimum.is_finite() || !maximum.is_finite() || minimum > maximum {
                     reasons.push(SensorEvidenceReason::InvalidMeasurement);
                 } else if value < minimum || value > maximum {
@@ -192,16 +212,18 @@ pub fn evaluate_sensor(evidence: &SensorEvidence) -> SensorEvidenceResult {
         Some(_) => reasons.push(SensorEvidenceReason::InvalidMeasurement),
     }
 
-    let readiness = if reasons.contains(&SensorEvidenceReason::ReadOnlyAdapterRequired) ||
-        reasons.contains(&SensorEvidenceReason::MissingIdentity) ||
-        reasons.contains(&SensorEvidenceReason::UnknownDomain) {
+    let readiness = if reasons.contains(&SensorEvidenceReason::ReadOnlyAdapterRequired)
+        || reasons.contains(&SensorEvidenceReason::MissingIdentity)
+        || reasons.contains(&SensorEvidenceReason::UnknownDomain)
+    {
         SensorReadiness::Rejected
     } else if reasons.is_empty() {
         SensorReadiness::Ready
-    } else if reasons.iter().all(|reason|
-        *reason == SensorEvidenceReason::CalibrationDue ||
-        *reason == SensorEvidenceReason::QualityQualified ||
-        *reason == SensorEvidenceReason::MeasurementOutsideDeclaredRange) {
+    } else if reasons.iter().all(|reason| {
+        *reason == SensorEvidenceReason::CalibrationDue
+            || *reason == SensorEvidenceReason::QualityQualified
+            || *reason == SensorEvidenceReason::MeasurementOutsideDeclaredRange
+    }) {
         SensorReadiness::Qualified
     } else {
         SensorReadiness::Indeterminate
@@ -217,8 +239,10 @@ pub fn evaluate_sensor(evidence: &SensorEvidence) -> SensorEvidenceResult {
 }
 
 /// Evaluate a bounded set and report sensor/domain coverage.
-pub fn evaluate_sensor_batch(evidence: &[SensorEvidence], coverage_complete: bool) ->
-    (Vec<SensorEvidenceResult>, SensorCoverage) {
+pub fn evaluate_sensor_batch(
+    evidence: &[SensorEvidence],
+    coverage_complete: bool,
+) -> (Vec<SensorEvidenceResult>, SensorCoverage) {
     let mut results: Vec<_> = evidence.iter().map(evaluate_sensor).collect();
     let mut ids = BTreeSet::new();
     for result in &mut results {
@@ -283,7 +307,11 @@ mod tests {
         record.calibration = CalibrationState::Due;
         let result = evaluate_sensor(&record);
         assert_eq!(result.readiness, SensorReadiness::Qualified);
-        assert!(result.reasons.contains(&SensorEvidenceReason::CalibrationDue));
+        assert!(
+            result
+                .reasons
+                .contains(&SensorEvidenceReason::CalibrationDue)
+        );
     }
 
     #[test]
@@ -291,7 +319,10 @@ mod tests {
         let mut record = sample();
         record.calibration = CalibrationState::Expired;
         record.quality = ObservationQuality::Stale;
-        assert_eq!(evaluate_sensor(&record).readiness, SensorReadiness::Indeterminate);
+        assert_eq!(
+            evaluate_sensor(&record).readiness,
+            SensorReadiness::Indeterminate
+        );
     }
 
     #[test]
@@ -300,7 +331,11 @@ mod tests {
         record.adapter_access = AdapterAccess::WriteCapable;
         let result = evaluate_sensor(&record);
         assert_eq!(result.readiness, SensorReadiness::Rejected);
-        assert!(result.reasons.contains(&SensorEvidenceReason::ReadOnlyAdapterRequired));
+        assert!(
+            result
+                .reasons
+                .contains(&SensorEvidenceReason::ReadOnlyAdapterRequired)
+        );
     }
 
     #[test]
@@ -318,8 +353,14 @@ mod tests {
         let mut record = sample();
         record.declared_minimum = Some(5.0);
         record.declared_maximum = Some(-5.0);
-        assert_eq!(evaluate_sensor(&record).readiness, SensorReadiness::Indeterminate);
+        assert_eq!(
+            evaluate_sensor(&record).readiness,
+            SensorReadiness::Indeterminate
+        );
         record.domain = SensorDomain::Unknown;
-        assert_eq!(evaluate_sensor(&record).readiness, SensorReadiness::Rejected);
+        assert_eq!(
+            evaluate_sensor(&record).readiness,
+            SensorReadiness::Rejected
+        );
     }
 }

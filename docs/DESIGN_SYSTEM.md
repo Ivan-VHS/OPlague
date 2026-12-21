@@ -76,3 +76,14 @@ Tri-Color Duck UI — чистый инженерный интерфейс с о
 ## 8. Текущая реализация
 
 Первый Slint экран использует базовую палитру, sidebar, dashboard, карточки, read-only summary и сканирование. Полный набор 180 SVG-иконок, анимация маскота, граф топологии, Inspector Drawer, tray и HiDPI QA остаются задачами roadmap.
+
+
+## 9. Retro-Future Luxury shell layer
+
+The shared [Retro-Future Luxury UI Standard v1](RETRO_FUTURE_LUXURY_UI_STANDARD_V1.md) is applied as a material/interaction layer over Tri-Color Duck UI. The OPlague identity remains read-only, with cyan structural/measurement cues, amber attention, red critical states and neutral graphite/porcelain surfaces.
+
+The native Slint application compiles from `apps/desktop/ui/app.slint` (see `apps/desktop/build.rs`). The desktop receives a 68 px title/status band, graphite metal surfaces, slightly rounded active navigation, a 44 px action baseline and a restrained warm-metal primary action. The Tk utility theme exposes separate `MATERIAL_TOKENS`; the one-palette `PALETTES["dak"]` semantic contract is deliberately unchanged.
+
+Symbian/Pocket PC interaction influence is limited to predictable option hierarchy, direct navigation and explicit command surfaces. Primary actions remain keyboard-focusable and labelled. XP-like depth is reserved for title chrome and pressed/active controls. Workbench data panes remain opaque.
+
+Read-only scope, package provenance, driver signatures, compatibility evidence and telemetry truth are unchanged. Material styling never implies that a driver operation or hardware scan occurred.
