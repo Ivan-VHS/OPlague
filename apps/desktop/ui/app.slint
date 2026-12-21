@@ -85,13 +85,13 @@ export component MainWindow inherits Window {
     background: #E5E3DC;
 
     in-out property <string> current-page: "Обзор и пульс";
-    in-out property <string> status-text: "Подготовка локального адаптера…";
     in-out property <string> device-count: "—";
     in-out property <string> pci-count: "—";
     in-out property <string> usb-count: "—";
-    in-out property <string> scan-summary: "Запустите сканирование для инвентаризации.";
-    in-out property <string> device-list: "Инвентаризация ещё не выполнена.";
-    in-out property <string> warnings-text: "Предупреждения не зарегистрированы.";
+    in-out property <string> scan-summary: "Start a scan to inspect connected hardware.";
+    in-out property <string> device-list: "No inventory loaded. Select Scan hardware to begin.";
+    in-out property <string> warnings-text: "No scan has been run.";
+    in-out property <string> status-text: "Preparing local read-only inventory.";
     callback scan-requested();
     callback export-requested();
     callback overview-requested();
@@ -154,7 +154,7 @@ export component MainWindow inherits Window {
                 MenuButton {
                     label: "Файл";
                     active: root.current-page == "Журнал";
-                    activated => { root.current-page = "Журнал"; }
+                    activated => { root.current-page = "Журнал"; root.warnings-requested(); }
                 }
                 MenuButton {
                     label: "Вид";
@@ -187,12 +187,12 @@ export component MainWindow inherits Window {
                 MenuButton {
                     label: "Профили";
                     active: root.current-page == "Профили";
-                    activated => { root.current-page = "Профили"; }
+                    activated => { root.current-page = "Профили"; root.overview-requested(); }
                 }
                 MenuButton {
                     label: "Настройка";
                     active: root.current-page == "Настройки";
-                    activated => { root.current-page = "Настройки"; }
+                    activated => { root.current-page = "Настройки"; root.status-text = "Изменения системы отключены: текущая сборка работает только на чтение."; }
                 }
                 MenuButton {
                     label: "Система";
@@ -324,8 +324,8 @@ export component MainWindow inherits Window {
                                     padding: 16px;
                                     spacing: 8px;
                                     Text { text: "ОБОРУДОВАНИЕ"; color: #A6A6A6; font-size: 11px; }
-                                    Text { text: root.scan-summary; color: #FFFFFF; font-size: 18px; }
-                                    Text { text: "PCI · USB · локальная инвентаризация"; color: #A6A6A6; font-size: 11px; }
+                                    Text { text: root.device-count + " устройств · PCI " + root.pci-count + " · USB " + root.usb-count; color: #FFFFFF; font-size: 18px; }
+                                    Text { text: root.scan-summary; color: #A6A6A6; font-size: 11px; }
                                 }
                             }
                             Rectangle {
@@ -359,7 +359,22 @@ export component MainWindow inherits Window {
                         }
 
                         Rectangle {
-                            background: #E5E3DC;
+                            background: #111315;
+                            border-width: 1px;
+                            border-color: #34373D;
+                            border-radius: 5px;
+                            VerticalLayout {
+                                padding: 18px;
+                                spacing: 10px;
+                                Text { text: "ОБНАРУЖЕННЫЕ УСТРОЙСТВА"; color: #FFD700; font-size: 11px; }
+                                Text { text: root.device-list; color: #FFFFFF; font-size: 12px; }
+                                Text { text: "ПРЕДУПРЕЖДЕНИЯ ПРОВАЙДЕРА"; color: #FFD700; font-size: 11px; }
+                                Text { text: root.warnings-text; color: #A6A6A6; font-size: 12px; }
+                            }
+                        }
+
+                        Rectangle {
+                            background: #070707;
                             border-width: 1px;
                             border-color: #0A0A0A;
                             border-radius: 5px;
@@ -372,6 +387,11 @@ export component MainWindow inherits Window {
                                     label: "Сканировать оборудование";
                                     width: 230px;
                                     activated => { root.scan-requested(); }
+                                }
+                                PrimaryAction {
+                                    label: "Экспортировать снимок";
+                                    width: 230px;
+                                    activated => { root.export-requested(); }
                                 }
                             }
                         }
