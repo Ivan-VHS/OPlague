@@ -35,6 +35,10 @@ An absent capability is unknown, not false. A declared range is vendor metadata,
 
 The output uses a versioned evidence envelope compatible with DAK's LCO observation contract. Sensor observations retain event time, unit, uncertainty, calibration state and provenance. OPlague does not fabricate missing measurements.
 
+## Facility evidence snapshot binding
+
+The reusable facility inventory envelope is [OPlague Facility Evidence Snapshot v1](../schemas/oplage.facility-snapshot.v1.schema.json). It records device identity, reported modalities/ranges, firmware/package evidence, last observation time and inspection findings. It deliberately contains no measurement time series. Sensor measurements belong to the Pytyliki native observation frame and DAK LCO Observation v1; OPlague contributes read-only device/capability evidence only.
+
 ## Security and privacy
 
 - Preserve archive-entry, file-size, path and decompression budgets.
