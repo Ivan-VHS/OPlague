@@ -35,17 +35,45 @@ jobs:
         env:
           TARGET_BRANCH: ${{ github.head_ref }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/screenshots/oplague-workbench.png
-          git diff --cached --quiet
-          if ($LASTEXITCODE -ne 0) {
-            git commit -m "docs(readme): refresh live OPlague screenshot"
-            git fetch origin "$env:TARGET_BRANCH"
-          if ($LASTEXITCODE -ne 0) { throw "Could not fetch the current PR branch before adding the screenshot." }
-          git rebase "origin/$env:TARGET_BRANCH"
-          if ($LASTEXITCODE -ne 0) { throw "Screenshot commit conflicts with newer PR changes; refusing to force-push." }
-          git push origin "HEAD:$env:TARGET_BRANCH"
+          $ErrorActionPreference = "Stop"
+          $sourceImage = Join-Path $PWD "assets/screenshots/oplague-workbench.png"
+          if (-not (Test-Path -LiteralPath $sourceImage -PathType Leaf)) {
+            throw "Screenshot capture did not produce assets/screenshots/oplague-workbench.png."
+          }
+
+          # Keep generated desktop files in the build checkout; publish the image
+          # from a clean worktree so unrelated modifications cannot block rebasing.
+          $worktree = Join-Path $env:RUNNER_TEMP "oplague-screenshot-worktree"
+          git fetch origin "$env:TARGET_BRANCH"
+          if ($LASTEXITCODE -ne 0) { throw "Could not fetch the current PR branch." }
+
+          git worktree add --detach "$worktree" FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { throw "Could not create a clean screenshot worktree." }
+
+          $destinationDirectory = Join-Path $worktree "assets/screenshots"
+          New-Item -ItemType Directory -Path $destinationDirectory -Force | Out-Null
+          Copy-Item -LiteralPath $sourceImage -Destination (Join-Path $destinationDirectory "oplague-workbench.png") -Force
+
+          git -C "$worktree" config user.name "github-actions[bot]"
+          if ($LASTEXITCODE -ne 0) { throw "Could not configure the screenshot commit author." }
+          git -C "$worktree" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ($LASTEXITCODE -ne 0) { throw "Could not configure the screenshot commit email." }
+          git -C "$worktree" add -- "assets/screenshots/oplague-workbench.png"
+          if ($LASTEXITCODE -ne 0) { throw "Could not stage the desktop screenshot." }
+
+          git -C "$worktree" diff --cached --quiet
+          $diffExitCode = $LASTEXITCODE
+          if ($diffExitCode -eq 0) {
+            Write-Host "The live desktop screenshot is unchanged."
+          } elseif ($diffExitCode -eq 1) {
+            git -C "$worktree" commit -m "docs(readme): refresh live OPlague screenshot"
+            if ($LASTEXITCODE -ne 0) { throw "Could not commit the refreshed screenshot." }
+
+            # A regular push is used; a concurrent branch update is never overwritten.
+            git -C "$worktree" push origin "HEAD:$env:TARGET_BRANCH"
+            if ($LASTEXITCODE -ne 0) { throw "The PR branch changed during screenshot publication; refusing to force-push." }
+          } else {
+            throw "Could not determine whether the screenshot changed."
           }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
