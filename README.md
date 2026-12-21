@@ -126,7 +126,11 @@ OPlague's desktop presentation belongs to **MORA**, the shared Ivan-VHS design s
 
 ## Explore the project
 
-[Feature matrix](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [Information architecture](docs/INFORMATION_ARCHITECTURE.md) · [OPL language reference](docs/OPL_LANGUAGE_V1.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Release distribution](docs/RELEASE.md) · [Documentation index](docs/README.md)
+## Folder Command Deck
+
+See [apps/desktop/COMMAND_DECK.md](apps/desktop/COMMAND_DECK.md) for the app-specific Capability Index, Context Workbench and Live State / Schema / Execution Log contract. The deck preserves the current implementation and adapter boundaries.
+
+## Documentation and license
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Feature matrix](docs/FEATURES.md)
