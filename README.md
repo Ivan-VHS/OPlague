@@ -1,79 +1,71 @@
-# OPlague
+# OPlague — Device and Driver Evidence Workbench
 
-**Inspect locally. Preserve provenance. Bound every parser. Keep inspection separate from device changes.**
+**Inspect the evidence before changing the system.**
 
-OPlague is a local device-and-driver evidence workbench. It collects read-only device information, inspects selected driver packages and configuration files within explicit resource limits, and produces reports whose sources and uncertainty remain visible.
+OPlague is a local workbench for investigating computer devices and driver packages. It collects read-only device information, inspects selected package metadata, compares hardware identifiers and builds source-attributed reports. Its purpose is to help a user understand what a package or device record actually says — not to install a driver or make the decision on the user's behalf.
 
-It is an inspection and evidence tool—not a driver installer, repair utility, compatibility oracle or endpoint protection product.
+<p align="center"><img src="assets/oplague-workbench-preview.svg" alt="Illustrative OPlague inspection workbench layout; no live device data is shown" width="100%"></p>
 
-[Feature matrix](docs/FEATURES.md) · [Feature matrix](docs/FEATURES.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [OPL language](docs/OPL_LANGUAGE_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Security policy](SECURITY.md) · [Documentation index](docs/README.md)
+[Quick start](#get-started) · [Feature matrix](docs/FEATURES.md) · [OPL language](docs/OPL_LANGUAGE_V1.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Evidence Case guide](docs/OPLAGUE_EVIDENCE_CASE_V1.md) · [Security](SECURITY.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-[Technical Atlas design standard](https://github.com/Ivan-VHS/DAK/blob/main/docs/TECHNICAL_ATLAS_VISUAL_SYSTEM_V1.md) · [Quick start](#quick-start) · [Feature matrix](docs/FEATURES.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [OPL language](docs/OPL_LANGUAGE_V1.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md)
+## What OPlague helps you inspect
 
-1. **Select the input.** Use an explicitly chosen local device source, package or file.
-2. **Inspect within bounds.** Parsers enforce limits on paths, archive entries, expanded sizes and input lengths.
-3. **Normalize and compare.** Hardware identifiers can produce exact-match candidate relationships; a match is a lead for review, not proof of compatibility.
-4. **Preserve provenance.** Reports retain source attribution, ordered observations, content fingerprints and explicit unknown values.
-5. **Review before acting.** OPlague does not convert an inspection result into an installation or device-configuration operation.
+- **Device inventory.** Read Windows Plug-and-Play identifiers, status and manufacturer metadata without changing device configuration.
+- **Driver-package metadata.** Inspect INF, ZIP and UDRV metadata under explicit limits for paths, entry counts, sizes and compression.
+- **Signature information.** Read Authenticode signer, timestamp and signature-status metadata for selected files. This is not a general malware or safety verdict.
+- **Hardware-ID candidates.** Normalize identifiers and show exact-match relationships. A match is a lead for manual review, not proof of compatibility.
+- **Local evidence.** Produce ordered reports, versioned JSON snapshots, content fingerprints and hash-linked evidence cases.
+- **Repeatable inspection.** Use OPL, a bounded language for typed, read-only inspection workflows over supported package and configuration formats.
+- **Offline workflows across platforms.** Supported file and report workflows run on Windows, Linux and macOS. Live Plug-and-Play inventory is Windows-only.
 
-## Capabilities and maturity
+## Get started
 
-| Area | Current status | Scope |
-|---|---|---|
-| Read-only device inventory, bounded package inspection, reports, candidate graph and telemetry snapshots | **DONE** | Inspection and evidence collection; live Plug-and-Play inventory is Windows-only |
-| OPL v1 workflow language | **PARTIAL** | Lexer, parser, typed IR, static PE symbol inspection and bounded read-only host runtime |
-| Optional native diagnostics integration | **PARTIAL** | Opt-in integration component; not a complete application-stack migration |
-| OPQ declarative inspection-plan language | **PROPOSAL** | Design material only; not an implemented feature |
+**Requirements:** Python 3.10+. Windows is required for live device inventory; supported offline file and report workflows can run on other platforms.
 
-Offline package and report workflows are designed to run on Windows, Linux and macOS. Platform-specific live device inventory is clearly separated from portable file inspection. The [feature matrix](docs/FEATURES.md) and [implementation status](docs/FEATURES.md) are the source of truth for detailed maturity.
+Launch the desktop workbench:
 
-## Workbench visual system
+~~~sh
+python oplague_app.py
+~~~
 
-OPlague adopts the shared [Technical Atlas visual standard](https://github.com/Ivan-VHS/DAK/blob/main/docs/TECHNICAL_ATLAS_VISUAL_SYSTEM_V1.md) as a restrained inspection-workbench language: numbered sections, opaque evidence surfaces, resizable tables, annotated relationships and explicit state labels. The palette is fixed for this read-only workbench; it does not imply that a device or driver has been changed or certified.
+Inspect a UDRV package and emit JSON:
 
-![OPlague workbench screenshot](assets/screenshots/oplague-workbench.png)
+~~~sh
+python tools/udrv_inspector.py path/to/package.udrv --json
+~~~
 
-*Existing native workbench capture. The live Windows screenshot workflow remains the capture source; the design standard itself is not presented as a runtime screenshot.*
+Validate and run the included OPL example:
 
-## Evidence before action
+~~~sh
+python -m oplague.lang check examples/config-audit.opl
+python -m oplague.lang run examples/config-audit.opl
+~~~
 
-- **No driver execution.** OPlague does not load, install, update or execute driver packages or DLLs.
-- **No device mutation.** Inventory and inspection do not change device configuration, firmware or driver state.
-- **Bounded parsing.** Archive traversal, paths, file sizes and input counts are limited before expensive processing.
-- **Candidates are not verdicts.** Hardware-ID matches are candidate relationships, not compatibility or safety certification.
-- **Provenance is explicit.** A digest identifies content; it does not authenticate a publisher. A hash-linked case file is tamper-evident, not a digital signature.
-- **Unknown remains unknown.** Unsupported or unavailable telemetry is not fabricated or silently replaced with a guessed value.
-- **Local by default.** Optional integrations require explicit configuration; no implicit upload of local inventory is part of the inspection workflow.
+Run the offline test suite:
 
-## Get started and verify
-
-Use the feature and architecture documents to choose the supported workflow for your platform. For the current offline unit and parser suite:
-
-```sh
+~~~sh
 python -m unittest discover -s tests -v
 ~~~
 
-Review [CONTRIBUTING.md](CONTRIBUTING.md) before changing parsers, schemas, matching or telemetry. Report security issues through [SECURITY.md](SECURITY.md).
+See the [OPL v1 reference](docs/OPL_LANGUAGE_V1.md) for the supported language slice and the [Evidence Case guide](docs/OPLAGUE_EVIDENCE_CASE_V1.md) for local evidence-ledger commands.
 
-## OPlague inspection workbench UI
+## Safety model — read-only by design
 
-The screenshot shows the current repository workbench interface. The SVG is a supplementary interface preview, not a substitute for the captured application view.
+OPlague is an inspection tool, not a driver manager, updater, installer or repair utility.
 
-![OPlague workbench UI screenshot](assets/screenshots/oplague-workbench.png)
+- It does not install, remove, enable, disable, unload or modify drivers or devices.
+- It does not load or execute inspected binaries and does not extract imported driver archives.
+- Parsers treat imported files as untrusted data and enforce resource/path limits.
+- Hashes identify content and help detect changes; they are not publisher signatures.
+- Evidence ledgers are hash-linked and tamper-evident, but a hash chain is not a digital signature.
+- Compatibility candidates and telemetry are evidence for review, not automatic approval or instructions to apply.
 
-![OPlague workbench interface preview](assets/oplague-workbench-preview.svg)
+## Interface identity
 
-## Documentation map
+OPlague's desktop presentation belongs to **MORA**, the shared Ivan-VHS design system. The common theme names are **MORA Light** and **MORA Dark**; device state, signature information, warnings and errors remain explicitly labelled and are never communicated by brand colour alone.
 
-| Topic | Canonical reference |
-|---|---|
-| Delivered capability and maturity | [Feature matrix](docs/FEATURES.md) · [Development status](docs/FEATURES.md) |
-| System boundaries and module ownership | [Architecture](docs/ARCHITECTURE.md) |
-| Driver-package interchange | [UDRV format v1](docs/UDRV_FORMAT_V1.md) |
-| OPL syntax and semantics | [OPL language v1](docs/OPL_LANGUAGE_V1.md) |
-| Inspection and evidence contracts | [Mathematical/evidence index](math/README.md) |
-| Durable engineering decisions | [ADRs](docs/adr/README.md) |
+## Explore the project
 
-OPlague is distributed under the [Apache-2.0 License](LICENSE). Preserve third-party notices and attribution when redistributing dependencies.
+[Feature matrix](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [Information architecture](docs/INFORMATION_ARCHITECTURE.md) · [OPL language reference](docs/OPL_LANGUAGE_V1.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Release distribution](docs/RELEASE.md) · [Documentation index](docs/README.md)
 
-**Evidence before action. A candidate is not a conclusion.**
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing changes. Use [SECURITY.md](SECURITY.md) for vulnerability reports.
