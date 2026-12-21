@@ -98,3 +98,10 @@ macOS остаётся вне committed support до проверки IOKit scop
 ## Release gate
 
 Функция не помечается stable до code review, tests, security checks, supported-platform smoke test, signed packaging и reproducible build evidence. RAM, CPU idle, startup и FPS — измеряемые targets, не гарантия; для каждого нужны методика и tolerance.
+
+
+## 2026-12-09 — candidate implementation sync (not yet accepted)
+
+- PR [#380](https://github.com/Ivan-VHS/OPlague/pull/380) writes inventory reports through an exclusively created temporary file, flushes file contents, and atomically renames the completed file into place.
+- Failed writes/renames remove only the temporary file owned by that attempt; regression coverage verifies that an existing destination directory is not damaged.
+- **Status:** review-branch candidate. The complete supported-platform tests, security checks and reproducible packaging gates remain required. This is an atomic report export, not an OS restore point or driver rollback feature.

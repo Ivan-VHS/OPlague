@@ -33,6 +33,16 @@ _POLICY_DEFAULTS: dict[str, bool | int] = {
     "static_inspection_only": True,
     "max_file_bytes": MAX_FILE_BYTES,
 }
+_CLOUD_POLICY_DEFAULTS: dict[str, bool] = {
+    "allow_cloud_provisioning": False,
+    "allow_remote_execution": False,
+    "allow_public_network": False,
+    "allow_secret_export": False,
+}
+_CLOUD_DECLARATIONS = {
+    "cloud", "compute", "storage", "queue", "network", "identity",
+    "service", "autoscale", "replica", "slo", "depends",
+}
 
 
 @dataclass(frozen=True)
@@ -240,7 +250,7 @@ def _safe_relative_path(value: str, token: Token, label: str) -> str:
     return value
 
 
-def parse_source(source: str) -> dict[str, Any]:
+def _parse_source_versioned(source: str) -> dict[str, Any]:
     """Parse the supported line-oriented OPLAG v1 declaration subset."""
     if not isinstance(source, str):
         raise TypeError("source must be text")
@@ -251,6 +261,7 @@ def parse_source(source: str) -> dict[str, Any]:
         _fail("OPLAG-E0001", "UTF-8 BOM is not part of the canonical source format", 1, 1, 0)
 
     header_seen = False
+    language_version = 0
     project: dict[str, str] | None = None
     resources: list[dict[str, Any]] = []
     requirements: list[str] = []
@@ -275,7 +286,7 @@ def parse_source(source: str) -> dict[str, Any]:
             if command_token.value != "oplag":
                 _fail(
                     "OPLAG-E0008",
-                    "the first declaration must be 'oplag 1'",
+                    "the first declaration must be an OPLAG language-version header",
                     command_token.line,
                     command_token.column,
                     command_token.start,
@@ -286,14 +297,26 @@ def parse_source(source: str) -> dict[str, Any]:
             _expect_count(tokens, {2}, "oplag")
             if header_seen:
                 _fail("OPLAG-E0009", "duplicate language header", command_token.line, command_token.column, command_token.start)
-            version = _value(tokens, 1, "integer", "language version 1")
-            if version != 1:
-                _fail("OPLAG-E0009", "only OPLAG language version 1 is supported", tokens[1].line, tokens[1].column, tokens[1].start)
+            version = _value(tokens, 1, "integer", "language version")
+            if version not in {1, 2}:
+                _fail("OPLAG-E0009", "only OPLAG language versions 1 and 2 are supported", tokens[1].line, tokens[1].column, tokens[1].start)
+            language_version = int(version)
             header_seen = True
             continue
 
         if not header_seen:
             _fail("OPLAG-E0008", "language header must precede declarations", command_token.line, command_token.column, command_token.start)
+
+        if command in _CLOUD_DECLARATIONS:
+            if language_version != 2:
+                _fail(
+                    "OPLAG-E0050",
+                    "cloud declarations require the 'oplag 2' language header",
+                    command_token.line,
+                    command_token.column,
+                    command_token.start,
+                )
+            continue
 
         if command == "project":
             _expect_count(tokens, {6}, "project")
@@ -400,19 +423,24 @@ def parse_source(source: str) -> dict[str, Any]:
         if command == "policy":
             _expect_count(tokens, {3}, "policy")
             policy_name = _validate_id(str(_value(tokens, 1, "identifier", "policy name")), tokens[1])
-            if policy_name not in _POLICY_DEFAULTS:
+            policy_defaults = (
+                _POLICY_DEFAULTS
+                if language_version == 1
+                else {**_POLICY_DEFAULTS, **_CLOUD_POLICY_DEFAULTS}
+            )
+            if policy_name not in policy_defaults:
                 _fail("OPLAG-E0027", f"unknown policy {policy_name!r}", tokens[1].line, tokens[1].column, tokens[1].start)
             if policy_name in policies:
                 _fail("OPLAG-E0028", f"duplicate policy {policy_name!r}", tokens[1].line, tokens[1].column, tokens[1].start)
             if tokens[2].kind not in {"boolean", "integer"}:
                 _fail("OPLAG-E0029", "policy values must be boolean or integer literals", tokens[2].line, tokens[2].column, tokens[2].start)
             value = tokens[2].value
-            expected = _POLICY_DEFAULTS[policy_name]
+            expected = policy_defaults[policy_name]
             if isinstance(expected, bool):
                 if type(value) is not bool:
                     _fail("OPLAG-E0029", f"policy {policy_name!r} requires a boolean", tokens[2].line, tokens[2].column, tokens[2].start)
                 if value != expected:
-                    _fail("OPLAG-E0030", f"policy {policy_name!r} is fixed to {str(expected).lower()} in OPLAG v1", tokens[2].line, tokens[2].column, tokens[2].start)
+                    _fail("OPLAG-E0030", f"policy {policy_name!r} is fixed to {str(expected).lower()} in OPLAG {language_version}", tokens[2].line, tokens[2].column, tokens[2].start)
             else:
                 if type(value) is not int or value < 1 or value > MAX_FILE_BYTES:
                     _fail("OPLAG-E0031", f"policy {policy_name!r} must be 1..{MAX_FILE_BYTES}", tokens[2].line, tokens[2].column, tokens[2].start)
@@ -422,7 +450,7 @@ def parse_source(source: str) -> dict[str, Any]:
         _fail("OPLAG-E0032", f"unknown declaration {command!r}", command_token.line, command_token.column, command_token.start)
 
     if not header_seen:
-        _fail("OPLAG-E0008", "missing required 'oplag 1' header", 1, 1, 0)
+        _fail("OPLAG-E0008", "missing required OPLAG language-version header", 1, 1, 0)
     if project is None:
         _fail("OPLAG-E0012", "exactly one project declaration is required", 1, 1, 0)
     if len(requirements) != len(set(requirements)):
@@ -432,15 +460,32 @@ def parse_source(source: str) -> dict[str, Any]:
     if missing:
         _fail("OPLAG-E0034", f"require references undeclared resource(s): {', '.join(missing)}", 1, 1, 0)
 
-    policy = dict(_POLICY_DEFAULTS)
+    policy_defaults = (
+        _POLICY_DEFAULTS
+        if language_version == 1
+        else {**_POLICY_DEFAULTS, **_CLOUD_POLICY_DEFAULTS}
+    )
+    policy = dict(policy_defaults)
     policy.update(policies)
     resources.sort(key=lambda item: item["id"])
-    return {
+    result = {
+        "language_version": language_version,
         "project": project,
         "resources": resources,
         "requirements": sorted(requirements),
         "policy": policy,
     }
+    if language_version == 2:
+        from .cloud import parse_cloud_source
+
+        result["cloud"] = parse_cloud_source(source, resource_ids)
+    return result
+
+
+def parse_source(source: str) -> dict[str, Any]:
+    """Parse OPLAG source while preserving the public v1 return shape."""
+    program = _parse_source_versioned(source)
+    return {key: value for key, value in program.items() if key != "language_version"}
 
 
 def validate_references(program: dict[str, Any], root: str | os.PathLike[str]) -> None:
@@ -469,28 +514,55 @@ def validate_references(program: dict[str, Any], root: str | os.PathLike[str]) -
 
 def build_manifest(source: str) -> dict[str, Any]:
     """Compile source into a deterministic, data-only OPLAG manifest."""
-    program = parse_source(source)
+    program = _parse_source_versioned(source)
     clean_resources = [
         {key: value for key, value in resource.items() if not key.startswith("_")}
         for resource in program["resources"]
     ]
+    if program["language_version"] == 1:
+        return {
+            "schema": "oplag.manifest.v1",
+            "language": {
+                "id": "oplag",
+                "version": LANGUAGE_VERSION,
+                "source_sha256": hashlib.sha256(source.encode("utf-8")).hexdigest(),
+            },
+            "project": program["project"],
+            "resources": clean_resources,
+            "requirements": program["requirements"],
+            "policy": program["policy"],
+            "execution": {
+                "mode": "static_inspection_only",
+                "driver_install_attempted": False,
+                "native_library_loaded": False,
+                "payload_executed": False,
+                "network_accessed": False,
+            },
+        }
+
     return {
-        "schema": "oplag.manifest.v1",
+        "schema": "oplag.manifest.v2",
         "language": {
             "id": "oplag",
-            "version": LANGUAGE_VERSION,
+            "version": "2.0.0",
             "source_sha256": hashlib.sha256(source.encode("utf-8")).hexdigest(),
+            "extensions": ["oplag.cloud.v2"],
         },
         "project": program["project"],
         "resources": clean_resources,
         "requirements": program["requirements"],
+        "cloud": program["cloud"],
         "policy": program["policy"],
         "execution": {
-            "mode": "static_inspection_only",
+            "mode": "static_cloud_plan_only",
             "driver_install_attempted": False,
             "native_library_loaded": False,
             "payload_executed": False,
             "network_accessed": False,
+            "cloud_api_calls": False,
+            "cloud_resources_provisioned": False,
+            "remote_workload_executed": False,
+            "secrets_resolved": False,
         },
     }
 
@@ -518,7 +590,7 @@ def _read_source(path: Path) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="oplag", description="Static OPLAG v1 manifest compiler")
+    parser = argparse.ArgumentParser(prog="oplag", description="Static OPLAG v1/v2 manifest compiler")
     commands = parser.add_subparsers(dest="command", required=True)
 
     check = commands.add_parser("check", help="parse and validate an OPLAG source file")
