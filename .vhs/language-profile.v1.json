@@ -27,12 +27,14 @@
     "Do not delete, rename or translate an existing source file solely to make its extension or language uniform.",
     "Do not add a third general-purpose product implementation language.",
     "Preserve public APIs, file formats, ABI, source maps, numeric behavior, data provenance and domain-specific semantics.",
-    "Treat unverified foreign-language modules as inspect-only.",
-    "Promote a migration only after behavior parity, negative/boundary tests and target-runtime evidence."
+    "OPL and OPLAG remain declarative inspection/manifest surfaces; they do not receive arbitrary host-write or driver-management effects.",
+    "Default discovery and inspection are non-mutating; device and Driver Store writes require the dedicated transaction service, exact target, expiring typed approval and recovery evidence.",
+    "Promote migrations only after behavior parity, negative/boundary tests and target-runtime evidence."
   ],
-  "role": "read_only_device_driver_and_package_inspection",
+  "role": "windows_device_driver_management_and_evidence_workbench",
   "routing": {
     "inspection_policy_package_contracts_evidence": "reaper",
-    "bounded_parsing_os_inventory_and_native_abi": "pytyliki"
+    "bounded_generic_native_mechanisms": "pytyliki",
+    "windows_pnp_and_driver_store_transactions": "oplague"
   }
 }

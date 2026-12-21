@@ -5,22 +5,7 @@ on:
     tags: ["v*"]
     paths-ignore: ["README*", "docs/**"]
   pull_request:
-    paths:
-      - "oplague_app.py"
-      - "oplage_app.py"
-      - "ui_theme.py"
-      - "tools/ui_theme.py"
-      - "ui/app.slint"
-      - "apps/desktop/src/main.rs"
-      - "apps/desktop/ui/app.slint"
-      - "apps/desktop/Cargo.toml"
-      - "apps/desktop/build.rs"
-      - "Cargo.toml"
-      - "Cargo.lock"
-      - "tests/**"
-      - "tools/validate_visual_canon.py"
-      - ".github/workflows/desktop-build.yml"
-      - ".github/scripts/capture_desktop_screenshot.ps1"
+    paths: ["oplague_app.py", "oplage_app.py", "oplague/**", "native/**", "tests/**", ".github/workflows/desktop-build.yml", ".github/scripts/capture_desktop_screenshot.ps1"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -42,14 +27,22 @@ jobs:
           python-version: "3.12"
       - name: Install packaging tool
         run: python -m pip install --upgrade pip pyinstaller
+      - name: Configure MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+      - name: Build native mutation request guard
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path native/build | Out-Null
+          cl /nologo /std:c11 /W4 /WX /O2 /LD native/oplague_driver_guard.c /link /OUT:native/build/oplague_driver_guard.dll
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Compile and test
         run: |
-          python -m compileall -q oplague_app.py oplage_app.py tests
+          python -m compileall -q oplague_app.py oplage_app.py oplague tests
           python tools/validate_visual_canon.py ui_theme.py
           python tools/validate_engineering_evolution.py
           python -m unittest discover -s tests -v
       - name: Build standalone executable
-        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name OPlague oplague_app.py
+        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --add-binary "native/build/oplague_driver_guard.dll;." --name OPlague oplague_app.py
       - name: Verify frozen desktop package imports
         shell: pwsh
         run: |

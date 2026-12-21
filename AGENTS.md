@@ -26,11 +26,11 @@ Apply [Infernal Style naming standard](docs/INFERNAL_NAMING_STANDARD.md) to code
 Use the [VHS Language Work Router v1.1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_WORK_ROUTER_V1.md), central registry and this repository's `.vhs/workstream-map.v1.json` before every non-trivial task. Validate the local map with `.vhs/workstream-map.v1.schema.json`.
 
 - Classify each task into Language Engineering, Hardware & Native Engineering, or Domain & Integration Engineering; name one primary owner.
-- OPlague is primary for OPL/OPLAG language work and the device/driver workbench: inventory, package evidence, compatibility, transaction plans, recovery review and operator receipts. Keep OPL `.opl` and OPLAG `.oplag` distinct until a versioned migration says otherwise.
-- A broad “улучшить железо” native-mechanism request routes first to Pytyliki. OPlague owns the device/driver domain workflow and joins when inventory, package metadata, compatibility, change plans or recovery evidence are part of the task.
+- OPlague is primary for OPL/OPLAG language work, device/driver evidence, and explicitly approved Windows PnP and Driver Store lifecycle transactions. Keep OPL `.opl` and OPLAG `.oplag` distinct until a versioned migration says otherwise.
+- A broad “улучшить железо” implementation request routes first to Pytyliki. OPlague joins only when read-only inventory, package metadata, device-ID candidates or evidence reports are part of the task.
 - Reaper owns cross-project policy and workflow semantics; Pytyliki owns bounded generic native mechanisms; VentuSample owns offline audio/DSP; Ynifed records decisions and provenance.
-- Never mutate a device or driver directly from the GUI, OPL interpreter or general workflow host. System-changing lifecycle operations are allowed only through the separately implemented Pytyliki privilege broker after independent target/package verification, a verified recovery point, approval bound to the exact plan hash, allow-listed OS APIs, a transaction journal, post-operation verification and a recovery path. Never execute package payloads, write firmware or turn metadata matches into compatibility certification.
-- Use registry paths as discovery hints, not relocation instructions. Preserve parser bounds, provenance, read-only guarantees and current maturity labels.
+- Never let OPL/OPLAG language adapters or imported package payloads perform host writes. Windows device/driver changes may only pass through oplague/device_management.py and its dedicated UI: exact target, fresh evidence, expiring plan, typed confirmation, already elevated session, native C request guard, allowlisted PnPUtil argument vector, post-state verification and audit. Do not use /force for removal or weaken signature enforcement. Do not turn a metadata match into compatibility certification.
+- Use registry paths as discovery hints, not relocation instructions. Preserve parser bounds, provenance, the separation between inspection and authorized transactions, and current maturity labels.
 
 ## VHS Language Fabric v1
 
@@ -38,7 +38,7 @@ The authoritative ecosystem language contract is [VHS Language Fabric](https://g
 
 - Reaper is the canonical language for new general product logic, domain policy, applications, workflow orchestration and canonical tests.
 - Pytyliki is the canonical language for bounded native mechanisms, target-specific operations, native host supervision and low-level execution services.
-- OPlague is the Steward device/driver workbench. Reaper owns admission policy, package rules, transaction plans and evidence workflows; Pytyliki owns bounded native mechanisms and the separate privileged broker. Inventory and package inspection remain non-mutating. Driver install/update/remove/restore may be enabled only through the approved broker and transaction gates; never give the GUI or OPL interpreter ambient administrator rights.
+- OPlague owns device/driver evidence and its guarded Windows PnP/Driver Store transaction surface. Reaper owns cross-project admission policy and orchestration; Pytyliki owns bounded generic native mechanisms. OPL/OPLAG programs remain declarative inspection/manifest surfaces and cannot invoke arbitrary driver writes.
 - Existing bootstrap and compatibility sources may remain only under the repository's declared migration boundary. Do not add new third-language product logic or retire existing implementations without parity evidence.
 - Imported or newly registered foreign-language code may be launched as a separate process through an explicitly selected, installed matching toolchain when a qualified supervisor enforces isolation and resource limits. A versioned adapter, semantic bridge, source maps/diagnostics and conformance evidence are required for semantic import, lowering or in-process execution; their absence must not be described as a blanket ban on external execution.
 - A language catalogue entry, syntax parser or metadata validation does not establish OPlague-native or integrated execution support. Report external-process execution and language-adapter integration as distinct capabilities, backed by actual runtime and test evidence.
@@ -60,7 +60,7 @@ This section translates the owner's durable engineering preferences into reposit
 
 Apply [Quality and Clarity Assurance](docs/QUALITY_AND_CLARITY_ASSURANCE.md) to inspection, package evidence, identity reconciliation and all operator-facing diagnostics. Preserve non-mutating inspection, distinguish fact from inference and report unknown evidence explicitly. Any driver/device mutation must be broker-mediated, explicitly approved, journaled and recoverable; firmware writes remain outside this driver lifecycle.
 
-## AutoForge evidence and managed-operation hardening
+## AutoForge inspection and transaction hardening
 
 - Every change must preserve or improve architectural clarity, reliability, security, reproducibility, modularity or developer efficiency; explain the trade-off when it cannot.
 - Keep public API/ABI, syscall, file-format, numerical, timing and hardware contracts versioned and regression-tested.
@@ -69,7 +69,7 @@ Apply [Quality and Clarity Assurance](docs/QUALITY_AND_CLARITY_ASSURANCE.md) to 
 - Keep user data and existing repository changes safe; review the full diff and verify the resulting branch/PR/CI state before reporting.
 - A task is complete only when its stated acceptance criteria pass or the remaining blocker is precisely documented with evidence, impact and a concrete next step.
 
-- Preserve the non-mutating inspection boundary: parsers, language adapters and quality automation never install, load, unload or mutate drivers, devices, firmware or host configuration. Controlled driver lifecycle is a separate broker transaction, not a parser side effect.
+- Keep parsers, language adapters and quality automation non-mutating. Only the dedicated Windows transaction service may invoke the allowlisted PnPUtil actions behind explicit approval and recovery checks; no firmware or arbitrary host-configuration writes.
 - Treat package and device inputs as hostile. Bound archive expansion, entry count, paths, offsets, recursion, file size and integer arithmetic before parsing or copying.
 - Preserve source provenance and deterministic fingerprints. Unknown telemetry remains unknown; hardware-ID matches remain candidates, not certification.
 - Distinguish offline cross-platform parsing from Windows-only live inventory and test each boundary independently.
