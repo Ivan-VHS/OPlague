@@ -4,9 +4,7 @@ import unittest
 from pathlib import Path
 
 from oplague.creative_identity_lexicon import (
-    LEXICON_PATH,
-    LexiconValidationError,
-    load_lexicon,
+    LEXICON_PATH, LexiconValidationError, load_lexicon,
 )
 
 
@@ -33,8 +31,8 @@ class CreativeIdentityLexiconTests(unittest.TestCase):
     def test_duplicate_identifiers_are_rejected(self):
         document = json.loads(LEXICON_PATH.read_text(encoding="utf-8"))
         document["entries"][1]["id"] = document["entries"][0]["id"]
-        with tempfile.TemporaryDirectory() as directory:
-            broken = Path(directory) / "broken-lexicon.json"
+        with tempfile.TemporaryDirectory() as temporary:
+            broken = Path(temporary) / "broken-lexicon.json"
             broken.write_text(json.dumps(document), encoding="utf-8")
             with self.assertRaisesRegex(LexiconValidationError, "duplicate entry id"):
                 load_lexicon(broken)
@@ -42,8 +40,8 @@ class CreativeIdentityLexiconTests(unittest.TestCase):
     def test_invalid_group_cardinality_is_rejected(self):
         document = json.loads(LEXICON_PATH.read_text(encoding="utf-8"))
         document["groups"][0]["entry_count"] = 19
-        with tempfile.TemporaryDirectory() as directory:
-            broken = Path(directory) / "bad-count.json"
+        with tempfile.TemporaryDirectory() as temporary:
+            broken = Path(temporary) / "bad-count.json"
             broken.write_text(json.dumps(document), encoding="utf-8")
             with self.assertRaisesRegex(LexiconValidationError, "twenty entries"):
                 load_lexicon(broken)

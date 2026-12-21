@@ -2,7 +2,7 @@
 
 [Documentation home](../README.md) · [Information architecture](../INFORMATION_ARCHITECTURE.md)
 
-Read-only Windows device discovery, driver metadata, compatibility and package inspection contracts.
+Windows device discovery, driver metadata, compatibility, package inspection and managed lifecycle contracts.
 
 This hub is the topic-level entry point. Treat the linked contracts as authoritative for supported inputs, trust decisions, data handling and implementation maturity; the index does not expand the product's permissions.
 
@@ -18,6 +18,6 @@ This hub is the topic-level entry point. Treat the linked contracts as authorita
 
 ## Navigation rules
 
-- Keep read-only inspection, trust evaluation and device mutation as distinct concepts.
+- Keep evidence collection, trust evaluation, approval and device mutation as distinct effect stages; route approved changes through the managed transaction executor.
 - Follow related links only where the evidence flow or implementation contract is real.
 - Update this hub and the central catalog whenever a document is added, moved or retired.

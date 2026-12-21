@@ -4,7 +4,7 @@
     "id": "oplague",
     "name": "OPlague",
     "repository": "Ivan-VHS/OPlague",
-    "summary": "Windows-first driver evidence workbench for read-only hardware inventory, bounded package inspection and federated diagnostic artifacts.",
+    "summary": "Windows-first device and driver management workbench combining non-mutating evidence inspection with explicitly approved, audited PnP and Driver Store transactions.",
     "documentation": "docs/UNIFIED_PROJECT_CONTRACT.md"
   },
   "implementation": {
@@ -154,6 +154,30 @@
         "examples/early_math_pack.v1.json",
         "docs/EARLY_MATH_PACK_SECURITY.md"
       ]
+    },
+    {
+      "id": "devices.pnp-lifecycle-management",
+      "status": "partial",
+      "summary": "Enables, disables and restarts one exact Windows PnP device instance through an expiring, typed-confirmation transaction with elevated-session and post-state checks; blocks critical device classes.",
+      "evidence": [
+        "oplague/device_management.py",
+        "oplague/device_management_ui.py",
+        "native/oplague_driver_guard.c",
+        "tests/test_device_management.py",
+        "docs/DRIVER_TRANSACTION_ARCHITECTURE_V1.md"
+      ]
+    },
+    {
+      "id": "drivers.driver-store-transactions",
+      "status": "partial",
+      "summary": "Stages signed INF packages, updates one evidence-matched target with an exported previous OEM package, removes only unused non-boot-critical OEM packages, and supports constrained rollback with audit records.",
+      "evidence": [
+        "oplague/device_management.py",
+        "oplague/device_management_ui.py",
+        "native/oplague_driver_guard.c",
+        "tests/test_device_management.py",
+        "docs/DRIVER_MANAGEMENT.md"
+      ]
     }
   ],
   "interfaces": [
@@ -239,6 +263,16 @@
         "crates/pytyliki-diagnostics-abi/src/lib.rs",
         "docs/PYTYLIKI_DIAGNOSTICS_ABI.md"
       ]
+    },
+    {
+      "id": "oplage.device-driver-transaction.v1",
+      "format": "Expiring, typed-confirmation Windows device/driver transaction plan and JSONL result record",
+      "direction": "provides",
+      "status": "partial",
+      "evidence": [
+        "oplague/device_management.py",
+        "docs/DRIVER_TRANSACTION_ARCHITECTURE_V1.md"
+      ]
     }
   ],
   "integrations": [
@@ -300,12 +334,15 @@
     }
   ],
   "safety_boundaries": [
-    "Live device enumeration is read-only and currently Windows-only; portable analysis applies to saved files and reports.",
-    "Imported INF, ZIP, UDRV and other package content is treated as untrusted and is never executed by the inspector.",
-    "Compatibility output is candidate evidence, not a trust, signing, OS-support or installation verdict.",
-    "No driver is installed, removed, enabled, disabled, extracted or modified by the federated inspection workflow.",
-    "Raw PnP instance IDs are omitted from snapshots in favor of linkable SHA-256 fingerprints; this is pseudonymization, not anonymization.",
-    "The Red Sparrow guard is a local, read-only content-triage utility; topic-only and country-only references are not findings, and the guard never automatically blocks, deletes or quarantines content or accesses military systems."
+    "Non-mutating inventory, package parsing, OPL inspection and evidence generation remain distinct from the explicit device/driver management path.",
+    "Device/driver changes require an exact target, an expiring plan, typed user confirmation, an already elevated Windows session, native request validation, immediate revalidation, post-state checks and a local audit record.",
+    "Only documented, allowlisted PnPUtil operations are supported; normal removal never uses /force or /uninstall, and package payloads are never executed.",
+    "Driver installation requires a verified package-local catalog signature and bounded package hash; exact Hardware/Compatible ID matches are candidates, not compatibility certification or Windows ranking.",
+    "Driver rollback is constrained to a verified previous package and a new package bound only to the transaction target; other cases require manual recovery.",
+    "Firmware flashing, BIOS/UEFI changes, arbitrary registry writes, service manipulation, raw device IOCTLs, device removal and automatic elevation are not supported.",
+    "Live PnP and management transactions are Windows-only; portable inspection applies to saved files and reports.",
+    "Imported INF, ZIP, UDRV and other package content is treated as untrusted; package limits apply before parsing or staging.",
+    "SHA-256 proves byte identity only; it is not publisher authenticity, compatibility or safety certification."
   ],
   "extension_points": [
     "Versioned JSON device and inspection-bundle interfaces.",
