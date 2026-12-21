@@ -6,46 +6,73 @@ use std::fs::OpenOptions;
 use std::io::Write;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-fn inventory_text(snapshot: &InventorySnapshot) -> (String, String) {
-    if !snapshot.supported {
-        let detail = snapshot
-            .warnings
-            .first()
-            .cloned()
-            .unwrap_or_else(|| "Системный адаптер этой платформы ещё не подключён.".to_owned());
-        return ("Адаптер недоступен".to_owned(), detail);
+fn bus_label(bus: oplague_core::BusType) -> &'static str {
+    match bus {
+        oplague_core::BusType::Pci => "PCI / PCIe",
+        oplague_core::BusType::Usb => "USB",
+        oplague_core::BusType::Hid => "HID",
+        oplague_core::BusType::Acpi => "ACPI",
+        oplague_core::BusType::Audio => "Audio",
+        oplague_core::BusType::Network => "Network",
+        oplague_core::BusType::Unknown => "Unknown bus",
     }
+}
+
+fn status_label(status: oplague_core::DeviceStatus) -> &'static str {
+    match status {
+        oplague_core::DeviceStatus::Present => "Present",
+        oplague_core::DeviceStatus::Problem => "Problem reported by provider",
+        oplague_core::DeviceStatus::Unknown => "Unknown",
+    }
+}
+
+fn signature_label(signature: oplague_core::SignatureState) -> &'static str {
+    match signature {
+        oplague_core::SignatureState::Verified => "Verified",
+        oplague_core::SignatureState::Invalid => "Invalid",
+        oplague_core::SignatureState::Unknown => "Unknown / not verified",
+    }
+}
+
+/// Render the complete provider snapshot, preserving evidence limitations.
+/// The UI never derives a health score from a partial device inventory.
+fn inventory_text(snapshot: &oplague_core::InventorySnapshot) -> (String, String) {
+    let coverage = if snapshot.coverage_complete {
+        "полное покрытие заявленных классов"
+    } else {
+        "частичное покрытие"
+    };
+
+    let summary = if !snapshot.supported {
+        format!("{} · адаптер недоступен", snapshot.platform)
+    } else {
+        format!(
+            "{} устройств · {} · {}",
+            snapshot.devices.len(),
+            snapshot.platform,
+            coverage
+        )
+    };
+
+    let mut lines = vec![
+        format!("Платформа: {}", snapshot.platform),
+        format!(
+            "Статус адаптера: {}",
+            if snapshot.supported { "доступен" } else { "недоступен" }
+        ),
+        format!("Покрытие: {}", coverage),
+        format!("Всего записей устройств: {}", snapshot.devices.len()),
+        String::new(),
+    ];
 
     if snapshot.devices.is_empty() {
         return (
             "Устройства не обнаружены".to_owned(),
-            "Сканирование завершено; проверьте доступность системного инвентаризатора."
-                .to_owned(),
+            "Сканирование завершено; проверьте доступность системного инвентаризатора.".to_owned(),
         );
     }
 
-    let names = snapshot
-        .devices
-        .iter()
-        .take(12)
-        .map(|device| format!("• {}", device.friendly_name))
-        .collect::<Vec<_>>()
-        .join("\n");
-    let overflow = snapshot.devices.len().saturating_sub(12);
-    let summary = if overflow > 0 {
-        format!(
-            "{} устройств обнаружено (+ ещё {})",
-            snapshot.devices.len(),
-            overflow
-        )
-    } else {
-        format!("{} устройств обнаружено", snapshot.devices.len())
-    };
-    let detail = format!(
-        "{}\n\nТолько чтение: конфигурация и драйверы не изменялись.",
-        names
-    );
-    (summary, detail)
+    (summary, lines.join("\n"))
 }
 
 fn warnings_text(snapshot: &InventorySnapshot) -> String {
@@ -78,7 +105,7 @@ fn apply_snapshot(window: &MainWindow, snapshot: &InventorySnapshot) {
     window.set_device_count(snapshot.devices.len().to_string().into());
     window.set_pci_count(pci_count.to_string().into());
     window.set_usb_count(usb_count.to_string().into());
-    window.set_scan_summary(summary.into());
+    window.set_devices_summary(summary.into());
     window.set_device_list(detail.into());
     window.set_warnings_text(warnings_text(snapshot).into());
 
@@ -87,7 +114,7 @@ fn apply_snapshot(window: &MainWindow, snapshot: &InventorySnapshot) {
     } else {
         "provider unavailable"
     };
-    window.set_status_text(
+    window.set_status_message(
         format!(
             "{} · {} · coverage complete: {}",
             snapshot.platform, provider_state, snapshot.coverage_complete
@@ -126,9 +153,8 @@ fn export_snapshot() -> Result<String, String> {
         .unwrap_or_default()
         .as_millis();
     for attempt in 0..8_u8 {
-        let path = std::env::temp_dir().join(format!(
-            "oplague-inventory-{timestamp}-{attempt}.txt"
-        ));
+        let path =
+            std::env::temp_dir().join(format!("oplague-inventory-{timestamp}-{attempt}.txt"));
         match OpenOptions::new().write(true).create_new(true).open(&path) {
             Ok(mut file) => {
                 if let Err(error) = file.write_all(payload.as_bytes()) {
@@ -146,10 +172,17 @@ fn export_snapshot() -> Result<String, String> {
     Err("Не удалось создать уникальный файл снимка.".to_owned())
 }
 
+fn dashboard_message(detail: String) -> String {
+    let manager = oplague_manager::DashboardStatus::local_defaults();
+    format!("{detail}\n\n{}", manager.summary())
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let window = MainWindow::new()?;
     let initial = oplague_hardware::discover();
-    apply_snapshot(&window, &initial);
+    let (summary, detail) = inventory_text(&initial);
+    window.set_devices_summary(summary.into());
+    window.set_status_message(dashboard_message(detail).into());
 
     let scan_window = window.as_weak();
     window.on_scan_requested(move || {
@@ -166,7 +199,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Err(error) => format!("Экспорт снимка не выполнен: {}", error),
         };
         if let Some(window) = export_window.upgrade() {
-            window.set_status_text(message.into());
+            window.set_status_message(message.into());
         }
     });
 
@@ -187,14 +220,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 window.get_usb_count(),
                 window.get_device_count()
             );
-            window.set_status_text(message.into());
+            window.set_status_message(message.into());
         }
     });
 
     let udb_window = window.as_weak();
     window.on_udb_requested(move || {
         if let Some(window) = udb_window.upgrade() {
-            window.set_status_text(
+            window.set_status_message(
                 "UDB · нормализованная модель устройств доступна только для чтения; управляющие операции не подключены."
                     .into(),
             );
@@ -204,7 +237,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let packages_window = window.as_weak();
     window.on_packages_requested(move || {
         if let Some(window) = packages_window.upgrade() {
-            window.set_status_text(
+            window.set_status_message(
                 "Пакеты и обновления · API проверки и установки пакетов не подключён. Системных изменений не выполнялось."
                     .into(),
             );
@@ -214,7 +247,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let latency_window = window.as_weak();
     window.on_latency_requested(move || {
         if let Some(window) = latency_window.upgrade() {
-            window.set_status_text(
+            window.set_status_message(
                 "Лаборатория задержек · ETW/DPC/ISR провайдер ещё не подключён; значения не подменяются."
                     .into(),
             );
@@ -224,7 +257,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let snapshots_window = window.as_weak();
     window.on_snapshots_requested(move || {
         if let Some(window) = snapshots_window.upgrade() {
-            window.set_status_text(
+            window.set_status_message(
                 "Time Duck · история сохранённых снимков ещё не подключена. Используйте Export snapshot для создания локального файла."
                     .into(),
             );
@@ -235,10 +268,53 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     window.on_warnings_requested(move || {
         if let Some(window) = warnings_window.upgrade() {
             let warnings = window.get_warnings_text();
-            window.set_status_text(warnings);
+            window.set_status_message(warnings);
         }
     });
 
     window.run()?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::inventory_text;
+    use oplague_core::{BusType, DeviceStatus, HardwareDevice, InventorySnapshot};
+
+    #[test]
+    fn inventory_text_keeps_every_device_and_provenance_field() {
+        let mut snapshot = InventorySnapshot::empty("Test OS", true);
+        snapshot.coverage_complete = false;
+        for index in 0..7 {
+            snapshot.devices.push(HardwareDevice {
+                instance_id: format!("PCI\\BUS_{index}"),
+                friendly_name: format!("Adapter {index}"),
+                bus: BusType::Pci,
+                hardware_ids: vec![format!("PCI\\VEN_1234&DEV_{index:04X}")],
+                driver: None,
+                status: DeviceStatus::Present,
+            });
+        }
+
+        let (summary, detail) = inventory_text(&snapshot);
+        assert!(summary.contains("7 устройств"));
+        assert!(detail.contains("Adapter 0"));
+        assert!(detail.contains("Adapter 6"));
+        assert!(detail.contains("PCI\\VEN_1234&DEV_0006"));
+        assert!(detail.contains("частичное покрытие"));
+        assert!(detail.contains("Индекс здоровья не рассчитывается"));
+    }
+
+    #[test]
+    fn unsupported_provider_is_not_presented_as_an_empty_inventory() {
+        let mut snapshot = InventorySnapshot::empty("Windows", false);
+        snapshot
+            .warnings
+            .push("SetupAPI provider unavailable".to_owned());
+
+        let (summary, detail) = inventory_text(&snapshot);
+        assert!(summary.contains("адаптер недоступен"));
+        assert!(detail.contains("SetupAPI provider unavailable"));
+        assert!(detail.contains("нет работающего аппаратного провайдера"));
+    }
 }
