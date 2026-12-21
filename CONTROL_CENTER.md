@@ -1,6 +1,6 @@
-# OPlague — System Control Center
+# System Control Center
 
-**Главное приложение-навигатор:** control-center/index.html
+Open the interactive navigator at [control-center/](control-center/). Its local validation entry point is `control-center/validate.py`.
 
 Объединяет Steward Workbench, Rust/Slint desktop, CLI, Device Graph, Driver Vault, Change Planner и Recovery / Receipt review. Инвентаризация и разбор пакетов остаются без побочных эффектов; controlled apply включается только после квалификации отдельного Pytyliki broker.
 

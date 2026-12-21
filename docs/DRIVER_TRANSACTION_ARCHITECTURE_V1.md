@@ -1,12 +1,12 @@
-# OPlague driver transaction architecture v1
+# OPlague driver transaction architecture v1 — historical target
 
 **Workstream:** RPR-PYT-MIGRATION-2026 · **Track:** drivers  
 **Status:** normative target architecture. Inventory and package inspection remain non-mutating; the privileged broker is a separate implementation gate and is not yet enabled in this build.  
 **Product:** OPlague · **Policy owner:** Reaper · **Native mechanism owner:** Pytyliki
 
-## 1. Purpose and boundary
+The v1 design separated device/package evidence, approval, and privileged mutation. That separation remains a valid security boundary, but the earlier product-wide inspection-only ceiling is obsolete. OPlague now has a Windows CLI transaction executor for signed driver install/update and exact PnP device lifecycle operations.
 
-OPlague is the driver-evidence workbench: it inventories devices, inspects packages, verifies metadata and signatures, compares exact hardware identifiers, and presents explainable evidence.
+The current implementation is limited to the operations and verification levels documented in v2. It does not claim Windows VM qualification, universal rollback, Linux/macOS driver mutation, firmware flashing, or automatic Driver Store package deletion.
 
 Driver mutation is a separate, explicitly privileged transaction path. The workbench UI and Reaper policy layer must never gain ambient administrator rights or perform device writes directly.
 
