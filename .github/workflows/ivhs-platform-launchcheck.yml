@@ -43,29 +43,29 @@ jobs:
       - name: Run portable launch checks
         env:
           IVHS_LAUNCHCHECK_COMMANDS: |
-          [
-            {
-              "name": "Rust workspace tests",
-              "command": [
-                "cargo",
-                "test",
-                "--workspace"
-              ],
-              "timeout_seconds": 900
-            },
-            {
-              "name": "Python entrypoint syntax",
-              "command": [
-                "{python}",
-                "-m",
-                "py_compile",
-                "oplague_app.py",
-                "oplague",
-                "tests"
-              ],
-              "timeout_seconds": 120
-            }
-          ]
+            [
+              {
+                "name": "Rust workspace tests",
+                "command": [
+                  "cargo",
+                  "test",
+                  "--workspace"
+                ],
+                "timeout_seconds": 900
+              },
+              {
+                "name": "Python entrypoint syntax",
+                "command": [
+                  "{python}",
+                  "-m",
+                  "compileall",
+                  "oplague_app.py",
+                  "oplague",
+                  "tests"
+                ],
+                "timeout_seconds": 120
+              }
+            ]
           IVHS_ALLOW_EMPTY: "0"
         run: python scripts/ivhs_platform_launchcheck.py
 
