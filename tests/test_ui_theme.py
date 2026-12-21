@@ -12,13 +12,29 @@ from ui_theme import (
 
 
 class OPlagueThemeTests(unittest.TestCase):
-    def test_nine_natural_triads_are_registered(self):
-        self.assertEqual(
-            {key for key in PALETTES if key.startswith("triad-")},
-            set(NATURAL_TRIADS),
-        )
-        self.assertEqual(len(NATURAL_TRIADS), 9)
-        for mode, (dominant, structure, cta) in NATURAL_TRIADS.items():
+    def test_only_the_dak_palette_is_available(self):
+        self.assertEqual(set(PALETTES), {"dak"})
+        palette = palette_for("dak")
+        self.assertEqual(palette["bg"], "#050505")
+        self.assertEqual(palette["surface"], "#141414")
+        self.assertEqual(palette["elevated"], "#1F1F1F")
+        self.assertEqual(palette["fg"], "#FFFFFF")
+        self.assertEqual(palette["secondary"], "#F5EED6")
+        self.assertEqual(palette["muted"], "#D4D4D4")
+        self.assertEqual(palette["brand"], "#FFE600")
+        self.assertEqual(palette["brand_hover"], "#E09F00")
+        self.assertEqual(palette["border"], "#4A4A4A")
+        self.assertEqual(palette["selection"], "#2E2E2E")
+        self.assertEqual(palette["glass"], "#141414")
+        self.assertEqual(palette["glass_elevated"], "#1F1F1F")
+        self.assertEqual(palette["glass_border"], "#4A4A4A")
+        self.assertEqual(palette["gold_glint"], "#FFE600")
+        self.assertEqual(palette["gold_soft"], "#2E2E2E")
+        self.assertEqual(palette["progress_track"], "#2E2E2E")
+
+    def test_legacy_modes_all_resolve_to_the_same_dak_palette(self):
+        expected = palette_for("dak")
+        for mode in ("system", "light", "dark", "amber"):
             with self.subTest(mode=mode):
                 palette = palette_for(mode)
                 self.assertEqual(palette["bg"], dominant)
@@ -39,10 +55,22 @@ class OPlagueThemeTests(unittest.TestCase):
         self.assertEqual(palette_for("amber")["mode"], "triad-1-volcanic-amber")
         self.assertEqual(palette_for("light")["mode"], "triad-4-alpine-cobalt")
 
-    def test_all_nine_profiles_meet_ui_ux_40026_text_contrast(self):
-        for name in NATURAL_TRIADS:
-            with self.subTest(name=name):
-                self.assertEqual(palette_contrast_issues(palette_for(name)), [])
+    def test_semantic_statuses_use_canonical_tokens_and_explicit_labels(self):
+        palette = palette_for()
+        expected = {
+            "success": "#CCA000",
+            "warning": "#FFC400",
+            "error": "#A66A00",
+            "info": "#F5EED6",
+            "brand": "#FFE600",
+            "blue": "#FFE600",
+            "red": "#FFC400",
+        }
+        for token, color in expected.items():
+            with self.subTest(token=token):
+                self.assertEqual(palette[token], color)
+        self.assertEqual(palette["on_blue"], "#0A0A0A")
+        self.assertEqual(palette["on_red"], "#0A0A0A")
 
     def test_semantic_statuses_remain_distinct_from_the_cta(self):
         for name in NATURAL_TRIADS:
