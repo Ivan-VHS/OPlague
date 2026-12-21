@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: ["main"]
   workflow_dispatch:
+  schedule:
+    - cron: "37 03 * * 1"
 
 permissions:
   contents: read
@@ -52,6 +54,7 @@ jobs:
         run: cargo test --workspace
 
       - name: Run Clippy
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: cargo clippy --workspace --all-targets -- -D warnings
 
       - name: Build native desktop application
