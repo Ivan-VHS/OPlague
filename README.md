@@ -1,12 +1,13 @@
 # OPlague
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS engineering portfolio — OPlague" width="100%"></p>
+
+![Ivan-VHS](assets/ivan-vhs-brand.svg)
 
 **Read-only hardware inventory and driver-package analysis.**
 
-OPlague collects local device metadata, inspects selected driver-package files and produces source-attributed evidence. Its inspection path is read-only: it does not install, load or modify drivers.
+OPlague collects local device metadata, inspects selected driver-package files and produces source-attributed evidence. Inspection is read-only and never launches imported input as a side effect. Separately reviewed user-mode code may be run only through an explicit, isolated test workflow when a qualified runner is available; this does not authorize driver, installer or firmware execution.
 
-[![CI](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml)
-[![Desktop build](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml)
-[![CodeQL](https://github.com/Ivan-VHS/OPlague/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/codeql.yml)
+[Quick start](#get-started) · [Feature matrix](docs/FEATURES.md) · [OPL language](docs/OPL_LANGUAGE_V1.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Evidence Case guide](docs/OPLAGUE_EVIDENCE_CASE_V1.md) · [Security](SECURITY.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
 ## Desktop build and release
 
@@ -14,6 +15,7 @@ OPlague collects local device metadata, inspects selected driver-package files a
 
 The desktop workflow tests and packages the Windows workbench and publishes `OPlague-windows-x64.zip` on `v*` tags. The separately buildable Rust/Slint desktop remains available from source with `cargo run -p oplague-desktop`. As of 2026-12-09, the published Releases page contains only a source-only preview and no attached Windows binary; the source archive is not the packaged Workbench download.
 
+**Requirements:** Python 3.10+. Windows is required for live device inventory; supported offline file and report workflows can run on other platforms.
 
 ## Primary workflows
 
@@ -34,12 +36,13 @@ The desktop workflow tests and packages the Windows workbench and publishes `OPl
 | Hardware-ID matching | Exact normalized identifiers and candidate relations | Complete hardware compatibility |
 | UDRV v1 | Versioned manifest and file-integrity metadata | Driver installation or loading |
 | OPL v1 | Typed, bounded, workspace-confined inspection plans | Arbitrary host-code execution |
+| OPLAG v2 | Typed, provider-neutral cloud resource and workload plans | Cloud API access, provisioning or remote execution |
 | Evidence Case v1 | Local JSON records and append-only hash chain | Digital signature or non-repudiation |
 | Rust desktop workspace | Slint-based inventory front end | Full parity with every Python inspection path |
 
 Live Plug-and-Play collection is Windows-specific. Offline package and saved-report workflows can run on supported hosts. Imported files are untrusted input and remain subject to parser and resource limits.
 
-OPlague does not install, remove, enable, disable or modify drivers; flash firmware; execute package payloads; load inspected DLLs; or certify device compatibility. A hash identifies bytes; it is not a publisher signature.
+OPlague does not install, remove, enable, disable or modify drivers; flash firmware; execute driver/installer payloads; load inspected DLLs; or certify device compatibility. Inspection does not prevent a separately selected user-mode executable or test from being launched through an isolated runner when that capability is implemented. A hash identifies bytes; it is not a publisher signature.
 
 ## Architecture
 
@@ -80,11 +83,18 @@ Inspect a UDRV package and emit JSON:
 python tools/udrv_inspector.py path/to/package.udrv --json
 ~~~
 
-Check and run the OPL example:
+Validate and run the included OPL example:
 
 ~~~sh
 python -m oplague.lang check examples/config-audit.opl
 python -m oplague.lang run examples/config-audit.opl
+~~~
+
+Check and compile a provider-neutral OPLAG v2 cloud plan:
+
+~~~sh
+python -m oplag check examples/cloud-platform.oplag
+python -m oplag build examples/cloud-platform.oplag --output build/cloud-platform.manifest.json
 ~~~
 
 Run Python tests:
@@ -93,40 +103,46 @@ Run Python tests:
 python -m unittest discover -s tests -v
 ~~~
 
-## Build the Rust workspace
+See the [OPL v1 reference](docs/OPL_LANGUAGE_V1.md) for the supported language slice and the [Evidence Case guide](docs/OPLAGUE_EVIDENCE_CASE_V1.md) for local evidence-ledger commands.
 
-~~~sh
-cargo build --workspace
-cargo test --workspace
-~~~
+## Safety model — read-only by design
 
-Run the Slint desktop target:
+OPlague is an inspection tool, not a driver manager, updater, installer or repair utility.
 
-~~~sh
-cargo run -p oplague-desktop
-~~~
+- It does not install, remove, enable, disable, unload or modify drivers or devices.
+- It does not load or execute inspected binaries and does not extract imported driver archives.
+- Parsers treat imported files as untrusted data and enforce resource/path limits.
+- Hashes identify content and help detect changes; they are not publisher signatures.
+- Evidence ledgers are hash-linked and tamper-evident, but a hash chain is not a digital signature.
+- Compatibility candidates and telemetry are evidence for review, not automatic approval or instructions to apply.
 
-The workspace uses Rust edition 2024 and forbids unsafe Rust in workspace crates. The desktop target does not make Windows-only device collection portable.
+## Interface identity
 
-## Evidence review
+OPlague's desktop presentation belongs to **MORA**, the shared Ivan-VHS design system. The common theme names are **MORA Light** and **MORA Dark**; device state, signature information, warnings and errors remain explicitly labelled and are never communicated by brand colour alone.
 
-Review input provenance, parser warnings, unknown fields and resource-limit outcomes before acting on a report. A candidate match is not a compatibility decision. A hash chain provides integrity linkage, not a digital signature.
+## Explore the project
+
+## Folder Command Deck
+
+See [apps/desktop/COMMAND_DECK.md](apps/desktop/COMMAND_DECK.md) for the app-specific Capability Index, Context Workbench and Live State / Schema / Execution Log contract. The deck preserves the current implementation and adapter boundaries.
 
 ## Documentation and license
 
-- [Documentation index](docs/README.md) — complete topic catalog and implementation boundaries.
-- [Documentation control](docs/DOCUMENTATION_CONTROL.md) — evidence, maturity, safety and localization gates.
-- [Compression and integrity standard](docs/DOCUMENTATION_COMPRESSION_STANDARD.md) — lossless documentation maintenance.
 - [Architecture](docs/ARCHITECTURE.md)
 - [Feature matrix](docs/FEATURES.md)
 - [UDRV v1 format](docs/UDRV_FORMAT_V1.md)
 - [OPL language](docs/OPL_LANGUAGE_V1.md)
+- [OPLAG Cloud Language v2](docs/OPLAG_CLOUD_LANGUAGE_V2.md) — typed cloud resource declarations, deterministic manifests and strict no-provisioning boundaries.
 - [Evidence Case v1](docs/OPLAGUE_EVIDENCE_CASE_V1.md)
 - [Security policy](SECURITY.md)
 - [Contributing](CONTRIBUTING.md)
 
 OPlague is distributed under [Apache-2.0](LICENSE).
 
-## Shared visual system
+## Sovereign repository operations
 
 This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
+
+## Governance: approvals, amounts and language choice
+
+See [the approval, amounts and language policy](docs/APPROVAL_BUDGET_LANGUAGE_POLICY_V1.md) and [its machine-readable profile](governance/approval-policy.v1.json). C, C++ and C# are accepted by module ownership and target constraints; no blanket migration is required. Non-zero spending remains blocked until currency, budget and approval bands are configured. Policy files do not replace verified GitHub Rulesets or CI enforcement.
