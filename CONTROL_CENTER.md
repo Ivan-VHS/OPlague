@@ -1,4 +1,4 @@
-# OPlague — System Control Center
+# System Control Center
 
 **Основное приложение:** OPlague Desktop Workbench — Rust + Slint.
 
