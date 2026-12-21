@@ -41,6 +41,9 @@ jobs:
           git diff --cached --quiet
           if ($LASTEXITCODE -ne 0) {
             git commit -m "docs(readme): refresh live OPlague screenshot"
+            # The capture process can leave Windows display-side files dirty.
+            # Keep only the committed screenshot before rebasing onto concurrent PR updates.
+            git reset --hard HEAD
             git fetch origin "$env:TARGET_BRANCH"
           if ($LASTEXITCODE -ne 0) { throw "Could not fetch the current PR branch before adding the screenshot." }
           git rebase "origin/$env:TARGET_BRANCH"

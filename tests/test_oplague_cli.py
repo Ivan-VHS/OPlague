@@ -67,9 +67,9 @@ class OPlagueCliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             inf = Path(directory) / "network.inf"
             inf.write_text(
-                '[Version]\\nSignature="$Windows NT$"\\n'
-                '[Manufacturer]\\n%Vendor%=Models,NTamd64\\n'
-                '[Models.NTamd64]\\n%Device%=Install,PCI\\\\VEN_1234&DEV_5678\\n',
+                '[Version]\nSignature="$Windows NT$"\n'
+                '[Manufacturer]\n%Vendor%=Models,NTamd64\n'
+                '[Models.NTamd64]\n%Device%=Install,PCI\\\\VEN_1234&DEV_5678\n',
                 encoding="utf-8",
             )
             payload = {
