@@ -1,72 +1,58 @@
-# Driver Vault, Clean-Extract и жизненный цикл драйвера
+# Driver Vault and device lifecycle management
 
-## 0. Режимы: инспекция и применение
+OPlague now combines device/package evidence with a separate, explicitly approved Windows management path. Inspection remains non-mutating; device or Driver Store changes are performed only by the transaction service described in DRIVER_TRANSACTION_ARCHITECTURE_V1.md.
 
-Инспекция, разбор INF/ZIP, построение совместимости и создание плана по умолчанию остаются read-only. Это не означает, что OPlague является только просмотрщиком: для Windows добавлен отдельный исполнитель `tools.driver_apply`, который применяет только операции `install` и `update` через фиксированный `%WINDIR%/System32/pnputil.exe`.
+## 1. Driver Vault and provenance
 
-Применение возможно лишь при одновременном выполнении условий: пакет повторно хешируется и совпадает с планом; SHA-256 выбранного INF совпадает с digest, включённым в план при его создании; INF находится внутри выбранного каталога распакованного пакета без символьных ссылок; INF повторно разбирается, и сам файл содержит тот же Hardware ID, который указан в плане; целевое устройство повторно обнаружено через локальный PnP inventory, и живой Hardware ID по-прежнему совпадает с ID из плана; аудит пакета имеет состояние `passed`; подпись обозначена в evidence как `trusted` (окончательную проверку подписи и политики выполняет Windows при установке); отсутствуют блокеры и предупреждения; процесс запущен с правами администратора; оператор передал точную строку `INSTALL DRIVER <plan_sha256>` либо `UPDATE DRIVER <plan_sha256>`.
+Keep the original package and its evidence together: import source, source URL/path, acquisition time, SHA-256, provider, version, class, Hardware IDs, Compatible IDs, target OS, dependencies and catalog signature status. A filename is not proof of provider or version.
 
-План без привязанного INF digest остаётся валидным read-only планом, но не получает apply capability. `pnputil` вызывается аргументами без shell. Операции firmware, произвольный EXE/installer payload, загрузка DLL, обход политики подписи, удаление/отключение устройств и rollback без закреплённого исходного пакета не реализованы. Подтверждение в CLI — явное подтверждение оператора, но не криптографическая личность; конечную политику установки и подписи контролирует Windows.
+The current transaction path accepts a regular .inf file from an extracted package directory. It requires a package-local catalog file and a Windows trust-provider signature result of Valid. The package tree is size-bounded, hashed, and re-hashed immediately before applying the plan. EXE installer payloads are never launched by the inspector.
 
+## 2. Device lifecycle actions
 
-## 1. Каталог пакетов
+The desktop management panel supports:
+- enable one selected PnP device;
+- disable one selected PnP device;
+- restart one selected PnP device.
 
-Driver Vault хранит неизменённый оригинальный пакет и отдельную запись происхождения: источник, URL/путь импорта, дата получения, SHA-256, поставщик, версия, класс, Hardware IDs, Compatible IDs, целевые ОС, зависимости и состояние подписи.
+Each action targets an exact PnP instance ID and uses PnPUtil through a fixed argument vector. No wildcard, bulk action, raw command string or automatic elevation is allowed. Disabling/restarting critical system device classes is blocked. Display, network and input devices produce interruption warnings.
 
-Имя файла не является доказательством поставщика или версии. Источником версии являются метаданные пакета и/или доверенный API ОС; противоречия фиксируются.
+## 3. Driver Store lifecycle
 
-## 2. Clean-Extract pipeline
+Supported actions:
+- **Stage:** add a signed package to Driver Store without forcing a device binding.
+- **Install/update:** prepare only when OPlague finds exactly one direct-ID candidate and can identify the current non-boot-critical OEM driver package. Export that previous package before applying the update.
+- **Remove:** delete only an exact oem#.inf package that is not boot-critical and has no current device bindings. Export it first. Normal removal never uses /uninstall or /force.
 
-1. Создать временный каталог с ограниченными правами.
-2. Проверить тип, размер, число файлов и вложенность архивов.
-3. Распаковать только поддерживаемые форматы без запуска скриптов/installer payload.
-4. Разобрать INF как декларативный текст с ограничениями парсера.
-5. Найти ссылки на SYS/CAT/DLL и установить их принадлежность.
-6. Построить dependency manifest.
-7. Проверить hash и подписи оригинальных артефактов.
-8. Сформировать отчёт с состояниями «обнаружено / неизвестно / подтверждено».
-9. Сохранить оригинал неизменным.
-10. Подготовить новый пакет только как отдельный артефакт.
+Windows retains responsibility for driver ranking. PnPUtil /install may update other devices for which Windows ranks the selected package as a better match; the UI discloses this before approval. OPlague's candidate list is not a full reproduction of SetupAPI ranking.
 
-EXE — исполняемый файл. По умолчанию он не запускается. Если поддерживается документированный vendor extraction switch, он применяется только в изолированной среде и с видимым согласием пользователя. Иначе пакет помечается «требуется внешний безопасный источник/ручная распаковка».
+## 4. Trust and compatibility
 
-## 3. Цифровые подписи
+- Validate INF metadata and model IDs without evaluating INF directives.
+- Verify the package-local catalog with Windows Authenticode.
+- Keep hash integrity, publisher trust, architecture, device-ID match, OS support and runtime health as separate facts.
+- An exact Hardware ID match is a candidate, not a compatibility certification.
+- Do not disable signature enforcement to install a package.
+- Do not treat a local self-signed certificate as WHQL or trusted publisher evidence.
 
-- Проверять подпись средствами доверенной ОС/каталога сертификатов.
-- Записывать сертификат подписанта, цепочку, timestamp и результат проверки.
-- Проверять, что CAT покрывает файлы пакета.
-- Любое изменение подписанного пакета аннулирует исходное доказательство целостности.
-- Локальный self-signed certificate не приравнивается к Microsoft WHQL или доверенной подписи производителя.
-- Не отключать enforcement ради установки неподписанного пакета.
+## 5. Transaction approval and audit
 
-## 4. Совместимость
+Every mutation uses an expiring plan containing the exact target, package digest, before-state fingerprint, warnings, affected objects and a one-time typed confirmation phrase. Apply requires an already elevated Windows session. OPlague does not silently prompt for credentials or relaunch with administrator privileges.
 
-Совместимость оценивается по ОС/build/архитектуре, Hardware ID/Compatible ID, классу, зависимостям, подписи и известным ограничениям. Статус кандидата: Compatible, PotentiallyCompatible, Conflict, Unsupported или Unknown. Unknown не превращается в Compatible.
+Before applying, the service re-reads the target and verifies it has not changed. After the operation it collects state again and writes a local JSONL audit record. If the state differs from the plan, the operation is rejected before issuing the command.
 
-## 5. Установка и удаление
+## 6. Backup and rollback
 
-Любая write операция обязана иметь:
-- точное устройство и пакет;
-- diff ожидаемых изменений;
-- проверку платформы и подписи;
-- проверку зависимостей;
-- проверенный baseline/snapshot;
-- подтверждение пользователя;
-- запуск через allowlisted OS API/service;
-- post-install validation;
-- журнал результата;
-- план отката.
+Driver update/removal exports the previous package before the change. An update can be rolled back only when the newly selected package is bound to the target device alone and the old package export is unambiguous. Rollback requires its own typed confirmation.
 
-Операции запрещаются, если не удаётся получить необходимый snapshot, проверить целевой пакет или установить безопасное состояние для восстановления.
+If a package is shared, a backup cannot be verified, a device is offline, or Windows rejects the inverse action, OPlague reports that manual recovery is required. It does not promise recovery from boot failures or every hardware state. Restart has no inverse operation.
 
-В Windows механизм должен опираться на SetupAPI/Configuration Manager и документированные операции Driver Store. Нельзя самостоятельно удалять случайные файлы из DriverStore или чистить нераспознанные registry keys.
+## 7. Explicit non-goals for this release
 
-## 6. Сиротские устройства и пакеты
+No firmware flashing, BIOS/UEFI updates, forced removal of active drivers, arbitrary registry editing, service manipulation, raw device IOCTL, device deletion, silent background services, package payload execution, or third-party driver downloads. Those features require independent platform contracts and recovery qualification.
 
-Понятия «дублирующийся», «старый» и «неиспользуемый» требуют доказательства. Не удалять устройства из-за совпадения friendly name. Сравнивать instance IDs, parent/child relationship, hardware IDs, provider и package bindings. Сначала показывать preview и предлагать экспорт/backup.
+## 8. Lifecycle states
 
-## 7. Driver Lifecycle состояния
+Discovered → PackageVerified → CompatibilityReviewed → PlanPrepared → AwaitingConfirmation → Applying → Verifying → Completed.
 
-Discovered → CandidateFound → PackageVerified → CompatibilityChecked → PlanPrepared → SnapshotVerified → AwaitingConfirmation → Applying → Verifying → Completed.
-
-При отказе: Rejected, Failed, RollbackRequired, RolledBack или ManualRecoveryRequired. Все переходы сопровождаются структурированным событием.
+Failure paths: Rejected, Failed, VerificationRequired, RollbackRequired, RolledBack or ManualRecoveryRequired. Each state transition must be backed by a transaction event, not inferred from a command exit code alone.

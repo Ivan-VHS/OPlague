@@ -12,10 +12,13 @@
   "allow_fork_prs": false,
   "required_workflows": [
     "Repository completeness gate",
-    "CodeQL",
+    "CodeQL Security Analysis",
     "Beelzebul security gate",
     "Project maturity gates",
     "Repository quality",
-    "Secret history scan"
-  ]
+    "Secret history scan",
+    "Orchestration Contract"
+  ],
+  "require_branch_protection": false,
+  "allow_branch_protection_bypass": false
 }
