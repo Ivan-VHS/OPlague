@@ -25,6 +25,14 @@ MOTION_PANEL_MS = (160, 240)
 MOTION_CONTEXT_MS = (260, 380)
 ECO_VISUALS_MAX_MS = 80
 
+# Tk font sizes are points (not percentages); keep every surface within a
+# legible desktop scale so a 760x520 workbench never inherits oversized text.
+BASE_FONT_PT = 10
+TITLE_FONT_PT = 22
+SECTION_FONT_PT = 12
+LABEL_FRAME_FONT_PT = 11
+MONO_FONT_PT = 10
+
 
 def spacing_px(index: int) -> int:
     """Return one bounded spacing token by zero-based scale index."""
@@ -250,13 +258,13 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     except tk.TclError:
         pass
 
-    style.configure(".", font=(ui_font, 50), background=colors["bg"], foreground=colors["fg"])
+    style.configure(".", font=(ui_font, BASE_FONT_PT), background=colors["bg"], foreground=colors["fg"])
     style.configure("TFrame", background=colors["bg"])
     style.configure("Panel.TFrame", background=colors["surface"])
     style.configure("Card.TFrame", background=colors["elevated"])
     style.configure("TLabel", background=colors["bg"], foreground=colors["fg"])
-    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, 90, "bold"))
-    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, 60, "bold"), padding=(4, 5))
+    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, TITLE_FONT_PT, "bold"))
+    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, SECTION_FONT_PT, "bold"), padding=(4, 5))
     style.configure("Muted.TLabel", background=colors["bg"], foreground=colors["muted"])
     for status_name in ("Success", "Warning", "Error", "Info"):
         token = status_name.lower()
@@ -312,7 +320,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
         foreground=[("selected", colors["fg"]), ("active", colors["fg"])],
     )
     style.configure("TLabelframe", background=colors["surface"], bordercolor=colors["border"])
-    style.configure("TLabelframe.Label", background=colors["surface"], foreground=colors["heading"], font=(section_font, 55, "bold"))
+    style.configure("TLabelframe.Label", background=colors["surface"], foreground=colors["heading"], font=(section_font, LABEL_FRAME_FONT_PT, "bold"))
     style.configure(
         "Treeview", rowheight=MINIMUM_INTERACTIVE_TARGET_PX, background=colors["surface"],
         fieldbackground=colors["surface"], foreground=colors["fg"],
@@ -325,7 +333,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     )
     style.configure(
         "Treeview.Heading", padding=(9, 9), background=colors["elevated"],
-        foreground=colors["fg"], relief="flat", font=(ui_font, 50, "bold"),
+        foreground=colors["fg"], relief="flat", font=(ui_font, BASE_FONT_PT, "bold"),
     )
     style.configure("TSeparator", background=colors["border"])
     style.configure("Horizontal.TProgressbar", background=colors["brand"], troughcolor=colors["elevated"])
@@ -338,7 +346,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
                     insertbackground=colors["editor_text"], selectbackground=colors["selection"],
                     selectforeground=colors["selection_fg"], highlightbackground=colors["border"],
                     highlightcolor=colors["focus"], highlightthickness=1, relief="flat", borderwidth=1,
-                    font=(mono_font, 50),
+                    font=(mono_font, MONO_FONT_PT),
                 )
             elif isinstance(widget, tk.Listbox):
                 widget.configure(
@@ -346,7 +354,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
                     selectbackground=colors["selection"], selectforeground=colors["selection_fg"],
                     highlightbackground=colors["border"], highlightcolor=colors["focus"],
                     highlightthickness=1, relief="flat", borderwidth=1,
-                    font=(mono_font, 25),
+                    font=(mono_font, MONO_FONT_PT),
                 )
             elif isinstance(widget, tk.Entry):
                 widget.configure(
