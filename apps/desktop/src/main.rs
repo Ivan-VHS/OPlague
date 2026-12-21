@@ -7,6 +7,9 @@ mod ui {
 
 use ui::MainWindow;
 use slint::ComponentHandle;
+use std::fs::OpenOptions;
+use std::io::Write;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use oplague_core::{BusType, InventorySnapshot};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -46,7 +49,7 @@ fn inventory_view(snapshot: &InventorySnapshot) -> InventoryView {
     } else if snapshot.devices.is_empty() {
         "Устройства не обнаружены".to_owned()
     } else {
-        format!("{} устройств обнаружено", snapshot.devices.len())
+        "provider unavailable"
     };
 
     let detail = if snapshot.devices.is_empty() {
