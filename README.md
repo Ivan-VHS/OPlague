@@ -1,7 +1,9 @@
 # OPlague
 <p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS engineering portfolio — OPlague" width="100%"></p>
 
-**Hardware inventory and driver-package analysis with a read-only inspection path.**
+![Ivan-VHS](assets/ivan-vhs-brand.svg)
+
+**Read-only hardware inventory and driver-package analysis.**
 
 OPlague collects local device metadata, inspects selected driver-package files and produces source-attributed evidence. Inspection is read-only and never launches imported input as a side effect. Separately reviewed user-mode code may be run only through an explicit, isolated test workflow when a qualified runner is available; this does not authorize driver, installer or firmware execution.
 

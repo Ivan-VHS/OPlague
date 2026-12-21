@@ -1,14 +1,24 @@
 # OPlague documentation
 
-The root [README](../README.md) is the product entry point for purpose, capability maturity, safety boundaries and the supported workflow. The [OPlague workbench screenshot](../assets/screenshots/oplague-workbench.png) shows the repository's captured UI; the interface preview SVG is supplemental artwork.
+## Shared ecosystem architecture
+
+- [Ivan-VHS ecosystem architecture v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_ECOSYSTEM_ARCHITECTURE_V1.md) — shared ownership, module boundaries, versioned contracts, compatibility and CI rules across the eight repositories.
+
+## Executable implementation
 
 ## Start here
 
-- [Feature matrix](FEATURES.md) — delivered inspection, evidence and reporting behavior.
-- [Architecture](ARCHITECTURE.md) — read-only evidence flow, module ownership and trust boundaries.
-- [OPL Language v1](OPL_LANGUAGE_V1.md) — declarative inspection syntax, typed IR and execution limits.
-- [UDRV format v1](UDRV_FORMAT_V1.md) — package manifest, path rules and resource bounds.
-- [Development status](FEATURES.md) — use the feature matrix as the current source for implementation maturity.
+- [Architectural restructuring program v1](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — repository-specific module boundaries, dependency direction, migration gates and acceptance criteria.
+- [Module-boundary registry](../.architecture/module-boundaries.v1.json) — separated inspection/inventory modules and remaining desktop/tooling hotspots.
+- [Inspection language and workbench architecture](INSPECTION_LANGUAGE_AND_WORKBENCH.md) — proposed OPQ plan language, typed effects, OPIR and the existing desktop workbench integration; not yet implemented.
+
+## Environmental sensor evidence
+
+- [AETHER-PULSE device evidence boundary v1](AETHER_PULSE_DEVICE_EVIDENCE_BOUNDARY_V1.md) — read-only capability inventory only; no sensor collection, driver control or presence inference.
+
+- [Digital Necropolis infrastructure evidence v2](DIGITAL_NECROPOLIS_INFRASTRUCTURE_EVIDENCE_V2.md) — read-only inventory/evidence for storage, network, optical transceivers, facility sensors, power and robotics hardware.
+
+- [Crystalline Pact sensor evidence](ENVIRONMENTAL_SENSOR_EVIDENCE_LCO_V1.md#crystalline-pact-sensor-evidence-profile) — read-only evidence for low-light, thermal, water-analysis and spectroscopy instruments; central ontology: [Kaskad CP v1](https://github.com/Ivan-VHS/Kaskad/blob/main/docs/CRYSTALLINE_PACT_ALPHA_GENESIS_V1.md).
 
 - [LCO environmental sensor evidence profile](ENVIRONMENTAL_SENSOR_EVIDENCE_LCO_V1.md) — read-only inspection of environmental instrumentation and driver/package provenance; preserves the no-install/no-flash boundary.
 - [Facility Evidence Snapshot v1](../schemas/oplage.facility-snapshot.v1.schema.json) — device inventory and declared sensor capabilities only; actual measurement streams stay in Pytyliki/DAK.
@@ -29,7 +39,6 @@ The root [README](../README.md) is the product entry point for purpose, capabili
 
 **Little dictionary:** index = a table of contents; evidence = information we can check; limit = what a tool does not do.
 
-
 **Documentation baseline:** 2026-11-26 · **Project status:** development / Windows-first read-only workbench.
 
 [English README](../README.md) · [Українська](../README.uk.md) · [Русский](../README.ru.md) · [简体中文](../README.zh-CN.md)
@@ -48,8 +57,7 @@ The root [README](../README.md) is the product entry point for purpose, capabili
 - [Repository OS evidence schema](../schemas/oplage.repository-os-evidence.v1.schema.json) — versioned read-only driver-package evidence envelope.
 
 - [Pulse inspection policy v1](PULSE_INSPECTION_POLICY_V1.md) — exact read-only capability allowlists and UDRV-aligned budget limits.
-- [Core references
-
+## Core references
 - [Early math pack security contract](EARLY_MATH_PACK_SECURITY.md) — read-only limits for declarative activity packs.
 - [NTSR / КНФ-20 scientific corpus review](https://github.com/Ivan-VHS/DAK/blob/main/docs/SCIENTIFIC_CORPUS_REVISION_STANDARD_V1.md) — terminology, provenance, reproducibility and claim calibration for device compatibility, driver metadata, security and telemetry (dependency: DAK #282).
 
@@ -80,8 +88,6 @@ The root [README](../README.md) is the product entry point for purpose, capabili
 
 ## Documentation rule
 
-- [UDRV format v1](UDRV_FORMAT_V1.md) — bounded manifest and payload-integrity inspection.
-- [Device compatibility graph](DEVICE_COMPATIBILITY_GRAPH.md) — exact-ID candidate relationships, not certification.
 - [Reaper runtime integration](REAPER_RUNTIME_INTEGRATION.md) — versioned snapshot and telemetry policy boundaries.
 - [Drive Lens evidence ledger](DRIVE_LENS_EVIDENCE_LEDGER.md)
 - [Hardware ID lint](HARDWARE_ID_LINT.md)
@@ -97,4 +103,7 @@ Read-only inspection is not installation or remediation. Hardware-ID matches are
 
 ## Human continuity research
 
-- [HC-CRG Device Evidence Contract v1](HC_CRG_DEVICE_EVIDENCE_V1.md) — read-only inspection evidence for facility sensor equipment; no driver/firmware/device mutation and no certification claim.
+- [Ivan-VHS unified documentation standard](https://github.com/Ivan-VHS/DAK/blob/main/docs/UNIFIED_DOCUMENTATION_STANDARD.md) — shared maturity, evidence, localization and lossless-compaction rules.
+
+- [Documentation compression and integrity standard](DOCUMENTATION_COMPRESSION_STANDARD.md) — Preserves commands, contracts, limits, warnings, diagnostics, rollback steps and evidence while removing repetition; required for documentation edits.
+- [Documentation control](DOCUMENTATION_CONTROL.md) — repository-specific publication and evidence gates.
