@@ -3,9 +3,14 @@
 from __future__ import annotations
 
 import random
+import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from oplage_app import parse_inf_text
 from tools.udrv_inspector import PackageError, _parse_manifest, inspect_package

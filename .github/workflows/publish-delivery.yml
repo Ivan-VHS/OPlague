@@ -19,7 +19,7 @@ jobs:
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_repository.full_name == github.repository &&
       (github.event.workflow_run.head_branch == 'main' || startsWith(github.event.workflow_run.head_branch, 'v'))
-    uses: Ivan-VHS/DAK/.github/workflows/reusable-delivery.yml@main
+    uses: Ivan-VHS/DAK/.github/workflows/reusable-delivery.yml@4b1e2047cd7cdff469b3c6df82656a5b7cdbedbc
     with:
       project: oplague
       artifact_name: OPlague-windows-x64
