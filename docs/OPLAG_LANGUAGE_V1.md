@@ -8,7 +8,7 @@
 
 ## 1. Purpose
 
-OPLAG is a declarative, keyboard-first language for describing platform resources and their relationships: configuration files, driver package files, native shared-library metadata, requirements and safety policy. The v1 compiler is deliberately static. It produces a deterministic JSON manifest and never installs, loads, extracts or executes the resources it describes.
+OPLAG is the cloud-oriented language track of the Ivan-VHS ecosystem. Its v1 delivered subset is a declarative, keyboard-first language for describing platform resources and their relationships: configuration files, driver package files, native shared-library metadata, requirements and safety policy. The v1 compiler is deliberately static. It produces a deterministic JSON manifest and never installs, loads, extracts or executes the resources it describes. This identity does not mean that a cloud-provider API, network control plane, credential manager or deployment backend is implemented.
 
 OPLAG is not the OPlague application, and this bootstrap compiler does not replace OPlague's existing INF/ZIP/UDRV/PE inspectors.
 
@@ -104,6 +104,10 @@ python -m oplag check examples/platform.oplag --root ./fixture
 ## 7. Interoperability
 
 OPLAG exports data only through oplag.manifest.v1. A future REAPER adapter may consume this manifest as a declared platform graph, but the registry edge remains bootstrap until a tested consumer exists. PYTYLIKI C ABI calls, VENTU audio graphs and OPlague inspection reports remain distinct contracts; none are silently embedded in the language runtime.
+
+## Related language surface: OPLAG Cloud v2
+
+OPLAG v1 remains the static platform-manifest contract described above. OPLAG Cloud v2 is a separately versioned extension using the `oplag 2` header and the `oplag.manifest.v2` schema. Cloud declarations are rejected in v1 sources; existing `.opl` inspection plans are unaffected. See [OPLAG Cloud Language v2](OPLAG_CLOUD_LANGUAGE_V2.md) for the full English grammar, semantic model, feature registry and execution boundary.
 
 ## 8. Conformance and versioning
 
