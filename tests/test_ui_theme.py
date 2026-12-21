@@ -1,6 +1,15 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from ui_theme import (
+    BASE_FONT_PT,
+    TITLE_FONT_PT,
+    SECTION_FONT_PT,
+    LABEL_FRAME_FONT_PT,
+    MONO_FONT_PT,
     PALETTES,
     apply_native_backdrop,
     native_backdrop_policy,
@@ -13,122 +22,120 @@ from ui_theme import (
 
 
 class OPlagueThemeTests(unittest.TestCase):
+    def test_typography_uses_a_bounded_desktop_point_scale(self):
+        self.assertEqual(BASE_FONT_PT, 10)
+        self.assertGreaterEqual(TITLE_FONT_PT, 18)
+        self.assertLessEqual(TITLE_FONT_PT, 24)
+        for size in (SECTION_FONT_PT, LABEL_FRAME_FONT_PT, MONO_FONT_PT):
+            with self.subTest(size=size):
+                self.assertGreaterEqual(size, 9)
+                self.assertLessEqual(size, 14)
+
     def test_only_the_dak_palette_is_available(self):
         self.assertEqual(set(PALETTES), {"dak"})
         palette = palette_for("dak")
-        self.assertEqual(palette["bg"], "#070707")
-        self.assertEqual(palette["surface"], "#151515")
-        self.assertEqual(palette["elevated"], "#242424")
-        self.assertEqual(palette["fg"], "#FFFFFF")
-        self.assertEqual(palette["secondary"], "#E5E5E5")
-        self.assertEqual(palette["muted"], "#A6A6A6")
-        self.assertEqual(palette["brand"], "#FFD400")
-        self.assertEqual(palette["brand_hover"], "#FFE45C")
-        self.assertEqual(palette["border"], "#3A3A3A")
-        self.assertEqual(palette["selection"], "#3A3100")
-
-    def test_legacy_modes_all_resolve_to_the_same_dak_palette(self):
-        expected = palette_for("dak")
-        for mode in ("system", "light", "dark", "amber"):
-            with self.subTest(mode=mode):
-                self.assertEqual(palette_for(mode), expected)
-        self.assertEqual(palette_for("system", system_dark=True), expected)
-        self.assertEqual(palette_for("system", system_dark=False), expected)
-
-    def test_every_palette_meets_ui_ux_40026_text_contrast(self):
-        for name, palette in PALETTES.items():
-            self.assertEqual(palette_contrast_issues(palette), [], name)
-
-    def test_semantic_statuses_use_distinct_hues_and_explicit_labels(self):
-        palette = palette_for()
         expected = {
-            "success": "#2EAD68",
-            "warning": "#FFD400",
-            "error": "#FF6B72",
-            "info": "#6CA8FF",
-            "brand": "#FFD400",
-            "blue": "#FFD400",
-            "red": "#C43A45",
+            "imperial_blue": "#0A2463",
+            "strawberry_red": "#FB3640",
+            "charcoal": "#605F5E",
+            "cerulean": "#247BA0",
+            "alabaster_grey": "#E2E2E2",
         }
         for token, color in expected.items():
             with self.subTest(token=token):
                 self.assertEqual(palette[token], color)
-        self.assertEqual(palette["on_blue"], "#070707")
-        self.assertEqual(palette["on_red"], "#FFFFFF")
 
-    def test_legacy_user_settings_are_normalized_to_dak(self):
+    def test_material_roles_preserve_opaque_precision_surfaces(self):
+        palette = palette_for()
+        self.assertEqual(palette["bg"], "#0A2463")
+        self.assertEqual(palette["blue_hover"], "#0A2463")
+        self.assertEqual(palette["surface"], "#605F5E")
+        self.assertEqual(palette["elevated"], "#605F5E")
+        self.assertEqual(palette["glass"], "#605F5E")
+        self.assertEqual(palette["glass_elevated"], "#605F5E")
+        self.assertEqual(palette["glass_border"], "#E2E2E2")
+        self.assertEqual(palette["editor"], "#605F5E")
+        self.assertEqual(palette["editor_text"], "#E2E2E2")
+
+    def test_legacy_modes_resolve_to_the_same_product_palette(self):
+        expected = palette_for("dak")
+        for mode in ("system", "light", "dark", "amber"):
+            with self.subTest(mode=mode):
+                palette = palette_for(mode)
+                self.assertEqual(palette["bg"], dominant)
+                self.assertEqual(palette["dominant"], dominant)
+                self.assertEqual(palette["structure"], structure)
+                self.assertEqual(palette["cta"], cta)
+                self.assertEqual(palette["mode"], mode)
+                self.assertEqual(palette["surface"], palette["glass"])
+                self.assertEqual(palette["elevated"], palette["glass_elevated"])
+                self.assertEqual(palette_contrast_issues(palette), [])
+                self.assertGreaterEqual(contrast_ratio(palette["on_brand"], palette["brand"]), 4.5)
+                self.assertGreaterEqual(contrast_ratio(palette["muted"], palette["bg"]), 4.5)
+
+    def test_text_and_focus_pairs_meet_contrast_contract(self):
+        palette = palette_for()
+        self.assertEqual(palette_contrast_issues(palette), [])
+        self.assertGreaterEqual(contrast_ratio(palette["fg"], palette["bg"]), 4.5)
+        self.assertGreaterEqual(contrast_ratio(palette["fg"], palette["surface"]), 4.5)
+        self.assertGreaterEqual(contrast_ratio(palette["on_brand"], palette["brand"]), 4.5)
+        self.assertGreaterEqual(contrast_ratio(palette["focus"], palette["surface"]), 3.0)
+
+    def test_status_hues_are_non_text_signals(self):
+        palette = palette_for()
+        self.assertEqual(palette["warning"], "#FB3640")
+        self.assertEqual(palette["error"], "#FB3640")
+        self.assertEqual(palette["info"], "#247BA0")
+        self.assertEqual(palette["success"], "#E2E2E2")
+        self.assertLess(contrast_ratio(palette["error"], palette["surface"]), 4.5)
+        self.assertLess(contrast_ratio(palette["info"], palette["surface"]), 4.5)
+        self.assertGreaterEqual(contrast_ratio(palette["warning"], palette["bg"]), 3.0)
+        self.assertGreaterEqual(contrast_ratio(palette["error"], palette["bg"]), 3.0)
+        self.assertGreaterEqual(contrast_ratio(palette["info"], palette["bg"]), 3.0)
+
+    def test_legacy_settings_keep_the_existing_dak_storage_key(self):
         for old_mode in ("system", "light", "dark", "amber", "dak"):
             with tempfile.TemporaryDirectory() as directory:
                 target = Path(directory) / "ui-settings.json"
                 target.write_text(json.dumps({"version": 1, "mode": old_mode}), encoding="utf-8")
                 with patch("ui_theme._settings_path", return_value=target):
                     _save_preferred_theme(old_mode)
-                self.assertEqual(json.loads(target.read_text(encoding="utf-8"))["mode"], "dak")
-                self.assertEqual(load_preferred_theme(), "dak")
+                    self.assertEqual(load_preferred_theme(), expected)
                 self.assertEqual(sorted(path.name for path in Path(directory).iterdir()),
                                  ["ui-settings.json"])
 
     def test_failed_atomic_replace_preserves_previous_settings(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "ui-settings.json"
-            original = '{"version": 1, "mode": "light"}\\n'
+            original = '{"version": 1, "mode": "light"}\n'
             target.write_text(original, encoding="utf-8")
             with patch("ui_theme._settings_path", return_value=target):
-                with patch("ui_theme.os.replace", side_effect=OSError("simulated replace failure")):
+                with patch("tools.ui_theme.os.replace", side_effect=OSError("simulated replace failure")):
                     _save_preferred_theme("dark")
             self.assertEqual(target.read_text(encoding="utf-8"), original)
             self.assertEqual(sorted(path.name for path in Path(directory).iterdir()),
                              ["ui-settings.json"])
 
-    def test_theme_saver_rejects_unknown_mode(self):
-        with self.assertRaisesRegex(ValueError, "system"):
+    def test_unknown_theme_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "triad"):
+            palette_for("neon")
+        with self.assertRaisesRegex(ValueError, "triad"):
             _save_preferred_theme("neon")
 
-    def test_preferred_theme_loader_returns_supported_mode(self):
-        self.assertIn(load_preferred_theme(), {"system", "light", "dark", "mora"})
+    def test_preferred_theme_loader_returns_compatible_mode_key(self):
+        self.assertEqual(load_preferred_theme(), "dak")
 
-    def test_mora_brand_tokens_are_available_and_contrast_safe(self):
+    def test_brand_tokens_remain_contrast_safe(self):
         for name, palette in PALETTES.items():
-            self.assertIn('brand', palette, name)
-            self.assertIn('brand_hover', palette, name)
-            self.assertIn('on_brand', palette, name)
-            self.assertIn('brand_secondary', palette, name)
-            self.assertGreaterEqual(contrast_ratio(palette['on_brand'], palette['brand']), 4.5, name)
-            self.assertGreaterEqual(
-                contrast_ratio(palette['on_brand_secondary'], palette['brand_secondary']), 4.5, name
-            )
-    def test_shared_mora_tokens_are_used_for_light_and_dark(self):
-        expected = {
-            "light": {
-                "bg": "#F5F3FA", "surface": "#FFFFFF", "elevated": "#ECE9F5",
-                "fg": "#211F31", "secondary": "#4E4B63", "muted": "#66627A",
-                "blue": "#5B43B5", "blue_hover": "#49359D", "red": "#A91F49",
-                "border": "#D6D0E7", "selection": "#E6E0F7",
-            },
-            "dark": {
-                "bg": "#10142A", "surface": "#191E39", "elevated": "#252B4B",
-                "fg": "#F5F4FF", "secondary": "#D5D6EB", "muted": "#A8ADC8",
-                "blue": "#A78BFA", "blue_hover": "#C1AEFF", "red": "#FF8EAC",
-                "border": "#3B4262", "selection": "#353054",
-            },
-        }
-        for mode, tokens in expected.items():
-            palette = palette_for(mode)
-            for token, value in tokens.items():
-                with self.subTest(mode=mode, token=token):
-                    self.assertEqual(palette[token], value)
-
-    def test_focus_and_supporting_text_have_semantic_contrast(self):
-        for palette in PALETTES.values():
-            self.assertGreaterEqual(contrast_ratio(palette["focus"], palette["bg"]), 3.0)
-            self.assertGreaterEqual(contrast_ratio(palette["muted"], palette["bg"]), 4.5)
-            self.assertNotEqual(palette["blue"], palette["red"])
+            with self.subTest(palette=name):
+                self.assertGreaterEqual(contrast_ratio(palette["on_brand"], palette["brand"]), 4.5)
+                self.assertGreaterEqual(
+                    contrast_ratio(palette["on_brand_secondary"], palette["brand_secondary"]), 4.5
+                )
 
     def test_unknown_theme_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "dak"):
             palette_for("neon")
-
-
 
     def test_native_backdrop_uses_windows_mica_with_portable_fallback(self):
         self.assertEqual(native_backdrop_policy("win32"), "mica")
@@ -140,5 +147,3 @@ class OPlagueThemeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-

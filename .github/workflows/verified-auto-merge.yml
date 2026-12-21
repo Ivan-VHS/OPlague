@@ -2,16 +2,10 @@ name: Verified Mainline Auto-Merge
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   pull_request_review:
     types: [submitted, edited, dismissed]
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
-  pull_request_target:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
 
 permissions:
   contents: read
@@ -62,15 +56,13 @@ jobs:
 
   evaluate-and-enable:
     if: >-
-      (github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository) &&
       (github.event_name != 'pull_request_review' || github.event.pull_request.head.repo.full_name == github.repository) &&
-      (github.event_name == 'pull_request_target' || github.event_name == 'pull_request_review' ||
+      (github.event_name == 'pull_request_review' ||
        ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     permissions:
       contents: read
-    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -127,7 +119,8 @@ jobs:
 
   auto-merge:
     name: Enable native GitHub auto-merge
-    needs: [linux-validation, windows-desktop-build, readme, license]
+    # The Windows desktop build is owned by its own required workflow; cross-workflow needs are invalid here.
+    needs: [linux-validation, readme, license]
     if: github.event_name != 'workflow_dispatch' && github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -141,7 +134,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          REQUIRED_WORKFLOWS: '["CodeQL","Beelzebul security gate","Repository completeness gate"]'
+          REQUIRED_WORKFLOWS: '["CodeQL Security Analysis","Beelzebul security gate","Repository completeness gate"]'
         shell: bash
         run: |
           set -euo pipefail
