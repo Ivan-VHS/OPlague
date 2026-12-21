@@ -70,4 +70,12 @@ OPlague — інструмент інспекції, а не менеджер д
 
 [Матриця можливостей](docs/FEATURES.md) · [Архітектура](docs/ARCHITECTURE.md) · [Інформаційна архітектура](docs/INFORMATION_ARCHITECTURE.md) · [Довідник OPL](docs/OPL_LANGUAGE_V1.md) · [Формат UDRV](docs/UDRV_FORMAT_V1.md) · [Реліз](docs/RELEASE.md) · [Індекс документації](docs/README.md)
 
-Перед змінами прочитайте [CONTRIBUTING.md](CONTRIBUTING.md). Про вразливості повідомляйте через [SECURITY.md](SECURITY.md).
+Ліцензія: [Apache-2.0](LICENSE).
+
+## Матеріали для нових учасників
+
+- [Початок роботи](GETTING_STARTED.uk.md)
+- [Поширені запитання](FAQ.uk.md)
+
+## Повнота інженерної організації репозиторію
+Карта приймання проєкту за шкалою 0→100: [профіль інженерної повноти](docs/REPOSITORY_ENGINEERING_COMPLETENESS_V1.md). Машинний контракт шляхів і workflow: [repository-completeness.v1.json](repository-completeness.v1.json). Перевірка запускається командою `python tools/verify_repository_completeness.py`.
