@@ -249,7 +249,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
 
     try:
         root.configure(background=colors["bg"])
-        root.option_add("*Font", (ui_font, 50))
+        root.option_add("*Font", (ui_font, BASE_FONT_PT))
         root.option_add("*Text.background", colors["surface"])
         root.option_add("*Text.foreground", colors["fg"])
         root.option_add("*Text.insertBackground", colors["fg"])
