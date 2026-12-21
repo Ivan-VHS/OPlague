@@ -36,7 +36,7 @@ class BatchInspectionBudget:
 def _source_identity(path: Path) -> tuple[int, int, int, int, int]:
     info = path.lstat()
     if stat.S_ISLNK(info.st_mode) or not stat.S_ISREG(info.st_mode):
-        raise ValueError(f"package source is no longer a regular file: {path}")
+        raise ValueError(f"symbolic-link package source is not a regular file: {path}")
     return (
         int(info.st_dev),
         int(info.st_ino),
@@ -90,3 +90,63 @@ def inspect_batch(
             raise RuntimeError(f"package source changed during read-only inspection: {path.name}")
         reports.append(report)
     return reports
+
+
+def discover_package_files(
+    directory: str | Path,
+    *,
+    max_packages: int = MAX_PACKAGES,
+    max_depth: int = 8,
+) -> list[Path]:
+    """Discover INF and ZIP packages deterministically without following links."""
+    import os
+
+    if isinstance(max_packages, bool) or not isinstance(max_packages, int) or max_packages < 1:
+        raise ValueError("max_packages must be a positive integer")
+    if isinstance(max_depth, bool) or not isinstance(max_depth, int) or max_depth < 0:
+        raise ValueError("max_depth must be a nonnegative integer")
+    root = Path(directory).expanduser()
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError("package directory must be a real directory, not a symbolic link")
+    root = root.resolve(strict=True)
+
+    selected: list[Path] = []
+    for current, directories, filenames in os.walk(root, topdown=True, followlinks=False):
+        base = Path(current)
+        depth = len(base.relative_to(root).parts)
+        safe_directories: list[str] = []
+        for name in sorted(directories, key=str.casefold):
+            child = base / name
+            if child.is_symlink():
+                raise ValueError(f"symbolic-link directory is not allowed: {child}")
+            if depth < max_depth:
+                safe_directories.append(name)
+        directories[:] = safe_directories
+
+        for name in sorted(filenames, key=str.casefold):
+            candidate = base / name
+            if candidate.suffix.casefold() not in {".inf", ".zip"}:
+                continue
+            _source_identity(candidate)
+            selected.append(candidate)
+            if len(selected) > max_packages:
+                raise ValueError(f"directory contains more than {max_packages} package files")
+
+    selected.sort(key=lambda item: item.relative_to(root).as_posix().casefold())
+    if not selected:
+        raise ValueError("no .inf or .zip driver packages found")
+    return selected
+
+
+def inspect_directory(
+    directory: str | Path,
+    inspector: Callable[[str | Path], dict[str, Any]],
+    *,
+    budget: BatchInspectionBudget = BatchInspectionBudget(),
+    max_depth: int = 8,
+) -> list[dict[str, Any]]:
+    """Discover then preflight and inspect a directory using the batch budget."""
+    sources = discover_package_files(
+        directory, max_packages=budget.max_packages, max_depth=max_depth
+    )
+    return inspect_batch(sources, inspector, budget=budget)

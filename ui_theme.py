@@ -1,4 +1,4 @@
-"""Single-palette DAK theme for the OPlague read-only workbench."""
+"""MORA Light/Dark semantic theme for the OPlague read-only workbench."""
 from __future__ import annotations
 
 import ctypes
@@ -25,6 +25,14 @@ MOTION_PANEL_MS = (160, 240)
 MOTION_CONTEXT_MS = (260, 380)
 ECO_VISUALS_MAX_MS = 80
 
+# Tk font sizes are points (not percentages); keep every surface within a
+# legible desktop scale so a 760x520 workbench never inherits oversized text.
+BASE_FONT_PT = 10
+TITLE_FONT_PT = 22
+SECTION_FONT_PT = 12
+LABEL_FRAME_FONT_PT = 11
+MONO_FONT_PT = 10
+
 
 def spacing_px(index: int) -> int:
     """Return one bounded spacing token by zero-based scale index."""
@@ -32,22 +40,42 @@ def spacing_px(index: int) -> int:
         raise ValueError("spacing index must be a non-negative integer")
     return VISUAL_SPACING_SCALE_PX[min(index, len(VISUAL_SPACING_SCALE_PX) - 1)]
 
+_DARK_PALETTE: dict[str, str] = {
+    "bg":"#070707", "surface":"#151515", "elevated":"#242424",
+    "fg":"#F5F5F5", "secondary":"#D7D7D7", "muted":"#A6A6A6",
+    "heading":"#FFFFFF", "blue":"#FFD400", "blue_hover":"#FFE45C", "on_blue":"#070707",
+    "red":"#B42332", "red_hover":"#8F1D2A", "on_red":"#FFFFFF",
+    "border":"#3A3A3A", "focus":"#FFE45C", "selection":"#3A3100",
+    "selection_fg":"#FFF7D6", "disabled":"#A6A6A6", "log":"#070707", "log_text":"#F5F5F5",
+    "success":"#38C58A", "warning":"#FFD400", "error":"#FF6B72", "info":"#6CA8FF",
+    "brand":"#FFD400", "brand_hover":"#FFE45C", "on_brand":"#070707",
+    "brand_secondary":"#256B4D", "on_brand_secondary":"#FFFFFF",
+    "page":"#070707", "surface_alt":"#242424", "text":"#F5F5F5",
+    "accent":"#FFD400", "accent_hover":"#FFE45C", "danger":"#B42332",
+    "editor":"#151515", "editor_text":"#F5F5F5", "mode":"dark",
+}
+_LIGHT_PALETTE: dict[str, str] = {
+    "bg":"#FAF8F2", "surface":"#FFFFFF", "elevated":"#F0EEE6",
+    "fg":"#171717", "secondary":"#414141", "muted":"#5D5D5D",
+    "heading":"#171717", "blue":"#805D00", "blue_hover":"#694B00", "on_blue":"#FFFFFF",
+    "red":"#A12630", "red_hover":"#851C27", "on_red":"#FFFFFF",
+    "border":"#D5D0C4", "focus":"#765400", "selection":"#F3E7B8",
+    "selection_fg":"#2B2108", "disabled":"#656565", "log":"#FFFFFF", "log_text":"#171717",
+    "success":"#176B45", "warning":"#765400", "error":"#A12630", "info":"#205D99",
+    "brand":"#805D00", "brand_hover":"#694B00", "on_brand":"#FFFFFF",
+    "brand_secondary":"#385845", "on_brand_secondary":"#FFFFFF",
+    "page":"#FAF8F2", "surface_alt":"#F0EEE6", "text":"#171717",
+    "accent":"#805D00", "accent_hover":"#694B00", "danger":"#A12630",
+    "editor":"#FFFFFF", "editor_text":"#171717", "mode":"light",
+}
+# Legacy theme identifiers remain aliases only; the supported appearance contract is Light/Dark.
 PALETTES: dict[str, dict[str, str]] = {
-    "dak": {
-        "bg": "#070707", "surface": "#151515", "elevated": "#242424",
-        "fg": "#FFFFFF", "secondary": "#E5E5E5", "muted": "#A6A6A6",
-        "heading": "#FFFFFF", "blue": "#FFD400", "blue_hover": "#FFE45C", "on_blue": "#070707",
-        "red": "#C43A45", "red_hover": "#D64C57", "on_red": "#FFFFFF",
-        "border": "#3A3A3A", "focus": "#FFE45C", "selection": "#3A3100",
-        "selection_fg": "#FFFFFF", "disabled": "#A6A6A6", "log": "#070707",
-        "log_text": "#FFFFFF", "mode": "dak",
-        "success": "#2EAD68", "warning": "#FFD400", "error": "#FF6B72", "info": "#6CA8FF",
-        "brand": "#FFD400", "brand_hover": "#FFE45C", "on_brand": "#070707",
-        "brand_secondary": "#FFD400", "on_brand_secondary": "#070707",
-        "page": "#070707", "surface_alt": "#242424", "text": "#FFFFFF",
-        "accent": "#FFD400", "accent_hover": "#FFE45C", "danger": "#C43A45",
-        "editor": "#151515", "editor_text": "#FFFFFF",
-    },
+    "light": _LIGHT_PALETTE,
+    "dark": _DARK_PALETTE,
+    "dak": dict(_DARK_PALETTE),
+    "night": dict(_DARK_PALETTE),
+    "dawn": dict(_LIGHT_PALETTE),
+    "sunset": dict(_LIGHT_PALETTE),
 }
 
 
@@ -86,23 +114,33 @@ def _install_semantic_status_tokens() -> None:
 
 
 def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
-    """Return WCAG AA violations for semantic text on its actual base surface."""
-    pairs = (
+    """Check text-bearing pairs; status hues are reserved for icons and boundaries."""
+    text_pairs = (
         ("fg", "bg"), ("fg", "surface"), ("muted", "bg"),
         ("heading", "bg"), ("on_blue", "blue"), ("on_red", "red"),
         ("selection_fg", "selection"), ("success", "bg"),
         ("warning", "bg"), ("error", "bg"), ("info", "bg"),
+        ("on_brand", "brand"), ("on_brand_secondary", "brand_secondary"),
     )
-    issues = []
+    issues: list[str] = []
     for foreground, background in pairs:
         if foreground not in palette or background not in palette:
             issues.append(f"missing token: {foreground}/{background}")
         elif contrast_ratio(palette[foreground], palette[background]) < 4.5:
             issues.append(f"{foreground}/{background} below 4.5:1")
+    for foreground, background in (("focus", "bg"), ("focus", "surface")):
+        if foreground not in palette or background not in palette:
+            issues.append(f"missing token: {foreground}/{background}")
+        elif contrast_ratio(palette[foreground], palette[background]) < 3.0:
+            issues.append(f"{foreground}/{background} below 3:1")
+    for signal in ("warning", "error", "info"):
+        if signal not in palette or "bg" not in palette:
+            issues.append(f"missing signal token: {signal}/bg")
+        elif contrast_ratio(palette[signal], palette["bg"]) < 3.0:
+            issues.append(f"{signal}/bg below 3:1")
     return issues
 
 
-_install_semantic_status_tokens()
 
 def set_dpi_awareness() -> None:
     """Request Per-Monitor V2 DPI awareness before creating the Tk root."""
@@ -125,14 +163,36 @@ def _settings_path() -> Path:
     return root / "oplague" / "ui-settings.json"
 
 
+def _normalize_theme_mode(mode: str, *, system_dark: bool | None = None) -> str:
+    requested = str(mode or "").strip().casefold()
+    if requested in {"dark", "dak", "night", "amber"}:
+        return "dark"
+    if requested in {"light", "dawn", "sunset"}:
+        return "light"
+    if requested == "system":
+        return "dark" if (_system_dark() if system_dark is None else system_dark) else "light"
+    raise ValueError("Theme must be MORA Light or MORA Dark")
+
+
 def load_preferred_theme() -> str:
-    """Return the fixed DAK palette; legacy preferences are normalized on apply."""
-    return "dak"
+    """Read the MORA theme hand-off first, then the user's last explicit choice."""
+    for variable in ("MORA_THEME_MODE", THEME_ENV):
+        inherited = os.environ.get(variable, "").strip().casefold()
+        if inherited in {"light", "dark"}:
+            return inherited
+
+    try:
+        payload = json.loads(_settings_path().read_text(encoding="utf-8"))
+        mode = str(payload.get("mode", "dark")) if isinstance(payload, dict) else "dark"
+        return _normalize_theme_mode(mode)
+    except (OSError, ValueError, TypeError, json.JSONDecodeError):
+        return "dark"
+
 
 def _save_preferred_theme(mode: str) -> None:
     """Persist the fixed DAK palette with same-directory atomic replacement."""
     if str(mode or "").casefold() not in {"system", "light", "dark", "amber", "dak"}:
-        raise ValueError("Theme must be one of the legacy modes or 'dak'")
+        raise ValueError("Theme mode must be one of: system, light, dark, amber, dak")
 
     temporary: Path | None = None
     try:
@@ -147,7 +207,7 @@ def _save_preferred_theme(mode: str) -> None:
             delete=False,
         ) as stream:
             temporary = Path(stream.name)
-            json.dump({"version": 1, "mode": "dak"}, stream, ensure_ascii=False, indent=2)
+            json.dump({"version": 1, "mode": canonical}, stream, ensure_ascii=False, indent=2)
             stream.write(chr(10))
             stream.flush()
             os.fsync(stream.fileno())
@@ -168,7 +228,7 @@ def _system_dark() -> bool:
             import winreg
             with winreg.OpenKey(
                 winreg.HKEY_CURRENT_USER,
-                r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+                r"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
             ) as key:
                 value, _ = winreg.QueryValueEx(key, "AppsUseLightTheme")
                 return int(value) == 0
@@ -187,29 +247,16 @@ def _system_dark() -> bool:
     return gtk_theme.endswith(":dark") or "-dark" in gtk_theme
 
 
-def palette_for(mode: str = "dak", *, system_dark: bool | None = None) -> dict[str, str]:
-    """Return the same DAK palette for current and legacy theme identifiers."""
-    requested = str(mode or "dak").casefold()
-    if requested not in {"dak", "system", "light", "dark", "amber"}:
-        raise ValueError("Theme must be one of 'dak', 'system', 'light', 'dark' or 'amber'")
-
-    result = dict(PALETTES["dak"])
-    result.update({
-        "page": result["bg"],
-        "surface_alt": result["elevated"],
-        "text": result["fg"],
-        "accent": result["brand"],
-        "accent_hover": result["brand_hover"],
-        "danger": result["red"],
-        "success": result["success"],
-        "editor": result["surface"],
-        "editor_text": result["fg"],
-        "log_text": result["log_text"],
-    })
+def palette_for(mode: str | None = None, *, system_dark: bool | None = None) -> dict[str, str]:
+    """Return semantic MORA tokens for exactly one of the two supported modes."""
+    requested = mode if mode is not None else load_preferred_theme()
+    selected = _normalize_theme_mode(requested, system_dark=system_dark)
+    result = dict(PALETTES[selected])
     issues = palette_contrast_issues(result)
     if issues:
-        raise ValueError("DAK palette fails UI/UX 40026: " + "; ".join(issues))
+        raise ValueError("MORA palette fails WCAG AA text contrast: " + "; ".join(issues))
     return result
+
 
 def _walk(widget: tk.Misc) -> Iterator[tk.Misc]:
     for child in widget.winfo_children():
@@ -217,10 +264,10 @@ def _walk(widget: tk.Misc) -> Iterator[tk.Misc]:
         yield from _walk(child)
 
 
-def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
+def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
     """Apply a complete theme atomically to ttk and classic Tk data widgets."""
     colors = palette_for(mode)
-    root._oplague_theme_mode = "dak"  # type: ignore[attr-defined]
+    root._oplague_theme_mode = colors["mode"]  # type: ignore[attr-defined]
     style = ttk.Style(root)
     try:
         installed = {family.casefold(): family for family in tkfont.families(root)}
@@ -254,7 +301,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
 
     try:
         root.configure(background=colors["bg"])
-        root.option_add("*Font", (ui_font, 50))
+        root.option_add("*Font", (ui_font, 11))
         root.option_add("*Text.background", colors["surface"])
         root.option_add("*Text.foreground", colors["fg"])
         root.option_add("*Text.insertBackground", colors["fg"])
@@ -263,40 +310,73 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     except tk.TclError:
         pass
 
-    style.configure(".", font=(ui_font, 50), background=colors["bg"], foreground=colors["fg"])
+    style.configure(".", font=(ui_font, 11), background=colors["bg"], foreground=colors["fg"])
     style.configure("TFrame", background=colors["bg"])
-    style.configure("Panel.TFrame", background=colors["surface"])
-    style.configure("Card.TFrame", background=colors["elevated"])
+    edge_light = "#62656A"
+    edge_shadow = "#080808"
+    style.configure(
+        "Panel.TFrame", background=colors["surface"], borderwidth=1,
+        bordercolor=colors["border"], lightcolor=edge_light,
+        darkcolor=edge_shadow, relief="raised",
+    )
+    style.configure(
+        "Card.TFrame", background=colors["elevated"], borderwidth=1,
+        bordercolor=colors["border"], lightcolor=edge_light,
+        darkcolor=edge_shadow, relief="raised",
+    )
+    style.configure(
+        "Workbench.TFrame", background=colors["surface"], borderwidth=2,
+        bordercolor=colors["border"], lightcolor=edge_light,
+        darkcolor=edge_shadow, relief="sunken",
+    )
+    style.configure(
+        "Inset.TFrame", background=colors["bg"], borderwidth=1,
+        bordercolor=colors["border"], lightcolor=edge_shadow,
+        darkcolor=edge_light, relief="sunken",
+    )
+    style.configure(
+        "Toolbar.TFrame", background=colors["elevated"], borderwidth=1,
+        bordercolor=colors["border"], lightcolor=edge_light,
+        darkcolor=edge_shadow, relief="raised",
+    )
+    style.configure(
+        "Status.TFrame", background=colors["elevated"], borderwidth=1,
+        bordercolor=colors["border"], lightcolor=edge_shadow,
+        darkcolor=edge_light, relief="sunken",
+    )
     style.configure("TLabel", background=colors["bg"], foreground=colors["fg"])
-    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, 90, "bold"))
-    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, 60, "bold"), padding=(4, 5))
+    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, 24, "bold"))
+    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, 16, "bold"), padding=(4, 5))
     style.configure("Muted.TLabel", background=colors["bg"], foreground=colors["muted"])
     for status_name in ("Success", "Warning", "Error", "Info"):
         token = status_name.lower()
         style.configure(
             f"Status.{status_name}.TLabel",
-            background=colors["bg"], foreground=colors[token], padding=(6, 3),
+            background=colors["surface"], foreground=colors["fg"], padding=(6, 3),
         )
     style.configure(
         "TButton", padding=(14, 13), focuscolor=colors["focus"],
         foreground=colors["fg"], background=colors["surface"],
-        bordercolor=colors["border"], lightcolor=colors["surface"],
-        darkcolor=colors["border"], borderwidth=1, relief="flat", focusthickness=2,
+        bordercolor=colors["border"], lightcolor=edge_light,
+        darkcolor=edge_shadow, borderwidth=1, relief="raised", focusthickness=2,
     )
     style.map(
         "TButton",
         foreground=[("disabled", colors["disabled"]), ("pressed", colors["selection_fg"]), ("active", colors["fg"])],
         background=[("disabled", colors["elevated"]), ("pressed", colors["selection"]), ("active", colors["elevated"])],
+        relief=[("pressed", "sunken"), ("!pressed", "raised")],
     )
     style.configure(
         "Primary.TButton", padding=(spacing_px(4), spacing_px(3)), foreground=colors["on_brand"],
         background=colors["brand"], bordercolor=colors["brand"],
-        lightcolor=colors["brand"], darkcolor=colors["brand"],
+        lightcolor=colors["brand_hover"], darkcolor=colors["brand_secondary"],
+        borderwidth=1, relief="raised",
     )
     style.map(
         "Primary.TButton",
-        foreground=[("disabled", colors["disabled"]), ("!disabled", colors["on_brand"])],
+        foreground=[("disabled", colors["disabled"]), ("pressed", colors["on_brand"]), ("active", colors["on_brand_hover"])],
         background=[("disabled", colors["elevated"]), ("pressed", colors["brand"]), ("active", colors["brand_hover"])],
+        relief=[("pressed", "sunken"), ("!pressed", "raised")],
     )
     style.configure(
         "Danger.TButton", padding=(14, 13), foreground=colors["fg"],
@@ -321,15 +401,15 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     )
     style.map(
         "TNotebook.Tab",
-        background=[("selected", colors["surface"]), ("active", colors["selection"])],
+        background=[("selected", colors["surface"]), ("active", colors["surface_alt"])],
         foreground=[("selected", colors["fg"]), ("active", colors["fg"])],
     )
     style.configure("TLabelframe", background=colors["surface"], bordercolor=colors["border"])
-    style.configure("TLabelframe.Label", background=colors["surface"], foreground=colors["heading"], font=(section_font, 55, "bold"))
+    style.configure("TLabelframe.Label", background=colors["surface"], foreground=colors["heading"], font=(section_font, 14, "bold"))
     style.configure(
         "Treeview", rowheight=MINIMUM_INTERACTIVE_TARGET_PX, background=colors["surface"],
         fieldbackground=colors["surface"], foreground=colors["fg"],
-        bordercolor=colors["border"], relief="flat",
+        bordercolor=colors["border"], relief="sunken", borderwidth=1,
     )
     style.map(
         "Treeview",
@@ -338,10 +418,10 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
     )
     style.configure(
         "Treeview.Heading", padding=(9, 9), background=colors["elevated"],
-        foreground=colors["fg"], relief="flat", font=(ui_font, 50, "bold"),
+        foreground=colors["fg"], relief="flat", font=(ui_font, 11, "bold"),
     )
     style.configure("TSeparator", background=colors["border"])
-    style.configure("Horizontal.TProgressbar", background=colors["brand"], troughcolor=colors["elevated"])
+    style.configure("Horizontal.TProgressbar", background=colors["brand"], troughcolor=colors["elevated"], bordercolor=colors["border"], lightcolor=colors["brand_hover"], darkcolor=colors["brand_secondary"])
 
     for widget in _walk(root):
         try:
@@ -351,7 +431,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
                     insertbackground=colors["editor_text"], selectbackground=colors["selection"],
                     selectforeground=colors["selection_fg"], highlightbackground=colors["border"],
                     highlightcolor=colors["focus"], highlightthickness=1, relief="flat", borderwidth=1,
-                    font=(mono_font, 50),
+                    font=(mono_font, 12),
                 )
             elif isinstance(widget, tk.Listbox):
                 widget.configure(
@@ -359,7 +439,7 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
                     selectbackground=colors["selection"], selectforeground=colors["selection_fg"],
                     highlightbackground=colors["border"], highlightcolor=colors["focus"],
                     highlightthickness=1, relief="flat", borderwidth=1,
-                    font=(mono_font, 25),
+                    font=(mono_font, 11),
                 )
             elif isinstance(widget, tk.Entry):
                 widget.configure(
@@ -378,13 +458,13 @@ def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
             continue
 
     root._oplague_native_backdrop = apply_native_backdrop(root)  # type: ignore[attr-defined]
-    _save_preferred_theme("dak")
+    _save_preferred_theme(colors["mode"])
     return colors
 
 
 
 def native_backdrop_policy(platform_name: str | None = None) -> str:
-    """Choose Windows 11 Mica when the native desktop supports it."""
+    """Use Windows Mica for the shell; all other hosts retain opaque surfaces."""
     import sys
     return "mica" if (platform_name or sys.platform) == "win32" else "opaque"
 
@@ -410,3 +490,19 @@ def apply_native_backdrop(root: tk.Misc) -> bool:
         return result == 0
     except (AttributeError, OSError, tk.TclError, TypeError, ValueError):
         return False
+
+
+# Premium shell materials and task chrome. These are not semantic status colors.
+MATERIAL_TOKENS: dict[str, str | int] = {
+    "chassis": "#0B1118",
+    "frame": "#111C26",
+    "frame_edge": "#526777",
+    "surface_glass": "rgba(17, 28, 38, .88)",
+    "surface_opaque": "#151F29",
+    "surface_raised": "#1E2D39",
+    "metal_edge": "#71899A",
+    "specular": "rgba(230, 241, 248, .10)",
+    "target_min_px": MINIMUM_INTERACTIVE_TARGET_PX,
+    "focus_ring_px": FOCUS_RING_WIDTH_PX,
+    "softkey_height_px": 44,
+}

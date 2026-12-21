@@ -112,21 +112,53 @@ def open_budget_planner(parent: Any) -> None:
     """Open an editable Tk planner; imports Tk only when the desktop action is used."""
     import tkinter as tk
     from tkinter import filedialog, messagebox, ttk
+    from tkinter.scrolledtext import ScrolledText
 
     window = tk.Toplevel(parent)
     window.title("OPlague — планировщик бюджета 500 грн")
-    window.geometry("760x690")
-    window.minsize(620, 560)
+    window.minsize(480, 270)
     window.transient(parent)
 
-    root = ttk.Frame(window, padding=18)
-    root.pack(fill="both", expand=True)
+    screen_width = max(480, int(window.winfo_screenwidth()))
+    screen_height = max(360, int(window.winfo_screenheight()))
+    height_limit = int(screen_height * 0.82)
+    window_width = min(760, int(screen_width * 0.82), int(height_limit * 16 / 9))
+    window_height = max(270, int(window_width * 9 / 16))
+    window_width = int(window_height * 16 / 9)
+    window.geometry(
+        f"{window_width}x{window_height}+"
+        f"{max(0, (screen_width - window_width) // 2)}+"
+        f"{max(0, (screen_height - window_height) // 2)}"
+    )
+
+    viewport = ttk.Frame(window)
+    viewport.pack(fill="both", expand=True)
+    canvas = tk.Canvas(viewport, highlightthickness=0, borderwidth=0)
+    vertical_scroll = ttk.Scrollbar(viewport, orient="vertical", command=canvas.yview)
+    canvas.configure(yscrollcommand=vertical_scroll.set)
+    vertical_scroll.pack(side="right", fill="y")
+    canvas.pack(side="left", fill="both", expand=True)
+
+    root = ttk.Frame(canvas, padding=18)
+    root_window = canvas.create_window((0, 0), window=root, anchor="nw")
+
+    def update_scroll_region(_event: Any = None) -> None:
+        canvas.configure(scrollregion=canvas.bbox("all"))
+
+    def fit_content_width(event: Any) -> None:
+        canvas.itemconfigure(root_window, width=event.width)
+        description.configure(wraplength=max(260, event.width - 42))
+
+    root.bind("<Configure>", update_scroll_region)
+    canvas.bind("<Configure>", fit_content_width)
+
     ttk.Label(root, text="МИКРОБЮДЖЕТ · 500 UAH", font=("Segoe UI", 16, "bold")).pack(anchor="w")
-    ttk.Label(
+    description = ttk.Label(
         root,
         text="Выберите сценарий или измените суммы вручную. Все расчёты локальные; справочные цены редактируемы и не являются live-котировками.",
         wraplength=700,
-    ).pack(anchor="w", pady=(6, 14))
+    )
+    description.pack(anchor="w", pady=(6, 14))
 
     controls = ttk.Frame(root)
     controls.pack(fill="x")
@@ -163,7 +195,7 @@ def open_budget_planner(parent: Any) -> None:
 
     reference = ttk.LabelFrame(root, text="Справочные ориентиры из статьи", padding=10)
     reference.pack(fill="both", expand=True, pady=14)
-    reference_text = tk.Text(reference, height=8, wrap="word", relief="flat")
+    reference_text = ScrolledText(reference, height=8, wrap="word", relief="flat")
     reference_text.pack(fill="both", expand=True)
     price_lines = [f"{name}: {low}–{high} грн {unit}" for name, unit, low, high in PRICE_REFERENCE]
     price_lines.extend([

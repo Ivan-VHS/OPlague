@@ -1,126 +1,184 @@
-# OPlague — read-only hardware inventory and driver package analysis
+# OPlague
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS engineering portfolio — OPlague" width="100%"></p>
 
-OPlague is a read-only workbench for inspecting local hardware and analyzing selected driver-package files. It collects Windows Plug-and-Play metadata, parses bounded INF/ZIP/UDRV inputs, compares exact hardware identifiers and produces evidence-oriented reports without installing or loading drivers.
+> **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md)
+> **Competitive readiness:** [COMPETITIVE_READINESS.md](COMPETITIVE_READINESS.md)
 
-[![CI](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml)
-[![Desktop Build](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml)
-[![CodeQL](https://github.com/Ivan-VHS/OPlague/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/codeql.yml)
+> **Portfolio naming:** [Ivan-VHS Product Naming Standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/PRODUCT_NAMING_STANDARD.md)
 
-## Primary use cases
+**Нативные приложения:** [Portable Workbench release (Tk)](https://github.com/Ivan-VHS/OPlague/releases) · [Rust/Slint Workbench](apps/desktop/) · [HTML preview](control-center/).
 
-- Inspect local Plug-and-Play device identity, status and manufacturer metadata on Windows.
-- Review selected driver-package metadata and archive structure without extracting or executing payloads.
-- Compare normalized hardware IDs to produce candidates for manual review.
-- Preserve ordered, source-attributed inspection evidence and local snapshots.
-- Run bounded, read-only OPL inspection programs and export structured reports.
+
+![OPlague — Evidence Inspection Bench](docs/uiux/hero.svg)
+
+**Visual atlas:** [Identity Profile](docs/visual-atlas/IDENTITY.md) · [Repository Atlas (SVG)](docs/visual-atlas/atlas.svg) · [Tooling Map (SVG)](docs/visual-atlas/TOOLING.svg).
+
+**OPlague visual identity:** the product-local Imperial Blue / Charcoal / Alabaster palette and restrained glass rules are documented in [OPlague Imperial Noir & Glass](docs/uiux/OPLAGUE_IMPERIAL_NOIR_GLASS_V1.md). This scoped palette does not replace the shared IVHS Triad 22 for other repositories.
+
+**Hardware inventory, driver intelligence and controlled lifecycle workbench.**
+
+OPlague is not globally read-only. The Workbench combines device inventory, package inspection, evidence records, change planning and a controlled hardware-lifecycle path. Inventory and package inspection remain non-mutating; install, remove, enable, disable and update actions belong to a separate typed host broker and require operator approval, administrator authorization, exact device matching, integrity checks, recovery and post-change verification. The current packaged inspection adapters do not yet ship a qualified driver/device mutation backend.
+
+OPlague brings device discovery, package evidence, compatibility reasoning, change planning and recovery review into one operator station. Inspection remains non-mutating by default. System-changing driver operations are a separate lifecycle path and must not be exposed until the Pytyliki-owned native privilege broker, recovery checks, exact-plan approval and post-operation verification are implemented and qualified.
+
+## Internal frontend migration
+
+The current HTML/JavaScript/CSS, Slint and Tkinter surfaces are tracked in [Internal Frontend Migration v1](docs/INTERNAL_FRONTEND_MIGRATION_V1.md), `.vhs/frontend-migration.v1.json` and `examples/frontend-migration.oplag`. Reaper is the target language for view/application semantics; Pytyliki is the intended native host/rendering owner. OPLAG only records the inventory; it does not render UI. Existing frontends remain compatibility surfaces until the replacement is executable and parity-tested.
+
+## Primary workflows
+
+- Inspect Windows Plug-and-Play device identity, status and manufacturer metadata.
+- Parse bounded INF, ZIP and UDRV package inputs.
+- Compare normalized hardware identifiers and produce candidates for manual review.
+- Install/update a reviewed signed INF package through the Windows PnPUtil backend.
+- Enable, disable, restart or remove one exact PnP device instance.
+- Export the current driver package before updates, verify post-operation state, and attempt rollback on a failed update.
+- Inspect selected Authenticode signature metadata.
+- Preserve ordered inspection evidence in local JSON records.
+- Check and run bounded OPL inspection plans for supported inputs.
+- Prepare typed hardware/driver change plans for operator review; execution is gated on a qualified platform broker.
 
 ## Capabilities and boundaries
 
-| Component | Scope | What it does not establish |
+| Component | Responsibility | Does not establish |
 |---|---|---|
-| Device inventory | Windows PnP identifiers, status and manufacturer | Driver health certification |
-| INF and ZIP inspection | Bounded metadata, paths, sizes, hashes and archive-risk indicators | Malware verdict or package safety guarantee |
-| Authenticode inspection | Signature, signer and timestamp metadata for selected files | Proof that a signed driver is safe |
-| Hardware-ID matching | Exact normalized identifiers and candidate relationships | Full device compatibility |
+| Device inventory | Windows PnP metadata | Driver health certification |
+| Package inspection | Bounded paths, entries, sizes, hashes and metadata | Malware verdict or safety guarantee |
+| Signature inspection | Signer, signature and timestamp metadata | That a signed driver is safe |
+| Hardware-ID matching | Exact normalized identifiers and candidate relations | Complete hardware compatibility |
 | UDRV v1 | Versioned manifest and file-integrity metadata | Driver installation or loading |
-| OPL v1 | Typed, bounded, workspace-confined inspection plans for supported file formats | Arbitrary host-code execution |
-| Evidence Case v1 | Local JSON evidence records and append-only hash chain | Digital signature or non-repudiation |
-| Rust desktop workspace | Slint-based inventory front end | The Python workbench's complete inspection feature set |
+| OPL v1 | Typed, bounded, workspace-confined inspection and change-planning flows | Arbitrary host-code execution; privileged changes require a separate qualified broker |
+| Evidence Case v1 | Local JSON records and append-only hash chain | Digital signature or non-repudiation |
+| Rust desktop workspace | Slint-based inventory front end | Full parity with every Python inspection path |
 
-Live Windows Plug-and-Play collection is Windows-specific. Offline package and saved-report workflows are designed for cross-platform analysis. OPlague does not install, remove, enable, disable or modify drivers; flash firmware; execute package payloads; load inspected DLLs; or certify hardware compatibility. A hash identifies file bytes; it is not a publisher signature.
+Live Plug-and-Play collection is Windows-specific. Offline package and saved-report workflows can run on supported hosts. Imported files are untrusted input and remain subject to parser and resource limits.
+
+The shipped inspection adapters do not install, remove, enable, disable or modify drivers; flash firmware; execute package payloads; or load inspected DLLs. The Workbench is designed to support controlled lifecycle operations through a separate allow-listed broker, but those operations remain unavailable until their platform adapter, authorization path, recovery behavior and verification tests are qualified. OPlague does not certify device compatibility. A hash identifies bytes; it is not a publisher signature.
 
 ## Architecture
 
 ```text
-Selected device / package / saved report
-                 │
-                 ▼
-       bounded read-only adapters
-                 │
-        ┌────────┴────────┐
-        ▼                 ▼
- device identity     package metadata
-        │                 │
-        └────────┬────────┘
-                 ▼
-       candidate and evidence model
-                 │
-                 ▼
-         local report / JSON
-```
+device / driver package / saved report
+                  |
+                  v
+        bounded inspection adapters
+                  |
+          +-------+-------+
+          v               v
+      device facts    package facts
+          +-------+-------+
+                  v
+          evidence + change plan
+                  |
+          operator review / approval
+                  |
+          qualified host broker
+                  |
+        verify + recovery receipt
+                  |
+             local JSON case
+~~~
 
-The Python workbench is implemented in the repository's Tkinter application entry point. The Rust workspace contains `oplague-core`, `oplague-hardware` and the Slint desktop target; these are distinct UI and adapter surfaces.
+The Python workbench is launched from `oplague_app.py`. The Rust workspace contains `oplague-core`, `oplague-hardware` and `oplague-desktop`; it is a separate application and adapter surface.
 
 ## Requirements
 
-- Python 3.10 or newer for the Python workbench and inspection tools.
-- Rust 1.85 or newer for the Cargo workspace (edition 2024).
-- Cargo and Git.
-- Windows for live PnP collection from the Python workbench.
+- Python 3.10 or newer for the Python workbench and tools.
+- Rust 1.85 or newer and Cargo for the Rust workspace.
+- Windows for live Plug-and-Play collection.
+
+## Unified build and test entry point
+
+The Python inspection workbench and Rust/Slint desktop workspace have separate runtime boundaries, but are verified together with one repository command:
+
+~~~sh
+make check
+~~~
+
+This runs the Python CLI/workbench tests and verification commands, Rust formatting, workspace tests, Clippy and the Slint desktop build. The Windows portable Python package continues to receive its separate Windows packaging and smoke-test workflow.
 
 ## Run the Python workbench
-
-From the repository root:
 
 ```sh
 python oplague_app.py
 ```
 
-Inspect a selected UDRV package and print JSON:
+Create a reviewed install/update plan (the input JSON contains device, package path, INF path, direct-ID match, audit state and signature state):
+
+~~~sh
+python -m tools.oplague_cli dry-run plan driver-plan-input.json > driver-plan.json
+~~~
+
+Apply a reviewed plan or manage one exact PnP device (Windows, elevated terminal):
+
+~~~powershell
+python -m tools.oplague_cli driver apply driver-plan.json --backup-dir D:\\OPlagueBackups --confirm "APPLY OPLAGUE DRIVER CHANGE"
+python -m tools.oplague_cli driver device restart "PCI\\VEN_1234&DEV_5678\\INSTANCE" --confirm "APPLY OPLAGUE DRIVER CHANGE"
+~~~
+
+Inspect a UDRV package and emit JSON:
 
 ```sh
 python tools/udrv_inspector.py path/to/package.udrv --json
 ```
 
-Run an OPL inspection example:
+Validate and run the included OPL example:
 
 ```sh
 python -m oplague.lang check examples/config-audit.opl
 python -m oplague.lang run examples/config-audit.opl
 ```
 
-Run the Python test suite:
+Check and compile a provider-neutral OPLAG v2 cloud plan:
+
+~~~sh
+python -m oplag check examples/cloud-platform.oplag
+python -m oplag build examples/cloud-platform.oplag --output build/cloud-platform.manifest.json
+~~~
+
+Run Python tests:
 
 ```sh
 python -m unittest discover -s tests -v
 ```
 
-## Desktop screenshot generation
-
-The Windows capture workflow builds the Slint desktop target with `cargo build -p oplague-desktop`, launches the compiled application and writes `assets/screenshots/oplague-workbench.png`. The image is added to the documentation only after a successful build and visible-window capture.
-
-## Build the Rust workspace
+See the [OPL v1 reference](docs/OPL_LANGUAGE_V1.md) for the supported language slice and the [Evidence Case guide](docs/OPLAGUE_EVIDENCE_CASE_V1.md) for local evidence-ledger commands.
 
 ```sh
 cargo build --workspace
 cargo test --workspace
+```
+
+OPlague is an inspection tool, not a driver manager, updater, installer or repair utility.
+
+```sh
 cargo run -p oplague-desktop
 ```
 
-The workspace is configured with Rust edition 2024, Rust 1.85 and a policy that forbids unsafe Rust in workspace crates. The Slint desktop application is under `apps/desktop`.
+The workspace uses Rust edition 2024 and denies unsafe Rust by default. Slint-generated bindings use a narrowly scoped code-generation exception; the native desktop target does not make Windows-only device collection portable.
 
-## Evidence and configuration
+## Evidence review
 
-Inspection is deliberately bounded. Package-size, archive-entry, expanded-size, compression-ratio and INF-size limits are defined by the inspection implementation. Treat imported files as untrusted input and review the report's source, warnings and unknown fields before drawing conclusions.
+## Explore the project
 
-The rollback-evidence tool accepts an explicit snapshot and package path:
+## Folder Command Deck
 
-```sh
-python -m tools.rollback_evidence --snapshot path/to/before-change.snapshot.json --package archive/previous-driver.udrv
-```
+See [apps/desktop/COMMAND_DECK.md](apps/desktop/COMMAND_DECK.md) for the app-specific Capability Index, Context Workbench and Live State / Schema / Execution Log contract. The deck preserves the current implementation and adapter boundaries.
 
-The generated result is evidence for review; it does not perform a rollback or change driver state.
+## Documentation and license
 
-## Documentation
-
+- [Architecture](docs/ARCHITECTURE.md)
 - [Feature matrix](docs/FEATURES.md)
-- [Architecture and inspection pipeline](docs/ARCHITECTURE.md)
 - [UDRV v1 format](docs/UDRV_FORMAT_V1.md)
 - [OPL language](docs/OPL_LANGUAGE_V1.md)
+- [OPLAG Cloud Language v2](docs/OPLAG_CLOUD_LANGUAGE_V2.md) — typed cloud resource declarations, deterministic manifests and strict no-provisioning boundaries.
 - [Evidence Case v1](docs/OPLAGUE_EVIDENCE_CASE_V1.md)
+- [Steward transaction architecture](docs/DRIVER_TRANSACTION_ARCHITECTURE_V1.md)
+- [ChatGPT × GitHub Steward Station](docs/CHATGPT_GITHUB_STATION_V1.md)
 - [Security policy](SECURITY.md)
+- [Contributing](CONTRIBUTING.md)
 
-## Contributing and license
+OPlague is distributed under [Apache-2.0](LICENSE).
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing parsers, schemas, matching or evidence semantics. OPlague is distributed under [Apache-2.0](LICENSE).
 
