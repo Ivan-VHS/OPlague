@@ -5,6 +5,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 from ui_theme import (
+    BASE_FONT_PT,
+    TITLE_FONT_PT,
+    SECTION_FONT_PT,
+    LABEL_FRAME_FONT_PT,
+    MONO_FONT_PT,
     PALETTES,
     apply_native_backdrop,
     native_backdrop_policy,
@@ -17,6 +22,15 @@ from ui_theme import (
 
 
 class OPlagueThemeTests(unittest.TestCase):
+    def test_typography_uses_a_bounded_desktop_point_scale(self):
+        self.assertEqual(BASE_FONT_PT, 10)
+        self.assertGreaterEqual(TITLE_FONT_PT, 18)
+        self.assertLessEqual(TITLE_FONT_PT, 24)
+        for size in (SECTION_FONT_PT, LABEL_FRAME_FONT_PT, MONO_FONT_PT):
+            with self.subTest(size=size):
+                self.assertGreaterEqual(size, 9)
+                self.assertLessEqual(size, 14)
+
     def test_only_the_dak_palette_is_available(self):
         self.assertEqual(set(PALETTES), {"dak"})
         palette = palette_for("dak")
