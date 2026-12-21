@@ -7,9 +7,9 @@
 
 OPlague collects local device metadata, inspects signed driver packages and produces source-attributed evidence. On Windows, its managed operation layer installs and updates verified packages, enables/disables/restarts/removes exact PnP device instances, exports the previous driver package, verifies the resulting state and records recovery outcomes.
 
-[Quick start](#get-started) · [Feature matrix](docs/FEATURES.md) · [OPL language](docs/OPL_LANGUAGE_V1.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Evidence Case guide](docs/OPLAGUE_EVIDENCE_CASE_V1.md) · [Security](SECURITY.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+![OPlague — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
 
-## Desktop build and release
+**IVAN-VHS / IMPERIAL NOIR & GLASS.** This repository is part of an evidence-led engineering portfolio. The shared parent layer unifies contrast, typography and a restrained gold signal; OPlague's read-only scope, evidence model and technical boundaries remain authoritative. [Portfolio brand standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md).
 
 [**Windows x64 desktop build workflow**](.github/workflows/desktop-build.yml) · [GitHub Releases](https://github.com/Ivan-VHS/OPlague/releases)
 
