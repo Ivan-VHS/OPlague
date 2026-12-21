@@ -1,90 +1,73 @@
-# OPlague
+# OPlague — 设备与驱动证据检查工作台
 
-**只读硬件清单与驱动包分析工具。**
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS — OPlague" width="100%"></p>
 
-OPlague 收集本地设备信息，检查选定的驱动包文件，并生成带有来源记录的证据报告。其检查流程保持只读：不会安装、加载或修改驱动。
 
-[![CI](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml)
-[![Desktop build](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml)
-[![CodeQL](https://github.com/Ivan-VHS/OPlague/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/codeql.yml)
+OPlague 是一款本地设备与驱动包检查工具。它以只读方式收集设备信息，检查用户选定的软件包元数据，比较硬件标识，并生成带来源信息的报告。它用于帮助用户理解数据，不负责安装驱动，也不会替用户自动作出结论。
 
-## 主要工作流
+[快速开始](#开始使用) · [功能矩阵](docs/FEATURES.md) · [OPL 语言](docs/OPL_LANGUAGE_V1.md) · [UDRV 格式](docs/UDRV_FORMAT_V1.md) · [Evidence Case 指南](docs/OPLAGUE_EVIDENCE_CASE_V1.md) · [安全策略](SECURITY.md) · [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md)
 
-- 检查 Windows Plug-and-Play 设备身份、状态和制造商信息。
-- 有界解析 INF、ZIP 和 UDRV 输入。
-- 比较规范化 hardware ID，并生成供人工复核的候选项。
-- 检查选定的 Authenticode 签名元数据。
-- 将有序检查证据保存为本地 JSON 记录。
-- 校验并运行受限的 OPL 检查计划。
+## 可以检查什么
 
-## 能力与边界
+- **设备清单。** 只读获取 Windows Plug-and-Play 标识、状态和制造商信息，不修改设备配置。
+- **驱动包元数据。** 在路径、条目数量、文件大小和压缩率限制内检查 INF、ZIP 和 UDRV 元数据。
+- **签名信息。** 读取所选文件的 Authenticode 状态、签名者和时间戳信息；这不是通用的恶意软件或安全结论。
+- **硬件 ID 候选项。** 规范化标识并查找精确匹配。匹配结果只是人工复核线索，不代表兼容性认证。
+- **本地证据。** 生成有序报告、版本化 JSON 快照、内容指纹和哈希链证据记录。
+- **可重复检查。** OPL 是用于支持格式的类型化、只读检查流程的受限语言。
+- **跨平台离线工作流。** 支持的文件和报告工作流可在 Windows、Linux 和 macOS 上运行；实时 Plug-and-Play 设备清单仅支持 Windows。
 
-| 组件 | 当前职责 | 不能证明 |
-|---|---|---|
-| 设备清单 | Windows PnP 元数据 | 驱动健康状态 |
-| 驱动包检查 | 路径、条目、大小、哈希和元数据限制 | 没有恶意软件或绝对安全 |
-| 签名检查 | 签名、发布者和时间戳元数据 | 已签名驱动一定安全 |
-| Hardware-ID 匹配 | 精确的规范化标识符 | 完整设备兼容性 |
-| UDRV v1 | 版本化清单和文件完整性元数据 | 安装或加载驱动 |
-| OPL v1 | 类型化、有界、工作区受限的检查计划 | 任意主机代码执行 |
-| Evidence Case v1 | 本地 JSON 记录与追加式 hash chain | 数字签名或不可否认性 |
-| Rust desktop | 基于 Slint 的设备清单界面 | 与所有 Python 检查能力完全等价 |
+下图是仓库中保存的工作台界面截图。SVG 是补充界面预览，不替代实际应用截图。
 
-实时 Plug-and-Play 收集仅支持 Windows。离线文件和保存报告分析可在受支持的主机上运行。导入文件始终视为不可信输入，并受到 parser 与资源限制。
+**要求：** Python 3.10 或更高版本。实时设备清单需要 Windows；离线文件与报告检查也可在其他平台运行。
 
-OPlague 不安装、删除、启用、禁用或修改驱动；不刷写固件；不执行驱动包 payload，也不加载被检查的 DLL。Hash 用于识别字节，不等于发布者签名。
+启动桌面工作台：
 
-## 运行 Python 工作台
+![OPlague 工作台界面预览](assets/oplague-workbench-preview.svg)
 
-需要 Python 3.10+。
+检查 UDRV 软件包并输出 JSON：
 
-~~~sh
-python oplague_app.py
-~~~
+| 主题 | 规范入口 |
+|---|---|
+| 已交付功能与成熟度 | [功能矩阵](docs/FEATURES.md) · [开发状态](docs/FEATURES.md) |
+| 系统边界与模块职责 | [架构](docs/ARCHITECTURE.md) |
+| 驱动包交换格式 | [UDRV v1](docs/UDRV_FORMAT_V1.md) |
+| OPL 语法与语义 | [OPL v1 语言规范](docs/OPL_LANGUAGE_V1.md) |
+| 数学与证据契约 | [数学索引](math/README.md) |
+| 已记录的工程决策 | [ADR](docs/adr/README.md) |
 
-检查 UDRV 包并输出 JSON：
-
-~~~sh
-python tools/udrv_inspector.py path/to/package.udrv --json
-~~~
-
-校验并运行 OPL 示例：
+检查并运行 OPL 示例：
 
 ~~~sh
 python -m oplague.lang check examples/config-audit.opl
 python -m oplague.lang run examples/config-audit.opl
 ~~~
 
-运行 Python 测试：
+运行离线测试：
 
 ~~~sh
 python -m unittest discover -s tests -v
 ~~~
 
-## 构建 Rust workspace
+OPL 当前支持的语言范围见 [OPL v1 参考](docs/OPL_LANGUAGE_V1.md)，本地证据记录见 [Evidence Case v1 指南](docs/OPLAGUE_EVIDENCE_CASE_V1.md)。
 
-需要 Rust 1.85+ 和 Cargo。
+## 安全边界
 
-~~~sh
-cargo build --workspace
-cargo test --workspace
-cargo run -p oplague-desktop
-~~~
+OPlague 是检查工具，不是驱动管理器、更新器、安装程序或修复工具。
 
-Workspace 使用 Rust edition 2024，并在 workspace crates 中禁止 unsafe Rust。Slint 桌面目标是独立应用界面，不会让 Windows 专属设备收集变得跨平台。
+- 不安装、删除、启用、禁用、卸载或修改驱动与设备。
+- 不加载或执行被检查的二进制文件，也不解压导入的驱动归档。
+- 将导入文件视为不可信数据，并对资源使用和路径进行限制。
+- 哈希用于识别内容及检测变化，不等同于发布者签名。
+- 哈希链可以帮助发现记录变化，但不是数字签名。
+- 硬件 ID 匹配和遥测数据仅供复核，不会自动批准操作。
 
-## 证据审查
+## 视觉系统
 
-在作出结论前检查输入来源、parser 警告、未知字段和资源限制结果。Hardware ID 匹配只是待审查候选，不是兼容性结论。Hash chain 提供记录完整性关联，不是数字签名。
+OPlague 的桌面界面采用 Ivan-VHS 产品共用的 **MORA** 设计系统。规范主题名称为 **MORA Light** 和 **MORA Dark**。设备状态、签名信息、警告和错误始终通过文字明确表达，而不会只依赖颜色。
 
-## 文档与许可证
+## 项目文档
 
-- [架构](docs/ARCHITECTURE.md)
-- [功能矩阵](docs/FEATURES.md)
-- [UDRV v1 格式](docs/UDRV_FORMAT_V1.md)
-- [OPL 语言](docs/OPL_LANGUAGE_V1.md)
-- [Evidence Case v1](docs/OPLAGUE_EVIDENCE_CASE_V1.md)
-- [安全策略](SECURITY.md)
-- [贡献指南](CONTRIBUTING.md)
+[功能矩阵](docs/FEATURES.md) · [架构](docs/ARCHITECTURE.md) · [信息架构](docs/INFORMATION_ARCHITECTURE.md) · [OPL 语言参考](docs/OPL_LANGUAGE_V1.md) · [UDRV 格式](docs/UDRV_FORMAT_V1.md) · [发布说明](docs/RELEASE.md) · [文档索引](docs/README.md)
 
-许可证：[Apache-2.0](LICENSE)。
+提交更改前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题请参阅 [SECURITY.md](SECURITY.md)。

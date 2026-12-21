@@ -1,9 +1,5 @@
 [workspace]
-members = [
-    "apps/desktop",
-    "crates/oplague-core",
-    "crates/oplague-hardware",
-]
+members = ["apps/desktop", "crates/oplague-core", "crates/oplague-hardware"]
 resolver = "3"
 
 [workspace.package]
