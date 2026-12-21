@@ -70,12 +70,24 @@ _LIGHT_PALETTE: dict[str, str] = {
 }
 # Legacy theme identifiers remain aliases only; the supported appearance contract is Light/Dark.
 PALETTES: dict[str, dict[str, str]] = {
-    "light": _LIGHT_PALETTE,
-    "dark": _DARK_PALETTE,
-    "dak": dict(_DARK_PALETTE),
-    "night": dict(_DARK_PALETTE),
-    "dawn": dict(_LIGHT_PALETTE),
-    "sunset": dict(_LIGHT_PALETTE),
+    "dak": {
+        "bg": "#070707", "surface": "#111315", "elevated": "#1A1C20",
+        "fg": "#FFFFFF", "secondary": "#E5E5E5", "muted": "#A6A6A6",
+        "heading": "#FFFFFF", "blue": "#FFD400", "blue_hover": "#FFE45C", "on_blue": "#070707",
+        "red": "#C43A45", "red_hover": "#E35A64", "on_red": "#FFFFFF",
+        "border": "#34373D", "focus": "#F7FF00", "selection": "#332A00",
+        "selection_fg": "#FFFFFF", "disabled": "#737373", "log": "#070707",
+        "log_text": "#FFFFFF", "mode": "dak",
+        "success": "#2EAD68", "warning": "#FFD400", "error": "#FF6B72", "info": "#6CA8FF",
+        "brand": "#FFD400", "brand_hover": "#FFE45C", "on_brand": "#070707",
+        "brand_secondary": "#CCA000", "on_brand_secondary": "#070707",
+        "page": "#070707", "surface_alt": "#1A1C20", "text": "#FFFFFF",
+        "accent": "#FFD400", "accent_hover": "#FFE45C", "danger": "#FF6B72",
+        "editor": "#111315", "editor_text": "#FFFFFF",
+        "glass": "#111315", "glass_elevated": "#1A1C20",
+        "glass_border": "#34373D", "gold_glint": "#FFD700",
+        "gold_soft": "#332A00", "progress_track": "#292B2F",
+    },
 }
 
 
