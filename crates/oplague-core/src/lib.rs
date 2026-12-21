@@ -2,8 +2,11 @@
 
 #![forbid(unsafe_code)]
 
+pub mod assembly;
 pub mod preservation;
 pub mod sensors;
+/// Guarded install, update and rollback planning for platform driver adapters.
+pub mod driver_transaction;
 
 /// Hardware bus used to discover a device.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -258,6 +261,18 @@ mod tests {
             coverage_complete: true,
             total_devices: 0,
             failed_devices: 0,
+            unresolved_conflicts: 0,
+            invalid_signatures: 0,
+        };
+        assert_eq!(HealthScore::from_evidence(evidence), None);
+    }
+
+    #[test]
+    fn health_score_is_unknown_when_failure_count_exceeds_inventory() {
+        let evidence = HealthEvidence {
+            coverage_complete: true,
+            total_devices: 2,
+            failed_devices: 3,
             unresolved_conflicts: 0,
             invalid_signatures: 0,
         };
