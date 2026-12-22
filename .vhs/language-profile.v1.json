@@ -35,6 +35,6 @@
   "routing": {
     "inspection_policy_package_contracts_evidence": "reaper",
     "bounded_generic_native_mechanisms": "pytyliki",
-    "windows_pnp_and_driver_store_transactions": "read_only_windows_pnp_inventory_and_driver_package_evidence"
+    "windows_pnp_inventory_and_driver_package_evidence": "oplague"
   }
 }
