@@ -3,8 +3,8 @@
 | Module | Output | Boundary |
 |---|---|---|
 | Device inventory | PnP identity, IDs, status, parent, class and active driver metadata | Windows inventory |
-| Device management | Enable, disable and restart by exact PnP instance ID | Explicit plan, typed confirmation, elevation and post-state check; critical classes blocked |
-| Driver Store | Stage and install/update signed INF packages; remove unused OEM packages | Windows PnPUtil; package hash/catalog checks, backup and audit; no force |
+| Device inventory | Windows PnP identity, IDs, status and current driver metadata | Read-only; no device lifecycle changes |
+| Driver package evidence | INF metadata, signatures, hashes and package provenance | No staging, install, update, removal or rollback |
 | Driver rollback | Restore the exported previous OEM INF after a verified update | Only when the new package is bound to the transaction target alone |
 | INF/ZIP | metadata, paths, SHA-256 and archive-risk triage | no payload execution; risk indicators are not malware verdicts |
 | Authenticode | Windows signature status, signer and timestamp metadata | selected files only; no safety verdict |
@@ -27,4 +27,4 @@
 | Pytyliki | native metric cross-check | explicit trusted library; read-only |
 | MEMENTO | local-first record model | optional future adapter; not wired into runtime |
 
-OPlague can change selected Windows device and Driver Store state through its guarded transaction service. It does not certify every package, perform firmware changes or guarantee rollback on every device.
+OPlague is read-only. It cannot change Windows device state or the Driver Store; review plans are descriptive evidence only. It does not certify every package or perform firmware changes.
