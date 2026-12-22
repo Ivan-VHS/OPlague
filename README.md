@@ -7,7 +7,9 @@
 
 OPlague collects local device metadata, inspects driver packages and produces source-attributed evidence. It also provides a separate, explicitly approved Windows management path for PnP devices and the Driver Store.
 
-**Нативные приложения:** [Portable Workbench release (Tk)](https://github.com/Ivan-VHS/OPlague/releases) · [Rust/Slint Workbench](apps/desktop/) · [HTML preview](control-center/).
+**Native applications:** [GitHub Releases — no binary package currently published](https://github.com/Ivan-VHS/OPlague/releases) · [Python/Tk Workbench source](oplague_app.py) · [Rust/Slint Workbench source](apps/desktop/) · [HTML preview](control-center/).
+
+The `desktop-build.yml` workflow is configured to prepare desktop release packages on version tags (`v*`). The current Releases page contains only `preview-2026-12-04` and no attached binary assets (checked 2026-12-22); no packaged Workbench is currently downloadable, so use the source entry points above.
 
 
 ![OPlague — Evidence Inspection Bench](docs/uiux/hero.svg)
