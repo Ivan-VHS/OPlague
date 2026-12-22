@@ -86,9 +86,9 @@ device / driver package / saved report
              local JSON report
                   |
                   v
-       approved transaction plan
+       read-only review plan
                   |
-        PnPUtil + audit + verify
+        local evidence report
 ~~~
 
 The Python workbench is launched from `oplague_app.py`. The Rust workspace contains `oplague-core`, `oplague-hardware` and `oplague-desktop`; it is a separate application and adapter surface.
@@ -185,7 +185,7 @@ See [apps/desktop/COMMAND_DECK.md](apps/desktop/COMMAND_DECK.md) for the app-spe
 - [OPL language](docs/OPL_LANGUAGE_V1.md)
 - [OPLAG Cloud Language v2](docs/OPLAG_CLOUD_LANGUAGE_V2.md) — typed cloud resource declarations, deterministic manifests and strict no-provisioning boundaries.
 - [Evidence Case v1](docs/OPLAGUE_EVIDENCE_CASE_V1.md)
-- [Steward transaction architecture](docs/DRIVER_TRANSACTION_ARCHITECTURE_V1.md)
+- [Historical driver transaction proposal (retired)](docs/DRIVER_TRANSACTION_ARCHITECTURE_V1.md)
 - [ChatGPT × GitHub Steward Station](docs/CHATGPT_GITHUB_STATION_V1.md)
 - [Security policy](SECURITY.md)
 - [Contributing](CONTRIBUTING.md)
