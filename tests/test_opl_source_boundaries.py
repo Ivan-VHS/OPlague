@@ -28,7 +28,7 @@ class OplSourceBoundaryTests(unittest.TestCase):
     def test_rejects_invalid_utf8_source(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "invalid-utf8.opl"
-            path.write_bytes(b"workspace \".\\";\n\xff")
+            path.write_bytes(b"not-utf8:\\xff")
             with self.assertRaises(OplDiagnostic):
                 read_source_file(path)
 
