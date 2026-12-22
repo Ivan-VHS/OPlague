@@ -1,5 +1,7 @@
 # OPlague — середовище інспекції пристроїв і драйверів
 
+> Мапа проєктів: [єдиний каталог проєктів Ivan-VHS](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
+
 ![OPlague — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
 
 **IVAN-VHS / IMPERIAL NOIR & GLASS.** Проєкт є частиною інженерного портфеля зі спільною візуальною оболонкою; режим OPlague лише для читання, модель доказів і технічні межі залишаються визначальними. [Стандарт бренду портфеля](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md).
@@ -48,7 +50,7 @@ OPlague — локальне робоче середовище для дослі
 
 Інспекція пакетів не змінює систему. Керування пристроями та Driver Store проходить окремий транзакційний шлях: точна ціль, обмежений у часі план, ручне підтвердження, вже підвищена Windows-сесія, перевірка підпису/хешу, контроль результату й локальний журнал. Прошивка firmware, примусове видалення активних драйверів, запуск payload і завантаження перевірюваних DLL не підтримуються.
 
-![Візуальний preview робочого середовища OPlague](assets/oplague-workbench-preview.svg)
+![Візуальний preview робочого середовища OPlague](assets/screenshots/oplague-workbench.png)
 
 Перевірте пакет UDRV і створіть JSON-звіт:
 

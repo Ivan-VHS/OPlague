@@ -1,5 +1,7 @@
 # OPlague — 设备与驱动证据检查工作台
 
+> 项目总览：[Ivan-VHS 项目组合索引](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
+
 ![OPlague — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
 
 **IVAN-VHS / IMPERIAL NOIR & GLASS.** 本项目采用统一的作品集视觉外壳，同时保留 OPlague 的只读边界、证据模型与技术限制。[作品集品牌规范](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md)。
@@ -48,7 +50,7 @@ OPlague 是一款本地设备与驱动包检查工具。它以只读方式收集
 
 包检查流程不会修改系统。设备和 Driver Store 变更必须经过精确目标、限时计划、键入式确认、已提升权限的 Windows 会话、签名/哈希检查、操作后验证和本地审计。OPlague 不刷写固件、不执行包 payload、不强制删除活动驱动，也不保证所有设备都可回滚。Hash 用于识别字节，不等于发布者签名。
 
-![OPlague 工作台界面预览](assets/oplague-workbench-preview.svg)
+![OPlague 工作台界面预览](assets/screenshots/oplague-workbench.png)
 
 检查 UDRV 软件包并输出 JSON：
 
