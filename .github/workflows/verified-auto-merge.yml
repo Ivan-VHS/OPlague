@@ -1,14 +1,14 @@
 name: Verified Mainline Auto-Merge
 
 on:
-  pull_request_review:
-    types: [submitted, edited, dismissed]
+  workflow_dispatch:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   pull_request_review:
     types: [submitted, edited, dismissed]
 
+permissions:
   contents: read
 
 concurrency:
