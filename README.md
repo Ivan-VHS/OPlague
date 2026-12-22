@@ -3,9 +3,9 @@
 > Portfolio map: [Ivan-VHS project portfolio](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
 <p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS engineering portfolio — OPlague" width="100%"></p>
 
-**Windows device inventory, driver analysis and controlled device/driver management.**
+**Read-only Windows device inventory, driver evidence and compatibility workbench.**
 
-OPlague collects local device metadata, inspects driver packages and produces source-attributed evidence. It also provides a separate, explicitly approved Windows management path for PnP devices and the Driver Store.
+OPlague collects local device metadata, inspects driver packages and produces source-attributed evidence. It provides non-mutating inventory, package analysis, signature evidence, compatibility comparison and review plans only.
 
 **Native applications:** [GitHub Releases — no binary package currently published](https://github.com/Ivan-VHS/OPlague/releases) · [Python/Tk Workbench source](oplague_app.py) · [Rust/Slint Workbench source](apps/desktop/) · [HTML preview](control-center/).
 
@@ -18,11 +18,11 @@ The `desktop-build.yml` workflow is configured to prepare desktop release packag
 
 **OPlague visual identity:** the product-local Imperial Blue / Charcoal / Alabaster palette and restrained glass rules are documented in [OPlague Imperial Noir & Glass](docs/uiux/OPLAGUE_IMPERIAL_NOIR_GLASS_V1.md). This scoped palette does not replace the shared IVHS Triad 22 for other repositories.
 
-**Hardware inventory, driver intelligence and controlled lifecycle workbench.**
+**Hardware inventory, driver intelligence and read-only evidence workbench.**
 
-OPlague is not globally read-only. The Workbench combines device inventory, package inspection, evidence records, change planning and a controlled hardware-lifecycle path. Inventory and package inspection remain non-mutating; install, remove, enable, disable and update actions belong to a separate typed host broker and require operator approval, administrator authorization, exact device matching, integrity checks, recovery and post-change verification. The current packaged inspection adapters do not yet ship a qualified driver/device mutation backend.
+OPlague is a read-only hardware and driver evidence workbench. It combines device inventory, package inspection, source-attributed evidence, compatibility analysis and descriptive change plans. No OPlague component invokes a privileged broker or changes host device or Driver Store state.
 
-OPlague brings device discovery, package evidence, compatibility reasoning, change planning and recovery review into one operator station. Inspection remains non-mutating by default. System-changing driver operations are a separate lifecycle path and must not be exposed until the Pytyliki-owned native privilege broker, recovery checks, exact-plan approval and post-operation verification are implemented and qualified.
+OPlague brings device discovery, package evidence, compatibility reasoning and non-mutating change planning into one operator station. Plans are review records only; no system-changing driver operation is exposed or executed.
 
 ## Internal frontend migration
 
@@ -31,20 +31,18 @@ The current HTML/JavaScript/CSS, Slint and Tkinter surfaces are tracked in [Inte
 
 ## Device and driver management
 
-The desktop includes a dedicated management tab. It supports enabling, disabling or restarting one selected PnP device; staging a signed INF package; installing/updating a package for one evidence-matched device; and removing an unused, non-boot-critical OEM package.
+The desktop exposes device inventory, package evidence, signature metadata, compatibility comparisons and descriptive driver-change plans for human review. A plan is a report, not an authorization token or an executable transaction.
 
-Each change is previewed, revalidated and confirmed with a typed challenge. The user must launch OPlague in an elevated Windows session; the application does not elevate itself. Previous driver packages are exported before update/removal. Automatic rollback is limited to the verified single-device update case.
-
-Read-only inventory and package inspection remain available as evidence workflows. The separate management path is Windows-only; firmware flashing, forced package removal, raw device IOCTLs and arbitrary registry edits are not supported.
+OPlague never stages, installs, updates, removes, enables, disables, restarts, unloads or rolls back devices or drivers. It does not invoke PnPUtil, launch an elevated service, or request administrator privileges. Firmware flashing, raw device IOCTLs and arbitrary registry edits are also outside the product boundary.
 
 ## Primary workflows
 
 - Inspect Windows Plug-and-Play device identity, status and manufacturer metadata.
 - Parse bounded INF, ZIP and UDRV package inputs.
 - Compare normalized hardware identifiers and produce candidates for manual review.
-- Install/update a reviewed signed INF package through the Windows PnPUtil backend.
-- Enable, disable, restart or remove one exact PnP device instance.
-- Export the current driver package before updates, verify post-operation state, and attempt rollback on a failed update.
+- Inspect INF metadata, package structure, catalog signatures and file hashes.
+- Compare exact hardware identifiers and rank candidate packages for manual review.
+- Generate non-mutating review plans and local evidence records; no change is applied.
 - Inspect selected Authenticode signature metadata.
 - Preserve ordered inspection evidence in local JSON records.
 - Check and run bounded OPL inspection plans for supported inputs.
@@ -55,8 +53,8 @@ Read-only inventory and package inspection remain available as evidence workflow
 | Component | Responsibility | Does not establish |
 |---|---|---|
 | Device inventory | Windows PnP metadata | Driver health certification |
-| Device management | Enable, disable and restart one PnP instance | Explicit plan, confirmation and elevation |
-| Driver Store management | Stage/install signed INF packages; remove unused OEM packages | Backup, audit, no force removal; Windows ranking still applies |
+| Device inventory | Collect PnP identity, IDs and status | Read-only; no device lifecycle changes |
+| Driver package evidence | Inspect INF metadata, signatures, IDs and hashes | No staging, install, update, removal or rollback |
 | Package inspection | Bounded paths, entries, sizes, hashes and metadata | Malware verdict or safety guarantee |
 | Signature inspection | Signer, signature and timestamp metadata | That a signed driver is safe |
 | Hardware-ID matching | Exact normalized identifiers and candidate relations | Complete hardware compatibility |
@@ -67,7 +65,7 @@ Read-only inventory and package inspection remain available as evidence workflow
 
 Live Plug-and-Play collection is Windows-specific. Offline package and saved-report workflows can run on supported hosts. Imported files are untrusted input and remain subject to parser and resource limits.
 
-Inspection remains non-mutating. Device and Driver Store changes require an exact target, an expiring plan, typed confirmation, an already elevated Windows session, package/signature checks, post-state verification and a local audit record. OPlague does not flash firmware, execute package payloads, load inspected DLLs, force-delete active drivers or certify device compatibility. A hash identifies bytes; it is not a publisher signature.
+OPlague is read-only: inventory, package inspection, signature checks, compatibility analysis and plans do not alter host state. OPlague never installs, updates, removes, enables, disables, restarts, unloads or rolls back devices/drivers. It does not execute package payloads, load inspected DLLs, or certify device compatibility. A hash identifies bytes; it is not a publisher signature.
 
 ## Architecture
 
@@ -117,17 +115,17 @@ This runs the Python CLI/workbench tests and verification commands, Rust formatt
 python oplague_app.py
 ```
 
-Create a reviewed install/update plan (the input JSON contains device, package path, INF path, direct-ID match, audit state and signature state):
+Create a non-mutating review plan (the input JSON contains device, package path, INF path, direct-ID match, audit state and signature state):
 
 ~~~sh
 python -m tools.oplague_cli dry-run plan driver-plan-input.json > driver-plan.json
 ~~~
 
-Apply a reviewed plan or manage one exact PnP device (Windows, elevated terminal):
+Inspect INF evidence and compare candidate packages (read-only):
 
-~~~powershell
-python -m tools.oplague_cli driver apply driver-plan.json --backup-dir D:\\OPlagueBackups --confirm "APPLY OPLAGUE DRIVER CHANGE"
-python -m tools.oplague_cli driver device restart "PCI\\VEN_1234&DEV_5678\\INSTANCE" --confirm "APPLY OPLAGUE DRIVER CHANGE"
+~~~sh
+python -m tools.oplague_cli inf inspect path/to/package.inf
+python -m tools.oplage_cli compatibility device.json packages.json
 ~~~
 
 Inspect a UDRV package and emit JSON:
