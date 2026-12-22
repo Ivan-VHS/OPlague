@@ -12,7 +12,7 @@ No. The package must pass path, size, INF and catalog-signature checks. Update p
 No. Firmware/BIOS changes, raw device IOCTLs, arbitrary registry/service writes, device removal, forced deletion and execution of package payloads are outside the supported management path.
 
 ## Why is live device inventory unavailable on my operating system?
-Live Plug-and-Play collection and the current management backend are Windows-specific. Offline package and saved-report workflows are separate and may run on supported hosts.
+Live Plug-and-Play inventory is Windows-specific. OPlague has no device or driver mutation backend.
 
 ## Does a valid digital signature mean a driver is safe?
 No. Signature inspection reports signer/signature/timestamp metadata. A valid signature is not a malware verdict or safety guarantee.
