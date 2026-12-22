@@ -1,10 +1,10 @@
 # OPlague — FAQ
 
 ## Does OPlague manage devices and drivers?
-Yes. On Windows, the dedicated management panel can enable, disable or restart one selected PnP device; stage a signed INF package; install/update a package for one evidence-matched target; and remove an unused, non-boot-critical OEM Driver Store package.
 
-Each change requires an exact target, a fresh expiring plan, a typed confirmation and an already elevated Windows session. OPlague does not elevate itself. Driver updates/removals export the previous package; automatic rollback is limited to a verified single-target update.
+No. OPlague is a read-only inspection and evidence workbench. It collects Windows PnP metadata, inspects INF/ZIP/UDRV packages, checks signature metadata, compares hardware identifiers and builds non-mutating review plans.
 
+It never stages, installs, updates, removes, enables, disables, restarts, unloads or rolls back devices or drivers. It does not invoke PnPUtil or launch an elevated broker.
 ## Does OPlague install any driver I select?
 No. The package must pass path, size, INF and catalog-signature checks. Update planning requires exactly one direct-ID candidate and an identifiable previous OEM package. Windows retains driver ranking and may update additional compatible devices; the plan warns about this. A hardware-ID match is not compatibility certification.
 
