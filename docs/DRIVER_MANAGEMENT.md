@@ -1,58 +1,39 @@
-# Driver Vault and device lifecycle management
+# Driver and device inspection boundary
 
-OPlague now combines device/package evidence with a separate, explicitly approved Windows management path. Inspection remains non-mutating; device or Driver Store changes are performed only by the transaction service described in DRIVER_TRANSACTION_ARCHITECTURE_V1.md.
+OPlague is a read-only Windows device and driver evidence workbench. Inventory, package parsing, signature inspection, compatibility analysis and change-plan generation do not alter the operating system.
 
-## 1. Driver Vault and provenance
+## 1. Supported inspection
 
-Keep the original package and its evidence together: import source, source URL/path, acquisition time, SHA-256, provider, version, class, Hardware IDs, Compatible IDs, target OS, dependencies and catalog signature status. A filename is not proof of provider or version.
+- Collect present Plug-and-Play identity, hardware/compatible IDs, state and available driver metadata through read-only providers.
+- Inspect bounded INF, ZIP and UDRV inputs without executing package payloads or evaluating INF directives.
+- Record SHA-256 values, package provenance, archive limits and Authenticode signer/signature metadata.
+- Compare normalized hardware identifiers and rank candidate packages for human review.
+- Generate a descriptive, immutable review plan with evidence, warnings, blockers and freshness checks.
 
-The current transaction path accepts a regular .inf file from an extracted package directory. It requires a package-local catalog file and a Windows trust-provider signature result of Valid. The package tree is size-bounded, hashed, and re-hashed immediately before applying the plan. EXE installer payloads are never launched by the inspector.
+An exact hardware-ID match is candidate evidence, not compatibility certification. A valid signature is publisher metadata, not a safety verdict.
 
-## 2. Device lifecycle actions
+## 2. Prohibited system effects
 
-The desktop management panel supports:
-- enable one selected PnP device;
-- disable one selected PnP device;
-- restart one selected PnP device.
+OPlague never stages, installs, updates, removes, enables, disables, restarts, unloads or rolls back devices or drivers. It does not invoke PnPUtil, start a privileged broker, elevate itself, request administrator privileges, execute installers, load inspected DLLs, flash firmware or issue arbitrary device IOCTLs.
 
-Each action targets an exact PnP instance ID and uses PnPUtil through a fixed argument vector. No wildcard, bulk action, raw command string or automatic elevation is allowed. Disabling/restarting critical system device classes is blocked. Display, network and input devices produce interruption warnings.
+The UI and CLI expose no command that performs those operations. There is no supported driver/device mutation backend in this product.
 
-## 3. Driver Store lifecycle
+## 3. Review-plan semantics
 
-Supported actions:
-- **Stage:** add a signed package to Driver Store without forcing a device binding.
-- **Install/update:** prepare only when OPlague finds exactly one direct-ID candidate and can identify the current non-boot-critical OEM driver package. Export that previous package before applying the update.
-- **Remove:** delete only an exact oem#.inf package that is not boot-critical and has no current device bindings. Export it first. Normal removal never uses /uninstall or /force.
+A driver-operation plan is a non-executable review document. Its digest detects accidental or deliberate content changes; it is not an authorization token and does not grant execution capability. Every described step is marked non-mutating. execution_supported is always false.
 
-Windows retains responsibility for driver ranking. PnPUtil /install may update other devices for which Windows ranks the selected package as a better match; the UI discloses this before approval. OPlague's candidate list is not a full reproduction of SetupAPI ranking.
+Freshness checking can report whether the selected package and device evidence still match the plan. A fresh plan remains a report and cannot be applied by OPlague.
 
-## 4. Trust and compatibility
+## 4. Recovery and operator responsibility
 
-- Validate INF metadata and model IDs without evaluating INF directives.
-- Verify the package-local catalog with Windows Authenticode.
-- Keep hash integrity, publisher trust, architecture, device-ID match, OS support and runtime health as separate facts.
-- An exact Hardware ID match is a candidate, not a compatibility certification.
-- Do not disable signature enforcement to install a package.
-- Do not treat a local self-signed certificate as WHQL or trusted publisher evidence.
+OPlague does not attempt rollback because it does not modify host state. Users who need to change Windows drivers must use the appropriate Windows administration workflow independently of OPlague. OPlague's evidence reports can support that decision but do not perform it.
 
-## 5. Transaction approval and audit
+## 5. Lifecycle states
 
-Every mutation uses an expiring plan containing the exact target, package digest, before-state fingerprint, warnings, affected objects and a one-time typed confirmation phrase. Apply requires an already elevated Windows session. OPlague does not silently prompt for credentials or relaunch with administrator privileges.
+Discovered → Inspected → EvidenceValidated → CompatibilityReviewed → PlanPrepared → Reviewed.
 
-Before applying, the service re-reads the target and verifies it has not changed. After the operation it collects state again and writes a local JSONL audit record. If the state differs from the plan, the operation is rejected before issuing the command.
+Failure paths include Rejected, Blocked, StaleEvidence and ManualReviewRequired. There is no Applying, Verifying, Completed or RolledBack execution state in OPlague.
 
-## 6. Backup and rollback
+## 6. Explicit non-goals
 
-Driver update/removal exports the previous package before the change. An update can be rolled back only when the newly selected package is bound to the target device alone and the old package export is unambiguous. Rollback requires its own typed confirmation.
-
-If a package is shared, a backup cannot be verified, a device is offline, or Windows rejects the inverse action, OPlague reports that manual recovery is required. It does not promise recovery from boot failures or every hardware state. Restart has no inverse operation.
-
-## 7. Explicit non-goals for this release
-
-No firmware flashing, BIOS/UEFI updates, forced removal of active drivers, arbitrary registry editing, service manipulation, raw device IOCTL, device deletion, silent background services, package payload execution, or third-party driver downloads. Those features require independent platform contracts and recovery qualification.
-
-## 8. Lifecycle states
-
-Discovered → PackageVerified → CompatibilityReviewed → PlanPrepared → AwaitingConfirmation → Applying → Verifying → Completed.
-
-Failure paths: Rejected, Failed, VerificationRequired, RollbackRequired, RolledBack or ManualRecoveryRequired. Each state transition must be backed by a transaction event, not inferred from a command exit code alone.
+Firmware/BIOS changes, device enable/disable/restart, Driver Store staging, driver installation/update/removal, privileged services, arbitrary registry edits, raw IOCTLs, package payload execution and automated recovery remain outside the supported product boundary.
