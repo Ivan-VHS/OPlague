@@ -154,7 +154,7 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
 
 def check_plan_freshness(plan: Mapping[str, Any], *, current_package_sha256: str,
                           current_device_instance_id: str, current_inventory_revision: str | int | None = None) -> dict[str, Any]:
-    """Detect stale package/device/inventory evidence before any future apply stage."""
+    """Detect stale package/device/inventory evidence before review."""
     if not isinstance(plan, Mapping) or plan.get("schema") != "oplage.driver-operation-plan.v1":
         raise DryRunError("unsupported operation plan")
     preconditions = plan.get("preconditions")
