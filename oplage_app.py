@@ -1,4 +1,4 @@
-"""OPlague Windows device and driver management workbench."""
+"""OPlague read-only Windows device and driver evidence workbench."""
 from __future__ import annotations
 
 import ctypes
@@ -43,7 +43,6 @@ from tools.metric_analysis import analyze_device_profiles
 from tools.device_graph import build_dry_run_plan
 from tools.report_export import render_report
 from tools.authenticode import inspect_authenticode_files
-from oplague.device_management_ui import DeviceManagementPanel
 
 TEXT_SIZE_MIN = 9
 TEXT_SIZE_MAX = 18
@@ -186,8 +185,6 @@ class OPlagueApp(tk.Tk):
         self.tabs = ttk.Notebook(self); self.tabs.pack(fill="both", expand=True, padx=14, pady=(0, 10))
         inventory = ttk.Frame(self.tabs, padding=12); packages = ttk.Frame(self.tabs, padding=12)
         self.tabs.add(inventory, text="Устройства"); self.tabs.add(packages, text="Проверка пакетов")
-        management = DeviceManagementPanel(self.tabs)
-        self.tabs.add(management, text="Управление устройствами и драйверами")
         self.device_rows: list[dict[str, str]] = []
         self.inspected_drivers: list[dict[str, Any]] = []
         metrics = ttk.Frame(self.tabs, padding=12)
