@@ -11,6 +11,7 @@ on:
       - "Project maturity gates"
       - "Repository quality"
       - "Secret history scan"
+      - "Orchestration Contract"
     types: [completed]
   push:
     branches: [main]
