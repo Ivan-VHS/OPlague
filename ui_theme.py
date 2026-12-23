@@ -434,6 +434,60 @@ def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
     )
     style.configure("TSeparator", background=colors["border"])
     style.configure("Horizontal.TProgressbar", background=colors["brand"], troughcolor=colors["elevated"], bordercolor=colors["border"], lightcolor=colors["brand_hover"], darkcolor=colors["brand_secondary"])
+    style.configure(
+        "TCombobox",
+        fieldbackground=colors["surface"], background=colors["elevated"],
+        foreground=colors["fg"], bordercolor=colors["border"],
+        arrowcolor=colors["brand"], padding=(9, 7),
+    )
+    style.map(
+        "TCombobox",
+        fieldbackground=[("readonly", colors["surface"]), ("focus", colors["surface"])],
+        foreground=[("readonly", colors["fg"]), ("disabled", colors["disabled"])],
+        bordercolor=[("focus", colors["focus"])],
+    )
+    style.configure(
+        "TSpinbox",
+        fieldbackground=colors["surface"], background=colors["elevated"],
+        foreground=colors["fg"], bordercolor=colors["border"],
+        arrowcolor=colors["brand"], padding=(8, 7),
+    )
+    style.map(
+        "TSpinbox",
+        fieldbackground=[("readonly", colors["surface"]), ("focus", colors["surface"])],
+        foreground=[("disabled", colors["disabled"])],
+        bordercolor=[("focus", colors["focus"])],
+    )
+    for widget_style in ("TCheckbutton", "TRadiobutton"):
+        style.configure(
+            widget_style, background=colors["bg"], foreground=colors["fg"],
+            padding=(5, 6), focuscolor=colors["focus"],
+        )
+        style.map(
+            widget_style,
+            background=[("active", colors["bg"])],
+            foreground=[("disabled", colors["disabled"]), ("active", colors["heading"])],
+            indicatorcolor=[("selected", colors["brand"]), ("active", colors["elevated"])],
+        )
+    style.configure(
+        "TScale", background=colors["bg"], troughcolor=colors["elevated"],
+        bordercolor=colors["border"], lightcolor=colors["brand"],
+        darkcolor=colors["border"],
+    )
+    style.configure(
+        "TScrollbar", background=colors["elevated"],
+        troughcolor=colors["bg"], bordercolor=colors["border"],
+        arrowcolor=colors["secondary"],
+    )
+    style.configure(
+        "Toolbar.TButton", padding=(12, 10), foreground=colors["fg"],
+        background=colors["elevated"], bordercolor=colors["border"],
+    )
+    style.map(
+        "Toolbar.TButton",
+        background=[("pressed", colors["selection"]), ("active", colors["surface_alt"])],
+        foreground=[("disabled", colors["disabled"]), ("active", colors["heading"])],
+    )
 
     for widget in _walk(root):
         try:
