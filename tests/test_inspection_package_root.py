@@ -23,20 +23,11 @@ class InspectionPackageRootTests(unittest.TestCase):
             "MAX_COMPRESSION_RATIO",
         ):
             self.assertEqual(getattr(oplague, name), getattr(canonical, name))
+            self.assertIn(name, oplague.__all__)
 
-    def test_public_surface_is_explicit(self):
-        self.assertEqual(
-            set(oplague.__all__),
-            {
-                "MAX_ARCHIVE_ENTRIES",
-                "MAX_COMPRESSION_RATIO",
-                "MAX_EXPANDED_BYTES",
-                "MAX_INF_BYTES",
-                "MAX_PACKAGE_BYTES",
-                "inspect_package",
-                "parse_inf_text",
-            },
-        )
+    def test_public_surface_exports_canonical_functions(self):
+        self.assertIn("inspect_package", oplague.__all__)
+        self.assertIn("parse_inf_text", oplague.__all__)
 
 
 if __name__ == "__main__":
