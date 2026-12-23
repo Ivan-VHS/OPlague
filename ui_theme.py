@@ -68,26 +68,12 @@ _LIGHT_PALETTE: dict[str, str] = {
     "accent":"#805D00", "accent_hover":"#694B00", "danger":"#A12630",
     "editor":"#FFFFFF", "editor_text":"#171717", "mode":"light",
 }
-# Legacy theme identifiers remain aliases only; the supported appearance contract is Light/Dark.
+# Canonical Light/Dark modes are backed by the semantic palette definitions above.
+# "dak" remains a source-compatible alias for installations with legacy settings.
 PALETTES: dict[str, dict[str, str]] = {
-    "dak": {
-        "bg": "#050505", "surface": "#111315", "elevated": "#1A1C20",
-        "fg": "#FFFFFF", "secondary": "#E5E5E5", "muted": "#A2A29C",
-        "heading": "#FFFFFF", "blue": "#FFE600", "blue_hover": "#FFF29A", "on_blue": "#050505",
-        "red": "#C43A45", "red_hover": "#A72E39", "on_red": "#FFFFFF",
-        "border": "#34373D", "focus": "#F7FF00", "selection": "#332A00",
-        "selection_fg": "#FFFFFF", "disabled": "#737373", "log": "#050505",
-        "log_text": "#FFFFFF", "mode": "dak",
-        "success": "#CCA000", "warning": "#FFE600", "error": "#A66A00", "info": "#F5EED6",
-        "brand": "#FFE600", "brand_hover": "#E09F00", "on_brand": "#0A0A0A",
-        "brand_secondary": "#CCA000", "on_brand_secondary": "#0A0A0A",
-        "page": "#050505", "surface_alt": "#1F1F1F", "text": "#FFFFFF",
-        "accent": "#FFE600", "accent_hover": "#E09F00", "danger": "#A66A00",
-        "editor": "#141414", "editor_text": "#FFFFFF",
-        "glass": "#141414", "glass_elevated": "#1F1F1F",
-        "glass_border": "#4A4A4A", "gold_glint": "#FFE600",
-        "gold_soft": "#2E2E2E", "progress_track": "#2E2E2E",
-    },
+    "dark": dict(_DARK_PALETTE),
+    "light": dict(_LIGHT_PALETTE),
+    "dak": dict(_DARK_PALETTE),
 }
 
 
@@ -113,16 +99,19 @@ def contrast_ratio(foreground: str, background: str) -> float:
 def _install_semantic_status_tokens() -> None:
     """Keep DAK's high-contrast status colors stable across every legacy theme alias."""
     PALETTES["dak"].update({
-        "success": "#2EAD68",
-        "warning": "#FFD400",
+        "success": "#38C58A",
+        "warning": "#FFE600",
         "error": "#FF6B72",
-        "info": "#6CA8FF",
-        "brand": "#FFD400",
-        "brand_hover": "#FFE45C",
-        "on_brand": "#070707",
-        "brand_secondary": "#FFD400",
+        "info": "#8FB3CF",
+        "brand": "#FFE600",
+        "brand_hover": "#FFF29A",
+        "on_brand": "#050505",
+        "brand_secondary": "#D7D7D2",
         "on_brand_secondary": "#050505",
     })
+
+
+_install_semantic_status_tokens()
 
 
 def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
