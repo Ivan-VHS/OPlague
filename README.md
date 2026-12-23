@@ -16,7 +16,7 @@ The `desktop-build.yml` workflow is configured to prepare desktop release packag
 
 **Visual atlas:** [Identity Profile](docs/visual-atlas/IDENTITY.md) · [Repository Atlas (SVG)](docs/visual-atlas/atlas.svg) · [Tooling Map (SVG)](docs/visual-atlas/TOOLING.svg).
 
-**OPlague visual identity:** the product-local Imperial Blue / Charcoal / Alabaster palette and restrained glass rules are documented in [OPlague Imperial Noir & Glass](docs/uiux/OPLAGUE_IMPERIAL_NOIR_GLASS_V1.md). This scoped palette does not replace the shared IVHS Triad 22 for other repositories.
+**OPlague visual identity:** the Python/Tk Workbench and compiled Slint desktop use the shared Obsidian / Carbon / Chalk / Signal Yellow frame. Hardware status colors remain semantically distinct. See [OPlague Imperial Noir / IVHS 2027](docs/uiux/OPLAGUE_IMPERIAL_NOIR_GLASS_V1.md) for the full screen and dialog inventory.
 
 **Hardware inventory, driver intelligence and controlled lifecycle workbench.**
 
