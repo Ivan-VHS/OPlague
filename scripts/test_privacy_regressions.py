@@ -37,8 +37,8 @@ class PrivacyRegressionTests(unittest.TestCase):
         self.assertTrue(any(item["category"] == "secret" for item in findings))
 
     def test_detects_hardcoded_password_assignment(self) -> None:
-        fixture_value = "correct-horse-" + "battery-staple-77"
-        assignment = "password = " + '"' + fixture_value + '"'
+        secret = "correct-horse-" + "battery-staple-77"
+        assignment = "password = " + '"' + secret + '"'
         findings = AUDIT.scan_text(assignment, "fixture.py")
         self.assertTrue(any(item["rule"] == "generic-hardcoded-credential" for item in findings))
 
