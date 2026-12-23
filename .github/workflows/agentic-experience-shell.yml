@@ -34,7 +34,7 @@ jobs:
           ref: 2030b13366eaee0b8df76001a8861c0ee44466ad
           path: reaper-toolchain
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Parse policy and conformance fixture

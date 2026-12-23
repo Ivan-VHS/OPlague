@@ -28,7 +28,7 @@ jobs:
           ref: feat/vhs-language-stack-v1
           path: _deps/Reaper
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Check and execute the Reaper-authored contract

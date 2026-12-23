@@ -23,7 +23,7 @@ jobs:
           repository: Ivan-VHS/Reaper
           ref: c810f2876e48211de801a9406cf97344e9f224ae
           path: _deps/Reaper
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Validate and execute read-only device policy

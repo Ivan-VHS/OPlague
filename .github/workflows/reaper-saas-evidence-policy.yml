@@ -22,7 +22,7 @@ jobs:
           repository: Ivan-VHS/Reaper
           ref: 078861783000f4c5cf943b208faf6ad43679e757
           path: _deps/Reaper
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Check policy and regression sources
