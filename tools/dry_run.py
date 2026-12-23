@@ -107,7 +107,9 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
         "operation": operation,
         "status": status,
         "will_modify_system": False,
-        "execution_supported": True,
+        "execution_supported": inf_digest is not None,
+        "execution_performed": False,
+        "execution_mode": "explicit-approval-only" if inf_digest is not None else "plan-only",
         "target": {
             "device_instance_id": instance_id,
             "device_name": str(device.get("name") or "")[:1024],
@@ -172,7 +174,14 @@ def check_plan_freshness(plan: Mapping[str, Any], *, current_package_sha256: str
         reasons.append("operation plan content digest is invalid or the plan was modified")
     if plan.get("status") != "ready-for-review":
         reasons.append("operation plan is blocked or has not passed review gates")
-    if plan.get("will_modify_system") is not False or plan.get("execution_supported") is not True:
+    execution_mode = plan.get("execution_mode")
+    execution_supported = plan.get("execution_supported")
+    if (
+        plan.get("will_modify_system") is not False
+        or plan.get("execution_performed") is not False
+        or execution_mode not in {"plan-only", "explicit-approval-only"}
+        or execution_supported is not (execution_mode == "explicit-approval-only")
+    ):
         reasons.append("operation plan violates the non-applying preview contract")
     if not isinstance(plan.get("blockers"), list) or plan.get("blockers"):
         reasons.append("operation plan contains blocking policy findings")
