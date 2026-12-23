@@ -121,7 +121,7 @@ def _install_semantic_status_tokens() -> None:
         "brand_hover": "#FFE45C",
         "on_brand": "#070707",
         "brand_secondary": "#FFD400",
-        "on_brand_secondary": "#070707",
+        "on_brand_secondary": "#050505",
     })
 
 
@@ -135,7 +135,7 @@ def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
         ("on_brand", "brand"), ("on_brand_secondary", "brand_secondary"),
     )
     issues: list[str] = []
-    for foreground, background in pairs:
+    for foreground, background in text_pairs:
         if foreground not in palette or background not in palette:
             issues.append(f"missing token: {foreground}/{background}")
         elif contrast_ratio(palette[foreground], palette[background]) < 4.5:
