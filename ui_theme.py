@@ -41,18 +41,18 @@ def spacing_px(index: int) -> int:
     return VISUAL_SPACING_SCALE_PX[min(index, len(VISUAL_SPACING_SCALE_PX) - 1)]
 
 _DARK_PALETTE: dict[str, str] = {
-    "bg":"#070707", "surface":"#151515", "elevated":"#242424",
-    "fg":"#F5F5F5", "secondary":"#D7D7D7", "muted":"#A6A6A6",
-    "heading":"#FFFFFF", "blue":"#FFD400", "blue_hover":"#FFE45C", "on_blue":"#070707",
+    "bg":"#050505", "surface":"#101010", "elevated":"#181818",
+    "fg":"#F7F7F5", "secondary":"#D7D7D2", "muted":"#A2A29C",
+    "heading":"#FFFFFF", "blue":"#FFE600", "blue_hover":"#FFF29A", "on_blue":"#050505",
     "red":"#B42332", "red_hover":"#8F1D2A", "on_red":"#FFFFFF",
-    "border":"#3A3A3A", "focus":"#FFE45C", "selection":"#3A3100",
-    "selection_fg":"#FFF7D6", "disabled":"#A6A6A6", "log":"#070707", "log_text":"#F5F5F5",
-    "success":"#38C58A", "warning":"#FFD400", "error":"#FF6B72", "info":"#6CA8FF",
-    "brand":"#FFD400", "brand_hover":"#FFE45C", "on_brand":"#070707",
+    "border":"#343434", "focus":"#FFF29A", "selection":"#29250D",
+    "selection_fg":"#FFFFFF", "disabled":"#A2A29C", "log":"#050505", "log_text":"#F7F7F5",
+    "success":"#38C58A", "warning":"#FFE600", "error":"#FF6B72", "info":"#8FB3CF",
+    "brand":"#FFE600", "brand_hover":"#FFF29A", "on_brand":"#050505",
     "brand_secondary":"#256B4D", "on_brand_secondary":"#FFFFFF",
-    "page":"#070707", "surface_alt":"#242424", "text":"#F5F5F5",
-    "accent":"#FFD400", "accent_hover":"#FFE45C", "danger":"#B42332",
-    "editor":"#151515", "editor_text":"#F5F5F5", "mode":"dark",
+    "page":"#050505", "surface_alt":"#181818", "text":"#F7F7F5",
+    "accent":"#FFE600", "accent_hover":"#FFF29A", "danger":"#B42332",
+    "editor":"#101010", "editor_text":"#F7F7F5", "mode":"dark",
 }
 _LIGHT_PALETTE: dict[str, str] = {
     "bg":"#FAF8F2", "surface":"#FFFFFF", "elevated":"#F0EEE6",
@@ -71,12 +71,12 @@ _LIGHT_PALETTE: dict[str, str] = {
 # Legacy theme identifiers remain aliases only; the supported appearance contract is Light/Dark.
 PALETTES: dict[str, dict[str, str]] = {
     "dak": {
-        "bg": "#070707", "surface": "#111315", "elevated": "#1A1C20",
-        "fg": "#FFFFFF", "secondary": "#E5E5E5", "muted": "#A6A6A6",
-        "heading": "#FFFFFF", "blue": "#FFD400", "blue_hover": "#FFE45C", "on_blue": "#070707",
+        "bg": "#050505", "surface": "#111315", "elevated": "#1A1C20",
+        "fg": "#FFFFFF", "secondary": "#E5E5E5", "muted": "#A2A29C",
+        "heading": "#FFFFFF", "blue": "#FFE600", "blue_hover": "#FFF29A", "on_blue": "#050505",
         "red": "#C43A45", "red_hover": "#A72E39", "on_red": "#FFFFFF",
         "border": "#34373D", "focus": "#F7FF00", "selection": "#332A00",
-        "selection_fg": "#FFFFFF", "disabled": "#737373", "log": "#070707",
+        "selection_fg": "#FFFFFF", "disabled": "#737373", "log": "#050505",
         "log_text": "#FFFFFF", "mode": "dak",
         "success": "#CCA000", "warning": "#FFE600", "error": "#A66A00", "info": "#F5EED6",
         "brand": "#FFE600", "brand_hover": "#E09F00", "on_brand": "#0A0A0A",
