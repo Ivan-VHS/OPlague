@@ -1,76 +1,58 @@
-# OPlague Imperial Noir & Glass — product adaptation v1
+# OPlague — Imperial Noir / IVHS 2027
 
-**Status:** product-local visual contract  
-**Scope:** OPlague Workbench (Tk), the compiled Slint desktop surface, and the public product site.  
-**Palette authority:** the five OPlague colors explicitly selected for this product.  
-**Non-goal:** changing inspection behavior, device state, package parsing, evidence semantics, APIs or the repository-wide palette.
+**Status:** current product visual contract  
+**Scope:** OPlague native Tk Workbench, compiled Slint desktop, catalogues, evidence tables, inspectors, profiles, package surfaces, settings, reports and real dialogs.  
+**Visual authority:** shared Obsidian / Carbon / Graphite / Chalk / Signal Yellow tokens.  
+**Behavioral authority:** OPlague's existing inspection, evidence and approved-change contracts remain unchanged.
 
-## 1. OPlague color roles
+## 1. Shared visual tokens
 
-| Token | Hex | Approved role |
+| Role | Token | Value |
 |---|---|---|
-| Imperial Blue | #0A2463 | Opaque application canvas, shell and structural background |
-| Strawberry Red | #FB3640 | Fault marker, error icon, or semantic outline; never a text-bearing fill |
-| Charcoal | #605F5E | Opaque panels, navigation, cards, editor and platform fallback |
-| Cerulean | #247BA0 | Restrained edge signal, focus-adjacent graphic and non-text decoration |
-| Alabaster Grey | #E2E2E2 | Body and heading text, primary control surface, readable borders and focus |
+| Canvas | Obsidian | `#050505` |
+| Main surface | Carbon | `#101010` |
+| Raised surface | Graphite | `#181818` |
+| Active surface | Graphite Active | `#242424` |
+| Primary text | Chalk | `#F7F7F5` |
+| Secondary text | Ash | `#D7D7D2` |
+| Muted text | Smoke | `#A2A29C` |
+| Divider | Iron | `#343434` |
+| Primary action / focus | Signal Yellow | `#FFE600` |
+| Hover / focus halo | Soft Signal | `#FFF29A` |
 
-This is a product-specific palette exception. The shared IVHS Triad 22 remains unchanged and remains the default for every other product. The legacy persisted theme key DAK is retained for compatibility; it does not define OPlague's current color identity.
+The product remains a precise evidence-inspection station. Its visual identity now shares the Ivan-VHS workbench frame. It does not use blur or decorative materials behind dense device, package or evidence data.
 
-## 2. Contrast and semantic color
+## 2. Semantic state colors
 
-Contrast was evaluated using the WCAG relative-luminance formula. Alabaster on Imperial Blue is approximately **11.2:1**; Alabaster on Charcoal is approximately **4.9:1**. These are the approved text combinations.
+Shared brand colors do not replace domain states. Preserve the app's existing success, warning, error and information roles, with text labels and icon/shape cues in addition to color. Never recolor device identity, hardware facts, compatibility results, evidence provenance or measured values to match the brand accent.
 
-Strawberry Red on Charcoal is approximately **1.7:1**, and Alabaster on Strawberry Red approximately **2.8:1**. Cerulean on Charcoal is approximately **1.3:1**. Therefore:
+All text-bearing pairs must meet WCAG AA 4.5:1; focus boundaries must meet 3:1 on the actual surface. Signal Yellow is used for active navigation, selected controls, primary inspection actions and focus—not as a generic meaning for "healthy".
 
-- Never place body, metadata, button or small status text on Strawberry Red or Cerulean.
-- Never use Strawberry Red or Cerulean as small-text foreground on Charcoal.
-- Use Alabaster text with a separate red glyph/border and an explicit error label.
-- Use Cerulean only as a non-text graphic where its contrast against the underlying surface is at least 3:1; it is not a general-purpose focus ring on Charcoal.
-- Keyboard focus on both Imperial Blue and Charcoal uses an Alabaster outline (at least 3:1).
-- Selection uses an Alabaster surface with Imperial Blue text. State must also be explicit in text or shape; color alone is not enough.
+## 3. Surface hierarchy
 
-Warning and error may share the Strawberry Red hue, but remain distinguishable through their label, icon shape and message. The palette does not authorize recoloring measured hardware values, device identity, package findings or severity data.
-
-## 3. Material hierarchy
-
-The visual depth is deliberately bounded and tied to existing application surfaces:
-
-| Level | Material | OPlague treatment |
+| Level | Surface | Treatment |
 |---|---|---|
-| 0 — Void | Base canvas | Solid Imperial Blue. No texture behind precision data. |
-| 1 — Foundation | App shell and navigation | Charcoal panels. Tk may request Windows DWM Mica for the top-level window only; unsupported hosts remain opaque. |
-| 2 — Active plane | Device tables, evidence, editors and work area | Opaque Charcoal with Alabaster content and visible borders. Clarity outranks blur. |
-| 3 — Ephemeral overlay | Real dialogs, menus and transient feedback | Use a distinct elevated surface only when an actual overlay exists. Do not invent decorative overlays or simulate unavailable states. |
+| 0 | Canvas | Solid Obsidian; no texture behind precision data |
+| 1 | Shell / navigation | Carbon with thin Iron separators and a clear active row |
+| 2 | Work areas / data | Opaque Graphite panels, legible text, aligned headers and scannable rows |
+| 3 | Dialogs / transient overlays | Same tokens, restrained elevation and explicit focus boundary |
 
-The compiled Slint surface and native Tk widgets do not receive a fake per-widget blur. The website may use a restrained backdrop blur on its sticky navigation and selected cards, with a solid Charcoal fallback. This is progressive enhancement, not a functional dependency.
+Cards use a consistent 12px radius; controls use a 9–10px radius; separators are graphite rather than bright white. Preserve the existing minimum 44px interactive target and visible keyboard focus.
 
-Depth comes from a small, finite hierarchy of canvas, shell, navigation, work surface, cards, state markers and actual transient overlays. No free-running parallax, random reflections, chromatic aberration, animated grain or perpetual motion is used in inspection workflows.
+## 4. Complete working-surface map
 
-## 4. Surface and interaction rules
+- **Tk Workbench:** overview, device inventory, driver inspection, evidence, reports, diagnostics, profile and package workflows, settings, native menus, dialogs, inspectors and local activity records.
+- **Slint desktop:** persistent app header, nine navigation sections, overview and health summary, topology, packages, latency, snapshots/recovery, warnings, activity journal, right inspector and footer status.
+- **Public product surface:** same global identity tokens and accessible focus, with its own editorial composition.
+- **Catalogues:** search and filter controls remain distinct from item state; status, category, source and action remain separate information fields.
+- **Settings:** appearance and accessibility options inherit the same component dimensions, surfaces and selected states; dangerous actions remain visually separate.
 
-- Keep the existing 8px spacing rhythm, 44px interactive target minimum, and visible keyboard focus.
-- Primary actions use Alabaster fill and Imperial Blue text. Secondary actions use Charcoal with Alabaster text and a restrained edge.
-- Diagnostic/error actions keep their normal readable surface; Strawberry Red is limited to the marker or border.
-- Dense inventory, package and evidence views remain opaque. Glass must never reduce text clarity or obscure provenance.
-- Use locally available UI fonts with platform fallbacks. Avoid downloading fonts at runtime.
-- Preserve the existing empty, partial, stale, unsupported and failure states. Styling must not make unknown telemetry appear healthy or complete.
+## 5. Behavior and motion boundaries
 
-## 5. Motion and performance
+Inspection remains non-mutating. Driver install/remove/enable/disable operations remain a separate, explicitly approved lifecycle path with exact target checks and verification. Styling must never make an inventory row look like an install command or make a pending/unavailable adapter appear healthy.
 
-Reuse the existing bounded motion and preference implementation in ui_motion.py. Keep hover/focus and pane transitions within the existing 80–240ms ranges; context transitions stay within 260–380ms. Reduced Motion removes spatial travel and limits any retained fade to 80ms. Eco mode suppresses nonessential visual work.
+Reuse bounded motion and reduced-motion preferences already present in OPlague. Animate only presentation properties. Never couple motion to inventory collection, parsing, hashing, evidence ordering, hardware access or device lifecycle.
 
-Animate only presentation properties. Never couple UI motion to inventory collection, parsing, hashes, evidence ordering, hardware access or device lifecycle. If a platform cannot provide a material effect efficiently, use the opaque fallback.
+## 6. Qualification
 
-## 6. Platform application map
-
-- **Tk Workbench:** apply semantic palette tokens to ttk and classic Tk; retain the top-level Windows Mica request and its existing opaque non-Windows fallback.
-- **Slint desktop:** use the five colors in the compiled apps/desktop/ui/app.slint; keep its cards and data panels opaque.
-- **Website:** use CSS custom properties, a restrained sticky-header/card blur, keyboard-visible focus and a no-filter fallback.
-- **Product catalogue and repository art:** use Imperial Blue as the base identity and Alabaster for readable text, with Cerulean and Strawberry Red as sparse graphic signals.
-
-## 7. Acceptance and evidence
-
-A palette change is acceptable only when semantic token tests pass, every text-bearing foreground/background pair meets 4.5:1, keyboard focus boundaries meet 3:1 on their actual surface, and existing application behavior remains unchanged. The Rust/Slint build must compile the actual apps/desktop/ui/app.slint file. Python theme tests must preserve legacy settings and the native Mica fallback.
-
-Manual Windows Mica, multi-monitor DPI, screen-reader, keyboard-only and 200% scaling review remains a platform qualification task unless separately recorded with current target evidence.
+The Python theme tests, contrast checks and existing smoke tests must pass after token changes. The Rust/Slint build must compile the real `apps/desktop/ui/app.slint`. Manual Windows Mica, multi-monitor DPI, screen-reader, keyboard-only and 200% scaling review remains a platform qualification task until recorded on the target build.
