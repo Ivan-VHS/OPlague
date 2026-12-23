@@ -87,5 +87,17 @@
     "root-level UI/theme/motion modules",
     "tools/ responsibility and import graph",
     "launcher/packaging entry points"
+  ],
+  "external_dependencies": [
+    "tools.architecture_profiles",
+    "tools.device_graph",
+    "windows-cim-adapter",
+    "reporting",
+    "analysis",
+    "oplague.local_first",
+    "oplague.plugins",
+    "sqlite3",
+    "stdlib",
+    "validated-domain-records"
   ]
 }
