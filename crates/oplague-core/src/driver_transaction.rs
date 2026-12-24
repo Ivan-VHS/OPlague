@@ -470,7 +470,11 @@ impl DriverTransaction {
                 to: next,
             });
         }
-        self.phase_revision = self.phase_revision.saturating_add(1);
+        self.phase_revision = self.phase_revision.checked_add(1).ok_or_else(|| {
+            TransactionError::InvalidInput(
+                "transaction phase revision counter is exhausted".into(),
+            )
+        })?;
         self.phase = next;
         self.events.push(TransactionEvent {
             revision: self.phase_revision,
@@ -696,6 +700,26 @@ mod tests {
             Some(package()), None, &TransactionPolicy::default()).unwrap();
         let mut tx = DriverTransaction::prepare(plan);
         assert!(tx.transition(TransactionPhase::Committed, "bad", "skip".into()).is_err());
+    }
+
+    #[test]
+    fn revision_exhaustion_does_not_mutate_transaction() {
+        let plan = build_plan(&device(3), DriverOperation::Install,
+            Some(package()), None, &TransactionPolicy::default()).unwrap();
+        let mut tx = DriverTransaction::prepare(plan);
+        tx.phase_revision = u64::MAX;
+        let previous_events = tx.events.clone();
+
+        let result = tx.transition(
+            TransactionPhase::Applied,
+            "DRV-TXN-REVISION",
+            "must not be recorded".into(),
+        );
+
+        assert!(matches!(result, Err(TransactionError::InvalidInput(_))));
+        assert_eq!(tx.phase, TransactionPhase::Prepared);
+        assert_eq!(tx.phase_revision, u64::MAX);
+        assert_eq!(tx.events, previous_events);
     }
 
     struct FakeBackend {
