@@ -149,6 +149,33 @@
         "boundary",
         "deterministic_replay"
       ]
+    },
+    {
+      "name": "C++ interoperability",
+      "extensions": [
+        "cpp",
+        "hpp"
+      ],
+      "owner": "Existing ABI/FFI bridges and bounded native adapters; not a parallel policy runtime",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "C# interoperability",
+      "extensions": [
+        "cs"
+      ],
+      "owner": "Existing versioned managed adapters and interoperability examples; not a parallel policy runtime",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
     }
   ]
 }

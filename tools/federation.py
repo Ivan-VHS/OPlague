@@ -613,7 +613,7 @@ def _package_reports(paths: Sequence[str]) -> list[dict[str, Any]]:
                     current.st_dev, current.st_ino, current.st_size,
                     current.st_mtime_ns,
                 )
-                if current_state != file_state:
+                if current_state != _file_state:
                     raise ValueError("package archive changed after hashing")
             reports.append({
                 "file_name": report.source,
