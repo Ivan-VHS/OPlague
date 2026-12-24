@@ -7,6 +7,6 @@
 | Validation | schema, bounds and repository-local evidence |
 | Native ABI | caller-selected trusted path; never implicit load |
 | Data | treat imported JSON as untrusted |
-| Safety | inspection remains non-mutating; approved device/driver writes require exact target, typed authorization, backup, verification and audit |
+| Safety | read-only inspection only; no device/Driver Store writes or elevated executor; plans are descriptive and non-executable |
 
 Run python tools/validate_project_contract.py. Manifest is an inventory, not a wishlist.

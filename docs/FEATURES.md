@@ -2,10 +2,9 @@
 
 | Module | Output | Boundary |
 |---|---|---|
-| Device inventory | PnP identity, IDs, status, parent, class and active driver metadata | Windows inventory |
-| Device management | Enable, disable and restart by exact PnP instance ID | Explicit plan, typed confirmation, elevation and post-state check; critical classes blocked |
-| Driver Store | Stage and install/update signed INF packages; remove unused OEM packages | Windows PnPUtil; package hash/catalog checks, backup and audit; no force |
-| Driver rollback | Restore the exported previous OEM INF after a verified update | Only when the new package is bound to the transaction target alone |
+| Device inventory | Windows PnP identity, IDs, status, parent, class and active driver metadata | Read-only; no device lifecycle changes |
+| Driver package evidence | INF metadata, signatures, hashes and package provenance | No staging, install, update, removal or rollback |
+| Recovery evidence | Preserve inspection reports and re-check plan freshness | No system rollback; OPlague does not change host state |
 | INF/ZIP | metadata, paths, SHA-256 and archive-risk triage | no payload execution; risk indicators are not malware verdicts |
 | Authenticode | Windows signature status, signer and timestamp metadata | selected files only; no safety verdict |
 | Architecture | x86/amd64/arm/arm64/ia64 mapping | target evidence |
@@ -18,7 +17,7 @@
 | Snapshots | versioned device JSON | offline comparison and change evidence |
 | Metrics | weighted distance, cosine, variance | supplied values |
 | Driver candidate policy | exact Hardware ID, OS build, architecture, signature/provenance, pin and beta checks | ranked review aid; not compatibility certification |
-| Driver operation plans | preflight guards, network fallback requirement and transaction state graph | plan-only; no service or system mutation |
+| Driver review plans | read-only preflight guards, network fallback assessment and review state | non-executable; no service or system mutation |
 | Offline catalog | monotonic metadata deltas and revocation handling | local cache contract; no production cloud provider |
 | Artifact cache | LRU eviction proposal with pinned and rollback protection | plan only; no files deleted |
 | Telemetry outbox | explicit-consent aggregate stability counters | local bounded queue; no sender |
@@ -27,4 +26,4 @@
 | Pytyliki | native metric cross-check | explicit trusted library; read-only |
 | MEMENTO | local-first record model | optional future adapter; not wired into runtime |
 
-OPlague can change selected Windows device and Driver Store state through its guarded transaction service. It does not certify every package, perform firmware changes or guarantee rollback on every device.
+OPlague is read-only. It cannot change Windows device state or the Driver Store; review plans are descriptive evidence only. It does not certify every package or perform firmware changes.

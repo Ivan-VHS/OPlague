@@ -1,4 +1,4 @@
-"""Immutable, non-applying driver-operation plans with precondition checks."""
+"""Immutable, read-only driver evidence and review plans."""
 from __future__ import annotations
 
 import hashlib
@@ -107,7 +107,7 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
         "operation": operation,
         "status": status,
         "will_modify_system": False,
-        "execution_supported": True,
+        "execution_supported": False,
         "target": {
             "device_instance_id": instance_id,
             "device_name": str(device.get("name") or "")[:1024],
@@ -130,22 +130,19 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
             "inf_sha256": inf_digest,
             "device_instance_id": instance_id,
             "inventory_revision": inventory_revision,
-            "revalidate_before_any_future_apply": True,
+            "revalidate_before_future_review": True,
         },
         "actions": [
-            {"stage": "validate-target", "description": "Verify target device identity and current PnP state", "mutates_system": False},
-            {"stage": "verify-package", "description": "Recompute SHA-256 and re-check package audit/signature evidence", "mutates_system": False},
-            {"stage": "review", "description": "Require exact operator confirmation in an elevated session", "mutates_system": False},
-            {"stage": "backup", "description": "Export the current driver package before changing an existing binding", "mutates_system": True},
-            {"stage": "apply", "description": "Apply the selected INF through the platform driver-management API", "mutates_system": True},
-            {"stage": "verify", "description": "Re-query the target device and expected driver state", "mutates_system": False},
-            {"stage": "rollback", "description": "Restore the exported package when post-apply verification fails", "mutates_system": True},
+            {"stage": "identify-target", "description": "Record the selected device identity and available PnP evidence", "mutates_system": False},
+            {"stage": "inspect-package", "description": "Inspect package metadata, INF declarations, signatures and bounded hashes", "mutates_system": False},
+            {"stage": "compare-identifiers", "description": "Compare device identifiers with INF declarations and report candidate evidence", "mutates_system": False},
+            {"stage": "review", "description": "Produce a read-only review record for a human operator", "mutates_system": False},
         ],
         "warnings": warnings,
         "blockers": blockers,
         "limitations": [
-            "This document is a reviewed preview; execution occurs only through the separate managed operation broker",
-            "The Windows backend uses PnPUtil without shell interpolation or force flags",
+            "This document is evidence and a review proposal only; OPlague has no device or driver mutation executor",
+            "No PnPUtil command, elevated broker or privileged operating-system write is invoked",
             "Physical device reset, firmware flashing, and arbitrary registry editing are not part of this driver workflow",
             "Direct ID equality is not a Windows SetupAPI rank or compatibility guarantee",
             "The operating system's driver-signing and installation policy remains the final enforcement gate",
@@ -157,7 +154,7 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
 
 def check_plan_freshness(plan: Mapping[str, Any], *, current_package_sha256: str,
                           current_device_instance_id: str, current_inventory_revision: str | int | None = None) -> dict[str, Any]:
-    """Detect stale package/device/inventory evidence before any future apply stage."""
+    """Detect stale package/device/inventory evidence before review."""
     if not isinstance(plan, Mapping) or plan.get("schema") != "oplage.driver-operation-plan.v1":
         raise DryRunError("unsupported operation plan")
     preconditions = plan.get("preconditions")
@@ -172,8 +169,8 @@ def check_plan_freshness(plan: Mapping[str, Any], *, current_package_sha256: str
         reasons.append("operation plan content digest is invalid or the plan was modified")
     if plan.get("status") != "ready-for-review":
         reasons.append("operation plan is blocked or has not passed review gates")
-    if plan.get("will_modify_system") is not False or plan.get("execution_supported") is not True:
-        reasons.append("operation plan violates the non-applying preview contract")
+    if plan.get("will_modify_system") is not False or plan.get("execution_supported") is not False:
+        reasons.append("operation plan violates the read-only preflight contract")
     if not isinstance(plan.get("blockers"), list) or plan.get("blockers"):
         reasons.append("operation plan contains blocking policy findings")
     if not isinstance(current_device_instance_id, str) or not current_device_instance_id.strip():
