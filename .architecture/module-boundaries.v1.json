@@ -2,15 +2,15 @@
   "schema": "oplague.module-boundaries.v1",
   "version": 1,
   "repository": "Ivan-VHS/OPlague",
-  "status": "canonical-inspection-module-with-compatibility-facade-staged-ci-pending",
+  "status": "canonical-inspection-modules-and-helper-owners-declared; ci-pending",
   "modules": [
     {
       "id": "package-inspection",
       "path": "oplague/inspection.py",
       "role": "Canonical bounded INF/ZIP metadata inspection, archive validation, hashing and report generation; never extracts or executes package payloads.",
       "depends_on": [
-        "tools.architecture_profiles",
-        "tools.device_graph"
+        "architecture-profiles",
+        "device-graph"
       ],
       "side_effects": [
         "read-caller-selected-package"
@@ -23,9 +23,7 @@
       "id": "device-inventory",
       "path": "oplague/device_inventory.py",
       "role": "Fixed, read-only Windows PnP inventory query and candidate record normalization.",
-      "depends_on": [
-        "windows-cim-adapter"
-      ],
+      "depends_on": [],
       "side_effects": [
         "read-only-local-inventory"
       ]
@@ -37,10 +35,9 @@
       "depends_on": [
         "package-inspection",
         "device-inventory",
-        "reporting",
-        "analysis",
-        "oplague.local_first",
-        "oplague.plugins"
+        "reports-and-analysis",
+        "local-first-store",
+        "plugin-management"
       ]
     },
     {
@@ -72,8 +69,22 @@
       "path": "tools/",
       "role": "Inspection, graph, metric, report and telemetry functions; still undergoing caller/import inventory.",
       "depends_on": [
-        "validated-domain-records"
+        "package-inspection",
+        "device-inventory",
+        "device-graph"
       ]
+    },
+    {
+      "id": "architecture-profiles",
+      "path": "tools/architecture_profiles.py",
+      "role": "Read-only classification of explicit INF architecture decorations and PE target metadata; does not certify driver compatibility or installability.",
+      "depends_on": []
+    },
+    {
+      "id": "device-graph",
+      "path": "tools/device_graph.py",
+      "role": "Deterministic device/driver relationship graph and dry-run planning over validated records; no device mutation.",
+      "depends_on": []
     }
   ],
   "dependency_rules": [
@@ -87,5 +98,17 @@
     "root-level UI/theme/motion modules",
     "tools/ responsibility and import graph",
     "launcher/packaging entry points"
+  ],
+  "external_dependencies": [
+    "tools.architecture_profiles",
+    "tools.device_graph",
+    "windows-cim-adapter",
+    "reporting",
+    "analysis",
+    "oplague.local_first",
+    "oplague.plugins",
+    "sqlite3",
+    "stdlib",
+    "validated-domain-records"
   ]
 }

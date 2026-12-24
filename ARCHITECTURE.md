@@ -70,3 +70,17 @@ Test malformed packages, path traversal, mismatched hardware IDs, signature fail
 - Recovery limitations are visible before action and preserved in the resulting receipt.
 
 The target architecture expands OPlague's lifecycle scope without weakening its current read-only inspection baseline.
+
+
+## Modular-monolith realization contract
+
+OPlague is one device-lifecycle workbench organized around the Steward lifecycle. Inventory, matching, package evidence, authorization, staging and verification are cohesive modules of one product; they are not independent controllers with competing device state.
+
+- Keep one canonical device/package identity model, evidence ledger and lifecycle state machine.
+- CLI, desktop surfaces and platform-specific discovery code are adapters over the same domain services; no UI or adapter may create a second source of lifecycle truth.
+- Preserve read-only inspection as the default. Any future privileged change remains an explicitly authorized, bounded transaction with a recovery and verification record.
+- Keep host mutation, device access and package inspection behind narrow platform adapters. Do not collapse these trust boundaries into a single unrestricted module.
+- Use the existing root CMake graph as the composition point; compile each native mechanism once and keep optional adapters from becoming duplicate production paths.
+- Consolidate implementations only after evidence parity, malformed-input coverage, authorization tests and recovery-path tests prove equivalence.
+
+A monolithization change is complete only when the same lifecycle state and evidence are observed from every supported frontend, while read-only operation remains independently usable.

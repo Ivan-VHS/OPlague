@@ -43,6 +43,84 @@
       ]
     },
     {
+      "id": "product-core",
+      "title": "Основные подсистемы главного приложения",
+      "items": [
+        {
+          "name": "Desktop Workbench",
+          "path": "apps/desktop/src/main.rs",
+          "detail": "Главный операторский интерфейс. Следующий шаг: Довести сквозные workflow и явные provider-availability states; не подменять отсутствующие адаптеры фиктивными данными.",
+          "status": "partial"
+        },
+        {
+          "name": "Device Inventory",
+          "path": "src/inventory/mod.rs",
+          "detail": "Инвентаризация устройств и системных идентификаторов. Следующий шаг: Добавить нормализацию устройств, provenance и тесты неполных/ошибочных ответов.",
+          "status": "partial"
+        },
+        {
+          "name": "Device Topology Graph",
+          "path": "src/inventory",
+          "detail": "Связи устройств, parent/child и ресурсов. Следующий шаг: Стабилизировать graph schema, поиск конфликтов и snapshot diff.",
+          "status": "partial"
+        },
+        {
+          "name": "Driver Package Inspector",
+          "path": "tools/udrv_inspector.py",
+          "detail": "Разбор структуры драйверного пакета без системных изменений. Следующий шаг: Добавить parser fixtures, malformed package tests и path traversal protection.",
+          "status": "tool"
+        },
+        {
+          "name": "UDRV Contract",
+          "path": "src/udrv.rs",
+          "detail": "Типизированный контракт драйверного пакета и операций. Следующий шаг: Зафиксировать versioning, validation и compatibility semantics.",
+          "status": "partial"
+        },
+        {
+          "name": "Compatibility Match Desk",
+          "path": "tools/driver_compatibility.py",
+          "detail": "Сопоставление device IDs, package metadata и target OS. Следующий шаг: Разделить факты, эвристические совпадения и подтверждённую совместимость.",
+          "status": "tool"
+        },
+        {
+          "name": "Signature and Integrity Inspector",
+          "path": "tools/udrv_inspector.py",
+          "detail": "Проверка цифровых подписей и целостности пакета. Следующий шаг: Валидировать chain/status/algorithm и показывать неизвестный/отозванный сертификат отдельно.",
+          "status": "partial"
+        },
+        {
+          "name": "Driver Change Planner",
+          "path": "src",
+          "detail": "Подготовка типизированного плана изменения до privileged execution. Следующий шаг: Сделать plan immutable, previewable и привязать к exact device/package IDs.",
+          "status": "partial"
+        },
+        {
+          "name": "Privileged Operation Broker",
+          "path": "PRODUCT_SYSTEM.md",
+          "detail": "Narrow allow-listed authority boundary для install/update. Следующий шаг: Реализовать только whitelisted typed operations с approval, authorization и no arbitrary shell.",
+          "status": "docs"
+        },
+        {
+          "name": "Recovery and Rollback",
+          "path": "src",
+          "detail": "Recovery points, rollback plan и verification. Следующий шаг: Проверить interrupted/partial operations, cancellation и восстановление.",
+          "status": "partial"
+        },
+        {
+          "name": "Change Receipt and Audit Trail",
+          "path": "tools/evidence_case.py",
+          "detail": "Evidence case, operator approvals и audit history. Следующий шаг: Подписывать/хэшировать receipt и связывать с device snapshot, plan и result.",
+          "status": "partial"
+        },
+        {
+          "name": "Platform Adapters and Provider Health",
+          "path": "src/inventory/windows.rs",
+          "detail": "Подключаемые провайдеры с явным статусом доступности. Следующий шаг: Контракты для Windows/host mocks, provider timeout и capability matrix.",
+          "status": "partial"
+        }
+      ]
+    },
+    {
       "id": "helpers",
       "title": "Вспомогательные приложения",
       "items": [
