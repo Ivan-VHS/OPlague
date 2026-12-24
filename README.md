@@ -1,5 +1,18 @@
 # OPlague
 
+## Repository map
+
+> One-screen navigation by functional area. Paths are unchanged; this map groups the existing tree.
+
+- **Native product:** [apps/](apps/) · [crates/](crates/) · [oplague/](oplague/) · [oplag/](oplag/) · [src/](src/) · [native/](native/)
+- **Operator UI:** [control-center/](control-center/) · [assets/](assets/) · [design-system/](design-system/) · [site/](site/)
+- **Contracts and policy:** [contracts/](contracts/) · [schemas/](schemas/) · [data/](data/) · [policy/](policy/) · [security/](security/)
+- **Verification:** [tests/](tests/) · [examples/](examples/)
+- **Documentation:** [docs/](docs/) · [ARCHITECTURE.md](ARCHITECTURE.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Integrations:** [integrations/](integrations/) · [ecosystem/](ecosystem/) · [federation/](federation/) · [reaper/](reaper/) · [reaper_ecosystem/](reaper_ecosystem/)
+- **Tooling and CI:** [.github/](.github/) · [automation/](automation/) · [scripts/](scripts/) · [tools/](tools/) · [packaging/](packaging/) · [distribution/](distribution/)
+- **Governance:** [.architecture/](.architecture/) · [.vhs/](.vhs/) · [.migration/](.migration/) · [audit/](audit/)
+- **Root:** [CMakeLists.txt](CMakeLists.txt) · [Cargo.toml](Cargo.toml) · [pyproject.toml](pyproject.toml) · [README.md](README.md) · [LICENSE](LICENSE)
 > Portfolio map: [Ivan-VHS project portfolio](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
 <p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS engineering portfolio — OPlague" width="100%"></p>
 
