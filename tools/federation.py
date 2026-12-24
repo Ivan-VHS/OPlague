@@ -602,7 +602,7 @@ def _package_reports(paths: Sequence[str]) -> list[dict[str, Any]]:
             digest_state = _package_archive_digest(source)
             package_sha256 = None
             if digest_state is not None:
-                package_sha256, _file_state = digest_state
+                package_sha256, file_state = digest_state
                 # Revalidate both package structure and byte identity after hashing.
                 # Windows and POSIX expose different inode/ctime semantics, so
                 # compare content digests rather than platform-specific stat tuples.

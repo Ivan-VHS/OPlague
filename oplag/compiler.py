@@ -312,7 +312,7 @@ def _resolve_dependencies(
     return order
 
 
-def parse_source(source: str) -> dict[str, Any]:
+def _parse_source_versioned(source: str) -> dict[str, Any]:
     """Parse the supported line-oriented OPLAG v1 declaration subset."""
     if not isinstance(source, str):
         raise TypeError("source must be text")

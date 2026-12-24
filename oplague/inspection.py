@@ -137,21 +137,13 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
                     continue
                 if file_type not in (0, stat.S_IFREG):
                     raise ValueError(f"Non-regular archive entry is not allowed: {entry.filename}")
-                suffix = Path(entry.filename).suffix.casefold()
-                if suffix in {".ps1", ".psm1", ".bat", ".cmd", ".vbs", ".js"}:
+                suffix_name = entry.filename.casefold()
+                if suffix_name.endswith((".ps1", ".bat", ".cmd", ".vbs", ".js", ".wsf")):
                     script_candidates.append(entry.filename)
-                if suffix in {".cab", ".zip", ".7z", ".rar"}:
+                if suffix_name.endswith((".cab", ".zip", ".7z", ".rar", ".msi")):
                     nested_archives.append(entry.filename)
-                if duplicate:
-                    continue
                 if entry.flag_bits & 0x1:
                     raise ValueError(f"Encrypted archive entry is not supported: {entry.filename}")
-
-                suffix = PurePosixPath(entry.filename).suffix.casefold()
-                if suffix in {".ps1", ".bat", ".cmd", ".vbs", ".js", ".sh"}:
-                    script_candidates.append(entry.filename)
-                if suffix in {".cab", ".zip", ".7z", ".rar"}:
-                    nested_archives.append(entry.filename)
 
                 expanded += entry.file_size
                 if expanded > MAX_EXPANDED_BYTES:
@@ -160,19 +152,6 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
                     raise ValueError(f"Suspicious compressed entry: {entry.filename}")
                 if entry.compress_size and entry.file_size / entry.compress_size > MAX_COMPRESSION_RATIO:
                     raise ValueError(f"Suspicious compression ratio: {entry.filename}")
-
-                suffix_name = entry.filename.casefold()
-                if suffix_name.endswith((".ps1", ".bat", ".cmd", ".vbs", ".js", ".wsf")):
-                    script_candidates.append(entry.filename)
-                if suffix_name.endswith((".cab", ".zip", ".7z", ".rar", ".msi")):
-                    nested_archives.append(entry.filename)
-                if suffix_name.endswith(".cat"):
-                    catalog_files.append(entry.filename)
-
-                # Keep metadata report deterministic and avoid choosing one of
-                # multiple colliding payloads on case-insensitive Windows paths.
-                if duplicate:
-                    continue
 
                 if suffix_name.endswith(".inf"):
                     if entry.file_size > MAX_INF_BYTES:
@@ -195,21 +174,6 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
                 "expanded_size_bytes": expanded,
                 "inf_files": inf_files,
                 "catalog_files": [item.filename for item in entries if not item.is_dir() and item.filename.casefold().endswith(".cat")],
-                "archive_security": {
-                    "schema": "oplage.archive-risk.v1",
-                    "metadata_only": True,
-                    "disposition": "manual_review" if warning_count else "no_metadata_flags",
-                    "duplicate_paths": duplicate_paths,
-                    "symbolic_links": symbolic_links,
-                    "script_candidates": script_candidates,
-                    "nested_archives": nested_archives,
-                    "warning_count": warning_count,
-                    "limitations": [
-                        "Metadata-only classification; no archive member was extracted or executed",
-                        "not malware detection",
-                        "does not establish publisher trust",
-                    ],
-                },
                 "inspection": "Metadata-only; contents were not extracted or executed",
                 "archive_security": {
                     "schema": "oplage.archive-risk.v1",
