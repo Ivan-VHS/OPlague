@@ -6,8 +6,8 @@ component NavButton inherits Rectangle {
     height: 46px;
     border-radius: 12px;
     border-width: 1px;
-    border-color: active ? #FFE600 : #303030;
-    background: active ? #26230D : #171717;
+    border-color: active ? #E2E2E2 : #247BA0;
+    background: active ? #E2E2E2 : #605F5E;
 
     Text {
         x: 14px;
@@ -15,7 +15,7 @@ component NavButton inherits Rectangle {
         height: parent.height;
         vertical-alignment: center;
         text: root.label;
-        color: root.active ? #FFE600 : #E8E8E8;
+        color: root.active ? #0A2463 : #E2E2E2;
         font-size: 15px;
         font-weight: root.active ? 700 : 500;
     }
@@ -31,14 +31,14 @@ component PrimaryAction inherits Rectangle {
     height: 48px;
     border-radius: 12px;
     border-width: 1px;
-    border-color: root.action-enabled ? #FFE600 : #343434;
-    background: root.action-enabled ? #FFE600 : #1D1D1D;
+    border-color: root.action-enabled ? #E2E2E2 : #247BA0;
+    background: root.action-enabled ? #E2E2E2 : #605F5E;
 
     Text {
         width: parent.width;
         height: parent.height;
         text: root.label;
-        color: root.action-enabled ? #090909 : #A8A8A8;
+        color: root.action-enabled ? #0A2463 : #E2E2E2;
         font-size: 14px;
         font-weight: 700;
         horizontal-alignment: center;
@@ -52,12 +52,12 @@ component PrimaryAction inherits Rectangle {
 }
 
 export component MainWindow inherits Window {
-    title: "OPlague — DuckDriver Core";
+    title: "OPlague · Device Intelligence";
     preferred-width: 1440px;
     preferred-height: 900px;
     min-width: 1100px;
     min-height: 720px;
-    background: #0A0A0A;
+    background: #0A2463;
 
     in-out property <string> current-page: "Обзор и пульс";
     in-out property <string> scan-summary: "Инвентаризация…";
@@ -84,7 +84,7 @@ export component MainWindow inherits Window {
         // Persistent product context.
         Rectangle {
             height: 64px;
-            background: #0B0B0B;
+            background: #0A2463;
             HorizontalLayout {
                 padding-left: 22px;
                 padding-right: 24px;
@@ -147,7 +147,7 @@ export component MainWindow inherits Window {
 
         if root.width >= 1180px: Rectangle {
             height: 44px;
-            background: #1C1C1C;
+            background: #605F5E;
             HorizontalLayout {
                 padding-left: 18px;
                 padding-right: 20px;
