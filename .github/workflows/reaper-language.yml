@@ -34,7 +34,7 @@ jobs:
           repository: Ivan-VHS/Reaper
           ref: 6e86d3466737a317019d53a0c029caa82161a208
           path: _deps/Reaper
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Generate synthetic read-only snapshot fixtures
