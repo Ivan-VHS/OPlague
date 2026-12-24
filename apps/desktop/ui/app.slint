@@ -1,3 +1,5 @@
+import { ScrollView } from "std-widgets.slint";
+
 component NavButton inherits Rectangle {
     in property <string> label;
     in property <bool> active: false;
@@ -21,6 +23,31 @@ component NavButton inherits Rectangle {
     }
 
     TouchArea { clicked => { root.activated(); } }
+}
+
+// The top menu uses the same accessible interaction contract as the sidebar.
+component MenuButton inherits NavButton {
+}
+
+// Compact evidence card shared by the overview layouts.
+component MetricCard inherits Rectangle {
+    in property <string> eyebrow: "";
+    in property <string> value: "";
+    in property <string> detail: "";
+
+    height: 126px;
+    background: #0B0B0B;
+    border-width: 1px;
+    border-color: #F1F1F1;
+    border-radius: 5px;
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 8px;
+        Text { text: root.eyebrow; color: #F1F1F1; font-size: 11px; }
+        Text { text: root.value; color: #F1F1F1; font-size: 18px; }
+        Text { text: root.detail; color: #F1F1F1; font-size: 11px; wrap: word-wrap; }
+    }
 }
 
 component PrimaryAction inherits Rectangle {
@@ -67,6 +94,9 @@ export component MainWindow inherits Window {
     in-out property <string> usb-count: "0";
     in-out property <string> device-list: "Сканирование ещё не выполнялось.";
     in-out property <string> warnings-text: "Предупреждения не получены.";
+    in-out property <string> previous-page: "";
+    in-out property <string> devices-summary: "0";
+    in-out property <bool> scan-busy: false;
 
     callback scan-requested();
     callback export-requested();
@@ -320,17 +350,9 @@ export component MainWindow inherits Window {
                             spacing: 14px;
                             MetricCard {
                                 horizontal-stretch: 1;
-                                background: #0B0B0B;
-                                border-width: 1px;
-                                border-color: #F1F1F1;
-                                border-radius: 5px;
-                                VerticalLayout {
-                                    padding: 16px;
-                                    spacing: 8px;
-                                    Text { text: "ОБОРУДОВАНИЕ"; color: #F1F1F1; font-size: 11px; }
-                                    Text { text: root.scan-summary; color: #F1F1F1; font-size: 18px; }
-                                    Text { text: "PCI · USB · локальная инвентаризация"; color: #F1F1F1; font-size: 11px; }
-                                }
+                                eyebrow: "ОБОРУДОВАНИЕ";
+                                value: root.scan-summary;
+                                detail: "PCI · USB · локальная инвентаризация";
                             }
                             MetricCard {
                                 horizontal-stretch: 1;
@@ -636,28 +658,28 @@ export component MainWindow inherits Window {
                         text: root.scan-summary;
                         color: #F1F1F1;
                         font-size: 12px;
-                        wrap: word;
+                        wrap: word-wrap;
                     }
                     Text { text: "СПИСОК УСТРОЙСТВ"; color: #F1F1F1; font-size: 10px; }
                     Text {
                         text: root.device-list;
                         color: #F1F1F1;
                         font-size: 10px;
-                        wrap: word;
+                        wrap: word-wrap;
                     }
                     Text { text: "СОСТОЯНИЕ АДАПТЕРА"; color: #F1F1F1; font-size: 10px; }
                     Text {
                         text: root.status-text;
                         color: #F1F1F1;
                         font-size: 11px;
-                        wrap: word;
+                        wrap: word-wrap;
                     }
                     Text { text: "ПРЕДУПРЕЖДЕНИЯ"; color: #F1F1F1; font-size: 10px; }
                     Text {
                         text: root.warnings-text;
                         color: #F1F1F1;
                         font-size: 10px;
-                        wrap: word;
+                        wrap: word-wrap;
                     }
                     Rectangle { vertical-stretch: 1; background: transparent; }
                     PrimaryAction {
