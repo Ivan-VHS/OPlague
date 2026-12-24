@@ -87,7 +87,20 @@ The Python workbench is launched from `oplague_app.py`. The Rust workspace conta
 - Rust 1.85 or newer and Cargo for the Rust workspace.
 - Windows for live Plug-and-Play collection.
 
-## Unified build and test entry point
+## Install OPlague packages
+
+Install the available OPlague Workbench packages from the repository catalogue. From the repository root:
+
+```sh
+python .ivhs-package-manager/installer.py
+python .ivhs-package-manager/installer.py list
+python .ivhs-package-manager/installer.py install <package-id> --target ~/Applications/OPlague
+python .ivhs-package-manager/installer.py verify --target ~/Applications/OPlague
+```
+
+The install root is `~/Applications/OPlague`; each package is placed in its own subfolder. Use an exact ID returned by `list`. This installs OPlague user-space application packages only. It does **not** install, update, enable or load device drivers. See the [installer guide](.ivhs-package-manager/README.md) and [package catalogue](.ivhs-package-manager/catalog.json).
+
+## Developer Unified build and test entry point
 
 The Python inspection workbench and Rust/Slint desktop workspace have separate runtime boundaries, but are verified together with one repository command:
 
