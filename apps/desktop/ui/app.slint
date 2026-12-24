@@ -1,3 +1,5 @@
+import { ScrollView } from "std-widgets.slint";
+
 component NavButton inherits Rectangle {
     in property <string> label;
     in property <bool> active: false;
@@ -51,6 +53,39 @@ component PrimaryAction inherits Rectangle {
     }
 }
 
+component MetricCard inherits Rectangle {
+    in property <string> eyebrow: "";
+    in property <string> value: "";
+    in property <string> detail: "";
+
+    background: #070707;
+    border-width: 1px;
+    border-color: #34373D;
+    border-radius: 5px;
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 8px;
+        if root.eyebrow != "" : Text {
+            text: root.eyebrow;
+            color: #A6A6A6;
+            font-size: 11px;
+        }
+        if root.value != "" : Text {
+            text: root.value;
+            color: #FFFFFF;
+            font-size: 18px;
+        }
+        if root.detail != "" : Text {
+            text: root.detail;
+            color: #A6A6A6;
+            font-size: 11px;
+            wrap: word-wrap;
+        }
+        @children
+    }
+}
+
 export component MainWindow inherits Window {
     title: "OPlague — DAK Driver Core";
     preferred-width: 1440px;
@@ -60,6 +95,9 @@ export component MainWindow inherits Window {
     background: #050505;
 
     in-out property <string> current-page: "Обзор и пульс";
+    in-out property <string> previous-page: "Обзор и пульс";
+    in-out property <string> devices-summary: root.device-count;
+    in-out property <bool> scan-busy: false;
     in-out property <string> scan-summary: "Инвентаризация…";
     in-out property <string> status-text: "Подготовка локального адаптера…";
     in-out property <string> device-count: "0";
@@ -153,22 +191,22 @@ export component MainWindow inherits Window {
                 padding-right: 20px;
                 spacing: 6px;
 
-                MenuButton {
+                NavButton {
                     label: "Файл";
                     active: root.current-page == "Журнал";
                     activated => { root.current-page = "Журнал"; root.warnings-requested(); }
                 }
-                MenuButton {
+                NavButton {
                     label: "Обзор";
                     active: root.current-page == "Обзор и пульс";
                     activated => { root.current-page = "Обзор и пульс"; root.overview-requested(); }
                 }
-                MenuButton {
+                NavButton {
                     label: "Топология";
                     active: root.current-page == "Топология шин";
                     activated => { root.current-page = "Топология шин"; root.topology-requested(); }
                 }
-                MenuButton {
+                NavButton {
                     label: "Выполнение";
                     active: false;
                     activated => {
@@ -176,27 +214,27 @@ export component MainWindow inherits Window {
                         root.scan-requested();
                     }
                 }
-                MenuButton {
+                NavButton {
                     label: "Диагностика";
                     active: root.current-page == "Диагностика" || root.current-page == "Лаборатория задержек";
                     activated => { root.current-page = "Диагностика"; root.warnings-requested(); }
                 }
-                MenuButton {
+                NavButton {
                     label: "Устройства";
                     active: root.current-page == "Унификатор UDB" || root.current-page == "Пакеты драйверов";
                     activated => { root.current-page = "Унификатор UDB"; root.udb-requested(); }
                 }
-                MenuButton {
+                NavButton {
                     label: "Профили";
                     active: root.current-page == "Профили";
                     activated => { root.current-page = "Профили"; root.overview-requested(); }
                 }
-                MenuButton {
+                NavButton {
                     label: "Настройки";
                     active: root.current-page == "Настройки";
                     activated => { root.current-page = "Настройки"; }
                 }
-                MenuButton {
+                NavButton {
                     label: "Система";
                     active: root.current-page == "Time DAK";
                     activated => { root.current-page = "Time DAK"; root.snapshots-requested(); }
@@ -636,28 +674,28 @@ export component MainWindow inherits Window {
                         text: root.scan-summary;
                         color: #F1F1F1;
                         font-size: 12px;
-                        wrap: word;
+                        wrap: word-wrap;
                     }
                     Text { text: "СПИСОК УСТРОЙСТВ"; color: #F1F1F1; font-size: 10px; }
                     Text {
                         text: root.device-list;
                         color: #F1F1F1;
                         font-size: 10px;
-                        wrap: word;
+                        wrap: word-wrap;
                     }
                     Text { text: "СОСТОЯНИЕ АДАПТЕРА"; color: #F1F1F1; font-size: 10px; }
                     Text {
                         text: root.status-text;
                         color: #F1F1F1;
                         font-size: 11px;
-                        wrap: word;
+                        wrap: word-wrap;
                     }
                     Text { text: "ПРЕДУПРЕЖДЕНИЯ"; color: #F1F1F1; font-size: 10px; }
                     Text {
                         text: root.warnings-text;
                         color: #F1F1F1;
                         font-size: 10px;
-                        wrap: word;
+                        wrap: word-wrap;
                     }
                     Rectangle { vertical-stretch: 1; background: transparent; }
                     PrimaryAction {
