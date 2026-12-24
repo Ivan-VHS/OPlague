@@ -6,8 +6,8 @@ component NavButton inherits Rectangle {
     height: 46px;
     border-radius: 12px;
     border-width: 1px;
-    border-color: active ? #FFE600 : #303030;
-    background: active ? #26230D : #171717;
+    border-color: active ? #FFE600 : #4A4A4A;
+    background: active ? #2E2E2E : #1F1F1F;
 
     Text {
         x: 14px;
@@ -15,7 +15,7 @@ component NavButton inherits Rectangle {
         height: parent.height;
         vertical-alignment: center;
         text: root.label;
-        color: root.active ? #FFE600 : #E8E8E8;
+        color: root.active ? #FFE600 : #D4D4D4;
         font-size: 15px;
         font-weight: root.active ? 700 : 500;
     }
@@ -31,14 +31,14 @@ component PrimaryAction inherits Rectangle {
     height: 48px;
     border-radius: 12px;
     border-width: 1px;
-    border-color: root.action-enabled ? #FFE600 : #343434;
-    background: root.action-enabled ? #FFE600 : #1D1D1D;
+    border-color: root.action-enabled ? #FFE600 : #4A4A4A;
+    background: root.action-enabled ? #FFE600 : #1F1F1F;
 
     Text {
         width: parent.width;
         height: parent.height;
         text: root.label;
-        color: root.action-enabled ? #090909 : #A8A8A8;
+        color: root.action-enabled ? #050505 : #B5B5B5;
         font-size: 14px;
         font-weight: 700;
         horizontal-alignment: center;
@@ -52,12 +52,12 @@ component PrimaryAction inherits Rectangle {
 }
 
 export component MainWindow inherits Window {
-    title: "OPlague — DuckDriver Core";
+    title: "OPlague — DAK Driver Core";
     preferred-width: 1440px;
     preferred-height: 900px;
     min-width: 1100px;
     min-height: 720px;
-    background: #0A0A0A;
+    background: #050505;
 
     in-out property <string> current-page: "Обзор и пульс";
     in-out property <string> scan-summary: "Инвентаризация…";
@@ -84,7 +84,7 @@ export component MainWindow inherits Window {
         // Persistent product context.
         Rectangle {
             height: 64px;
-            background: #0B0B0B;
+            background: #1F1F1F;
             HorizontalLayout {
                 padding-left: 22px;
                 padding-right: 24px;
@@ -147,7 +147,7 @@ export component MainWindow inherits Window {
 
         if root.width >= 1180px: Rectangle {
             height: 44px;
-            background: #1C1C1C;
+            background: #141414;
             HorizontalLayout {
                 padding-left: 18px;
                 padding-right: 20px;
@@ -219,7 +219,7 @@ export component MainWindow inherits Window {
             // Product navigation: high contrast, compact, task-oriented.
             Rectangle {
                 width: root.width < 1180px ? 196px : 220px;
-                background: #1C1C1C;
+                background: #141414;
                 VerticalLayout {
                     padding: 14px;
                     spacing: 7px;
@@ -280,7 +280,7 @@ export component MainWindow inherits Window {
 
             Rectangle {
                 horizontal-stretch: 1;
-                background: #0B0B0B;
+                background: #1F1F1F;
                 ScrollView {
                     VerticalLayout {
                         width: 100%;
@@ -298,7 +298,7 @@ export component MainWindow inherits Window {
 
                         Rectangle {
                             height: 148px;
-                            background: #1C1C1C;
+                            background: #141414;
                             border-width: 1px;
                             border-color: #F1F1F1;
                             border-radius: 12px;
@@ -320,7 +320,7 @@ export component MainWindow inherits Window {
                             spacing: 14px;
                             MetricCard {
                                 horizontal-stretch: 1;
-                                background: #0B0B0B;
+                                background: #1F1F1F;
                                 border-width: 1px;
                                 border-color: #F1F1F1;
                                 border-radius: 5px;
@@ -368,7 +368,7 @@ export component MainWindow inherits Window {
                         }
 
                         Rectangle {
-                            background: #1C1C1C;
+                            background: #141414;
                             border-width: 1px;
                             border-color: #F1F1F1;
                             border-radius: 12px;
@@ -388,7 +388,7 @@ export component MainWindow inherits Window {
 
                         Rectangle {
                             height: 72px;
-                            background: #1C1C1C;
+                            background: #141414;
                             border-radius: 8px;
                             VerticalLayout {
                                 padding: 12px;
@@ -402,7 +402,7 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Настройки": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #1C1C1C;
+                            background: #141414;
                             border-width: 1px;
                             border-color: #F1F1F1;
                             border-radius: 5px;
@@ -426,7 +426,7 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Топология шин": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #1C1C1C;
+                            background: #141414;
                             border-width: 1px;
                             border-color: #F1F1F1;
                             border-radius: 5px;
@@ -451,7 +451,7 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Унификатор UDB": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #1C1C1C;
+                            background: #141414;
                             border-width: 1px;
                             border-color: #F1F1F1;
                             border-radius: 5px;
@@ -470,7 +470,7 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Пакеты драйверов": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #1C1C1C;
+                            background: #141414;
                             border-width: 1px;
                             border-color: #F1F1F1;
                             border-radius: 5px;
@@ -490,7 +490,7 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Лаборатория задержек": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #1C1C1C;
+                            background: #141414;
                             border-width: 1px;
                             border-color: #F1F1F1;
                             border-radius: 5px;
@@ -510,7 +510,7 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Time DAK": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #1C1C1C;
+                            background: #141414;
                             border-width: 1px;
                             border-color: #F1F1F1;
                             border-radius: 5px;
@@ -534,7 +534,7 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Диагностика": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #1C1C1C;
+                            background: #141414;
                             border-width: 1px;
                             border-color: #F1F1F1;
                             border-radius: 5px;
@@ -553,7 +553,7 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Журнал": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #1C1C1C;
+                            background: #141414;
                             border-width: 1px;
                             border-color: #F1F1F1;
                             border-radius: 5px;
@@ -573,7 +573,7 @@ export component MainWindow inherits Window {
                         spacing: 12px;
                         Rectangle {
                             height: 130px;
-                            background: #1C1C1C;
+                            background: #141414;
                             border-width: 1px;
                             border-color: #F1F1F1;
                             border-radius: 12px;
@@ -610,7 +610,7 @@ export component MainWindow inherits Window {
             // Right inspector: values are populated from the latest OS inventory snapshot.
             Rectangle {
                 width: 256px;
-                background: #1C1C1C;
+                background: #141414;
                 border-width: 1px;
                 border-color: #F1F1F1;
                 VerticalLayout {
@@ -681,7 +681,7 @@ export component MainWindow inherits Window {
 
         Rectangle {
             height: 32px;
-            background: #0B0B0B;
+            background: #1F1F1F;
             HorizontalLayout {
                 padding-left: 20px;
                 padding-right: 20px;
