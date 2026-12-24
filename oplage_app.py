@@ -27,7 +27,7 @@ from budget_planner import open_budget_planner
 from typing import Any
 from tools.ui_theme import apply_theme as apply_anatidae_theme, toggle_theme
 
-import oplague.inspection as package_inspection
+import oplague as package_inspection
 
 MAX_PACKAGE_BYTES = package_inspection.MAX_PACKAGE_BYTES
 MAX_ARCHIVE_ENTRIES = package_inspection.MAX_ARCHIVE_ENTRIES
