@@ -100,7 +100,7 @@ python .ivhs-package-manager/installer.py verify --target ~/Applications/OPlague
 
 The install root is `~/Applications/OPlague`; each package is placed in its own subfolder. Use an exact ID returned by `list`. This installs OPlague user-space application packages only. It does **not** install, update, enable or load device drivers. See the [installer guide](.ivhs-package-manager/README.md) and [package catalogue](.ivhs-package-manager/catalog.json).
 
-## Developer Unified build and test entry point
+## Developer build and test entry point
 
 The Python inspection workbench and Rust/Slint desktop workspace have separate runtime boundaries, but are verified together with one repository command:
 
