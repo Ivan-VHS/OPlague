@@ -12,7 +12,9 @@ OPlague collects local device metadata, inspects driver packages and produces so
 The `desktop-build.yml` workflow is configured to prepare desktop release packages on version tags (`v*`). The current Releases page contains only `preview-2026-12-04` and no attached binary assets (checked 2026-12-22); no packaged Workbench is currently downloadable, so use the source entry points above.
 
 
-![OPlague — Evidence Inspection Bench](docs/uiux/hero.svg)
+![OPLAGUE — visual concept board](docs/uiux/concept-board.svg)
+
+> **Visual concept:** [Open board](docs/uiux/concept-board.svg) · [Refresh specification](docs/uiux/CONCEPT_REFRESH_2026.md) — concept reference, not a live build screenshot.
 
 **Visual atlas:** [Identity Profile](docs/visual-atlas/IDENTITY.md) · [Repository Atlas (SVG)](docs/visual-atlas/atlas.svg) · [Tooling Map (SVG)](docs/visual-atlas/TOOLING.svg).
 
