@@ -1,29 +1,15 @@
 # OPlague
 
-> Portfolio map: [Ivan-VHS project portfolio](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
-<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS engineering portfolio — OPlague" width="100%"></p>
+## Repository map
 
-**Windows device inventory, driver analysis and controlled device/driver management.**
+Compact navigation by function; all source paths remain unchanged.
 
-OPlague collects local device metadata, inspects driver packages and produces source-attributed evidence. It also provides a separate, explicitly approved Windows management path for PnP devices and the Driver Store.
-
-**Native applications:** [GitHub Releases — no binary package currently published](https://github.com/Ivan-VHS/OPlague/releases) · [Python/Tk Workbench source](oplague_app.py) · [Rust/Slint Workbench source](apps/desktop/) · [HTML preview](control-center/).
-
-The `desktop-build.yml` workflow is configured to prepare desktop release packages on version tags (`v*`). The current Releases page contains only `preview-2026-12-04` and no attached binary assets (checked 2026-12-22); no packaged Workbench is currently downloadable, so use the source entry points above.
-
-
-![OPlague — Evidence Inspection Bench](docs/uiux/hero.svg)
-
-**Visual atlas:** [Identity Profile](docs/visual-atlas/IDENTITY.md) · [Repository Atlas (SVG)](docs/visual-atlas/atlas.svg) · [Tooling Map (SVG)](docs/visual-atlas/TOOLING.svg).
-
-**OPlague visual identity:** the product-local Imperial Blue / Charcoal / Alabaster palette and restrained glass rules are documented in [OPlague Imperial Noir & Glass](docs/uiux/OPLAGUE_IMPERIAL_NOIR_GLASS_V1.md). This scoped palette does not replace the shared IVHS Triad 22 for other repositories.
-
-**Hardware inventory, driver intelligence and controlled lifecycle workbench.**
-
-OPlague is not globally read-only. The Workbench combines device inventory, package inspection, evidence records, change planning and a controlled hardware-lifecycle path. Inventory and package inspection remain non-mutating; install, remove, enable, disable and update actions belong to a separate typed host broker and require operator approval, administrator authorization, exact device matching, integrity checks, recovery and post-change verification. The current packaged inspection adapters do not yet ship a qualified driver/device mutation backend.
-
-OPlague brings device discovery, package evidence, compatibility reasoning, change planning and recovery review into one operator station. Inspection remains non-mutating by default. System-changing driver operations are a separate lifecycle path and must not be exposed until the Pytyliki-owned native privilege broker, recovery checks, exact-plan approval and post-operation verification are implemented and qualified.
-
+- **Workbench:** [apps/](apps/) · [crates/](crates/) · [src/](src/) · [native/](native/) · [oplague/](oplague/) · [oplag/](oplag/)
+- **Contracts + security:** [contracts/](contracts/) · [schemas/](schemas/) · [data/](data/) · [security/](security/)
+- **UI + docs:** [control-center/](control-center/) · [assets/](assets/) · [design-system/](design-system/) · [site/](site/) · [docs/](docs/)
+- **Verification:** [tests/](tests/) · [examples/](examples/)
+- **Integrations:** [integrations/](integrations/) · [ecosystem/](ecosystem/) · [federation/](federation/) · [reaper/](reaper/)
+- **Tooling + governance:** [.github/](.github/) · [automation/](automation/) · [scripts/](scripts/) · [tools/](tools/) · [.architecture/](.architecture/) · [.vhs/](.vhs/) · [audit/](audit/)
 ## Internal frontend migration
 
 The current HTML/JavaScript/CSS, Slint and Tkinter surfaces are tracked in [Internal Frontend Migration v1](docs/INTERNAL_FRONTEND_MIGRATION_V1.md), `.vhs/frontend-migration.v1.json` and `examples/frontend-migration.oplag`. Reaper is the target language for view/application semantics; Pytyliki is the intended native host/rendering owner. OPLAG only records the inventory; it does not render UI. Existing frontends remain compatibility surfaces until the replacement is executable and parity-tested.
