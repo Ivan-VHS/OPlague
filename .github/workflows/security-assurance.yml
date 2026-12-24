@@ -18,7 +18,7 @@ permissions:
 jobs:
   osv_pr:
     if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
     permissions:
       actions: read
       contents: read
@@ -26,7 +26,7 @@ jobs:
 
   osv_full:
     if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
     with:
       scan-args: |-
         --recursive
@@ -44,10 +44,13 @@ jobs:
     steps:
       - name: Check out current repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
 
       - name: Check out Pytyliki for federation audit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          persist-credentials: false
           repository: Ivan-VHS/Pytyliki
           ref: ${{ (github.event_name == 'pull_request' && github.head_ref == 'feat/mental-wellbeing-code-safety-v1') && 'feat/mental-wellbeing-code-safety-v1' || (github.event_name != 'pull_request' && github.ref_name == 'feat/mental-wellbeing-code-safety-v1') && 'feat/mental-wellbeing-code-safety-v1' || 'main' }}
           path: .federation/Pytyliki
@@ -55,6 +58,7 @@ jobs:
       - name: Check out Reaper for federation audit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          persist-credentials: false
           repository: Ivan-VHS/Reaper
           ref: ${{ (github.event_name == 'pull_request' && github.head_ref == 'feat/mental-wellbeing-code-safety-v1') && 'feat/mental-wellbeing-code-safety-v1' || (github.event_name != 'pull_request' && github.ref_name == 'feat/mental-wellbeing-code-safety-v1') && 'feat/mental-wellbeing-code-safety-v1' || 'main' }}
           path: .federation/Reaper
@@ -62,6 +66,7 @@ jobs:
       - name: Check out OPlague for federation audit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          persist-credentials: false
           repository: Ivan-VHS/OPlague
           ref: ${{ (github.event_name == 'pull_request' && github.head_ref == 'feat/mental-wellbeing-code-safety-v1') && 'feat/mental-wellbeing-code-safety-v1' || (github.event_name != 'pull_request' && github.ref_name == 'feat/mental-wellbeing-code-safety-v1') && 'feat/mental-wellbeing-code-safety-v1' || 'main' }}
           path: .federation/OPlague
@@ -69,6 +74,7 @@ jobs:
       - name: Check out VentuSample for federation audit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          persist-credentials: false
           repository: Ivan-VHS/VentuSample
           ref: ${{ (github.event_name == 'pull_request' && github.head_ref == 'feat/mental-wellbeing-code-safety-v1') && 'feat/mental-wellbeing-code-safety-v1' || (github.event_name != 'pull_request' && github.ref_name == 'feat/mental-wellbeing-code-safety-v1') && 'feat/mental-wellbeing-code-safety-v1' || 'main' }}
           path: .federation/VentuSample
