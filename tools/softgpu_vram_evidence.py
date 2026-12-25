@@ -116,7 +116,7 @@ def inspect_report_bytes(raw: bytes) -> dict[str, Any]:
         "host_memory_pinned": False,
         "controls_performed": False,
         "limitations": [
-            "32 GiB is sparse GPU-addressable virtual capacity, not physical VRAM",
+            "32 GiB is sparse software resource-pool capacity, not an OS GPUVA or physical VRAM",
             "committed pages use pageable system memory and may be swapped by the operating system",
             "dedicated_vram_bytes is zero until a verified physical GPU provider reports real VRAM",
             "the report does not attest performance, pinning, drivers, or publisher identity"
