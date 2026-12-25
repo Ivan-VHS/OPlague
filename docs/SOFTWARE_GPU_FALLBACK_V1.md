@@ -54,6 +54,19 @@ python -m tools.softgpu_evidence \
 
 OPlague validates exact fields, backend identity, integer ranges, duplicate JSON keys and the declared no-hardware/no-controls flags. It hashes the original report bytes and emits oplage.software-gpu-evidence.v1. This is schema-and-bounds validation only: the digest is not a signature, the local report is not attested, and the evidence does not certify performance or a physical device.
 
+## OPL v1 source inspection
+
+The read-only OPL program at examples/softgpu/inspect_report.opl checks the Pytyliki report's schema identity, provider, CPU backend, dimensions, memory ceiling, feature bits, operation counters and explicit no-hardware/no-controls flags. It uses OPL's existing typed JSON configuration inspection; no language extension or host effect is introduced.
+
+Place the exported report at examples/softgpu/pytyliki-softgpu-report.json, then run from the OPlague repository root:
+
+~~~sh
+python -m oplague.lang check examples/softgpu/inspect_report.opl
+python -m oplague.lang run examples/softgpu/inspect_report.opl --output dist/softgpu-opl-report.json
+~~~
+
+The checked-in JSON is a fixture for the example, not a measurement of the current host. Replace it with the report emitted by Pytyliki before treating the result as a local runtime observation.
+
 ## Maturity
 
 Implemented: scalar vector add, matrix multiply, RGBA8 clear/triangle rasterizer, bounded counters, report writer and native C11 tests.
