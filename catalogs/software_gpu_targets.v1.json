@@ -1,0 +1,62 @@
+{
+  "schema": "oplage.softgpu-target-catalog.v1",
+  "catalog_observed_on": "2026-12-25",
+  "max_generation_lag": 2,
+  "generation_scope": "vendor_family",
+  "profiles": [
+    {
+      "id": "nvidia-geforce-rtx-50-blackwell",
+      "vendor": "nvidia",
+      "family": "GeForce RTX 50",
+      "architecture": "Blackwell",
+      "generation": 5,
+      "catalog_head_generation": 5,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+    },
+    {
+      "id": "nvidia-geforce-rtx-40-ada",
+      "vendor": "nvidia",
+      "family": "GeForce RTX 40",
+      "architecture": "Ada Lovelace",
+      "generation": 4,
+      "catalog_head_generation": 5,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+    },
+    {
+      "id": "nvidia-geforce-rtx-30-ampere",
+      "vendor": "nvidia",
+      "family": "GeForce RTX 30",
+      "architecture": "Ampere",
+      "generation": 3,
+      "catalog_head_generation": 5,
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+    },
+    {
+      "id": "amd-radeon-rx-9000-rdna4",
+      "vendor": "amd",
+      "family": "Radeon RX 9000",
+      "architecture": "RDNA 4",
+      "generation": 4,
+      "catalog_head_generation": 4,
+      "source_url": "https://www.amd.com/en/technologies/rdna.html"
+    },
+    {
+      "id": "amd-radeon-rx-7000-rdna3",
+      "vendor": "amd",
+      "family": "Radeon RX 7000",
+      "architecture": "RDNA 3",
+      "generation": 3,
+      "catalog_head_generation": 4,
+      "source_url": "https://www.amd.com/en/technologies/rdna.html"
+    },
+    {
+      "id": "amd-radeon-rx-6000-rdna2",
+      "vendor": "amd",
+      "family": "Radeon RX 6000",
+      "architecture": "RDNA 2",
+      "generation": 2,
+      "catalog_head_generation": 4,
+      "source_url": "https://www.amd.com/en/technologies/rdna.html"
+    }
+  ]
+}
