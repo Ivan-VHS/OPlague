@@ -134,6 +134,8 @@ def validate_report(report: Any) -> dict[str, Any]:
             raise ReportError("Direct3D 12 adapter name is missing")
         if d3d_warp and d3d_hardware:
             raise ReportError("WARP must not be marked as hardware accelerated")
+        if not d3d_warp and not d3d_hardware:
+            raise ReportError("a software Direct3D adapter must be identified as WARP")
     elif d3d_hardware or d3d_warp or d3d_name != "" or d3d_budget != 0 or d3d_usage != 0:
         raise ReportError("unavailable Direct3D 12 provider must not publish device values")
 
