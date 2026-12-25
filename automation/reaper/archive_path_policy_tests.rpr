@@ -15,7 +15,7 @@ assert(not archive["oplague_archive_path_valid"]("drivers/../outside.inf"), "nes
 assert(not archive["oplague_archive_path_valid"]("drivers/./device.inf"), "dot path segment must fail")
 assert(not archive["oplague_archive_path_valid"]("drivers//device.inf"), "empty interior path segment must fail")
 assert(not archive["oplague_archive_path_valid"]("drivers//"), "duplicate trailing separator must fail")
-assert(not archive["oplague_archive_path_valid"]("x" :: repeat("a", 4096)), "oversized path must fail")
+assert(not archive["oplague_archive_path_valid"]("x" ++ repeat_text("a", 4096)), "oversized path must fail")
 
 assert(archive["oplague_archive_operation_allowed"]("inspect"), "metadata inspection must be allowed")
 assert(archive["oplague_archive_operation_allowed"]("hash"), "content hashing must be allowed")
