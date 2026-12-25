@@ -78,15 +78,35 @@ def select_profile(vendor: str, profile_id: str, catalog: dict[str, Any] | None 
             return item
     raise CatalogError(f"profile {profile_id!r} is outside the current plus two predecessor generations")
 
+def select_model(
+    vendor: str,
+    profile_id: str,
+    model_name: str,
+    catalog: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Select one exact SKU from an eligible architecture profile."""
+    profile = select_profile(vendor, profile_id, catalog)
+    if model_name not in profile["models"]:
+        raise CatalogError(
+            f"model {model_name!r} is not listed under eligible profile {profile_id!r}"
+        )
+    return {
+        **profile,
+        "selected_model": model_name,
+        "selection_kind": "compatibility_target_only",
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="List architecture targets up to two generations behind the catalog head.")
     parser.add_argument("--vendor", required=True, choices=("nvidia", "amd"))
     parser.add_argument("--catalog", type=Path, default=DEFAULT_CATALOG)
     parser.add_argument("--profile-id")
+    parser.add_argument("--model", help="select an exact SKU within --profile-id")
     args = parser.parse_args(argv)
     try:
         catalog = load_catalog(args.catalog)
-        result = select_profile(args.vendor, args.profile_id, catalog) if args.profile_id else selectable_profiles(args.vendor, catalog)
+        if args.model and not args.profile_id:\n            parser.error("--model requires --profile-id")\n        if args.model:\n            result = select_model(args.vendor, args.profile_id, args.model, catalog)\n        else:\n            result = select_profile(args.vendor, args.profile_id, catalog) if args.profile_id else selectable_profiles(args.vendor, catalog)
     except CatalogError as exc:
         parser.error(str(exc))
     print(json.dumps(result, ensure_ascii=False, indent=2))
