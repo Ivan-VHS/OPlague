@@ -10,6 +10,15 @@ class SoftwareGpuCatalogTests(unittest.TestCase):
     def test_rejects_unknown_or_too_old_profile(self):
         with self.assertRaises(CatalogError):
             select_profile("nvidia", "nvidia-geforce-rtx-20-turing", load_catalog())
+
+    def test_catalog_exposes_selectable_card_models(self):
+        profiles = selectable_profiles("nvidia", load_catalog())
+        rtx30 = next(item for item in profiles if item["generation"] == 3)
+        self.assertIn("GeForce RTX 3090", rtx30["models"])
+        amd = selectable_profiles("amd", load_catalog())
+        rdna3 = next(item for item in amd if item["generation"] == 3)
+        self.assertIn("Radeon RX 7900 XTX", rdna3["models"])
+
     def test_rejects_boolean_generation(self):
         catalog = load_catalog()
         invalid = {**catalog, "profiles": [dict(catalog["profiles"][0])]}
