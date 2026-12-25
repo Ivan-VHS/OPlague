@@ -1,5 +1,8 @@
 # OPlague — 设备与驱动证据检查工作台
 
+<!-- README_LANGUAGE_SWITCHER -->
+**语言：** [English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)
+<!-- /README_LANGUAGE_SWITCHER -->
 > 项目总览：[Ivan-VHS 项目组合索引](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
 
 ![OPlague — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
