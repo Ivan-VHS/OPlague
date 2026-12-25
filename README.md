@@ -1,5 +1,14 @@
 # OPlague
 
+<!-- README_LANGUAGE_SWITCHER -->
+**Read this in:** [English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)
+<!-- /README_LANGUAGE_SWITCHER -->
+
+![OPlague — project visual preview](docs/uiux/hero.svg)
+
+![OPlague Workbench desktop screenshot](assets/screenshots/oplague-workbench.png)
+
+> Current inspection Workbench interface preview.
 ## Repository map
 
 Compact navigation by function; all source paths remain unchanged.
