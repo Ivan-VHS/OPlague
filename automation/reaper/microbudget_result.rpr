@@ -57,8 +57,24 @@ export craft oplague_budget_transport_estimates() {
     }
 }
 
+export craft oplague_budget_replace_at(values, index, replacement) {
+    when kind(values) != "list" or index < 0 or index >= size(values) {
+        yield nothing
+    }
+    vary result := []
+    each item_index in range(0, size(values)) {
+        when item_index == index {
+            change result := push(result, replacement)
+        }
+        otherwise {
+            change result := push(result, values[item_index])
+        }
+    }
+    yield result
+}
+
 export craft oplague_budget_calculate_result(amount, scenario, overrides) {
-    assert(kind(amount) == "integer" and amount >= 0 and
+    assert(kind(amount) == "number" and amount % 1 == 0 and amount >= 0 and
         amount <= OPL_BUDGET_LIMIT,
         "OPL-BUDGET-E003: amount must be an integer in 0..1000000")
     make base := core.oplague_budget_base(scenario)
@@ -71,7 +87,7 @@ export craft oplague_budget_calculate_result(amount, scenario, overrides) {
         assert(contains(OPL_BUDGET_CATEGORIES, category),
             "OPL-BUDGET-E001: unknown category: " ++ text(category))
         make value := overrides[category]
-        assert(kind(value) == "integer" and value >= 0 and
+        assert(kind(value) == "number" and value % 1 == 0 and value >= 0 and
             value <= OPL_BUDGET_LIMIT,
             "OPL-BUDGET-E005: category values must be integers in 0..1000000")
     }
@@ -80,7 +96,7 @@ export craft oplague_budget_calculate_result(amount, scenario, overrides) {
     each index in range(0, size(OPL_BUDGET_CATEGORIES)) {
         make category := OPL_BUDGET_CATEGORIES[index]
         when has_key(overrides, category) {
-            change allocations := replace_at(allocations, index, overrides[category])
+            change allocations := oplague_budget_replace_at(allocations, index, overrides[category])
         }
     }
 
