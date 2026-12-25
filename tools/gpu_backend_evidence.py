@@ -104,7 +104,8 @@ def validate_report(report: Any) -> dict[str, Any]:
         if vulkan_type in {"integrated_gpu", "discrete_gpu"} and not vulkan_hardware:
             raise ReportError("Vulkan integrated/discrete device must be marked hardware accelerated")
     else:
-        if vulkan_hardware or vulkan_memory != 0 or vulkan_name != "":
+        if (vulkan_hardware or vulkan_memory != 0 or vulkan_name != "" or
+                vulkan_type != "unavailable"):
             raise ReportError("unavailable Vulkan provider must not publish device values")
 
     cuda_compiled = _boolean(report, "cuda_driver_compiled")
