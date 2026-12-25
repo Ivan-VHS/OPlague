@@ -32,6 +32,7 @@ craft pnp_device_valid(device) {
     }
     when not pnp_text_valid(device[0], 1024, false) or
          not pnp_text_valid(device[1], 2048, true) or
+         trim(device[1]) != device[1] or
          kind(device[2]) != "boolean" or
          not pnp_id_list_valid(device[3]) or
          not pnp_id_list_valid(device[4]) {
