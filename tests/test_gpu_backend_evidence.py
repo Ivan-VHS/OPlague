@@ -85,6 +85,27 @@ class NativeGpuEvidenceTests(unittest.TestCase):
         with self.assertRaises(ReportError):
             validate_report(value)
 
+    def test_unclassified_software_d3d12_provider_is_rejected(self) -> None:
+        value = report()
+        value.update({
+            "vulkan_compiled": False,
+            "vulkan_available": False,
+            "vulkan_hardware_accelerated": False,
+            "vulkan_device_type": "unavailable",
+            "vulkan_device_name": "",
+            "vulkan_device_local_heap_bytes": 0,
+            "d3d12_compiled": True,
+            "d3d12_available": True,
+            "d3d12_hardware_accelerated": False,
+            "d3d12_warp_software_adapter": False,
+            "d3d12_adapter_name": "Unclassified software adapter",
+            "native_provider_count": 1,
+            "hardware_provider_count": 0,
+            "software_provider_count": 1,
+        })
+        with self.assertRaises(ReportError):
+            validate_report(value)
+
     def test_duplicate_json_fields_are_rejected(self) -> None:
         raw = b'{"schema":"pytyliki.gpu-backend-inventory.v1","schema":"bad"}'
         with self.assertRaises(ReportError):
