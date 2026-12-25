@@ -19,10 +19,10 @@ THEME_ENV = "OPLAGUE_UI_THEME"
 VISUAL_SPACING_SCALE_PX: tuple[int, ...] = (4, 8, 12, 16, 24, 32, 48)
 MINIMUM_INTERACTIVE_TARGET_PX = 44
 FOCUS_RING_WIDTH_PX = 2
-MATERIAL_BLUR_DEFAULT_PX = 18
-MOTION_FEEDBACK_MS = (80, 140)
-MOTION_PANEL_MS = (160, 240)
-MOTION_CONTEXT_MS = (260, 380)
+MATERIAL_BLUR_DEFAULT_PX = 0
+MOTION_FEEDBACK_MS = (90, 140)
+MOTION_PANEL_MS = (180, 240)
+MOTION_CONTEXT_MS = (180, 260)
 ECO_VISUALS_MAX_MS = 80
 
 # Tk font sizes are points (not percentages); keep every surface within a
@@ -41,35 +41,37 @@ def spacing_px(index: int) -> int:
     return VISUAL_SPACING_SCALE_PX[min(index, len(VISUAL_SPACING_SCALE_PX) - 1)]
 
 _DARK_PALETTE: dict[str, str] = {
-    "bg":"#080A0D", "surface":"#151B22", "elevated":"#202833",
-    "fg":"#F4F1E8", "secondary":"#D9D4C8", "muted":"#A9ADB2",
-    "heading":"#FFFDF5", "blue":"#EAC64D", "blue_hover":"#F6D975", "on_blue":"#10100B",
-    "red":"#B85A4D", "red_hover":"#97453C", "on_red":"#FFFFFF",
-    "border":"#3B4650", "focus":"#F6D975", "selection":"#3A2E11",
-    "selection_fg":"#FFF7D6", "disabled":"#A9ADB2", "log":"#080A0D", "log_text":"#F4F1E8",
-    "success":"#38C58A", "warning":"#EAC64D", "error":"#FF7778", "info":"#75AFCB",
-    "brand":"#EAC64D", "brand_hover":"#F6D975", "on_brand":"#10100B",
-    "brand_secondary":"#456C65", "on_brand_secondary":"#FFFFFF",
-    "page":"#080A0D", "surface_alt":"#202833", "text":"#F4F1E8",
-    "accent":"#EAC64D", "accent_hover":"#F6D975", "danger":"#B85A4D",
-    "editor":"#151B22", "editor_text":"#F4F1E8", "mode":"dark",
+    "bg":"#050505", "surface":"#141414", "elevated":"#1F1F1F",
+    "fg":"#FFFFFF", "secondary":"#E4E4E4", "muted":"#B8B8B8",
+    "heading":"#FFFFFF", "blue":"#FFD600", "blue_hover":"#FFE66E", "on_blue":"#080808",
+    "red":"#9E5048", "red_hover":"#87443D", "on_red":"#FFFFFF",
+    "border":"#3A3A3A", "focus":"#FFD600", "selection":"#514400",
+    "selection_fg":"#FFFFFF", "disabled":"#8D8D8D", "log":"#050505", "log_text":"#FFFFFF",
+    "success":"#8EAA82", "warning":"#E3C36A", "error":"#D1847B", "info":"#9CB6C7",
+    "brand":"#FFD600", "brand_hover":"#FFE66E", "on_brand":"#080808", "on_brand_hover":"#080808",
+    "brand_secondary":"#2E2E2E", "on_brand_secondary":"#FFFFFF",
+    "page":"#050505", "surface_alt":"#1F1F1F", "text":"#FFFFFF",
+    "accent":"#FFD600", "accent_hover":"#FFE66E", "danger":"#9E5048",
+    "editor":"#141414", "editor_text":"#FFFFFF", "mode":"dark",
+}_LIGHT_PALETTE: dict[str, str] = {
+    "bg":"#F6F5F2", "surface":"#FFFFFF", "elevated":"#EEEDE9",
+    "fg":"#080808", "secondary":"#303030", "muted":"#555555",
+    "heading":"#080808", "blue":"#D6A900", "blue_hover":"#F0C900", "on_blue":"#080808",
+    "red":"#87433D", "red_hover":"#71362F", "on_red":"#FFFFFF",
+    "border":"#D0CFCA", "focus":"#080808", "selection":"#F4E28A",
+    "selection_fg":"#080808", "disabled":"#686868", "log":"#FFFFFF", "log_text":"#080808",
+    "success":"#456B40", "warning":"#765D16", "error":"#87433D", "info":"#45647B",
+    "brand":"#D6A900", "brand_hover":"#F0C900", "on_brand":"#080808", "on_brand_hover":"#080808",
+    "brand_secondary":"#E4E3DE", "on_brand_secondary":"#080808",
+    "page":"#F6F5F2", "surface_alt":"#EEEDE9", "text":"#080808",
+    "accent":"#D6A900", "accent_hover":"#F0C900", "danger":"#87433D",
+    "editor":"#FFFFFF", "editor_text":"#080808", "mode":"light",
 }
-_LIGHT_PALETTE: dict[str, str] = {
-    "bg":"#F3EEE3", "surface":"#FFFCF4", "elevated":"#EAE2D4",
-    "fg":"#1A2025", "secondary":"#414A51", "muted":"#59636B",
-    "heading":"#10171D", "blue":"#725000", "blue_hover":"#5D4100", "on_blue":"#FFFFFF",
-    "red":"#9D4037", "red_hover":"#85352E", "on_red":"#FFFFFF",
-    "border":"#D4CABB", "focus":"#725000", "selection":"#F3E6B7",
-    "selection_fg":"#302511", "disabled":"#656565", "log":"#FFFCF4", "log_text":"#1A2025",
-    "success":"#176B45", "warning":"#725000", "error":"#9D4037", "info":"#205D99",
-    "brand":"#725000", "brand_hover":"#5D4100", "on_brand":"#FFFFFF",
-    "brand_secondary":"#385A53", "on_brand_secondary":"#FFFFFF",
-    "page":"#F3EEE3", "surface_alt":"#EAE2D4", "text":"#1A2025",
-    "accent":"#725000", "accent_hover":"#5D4100", "danger":"#9D4037",
-    "editor":"#FFFCF4", "editor_text":"#1A2025", "mode":"light",
-}
+
 # Legacy theme identifiers remain aliases only; the supported appearance contract is Light/Dark.
 PALETTES: dict[str, dict[str, str]] = {
+    "dark": _DARK_PALETTE,
+    "light": _LIGHT_PALETTE,
     "dak": {
         "bg": "#070707", "surface": "#111315", "elevated": "#1A1C20",
         "fg": "#FFFFFF", "secondary": "#E5E5E5", "muted": "#A6A6A6",
@@ -79,8 +81,8 @@ PALETTES: dict[str, dict[str, str]] = {
         "selection_fg": "#FFFFFF", "disabled": "#737373", "log": "#070707",
         "log_text": "#FFFFFF", "mode": "dak",
         "success": "#CCA000", "warning": "#FFE600", "error": "#A66A00", "info": "#F5EED6",
-        "brand": "#FFE600", "brand_hover": "#E09F00", "on_brand": "#0A0A0A",
-        "brand_secondary": "#CCA000", "on_brand_secondary": "#0A0A0A",
+        "brand": "#FFD600", "brand_hover": "#FFE66E", "on_brand": "#080808", "on_brand_hover": "#080808",
+        "brand_secondary": "#2E2E2E", "on_brand_secondary": "#FFFFFF", "on_brand_hover": "#080808",
         "page": "#050505", "surface_alt": "#1F1F1F", "text": "#FFFFFF",
         "accent": "#FFE600", "accent_hover": "#E09F00", "danger": "#A66A00",
         "editor": "#141414", "editor_text": "#FFFFFF",
@@ -113,15 +115,16 @@ def contrast_ratio(foreground: str, background: str) -> float:
 def _install_semantic_status_tokens() -> None:
     """Keep DAK's high-contrast status colors stable across every legacy theme alias."""
     PALETTES["dak"].update({
-        "success": "#2EAD68",
-        "warning": "#FFD400",
-        "error": "#FF6B72",
-        "info": "#6CA8FF",
-        "brand": "#FFD400",
-        "brand_hover": "#FFE45C",
-        "on_brand": "#070707",
-        "brand_secondary": "#FFD400",
-        "on_brand_secondary": "#070707",
+        "success": "#8EAA82",
+        "warning": "#E3C36A",
+        "error": "#D1847B",
+        "info": "#9CB6C7",
+        "brand": "#FFD600",
+        "brand_hover": "#FFE66E",
+        "on_brand": "#080808",
+        "on_brand_hover": "#080808",
+        "brand_secondary": "#2E2E2E",
+        "on_brand_secondary": "#FFFFFF",
     })
 
 
@@ -135,7 +138,7 @@ def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
         ("on_brand", "brand"), ("on_brand_secondary", "brand_secondary"),
     )
     issues: list[str] = []
-    for foreground, background in pairs:
+    for foreground, background in text_pairs:
         if foreground not in palette or background not in palette:
             issues.append(f"missing token: {foreground}/{background}")
         elif contrast_ratio(palette[foreground], palette[background]) < 4.5:
@@ -560,14 +563,14 @@ def apply_native_backdrop(root: tk.Misc) -> bool:
 
 # Premium shell materials and task chrome. These are not semantic status colors.
 MATERIAL_TOKENS: dict[str, str | int] = {
-    "chassis": "#0B1118",
-    "frame": "#111C26",
-    "frame_edge": "#526777",
-    "surface_glass": "rgba(17, 28, 38, .88)",
-    "surface_opaque": "#151F29",
-    "surface_raised": "#1E2D39",
-    "metal_edge": "#71899A",
-    "specular": "rgba(230, 241, 248, .10)",
+    "chassis": "#050505",
+    "frame": "#141414",
+    "frame_edge": "#3A3A3A",
+    "surface_glass": "#141414",
+    "surface_opaque": "#141414",
+    "surface_raised": "#1F1F1F",
+    "metal_edge": "#666666",
+    "specular": "rgba(255, 255, 255, .05)",
     "target_min_px": MINIMUM_INTERACTIVE_TARGET_PX,
     "focus_ring_px": FOCUS_RING_WIDTH_PX,
     "softkey_height_px": 44,
