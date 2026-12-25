@@ -26,6 +26,14 @@ python -m tools.gpu_backend_evidence \
 
 The OPL example at examples/softgpu/inspect_native_inventory.opl checks the same identity, provider counts, CPU limits, CUDA availability, Vulkan type, D3D12 hardware/WARP flags and controls_performed invariant through the existing OPL v1 typed config reader.
 
+The example's workspace root is relative to the .opl file. Copy the generated report beside the example before running it:
+
+~~~sh
+cp pytyliki-gpu-backend-report.json examples/softgpu/pytyliki-gpu-backend-report.json
+python -m oplague.lang check examples/softgpu/inspect_native_inventory.opl
+python -m oplague.lang run examples/softgpu/inspect_native_inventory.opl --output dist/gpu-backend-opl-report.json
+~~~
+
 ## Evidence semantics
 
 The validator rejects contradictory device claims. It separately records compiled SDK/provider status, actual provider availability, hardware acceleration and software adapters. WARP and Vulkan CPU software providers never count as hardware acceleration. CUDA is counted as hardware only after the CUDA Driver API opens a device.
