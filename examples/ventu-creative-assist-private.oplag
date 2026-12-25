@@ -1,0 +1,32 @@
+# Private planning target for an optional Ventu creative-assist service.
+# OPLAG compiles this file into a static, data-only manifest. It does not deploy.
+oplag 2
+project ventu.creative_assist version "1.0.0" target "private-cloud"
+
+cloud ventu_private provider generic region "eu-central-1" topology single_region
+compute advisor_api_pool cloud ventu_private class container min 1 max 4 cpu_millis 4000 memory_mib 8192
+compute render_eval_pool cloud ventu_private class container min 1 max 8 cpu_millis 4000 memory_mib 8192
+storage render_receipts cloud ventu_private kind object retention_days 90 encryption required residency "eu-central-1"
+storage model_artifacts cloud ventu_private kind object retention_days 365 encryption required residency "eu-central-1"
+queue render_quality_jobs cloud ventu_private max_messages 50000 visibility_seconds 300
+network private_api cloud ventu_private exposure private
+identity ventu_worker_identity cloud ventu_private auth workload_identity
+
+service advisor_api cloud ventu_private kind api replicas 1 compute advisor_api_pool network private_api identity ventu_worker_identity
+service quality_worker cloud ventu_private kind worker replicas 1 compute render_eval_pool network private_api identity ventu_worker_identity
+autoscale quality_worker_scale target quality_worker min 1 max 8 metric queue_depth
+slo advisor_slo target advisor_api availability_milli 99900 latency_ms 500
+depends quality_worker on render_quality_jobs
+depends quality_worker on render_receipts
+depends quality_worker on model_artifacts
+depends advisor_api on model_artifacts
+
+policy allow_driver_install false
+policy allow_dll_load false
+policy allow_network false
+policy allow_cloud_provisioning false
+policy allow_remote_execution false
+policy allow_public_network false
+policy allow_secret_export false
+policy static_inspection_only true
+policy max_file_bytes 536870912
