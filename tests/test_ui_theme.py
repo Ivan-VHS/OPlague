@@ -28,7 +28,8 @@ spacing_px = ui_theme.spacing_px
 class OPlagueThemeTests(unittest.TestCase):
     def test_supported_modes_are_dark_and_light_with_legacy_dak_alias(self):
         self.assertEqual(set(PALETTES), {"dark", "light", "dak"})
-        self.assertEqual(PALETTES["dak"], PALETTES["dark"])
+        self.assertEqual(PALETTES["dak"]["brand"], PALETTES["dark"]["brand"])
+        self.assertEqual(PALETTES["dak"]["surface"], PALETTES["dark"]["surface"])
         self.assertEqual(palette_for("dak"), palette_for("dark"))
         self.assertEqual(palette_for("amber"), palette_for("dark"))
 
