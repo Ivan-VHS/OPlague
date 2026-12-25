@@ -5,6 +5,10 @@
 <!-- /README_LANGUAGE_SWITCHER -->
 
 ![OPlague — project visual preview](docs/uiux/hero.svg)
+
+![OPlague Workbench desktop screenshot](assets/screenshots/oplague-workbench.png)
+
+> Current inspection Workbench interface preview.
 ## Repository map
 
 Compact navigation by function; all source paths remain unchanged.
