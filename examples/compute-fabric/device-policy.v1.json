@@ -1,0 +1,24 @@
+{
+  "schema": "duck.compute-device-policy.v1",
+  "inventory_mode": "evidence_only",
+  "local_devices_only": true,
+  "remote_devices_allowed": false,
+  "driver_install_allowed": false,
+  "dynamic_library_load_allowed": false,
+  "required_provider_evidence": [
+    "device_identity",
+    "driver_identity",
+    "driver_signature_status",
+    "compute_api_version",
+    "memory_budget",
+    "supported_operations",
+    "device_loss_behavior"
+  ],
+  "provider_classes": [
+    "gpu_local",
+    "npu_local",
+    "cpu_simd",
+    "cpu_reference"
+  ],
+  "notes": "Declarations are not detection results. A provider may advertise only capabilities verified by its owner and DAK runtime probes."
+}
