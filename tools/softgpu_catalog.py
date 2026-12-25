@@ -106,7 +106,16 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         catalog = load_catalog(args.catalog)
-        if args.model and not args.profile_id:\n            parser.error("--model requires --profile-id")\n        if args.model:\n            result = select_model(args.vendor, args.profile_id, args.model, catalog)\n        else:\n            result = select_profile(args.vendor, args.profile_id, catalog) if args.profile_id else selectable_profiles(args.vendor, catalog)
+        if args.model and not args.profile_id:
+            parser.error("--model requires --profile-id")
+        if args.model:
+            result = select_model(args.vendor, args.profile_id, args.model, catalog)
+        else:
+            result = (
+                select_profile(args.vendor, args.profile_id, catalog)
+                if args.profile_id
+                else selectable_profiles(args.vendor, catalog)
+            )
     except CatalogError as exc:
         parser.error(str(exc))
     print(json.dumps(result, ensure_ascii=False, indent=2))
