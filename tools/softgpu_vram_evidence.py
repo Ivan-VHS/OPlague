@@ -71,6 +71,8 @@ def validate_report(payload: Any) -> dict[str, Any]:
         raise ReportError("logical, reserved and committed byte counts must be page-aligned")
     if committed > budget:
         raise ReportError("committed host pages exceed the configured host budget")
+    if committed > reserved:
+        raise ReportError("committed host pages cannot exceed reserved virtual pages")
     if host_backed != committed:
         raise ReportError("system-memory backing must equal committed host bytes")
     for field in ("physical_device_present", "hardware_accelerated",
