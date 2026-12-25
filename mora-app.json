@@ -5,7 +5,7 @@
   "summary": "Проверка устройств и драйверов",
   "description": "Local workbench for non-mutating Windows Plug and Play inventory, driver metadata inspection, evidence/report workflows and controlled lifecycle change planning.",
   "category": "system",
-  "accent": "#0A2463",
+  "accent": "#FFE500",
   "capabilities": [
     "PnP inventory",
     "INF / ZIP inspection",
