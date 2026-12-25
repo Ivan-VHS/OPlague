@@ -1,0 +1,25 @@
+{
+  "schema": "duck.offline-compute-runtime.v1",
+  "mode": "local-only",
+  "cloud_control_plane": false,
+  "network_access": false,
+  "remote_execution": false,
+  "provider_preference": [
+    "gpu_local",
+    "npu_local",
+    "cpu_simd",
+    "cpu_reference"
+  ],
+  "cpu_fallback": {
+    "enabled": true,
+    "provider": "pytyliki_cpu",
+    "execution": "synchronous",
+    "memory": "caller_budgeted"
+  },
+  "hardware_acceleration_claims": {
+    "enabled_by_profile": false,
+    "require_runtime_probe": true,
+    "require_driver_qualification": true,
+    "require_benchmark_evidence": true
+  }
+}
