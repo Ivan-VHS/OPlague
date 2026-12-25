@@ -1,0 +1,50 @@
+name: OPlague Software GPU Catalog and Evidence
+
+on:
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "catalogs/software_gpu_targets.v1.json"
+      - "tools/softgpu_catalog.py"
+      - "tools/softgpu_vram_evidence.py"
+      - "schemas/oplage.softgpu-target-catalog.v1.schema.json"
+      - "schemas/oplage.software-gpu-vram-evidence.v1.schema.json"
+      - "tests/test_softgpu_catalog.py"
+      - "tests/test_softgpu_vram_evidence.py"
+      - "examples/softgpu/**"
+      - ".github/workflows/software-gpu-vram.yml"
+  pull_request:
+    paths:
+      - "catalogs/software_gpu_targets.v1.json"
+      - "tools/softgpu_catalog.py"
+      - "tools/softgpu_vram_evidence.py"
+      - "schemas/oplage.softgpu-target-catalog.v1.schema.json"
+      - "schemas/oplage.software-gpu-vram-evidence.v1.schema.json"
+      - "tests/test_softgpu_catalog.py"
+      - "tests/test_softgpu_vram_evidence.py"
+      - "examples/softgpu/**"
+      - ".github/workflows/software-gpu-vram.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  catalog-and-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Run target catalog and VRAM accounting tests
+        run: python -m unittest tests.test_softgpu_catalog tests.test_softgpu_vram_evidence -v
+      - name: Verify NVIDIA and AMD target windows
+        run: |
+          python tools/softgpu_catalog.py --vendor nvidia
+          python tools/softgpu_catalog.py --vendor amd
+      - name: Validate and run the read-only OPL report inspector
+        run: |
+          python -m oplague.lang check examples/softgpu/inspect_vram_report.opl
+          python -m oplague.lang run examples/softgpu/inspect_vram_report.opl --output /tmp/softgpu-vram-opl-report.json
