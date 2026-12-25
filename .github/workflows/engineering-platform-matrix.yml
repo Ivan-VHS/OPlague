@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   native-matrix:
-    uses: Ivan-VHS/SAM/.github/workflows/reusable-cross-platform-build.yml@8e094d96bfaf3f580b9b7efe611d777c73a54162aa17c804fe7f629768dd63f3
+    uses: Ivan-VHS/SAM/.github/workflows/reusable-cross-platform-build.yml@8300ffa831e1975e1ef5ac4eeaf86a055ce0722f81752afd0bb9d9569795791c
     with:
       project_kind: "cargo"
       rust_toolchain: "1.100.0"
