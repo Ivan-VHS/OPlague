@@ -83,7 +83,7 @@ PALETTES: dict[str, dict[str, str]] = {
         "log_text": "#FFFFFF", "mode": "dak",
         "success": "#8EAA82", "warning": "#E3C36A", "error": "#D1847B", "info": "#9CB6C7",
         "brand": "#FFD600", "brand_hover": "#FFE66E", "on_brand": "#080808", "on_brand_hover": "#080808",
-        "brand_secondary": "#2E2E2E", "on_brand_secondary": "#FFFFFF", "on_brand_hover": "#080808",
+        "brand_secondary": "#2E2E2E", "on_brand_secondary": "#FFFFFF",
         "page": "#050505", "surface_alt": "#1F1F1F", "text": "#FFFFFF",
         "accent": "#FFD600", "accent_hover": "#FFE66E", "danger": "#9E5048",
         "editor": "#141414", "editor_text": "#FFFFFF",
@@ -114,7 +114,7 @@ def contrast_ratio(foreground: str, background: str) -> float:
 
 
 def _install_semantic_status_tokens() -> None:
-    """Keep DAK's high-contrast status colors stable across every legacy theme alias."""
+    """Keep DAK status colors muted and reserve the brand accent for interaction."""
     PALETTES["dak"].update({
         "success": "#8EAA82",
         "warning": "#E3C36A",
@@ -208,7 +208,7 @@ def load_preferred_theme() -> str:
 
 
 def _save_preferred_theme(mode: str) -> None:
-    """Persist the fixed DAK palette with same-directory atomic replacement."""
+    """Persist the selected MORA appearance with same-directory atomic replacement."""
     if str(mode or "").casefold() not in {"system", "light", "dark", "amber", "dak"}:
         raise ValueError("Theme mode must be one of: system, light, dark, amber, dak")
 
