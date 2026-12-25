@@ -8,8 +8,8 @@ component NavButton inherits Rectangle {
     height: 46px;
     border-radius: 12px;
     border-width: 1px;
-    border-color: active ? #FFE600 : #4A4A4A;
-    background: active ? #2E2E2E : #1F1F1F;
+    border-color: active ? #FFD600 : #585858;
+    background: active ? #242424 : #181818;
 
     Text {
         x: 14px;
@@ -17,7 +17,7 @@ component NavButton inherits Rectangle {
         height: parent.height;
         vertical-alignment: center;
         text: root.label;
-        color: root.active ? #FFE600 : #D4D4D4;
+        color: root.active ? #FFD600 : #D4D4D4;
         font-size: 15px;
         font-weight: root.active ? 700 : 500;
     }
@@ -33,14 +33,14 @@ component PrimaryAction inherits Rectangle {
     height: 48px;
     border-radius: 12px;
     border-width: 1px;
-    border-color: root.action-enabled ? #FFE600 : #4A4A4A;
-    background: root.action-enabled ? #FFE600 : #1F1F1F;
+    border-color: root.action-enabled ? #FFD600 : #585858;
+    background: root.action-enabled ? #FFD600 : #181818;
 
     Text {
         width: parent.width;
         height: parent.height;
         text: root.label;
-        color: root.action-enabled ? #050505 : #B5B5B5;
+        color: root.action-enabled ? #080808 : #C4C4C4;
         font-size: 14px;
         font-weight: 700;
         horizontal-alignment: center;
@@ -60,15 +60,15 @@ component MetricCard inherits Rectangle {
 
     background: #070707;
     border-width: 1px;
-    border-color: #34373D;
-    border-radius: 5px;
+    border-color: #484848;
+    border-radius: 8px;
 
     VerticalLayout {
         padding: 16px;
         spacing: 8px;
         if root.eyebrow != "" : Text {
             text: root.eyebrow;
-            color: #A6A6A6;
+            color: #C7C7C7;
             font-size: 11px;
         }
         if root.value != "" : Text {
@@ -78,7 +78,7 @@ component MetricCard inherits Rectangle {
         }
         if root.detail != "" : Text {
             text: root.detail;
-            color: #A6A6A6;
+            color: #C7C7C7;
             font-size: 11px;
             wrap: word-wrap;
         }
@@ -87,13 +87,13 @@ component MetricCard inherits Rectangle {
 }
 
 export component MainWindow inherits Window {
-    title: "OPlague — DAK Driver Core";
+    title: "OPlague — Duck Driver Core";
     // 16:9 launch surface; child layouts reflow within the resizable window.
     preferred-width: 1600px;
     preferred-height: 900px;
     min-width: 960px;
     min-height: 540px;
-    background: #050505;
+    background: #080808;
 
     in-out property <string> current-page: "Обзор и пульс";
     in-out property <string> previous-page: "Обзор и пульс";
@@ -123,7 +123,7 @@ export component MainWindow inherits Window {
         // Persistent product context.
         Rectangle {
             height: 64px;
-            background: #1F1F1F;
+            background: #181818;
             HorizontalLayout {
                 padding-left: 22px;
                 padding-right: 24px;
@@ -142,7 +142,7 @@ export component MainWindow inherits Window {
                     vertical-alignment: center;
                 }
                 Text {
-                    text: "DAK DRIVER CORE";
+                    text: "DUCK DRIVER CORE";
                     color: #F1F1F1;
                     font-size: 11px;
                     vertical-alignment: center;
@@ -319,7 +319,7 @@ export component MainWindow inherits Window {
 
             Rectangle {
                 horizontal-stretch: 1;
-                background: #1F1F1F;
+                background: #181818;
                 ScrollView {
                     VerticalLayout {
                         width: 100%;
@@ -359,7 +359,7 @@ export component MainWindow inherits Window {
                             spacing: 14px;
                             MetricCard {
                                 horizontal-stretch: 1;
-                                background: #1F1F1F;
+                                background: #181818;
                                 border-width: 1px;
                                 border-color: #F1F1F1;
                                 border-radius: 12px;
@@ -720,7 +720,7 @@ export component MainWindow inherits Window {
 
         Rectangle {
             height: 32px;
-            background: #1F1F1F;
+            background: #181818;
             HorizontalLayout {
                 padding-left: 20px;
                 padding-right: 20px;
