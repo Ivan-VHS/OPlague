@@ -50,6 +50,15 @@ jobs:
           python -m reaper --check integrations/reaper/udrv_inspection_policy.rpr
           python -m reaper integrations/reaper/udrv_inspection_policy.rpr | tee reaper-udrv-policy.txt
           grep -qx "OPLAGUE_REAPER_UDRV_POLICY:PASS" reaper-udrv-policy.txt
+
+      - name: Validate and execute normalized PnP inventory admission policy
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check integrations/reaper/pnp_inventory_policy.rpr
+          python -m reaper integrations/reaper/pnp_inventory_policy.rpr | tee reaper-pnp-policy.txt
+          grep -qx "OPLAGUE_REAPER_PNP_INVENTORY:PASS" reaper-pnp-policy.txt
       - name: Validate and execute workbench shell contracts
         env:
           PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
