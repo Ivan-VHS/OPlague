@@ -11,7 +11,16 @@
       "architecture": "Blackwell",
       "generation": 5,
       "catalog_head_generation": 5,
-      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "models": [
+        "GeForce RTX 5090",
+        "GeForce RTX 5080",
+        "GeForce RTX 5070 Ti",
+        "GeForce RTX 5070",
+        "GeForce RTX 5060 Ti",
+        "GeForce RTX 5060",
+        "GeForce RTX 5050"
+      ]
     },
     {
       "id": "nvidia-geforce-rtx-40-ada",
@@ -20,7 +29,18 @@
       "architecture": "Ada Lovelace",
       "generation": 4,
       "catalog_head_generation": 5,
-      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "models": [
+        "GeForce RTX 4090",
+        "GeForce RTX 4080 SUPER",
+        "GeForce RTX 4080",
+        "GeForce RTX 4070 Ti SUPER",
+        "GeForce RTX 4070 Ti",
+        "GeForce RTX 4070 SUPER",
+        "GeForce RTX 4070",
+        "GeForce RTX 4060 Ti",
+        "GeForce RTX 4060"
+      ]
     },
     {
       "id": "nvidia-geforce-rtx-30-ampere",
@@ -29,7 +49,19 @@
       "architecture": "Ampere",
       "generation": 3,
       "catalog_head_generation": 5,
-      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/"
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+      "models": [
+        "GeForce RTX 3090 Ti",
+        "GeForce RTX 3090",
+        "GeForce RTX 3080 Ti",
+        "GeForce RTX 3080",
+        "GeForce RTX 3070 Ti",
+        "GeForce RTX 3070",
+        "GeForce RTX 3060 Ti",
+        "GeForce RTX 3060",
+        "GeForce RTX 3050 8GB",
+        "GeForce RTX 3050 6GB"
+      ]
     },
     {
       "id": "amd-radeon-rx-9000-rdna4",
@@ -38,7 +70,14 @@
       "architecture": "RDNA 4",
       "generation": 4,
       "catalog_head_generation": 4,
-      "source_url": "https://www.amd.com/en/technologies/rdna.html"
+      "source_url": "https://www.amd.com/en/technologies/rdna.html",
+      "models": [
+        "Radeon RX 9070 XT",
+        "Radeon RX 9070",
+        "Radeon RX 9070 GRE",
+        "Radeon RX 9060 XT 16GB",
+        "Radeon RX 9060 XT 8GB"
+      ]
     },
     {
       "id": "amd-radeon-rx-7000-rdna3",
@@ -47,7 +86,17 @@
       "architecture": "RDNA 3",
       "generation": 3,
       "catalog_head_generation": 4,
-      "source_url": "https://www.amd.com/en/technologies/rdna.html"
+      "source_url": "https://www.amd.com/en/technologies/rdna.html",
+      "models": [
+        "Radeon RX 7900 XTX",
+        "Radeon RX 7900 XT",
+        "Radeon RX 7900 GRE",
+        "Radeon RX 7800 XT",
+        "Radeon RX 7700 XT",
+        "Radeon RX 7700",
+        "Radeon RX 7600 XT",
+        "Radeon RX 7600"
+      ]
     },
     {
       "id": "amd-radeon-rx-6000-rdna2",
@@ -56,7 +105,21 @@
       "architecture": "RDNA 2",
       "generation": 2,
       "catalog_head_generation": 4,
-      "source_url": "https://www.amd.com/en/technologies/rdna.html"
+      "source_url": "https://www.amd.com/en/technologies/rdna.html",
+      "models": [
+        "Radeon RX 6950 XT",
+        "Radeon RX 6900 XT",
+        "Radeon RX 6800 XT",
+        "Radeon RX 6800",
+        "Radeon RX 6750 XT",
+        "Radeon RX 6700 XT",
+        "Radeon RX 6700",
+        "Radeon RX 6650 XT",
+        "Radeon RX 6600 XT",
+        "Radeon RX 6600",
+        "Radeon RX 6500 XT",
+        "Radeon RX 6400"
+      ]
     }
   ]
 }
