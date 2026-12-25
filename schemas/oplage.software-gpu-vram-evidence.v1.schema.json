@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/OPlague/blob/main/schemas/oplage.software-gpu-vram-evidence.v1.schema.json",
+  "title": "OPlague Pytyliki virtual-VRAM evidence v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "captured_at",
+    "source",
+    "available",
+    "verification",
+    "source_report_sha256",
+    "logical_capacity_bytes",
+    "reserved_bytes",
+    "committed_host_bytes",
+    "host_budget_bytes",
+    "system_memory_backed_bytes",
+    "dedicated_vram_bytes",
+    "disk_backed_bytes",
+    "page_size_bytes",
+    "allocation_count",
+    "physical_device_present",
+    "hardware_accelerated",
+    "host_memory_pinned",
+    "controls_performed",
+    "limitations"
+  ],
+  "properties": {
+    "schema": {
+      "const": "oplage.software-gpu-vram-evidence.v1"
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "provider",
+        "mode",
+        "trust"
+      ],
+      "properties": {
+        "provider": {
+          "const": "pytyliki-softgpu-vram"
+        },
+        "mode": {
+          "const": "read_only"
+        },
+        "trust": {
+          "const": "untrusted_local_report"
+        }
+      },
+      "additionalProperties": false
+    },
+    "available": {
+      "const": true
+    },
+    "verification": {
+      "const": "schema_bounds_and_accounting_only"
+    },
+    "source_report_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "logical_capacity_bytes": {
+      "type": "integer",
+      "minimum": 65536,
+      "maximum": 34359738368
+    },
+    "reserved_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 34359738368
+    },
+    "committed_host_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 34359738368
+    },
+    "host_budget_bytes": {
+      "type": "integer",
+      "minimum": 65536,
+      "maximum": 34359738368
+    },
+    "system_memory_backed_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 34359738368
+    },
+    "dedicated_vram_bytes": {
+      "const": 0
+    },
+    "disk_backed_bytes": {
+      "const": 0
+    },
+    "page_size_bytes": {
+      "const": 65536
+    },
+    "allocation_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4096
+    },
+    "physical_device_present": {
+      "const": false
+    },
+    "hardware_accelerated": {
+      "const": false
+    },
+    "host_memory_pinned": {
+      "const": false
+    },
+    "controls_performed": {
+      "const": false
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "string",
+        "maxLength": 256
+      }
+    }
+  },
+  "additionalProperties": false
+}
