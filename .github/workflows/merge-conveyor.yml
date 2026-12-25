@@ -24,7 +24,8 @@ on:
       - ".github/auto-merge-omega-policy.v1.json"
       - ".github/workflows/merge-conveyor.yml"
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
 
 permissions:
   contents: read
