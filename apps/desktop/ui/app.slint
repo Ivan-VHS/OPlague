@@ -88,10 +88,11 @@ component MetricCard inherits Rectangle {
 
 export component MainWindow inherits Window {
     title: "OPlague — DAK Driver Core";
-    preferred-width: 1440px;
+    // 16:9 launch surface; child layouts reflow within the resizable window.
+    preferred-width: 1600px;
     preferred-height: 900px;
-    min-width: 1100px;
-    min-height: 720px;
+    min-width: 960px;
+    min-height: 540px;
     background: #050505;
 
     in-out property <string> current-page: "Обзор и пульс";

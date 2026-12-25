@@ -1,21 +1,15 @@
 name: Verified Mainline Auto-Merge
 
 on:
-  pull_request_review:
-    types: [submitted, edited, dismissed]
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
-  pull_request_target:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
-
+    types: [opened, synchronize, reopened, ready_for_review]
 permissions:
   contents: read
 
 concurrency:
   group: verified-mainline-auto-merge-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   linux-validation:
