@@ -29,7 +29,8 @@ require gpu.integer("software_provider_count") >= 1;
 require gpu.boolean("vulkan_available") == false or
         gpu.boolean("vulkan_hardware_accelerated") == true or
         gpu.string("vulkan_device_type") == "cpu_software" or
-        gpu.string("vulkan_device_type") == "other";
+        gpu.string("vulkan_device_type") == "other" or
+        gpu.string("vulkan_device_type") == "virtual_gpu";
 require gpu.boolean("cuda_driver_available") == false or
         gpu.integer("cuda_driver_device_memory_bytes") > 0;
 require gpu.boolean("d3d12_warp_software_adapter") == false or
