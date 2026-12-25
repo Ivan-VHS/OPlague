@@ -31,11 +31,15 @@ def validate_catalog(payload: Any) -> dict[str, Any]:
     heads: dict[str, int] = {}
     fields = {"id", "vendor", "family", "architecture", "generation", "catalog_head_generation", "source_url"}
     for index, profile in enumerate(profiles):
-        if not isinstance(profile, dict) or set(profile) != fields:
+        if not isinstance(profile, dict) or set(profile) != fields | {"models"}:
             raise CatalogError(f"profile {index} has unexpected fields")
         for name in ("id", "vendor", "family", "architecture", "source_url"):
             if not isinstance(profile[name], str) or not profile[name].strip():
                 raise CatalogError(f"profile {index} has empty {name}")
+        if not isinstance(profile["models"], list) or not profile["models"] or any(not isinstance(model, str) or not model.strip() for model in profile["models"]):
+            raise CatalogError(f"invalid model list in {profile['id']}")
+        if len(set(profile["models"])) != len(profile["models"]):
+            raise CatalogError(f"duplicate model in {profile['id']}")
         if profile["id"] in seen:
             raise CatalogError(f"duplicate profile id: {profile['id']}")
         seen.add(profile["id"])
