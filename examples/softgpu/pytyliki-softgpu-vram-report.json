@@ -1,0 +1,19 @@
+{
+  "schema": "pytyliki.softgpu-vram-report.v1",
+  "provider": "pytyliki-softgpu-vram",
+  "backend": "cpu-paged",
+  "backing": "pageable_system_memory",
+  "logical_capacity_bytes": 34359738368,
+  "reserved_bytes": 196608,
+  "committed_host_bytes": 65536,
+  "host_budget_bytes": 268435456,
+  "system_memory_backed_bytes": 65536,
+  "dedicated_vram_bytes": 0,
+  "disk_backed_bytes": 0,
+  "page_size_bytes": 65536,
+  "allocation_count": 1,
+  "physical_device_present": false,
+  "hardware_accelerated": false,
+  "host_memory_pinned": false,
+  "controls_performed": false
+}

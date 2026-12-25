@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/OPlague/blob/main/schemas/oplage.softgpu-target-catalog.v1.schema.json",
+  "title": "OPlague software GPU compatibility target catalog v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "catalog_observed_on",
+    "max_generation_lag",
+    "generation_scope",
+    "profiles"
+  ],
+  "properties": {
+    "schema": {
+      "const": "oplage.softgpu-target-catalog.v1"
+    },
+    "catalog_observed_on": {
+      "type": "string",
+      "format": "date"
+    },
+    "max_generation_lag": {
+      "const": 2
+    },
+    "generation_scope": {
+      "const": "vendor_family"
+    },
+    "profiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "vendor",
+          "family",
+          "architecture",
+          "generation",
+          "catalog_head_generation",
+          "source_url",
+          "models"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "vendor": {
+            "enum": [
+              "nvidia",
+              "amd"
+            ]
+          },
+          "family": {
+            "type": "string",
+            "minLength": 1
+          },
+          "architecture": {
+            "type": "string",
+            "minLength": 1
+          },
+          "generation": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "catalog_head_generation": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "source_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "models": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
