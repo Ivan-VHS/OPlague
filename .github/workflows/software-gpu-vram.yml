@@ -44,6 +44,7 @@ jobs:
         run: |
           python tools/softgpu_catalog.py --vendor nvidia
           python tools/softgpu_catalog.py --vendor amd
+          python tools/softgpu_catalog.py --vendor nvidia --profile-id nvidia-geforce-rtx-30-ampere --model "GeForce RTX 3090"
       - name: Validate and run the read-only OPL report inspector
         run: |
           python -m oplague.lang check examples/softgpu/inspect_vram_report.opl
