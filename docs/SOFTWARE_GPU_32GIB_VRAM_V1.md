@@ -7,7 +7,7 @@ The machine-readable catalogue is catalogs/software_gpu_targets.v1.json. It keep
 ~~~sh
 python tools/softgpu_catalog.py --vendor nvidia
 python tools/softgpu_catalog.py --vendor amd
-python tools/softgpu_catalog.py --vendor nvidia --profile-id nvidia-geforce-rtx-30-ampere
+python tools/softgpu_catalog.py --vendor nvidia --profile-id nvidia-geforce-rtx-30-ampere --model "GeForce RTX 3090"
 ~~~
 
 The entries describe architecture compatibility targets only. They do not promise complete shader, CUDA, Vulkan, Direct3D, firmware, driver or game compatibility. Catalog source URLs point to official vendor architecture/compare pages.
