@@ -1,6 +1,6 @@
 from __future__ import annotations
 import unittest
-from tools.softgpu_catalog import CatalogError, load_catalog, selectable_profiles, select_profile, validate_catalog
+from tools.softgpu_catalog import CatalogError, load_catalog, selectable_profiles, select_model, select_profile, validate_catalog
 
 class SoftwareGpuCatalogTests(unittest.TestCase):
     def test_nvidia_head_and_two_predecessors(self):
@@ -18,6 +18,26 @@ class SoftwareGpuCatalogTests(unittest.TestCase):
         amd = selectable_profiles("amd", load_catalog())
         rdna3 = next(item for item in amd if item["generation"] == 3)
         self.assertIn("Radeon RX 7900 XTX", rdna3["models"])
+
+
+    def test_selects_exact_model_from_eligible_profile(self):
+        selected = select_model(
+            "nvidia",
+            "nvidia-geforce-rtx-30-ampere",
+            "GeForce RTX 3090",
+            load_catalog(),
+        )
+        self.assertEqual(selected["selected_model"], "GeForce RTX 3090")
+        self.assertEqual(selected["selection_kind"], "compatibility_target_only")
+
+    def test_rejects_model_outside_selected_profile(self):
+        with self.assertRaises(CatalogError):
+            select_model(
+                "nvidia",
+                "nvidia-geforce-rtx-30-ampere",
+                "GeForce RTX 4090",
+                load_catalog(),
+            )
 
     def test_rejects_boolean_generation(self):
         catalog = load_catalog()
