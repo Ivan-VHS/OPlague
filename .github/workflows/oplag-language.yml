@@ -39,6 +39,12 @@ jobs:
         run: |
           python -m oplag check examples/platform.oplag
           python -m oplag check examples/cloud-platform.oplag
+      - name: Validate the VentuSample VST3 host inventory
+        run: |
+          set -euo pipefail
+          python -m oplag check examples/ventu-plugin-host-profile.oplag
+          python -m oplag build examples/ventu-plugin-host-profile.oplag --output "$RUNNER_TEMP/ventu-plugin-host-profile.manifest.json"
+          python -m json.tool examples/ventu-plugin-host-profile.v1.json > /dev/null
       - name: Build cloud manifest
         run: python -m oplag build examples/cloud-platform.oplag --output "$RUNNER_TEMP/cloud-platform.manifest.json"
       - name: Validate manifest schema JSON
