@@ -53,7 +53,8 @@ _DARK_PALETTE: dict[str, str] = {
     "page":"#050505", "surface_alt":"#1F1F1F", "text":"#FFFFFF",
     "accent":"#FFD600", "accent_hover":"#FFE66E", "danger":"#9E5048",
     "editor":"#141414", "editor_text":"#FFFFFF", "mode":"dark",
-}_LIGHT_PALETTE: dict[str, str] = {
+}
+_LIGHT_PALETTE: dict[str, str] = {
     "bg":"#F6F5F2", "surface":"#FFFFFF", "elevated":"#EEEDE9",
     "fg":"#080808", "secondary":"#303030", "muted":"#555555",
     "heading":"#080808", "blue":"#D6A900", "blue_hover":"#F0C900", "on_blue":"#080808",
@@ -73,21 +74,21 @@ PALETTES: dict[str, dict[str, str]] = {
     "dark": _DARK_PALETTE,
     "light": _LIGHT_PALETTE,
     "dak": {
-        "bg": "#070707", "surface": "#111315", "elevated": "#1A1C20",
-        "fg": "#FFFFFF", "secondary": "#E5E5E5", "muted": "#A6A6A6",
-        "heading": "#FFFFFF", "blue": "#FFD400", "blue_hover": "#FFE45C", "on_blue": "#070707",
-        "red": "#C43A45", "red_hover": "#A72E39", "on_red": "#FFFFFF",
-        "border": "#34373D", "focus": "#F7FF00", "selection": "#332A00",
-        "selection_fg": "#FFFFFF", "disabled": "#737373", "log": "#070707",
+        "bg": "#050505", "surface": "#141414", "elevated": "#1F1F1F",
+        "fg": "#FFFFFF", "secondary": "#E4E4E4", "muted": "#B8B8B8",
+        "heading": "#FFFFFF", "blue": "#FFD600", "blue_hover": "#FFE66E", "on_blue": "#080808",
+        "red": "#9E5048", "red_hover": "#87443D", "on_red": "#FFFFFF",
+        "border": "#3A3A3A", "focus": "#FFD600", "selection": "#514400",
+        "selection_fg": "#FFFFFF", "disabled": "#8D8D8D", "log": "#050505",
         "log_text": "#FFFFFF", "mode": "dak",
-        "success": "#CCA000", "warning": "#FFE600", "error": "#A66A00", "info": "#F5EED6",
+        "success": "#8EAA82", "warning": "#E3C36A", "error": "#D1847B", "info": "#9CB6C7",
         "brand": "#FFD600", "brand_hover": "#FFE66E", "on_brand": "#080808", "on_brand_hover": "#080808",
         "brand_secondary": "#2E2E2E", "on_brand_secondary": "#FFFFFF", "on_brand_hover": "#080808",
         "page": "#050505", "surface_alt": "#1F1F1F", "text": "#FFFFFF",
-        "accent": "#FFE600", "accent_hover": "#E09F00", "danger": "#A66A00",
+        "accent": "#FFD600", "accent_hover": "#FFE66E", "danger": "#9E5048",
         "editor": "#141414", "editor_text": "#FFFFFF",
         "glass": "#141414", "glass_elevated": "#1F1F1F",
-        "glass_border": "#4A4A4A", "gold_glint": "#FFE600",
+        "glass_border": "#3A3A3A", "gold_glint": "#FFD600",
         "gold_soft": "#2E2E2E", "progress_track": "#2E2E2E",
     },
 }
@@ -126,6 +127,8 @@ def _install_semantic_status_tokens() -> None:
         "brand_secondary": "#2E2E2E",
         "on_brand_secondary": "#FFFFFF",
     })
+
+_install_semantic_status_tokens()
 
 
 def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
@@ -209,6 +212,7 @@ def _save_preferred_theme(mode: str) -> None:
     if str(mode or "").casefold() not in {"system", "light", "dark", "amber", "dak"}:
         raise ValueError("Theme mode must be one of: system, light, dark, amber, dak")
 
+    canonical = _normalize_theme_mode(mode)
     temporary: Path | None = None
     try:
         path = _settings_path()
