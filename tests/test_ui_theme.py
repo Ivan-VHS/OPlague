@@ -33,27 +33,27 @@ class OPlagueThemeTests(unittest.TestCase):
         self.assertEqual(palette_for("dak"), palette_for("dark"))
         self.assertEqual(palette_for("amber"), palette_for("dark"))
 
-    def test_dark_palette_uses_the_2027_matte_signal_system(self):
+    def test_dark_palette_uses_verdant_security_tokens(self):
         palette = palette_for("dark")
-        self.assertEqual(palette["bg"], "#050505")
-        self.assertEqual(palette["surface"], "#141414")
-        self.assertEqual(palette["elevated"], "#1F1F1F")
-        self.assertEqual(palette["fg"], "#FFFFFF")
-        self.assertEqual(palette["secondary"], "#E4E4E4")
-        self.assertEqual(palette["muted"], "#B8B8B8")
-        self.assertEqual(palette["brand"], "#FFD600")
-        self.assertEqual(palette["brand_hover"], "#FFE66E")
-        self.assertEqual(palette["border"], "#3A3A3A")
-        self.assertEqual(palette["selection"], "#514400")
+        self.assertEqual(palette["bg"], "#0C1110")
+        self.assertEqual(palette["surface"], "#151D1B")
+        self.assertEqual(palette["elevated"], "#202B27")
+        self.assertEqual(palette["fg"], "#F3F8F5")
+        self.assertEqual(palette["secondary"], "#CBDAD3")
+        self.assertEqual(palette["muted"], "#91A79C")
+        self.assertEqual(palette["brand"], "#59D99E")
+        self.assertEqual(palette["brand_hover"], "#83E8B8")
+        self.assertEqual(palette["border"], "#3C5149")
+        self.assertEqual(palette["selection"], "#1E3C30")
         self.assertEqual(palette["mode"], "dark")
 
-    def test_light_palette_uses_warm_paper_and_contrast_safe_ochre(self):
+    def test_light_palette_uses_verdant_paper_and_contrast_safe_green(self):
         palette = palette_for("light")
-        self.assertEqual(palette["bg"], "#F6F5F2")
+        self.assertEqual(palette["bg"], "#F1F6F3")
         self.assertEqual(palette["surface"], "#FFFFFF")
-        self.assertEqual(palette["elevated"], "#EEEDE9")
-        self.assertEqual(palette["fg"], "#080808")
-        self.assertEqual(palette["brand"], "#D6A900")
+        self.assertEqual(palette["elevated"], "#E6EFEB")
+        self.assertEqual(palette["fg"], "#16251F")
+        self.assertEqual(palette["brand"], "#236D4E")
         self.assertEqual(palette["mode"], "light")
         self.assertGreaterEqual(contrast_ratio(palette["on_brand"], palette["brand"]), 4.5)
 
@@ -70,10 +70,10 @@ class OPlagueThemeTests(unittest.TestCase):
 
     def test_semantic_status_hues_are_muted_and_separate_from_brand(self):
         palette = palette_for("dark")
-        self.assertEqual(palette["success"], "#8EAA82")
-        self.assertEqual(palette["warning"], "#E3C36A")
-        self.assertEqual(palette["error"], "#D1847B")
-        self.assertEqual(palette["info"], "#9CB6C7")
+        self.assertEqual(palette["success"], "#79C59B")
+        self.assertEqual(palette["warning"], "#E7B65D")
+        self.assertEqual(palette["error"], "#E1736A")
+        self.assertEqual(palette["info"], "#68BCE6")
         self.assertNotEqual(palette["success"], palette["brand"])
         self.assertNotEqual(palette["error"], palette["brand"])
 
