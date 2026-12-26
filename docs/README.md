@@ -9,6 +9,9 @@
 
 ## Executable implementation
 
+- [Software GPU fallback evidence v1](SOFTWARE_GPU_FALLBACK_V1.md) — read-only validation of Pytyliki CPU-backend reports; no physical-device or driver-control claims.
+- [OPL software GPU audit example](../examples/softgpu/inspect_report.opl) — source-level read-only verification of the Pytyliki report.
+
 - [Executable sensor and replica evidence v1](EXECUTABLE_SENSOR_REPLICA_EVIDENCE_V1.md) — read-only Rust sensor assessment and replica-fixity comparison.
 
 
