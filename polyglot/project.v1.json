@@ -1,0 +1,77 @@
+{
+  "schema": "vhs.polyglot-project.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/OPlague",
+  "languages": [
+    {
+      "id": "opl",
+      "role": "Bounded typed inspection-plan language with lexer, parser, IR and reference runtime",
+      "maturity": "implemented",
+      "extensions": [
+        ".opl",
+        ".oplag"
+      ],
+      "execution": "workspace-confined-reference-runtime"
+    },
+    {
+      "id": "python",
+      "role": "Read-only device and driver-package inspection host",
+      "maturity": "partial",
+      "extensions": [
+        ".py"
+      ],
+      "execution": "host-process"
+    },
+    {
+      "id": "rust",
+      "role": "Native hardware-adapter and core workspace",
+      "maturity": "partial",
+      "extensions": [
+        ".rs"
+      ],
+      "execution": "rust-toolchain"
+    },
+    {
+      "id": "slint",
+      "role": "Desktop UI declaration and presentation surface",
+      "maturity": "partial",
+      "extensions": [
+        ".slint"
+      ],
+      "execution": "slint-toolchain"
+    },
+    {
+      "id": "reaper",
+      "role": "Cross-repository policy and compute contract fixtures",
+      "maturity": "adapter",
+      "extensions": [
+        ".rpr"
+      ],
+      "execution": "reaper-owned-runtime"
+    }
+  ],
+  "interop": [
+    {
+      "id": "ivhs-polyglot-abi-v1",
+      "status": "contracted",
+      "purpose": "C-compatible boundary for explicitly qualified native modules",
+      "authority": "OPlague host policy"
+    },
+    {
+      "id": "opl-inspection-contract",
+      "status": "implemented",
+      "purpose": "Bounded OPL plan execution; workspace-confined and non-mutating",
+      "authority": "OPlague reference runtime"
+    }
+  ],
+  "runtime": {
+    "execution": "on-demand",
+    "max_parallel_tasks": 6,
+    "auto_install_toolchains": false,
+    "always_on_processes": false,
+    "shell": false,
+    "unknown_toolchain": "blocked",
+    "source_container": "vhs.loom.v1"
+  },
+  "tasks": []
+}
