@@ -33,6 +33,27 @@
               "make",
               "check"
             ]
+          },
+          {
+            "id": "python-syntax",
+            "command": [
+              "python",
+              "-m",
+              "compileall",
+              "-q",
+              "src",
+              "tests",
+              "scripts"
+            ]
+          },
+          {
+            "id": "rust-workspace-tests",
+            "command": [
+              "cargo",
+              "test",
+              "--workspace"
+            ],
+            "timeout": 1800
           }
         ]
       }
