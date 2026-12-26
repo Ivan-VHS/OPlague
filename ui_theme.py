@@ -41,57 +41,54 @@ def spacing_px(index: int) -> int:
     return VISUAL_SPACING_SCALE_PX[min(index, len(VISUAL_SPACING_SCALE_PX) - 1)]
 
 _DARK_PALETTE: dict[str, str] = {
-    "bg":"#050505", "surface":"#141414", "elevated":"#1F1F1F",
-    "fg":"#FFFFFF", "secondary":"#E4E4E4", "muted":"#B8B8B8",
-    "heading":"#FFFFFF", "blue":"#FFD600", "blue_hover":"#FFE66E", "on_blue":"#080808",
-    "red":"#9E5048", "red_hover":"#87443D", "on_red":"#FFFFFF",
-    "border":"#3A3A3A", "focus":"#FFD600", "selection":"#514400",
-    "selection_fg":"#FFFFFF", "disabled":"#8D8D8D", "log":"#050505", "log_text":"#FFFFFF",
-    "success":"#8EAA82", "warning":"#E3C36A", "error":"#D1847B", "info":"#9CB6C7",
-    "brand":"#FFD600", "brand_hover":"#FFE66E", "on_brand":"#080808", "on_brand_hover":"#080808",
-    "brand_secondary":"#2E2E2E", "on_brand_secondary":"#FFFFFF",
-    "page":"#050505", "surface_alt":"#1F1F1F", "text":"#FFFFFF",
-    "accent":"#FFD600", "accent_hover":"#FFE66E", "danger":"#9E5048",
-    "editor":"#141414", "editor_text":"#FFFFFF", "mode":"dark",
+    "bg":"#0C1110","surface":"#151D1B","elevated":"#202B27",
+    "fg":"#F3F8F5","secondary":"#CBDAD3","muted":"#91A79C",
+    "heading":"#F3F8F5","blue":"#59D99E","blue_hover":"#83E8B8","on_blue":"#081C12",
+    "red":"#B4473F","red_hover":"#CB5A50","on_red":"#FFFFFF",
+    "border":"#3C5149","focus":"#7AE8B6","selection":"#1E3C30",
+    "selection_fg":"#F3F8F5","disabled":"#91A79C","log":"#0C1110","log_text":"#F3F8F5",
+    "success":"#79C59B","warning":"#E7B65D","error":"#E1736A","info":"#68BCE6",
+    "brand":"#59D99E","brand_hover":"#83E8B8","on_brand":"#081C12","on_brand_hover":"#081C12",
+    "brand_secondary":"#202B27","on_brand_secondary":"#F3F8F5",
+    "page":"#0C1110","surface_alt":"#202B27","text":"#F3F8F5",
+    "accent":"#59D99E","accent_hover":"#83E8B8","danger":"#E1736A",
+    "editor":"#151D1B","editor_text":"#F3F8F5","mode":"dark",
+    "glass":"#151D1B","glass_elevated":"#202B27","glass_border":"#3C5149",
+    "gold_glint":"#59D99E","gold_soft":"#202B27","progress_track":"#202B27",
 }
 _LIGHT_PALETTE: dict[str, str] = {
-    "bg":"#F6F5F2", "surface":"#FFFFFF", "elevated":"#EEEDE9",
-    "fg":"#080808", "secondary":"#303030", "muted":"#555555",
-    "heading":"#080808", "blue":"#D6A900", "blue_hover":"#F0C900", "on_blue":"#080808",
-    "red":"#87433D", "red_hover":"#71362F", "on_red":"#FFFFFF",
-    "border":"#D0CFCA", "focus":"#080808", "selection":"#F4E28A",
-    "selection_fg":"#080808", "disabled":"#686868", "log":"#FFFFFF", "log_text":"#080808",
-    "success":"#456B40", "warning":"#765D16", "error":"#87433D", "info":"#45647B",
-    "brand":"#D6A900", "brand_hover":"#F0C900", "on_brand":"#080808", "on_brand_hover":"#080808",
-    "brand_secondary":"#E4E3DE", "on_brand_secondary":"#080808",
-    "page":"#F6F5F2", "surface_alt":"#EEEDE9", "text":"#080808",
-    "accent":"#D6A900", "accent_hover":"#F0C900", "danger":"#87433D",
-    "editor":"#FFFFFF", "editor_text":"#080808", "mode":"light",
+    "bg":"#F1F6F3","surface":"#FFFFFF","elevated":"#E6EFEB",
+    "fg":"#16251F","secondary":"#344B40","muted":"#526B60",
+    "heading":"#16251F","blue":"#236D4E","blue_hover":"#195A40","on_blue":"#FFFFFF",
+    "red":"#A13D38","red_hover":"#85312D","on_red":"#FFFFFF",
+    "border":"#C7D6CE","focus":"#286B57","selection":"#D7EFE3",
+    "selection_fg":"#17352A","disabled":"#667B70","log":"#FFFFFF","log_text":"#16251F",
+    "success":"#236C50","warning":"#80560C","error":"#A13D38","info":"#236A8A",
+    "brand":"#236D4E","brand_hover":"#195A40","on_brand":"#FFFFFF","on_brand_hover":"#FFFFFF",
+    "brand_secondary":"#E6EFEB","on_brand_secondary":"#16251F",
+    "page":"#F1F6F3","surface_alt":"#E6EFEB","text":"#16251F",
+    "accent":"#236D4E","accent_hover":"#195A40","danger":"#A13D38",
+    "editor":"#FFFFFF","editor_text":"#16251F","mode":"light",
 }
 
-# Legacy theme identifiers remain aliases only; the supported appearance contract is Light/Dark.
+# Legacy identifiers remain accepted but resolve to the current product appearance.
 PALETTES: dict[str, dict[str, str]] = {
     "dark": _DARK_PALETTE,
     "light": _LIGHT_PALETTE,
-    "dak": {
-        "bg": "#050505", "surface": "#141414", "elevated": "#1F1F1F",
-        "fg": "#FFFFFF", "secondary": "#E4E4E4", "muted": "#B8B8B8",
-        "heading": "#FFFFFF", "blue": "#FFD600", "blue_hover": "#FFE66E", "on_blue": "#080808",
-        "red": "#9E5048", "red_hover": "#87443D", "on_red": "#FFFFFF",
-        "border": "#3A3A3A", "focus": "#FFD600", "selection": "#514400",
-        "selection_fg": "#FFFFFF", "disabled": "#8D8D8D", "log": "#050505",
-        "log_text": "#FFFFFF", "mode": "dak",
-        "success": "#8EAA82", "warning": "#E3C36A", "error": "#D1847B", "info": "#9CB6C7",
-        "brand": "#FFD600", "brand_hover": "#FFE66E", "on_brand": "#080808", "on_brand_hover": "#080808",
-        "brand_secondary": "#2E2E2E", "on_brand_secondary": "#FFFFFF",
-        "page": "#050505", "surface_alt": "#1F1F1F", "text": "#FFFFFF",
-        "accent": "#FFD600", "accent_hover": "#FFE66E", "danger": "#9E5048",
-        "editor": "#141414", "editor_text": "#FFFFFF",
-        "glass": "#141414", "glass_elevated": "#1F1F1F",
-        "glass_border": "#3A3A3A", "gold_glint": "#FFD600",
-        "gold_soft": "#2E2E2E", "progress_track": "#2E2E2E",
-    },
+    "dak": dict(_DARK_PALETTE),
 }
+
+
+def _install_semantic_status_tokens() -> None:
+    """Keep status colors distinct from the Verdant Security brand accent."""
+    PALETTES["dak"].update({
+        "success":"#79C59B","warning":"#E7B65D","error":"#E1736A","info":"#68BCE6",
+        "brand":"#59D99E","brand_hover":"#83E8B8","on_brand":"#081C12","on_brand_hover":"#081C12",
+        "brand_secondary":"#202B27","on_brand_secondary":"#F3F8F5",
+    })
+
+
+_install_semantic_status_tokens()
 
 
 def contrast_ratio(foreground: str, background: str) -> float:

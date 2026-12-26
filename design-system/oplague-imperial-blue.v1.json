@@ -1,186 +1,88 @@
 {
-  "schema_version": "1.0.0",
-  "system": "OPlague Imperial Blue",
+  "schema_version": "2.0.0",
+  "system": "OPlague Verdant Security",
   "palette": [
     {
-      "name": "Imperial Blue",
-      "token": "imperial_blue",
-      "hex": "#0A2463",
-      "role": "primary structure, navigation and primary actions"
+      "name": "Verdant Signal",
+      "token": "verdant_signal",
+      "hex": "#59D99E",
+      "role": "primary product accent and action fill"
     },
     {
-      "name": "Strawberry Red",
-      "token": "strawberry_red",
-      "hex": "#FB3640",
-      "role": "danger marker and destructive-action outline"
+      "name": "Graphite",
+      "token": "graphite",
+      "hex": "#0C1110",
+      "role": "dark canvas and strongest ink"
     },
     {
-      "name": "Charcoal",
-      "token": "charcoal",
-      "hex": "#605F5E",
-      "role": "body text, secondary text and structural boundaries"
+      "name": "Deep Slate",
+      "token": "deep_slate",
+      "hex": "#151D1B",
+      "role": "base panel surface"
     },
     {
-      "name": "Cerulean",
-      "token": "cerulean",
-      "hex": "#247BA0",
-      "role": "focus indicator, secondary accent and active outline"
+      "name": "Mist Text",
+      "token": "mist_text",
+      "hex": "#F3F8F5",
+      "role": "primary text on dark surfaces"
     },
     {
-      "name": "Alabaster Grey",
-      "token": "alabaster_grey",
-      "hex": "#E2E2E2",
-      "role": "page canvas, panels and text on Imperial Blue"
+      "name": "Focus Mint",
+      "token": "focus_mint",
+      "hex": "#7AE8B6",
+      "role": "keyboard focus and high-visibility outline"
     }
   ],
   "semantic": {
-    "page": "#E2E2E2",
-    "surface": "#E2E2E2",
-    "surfaceRaised": "#E2E2E2",
-    "navigation": "#0A2463",
-    "primaryAction": {
-      "background": "#0A2463",
-      "foreground": "#E2E2E2"
+    "dark": {
+      "page": "#0C1110",
+      "surface": "#151D1B",
+      "elevated": "#202B27",
+      "text": "#F3F8F5",
+      "secondary": "#CBDAD3",
+      "muted": "#91A79C",
+      "border": "#3C5149",
+      "accent": "#59D99E",
+      "accentHover": "#83E8B8",
+      "onAccent": "#081C12",
+      "selection": "#1E3C30",
+      "focus": "#7AE8B6",
+      "success": "#59D99E",
+      "warning": "#E7B65D",
+      "danger": "#E1736A",
+      "info": "#68BCE6"
     },
-    "primaryActionHover": {
-      "background": "#E2E2E2",
-      "foreground": "#0A2463"
-    },
-    "text": "#605F5E",
-    "heading": "#0A2463",
-    "mutedText": "#605F5E",
-    "border": "#605F5E",
-    "focus": "#247BA0",
-    "selection": {
-      "background": "#0A2463",
-      "foreground": "#E2E2E2"
-    },
-    "danger": {
-      "marker": "#FB3640",
-      "outline": "#FB3640",
-      "text": "#605F5E"
+    "light": {
+      "page": "#F1F6F3",
+      "surface": "#FFFFFF",
+      "elevated": "#E6EFEB",
+      "text": "#16251F",
+      "secondary": "#344B40",
+      "muted": "#526B60",
+      "border": "#C7D6CE",
+      "accent": "#236D4E",
+      "accentHover": "#195A40",
+      "onAccent": "#FFFFFF",
+      "selection": "#D7EFE3",
+      "focus": "#286B57",
+      "success": "#236D4E",
+      "warning": "#80560C",
+      "danger": "#A13D38",
+      "info": "#236A8A"
     }
   },
-  "contrast": {
-    "imperialBlueOnAlabaster": 11.22,
-    "charcoalOnAlabaster": 4.92,
-    "ceruleanOnAlabaster": 3.67,
-    "strawberryRedOnAlabaster": 2.84,
-    "strawberryRedOnImperialBlue": 3.95
-  },
-  "composition": {
-    "alabasterSurfaces": "60-65%",
-    "imperialBlueStructure": "20-25%",
-    "charcoalTextAndBorders": "8-12%",
-    "ceruleanAccents": "3-7%",
-    "strawberrySignals": "0-2%"
+  "geometry": {
+    "space_unit_px": 4,
+    "minimum_target_px": 44,
+    "focus_ring_px": 2,
+    "radius_control_px": 8,
+    "radius_card_px": 12,
+    "radius_panel_px": 16,
+    "radius_window_px": 18
   },
   "rules": [
-    "Use only the five named colors for OPlague brand chrome and controls.",
-    "Use Alabaster Grey text on Imperial Blue surfaces; use Charcoal text on Alabaster Grey surfaces.",
-    "Use Imperial Blue for primary buttons and selected navigation.",
-    "Use Cerulean for focus rings, secondary borders and non-text accents; do not use it for small text on Alabaster Grey.",
-    "Use Strawberry Red for icons, markers and outlines only; never use it as a text-bearing fill.",
-    "Do not convey device, driver, package or evidence status by color alone; retain explicit labels and icons.",
-    "Keep imported media, measured values and technical evidence colors semantically unchanged.",
-    "The palette changes presentation only; OPlague inspection remains read-only."
-  ],
-  "graphic_language": {
-    "source_reference": "Ivan-VHS portfolio visual systems: DAK/Mora 2027, Kaskad Technical Atlas, KUNGEN PRISM FIELD v3, MEMENTO/RIFT Capsule, Reaper Studio/Warm Atelier, SAM Gatehouse, VentuSample instrument panels, Pytyliki Dak Desktop, Ynifed Decision Mesh",
-    "adaptation": "OPlague-owned geometry and information architecture; sibling palettes, logos, characters, technical content and product behavior are not transferred",
-    "audit_scope": "All 10 accessible Ivan-VHS repositories; current default-branch visual sources and visible active visual-design PRs reviewed; not a commit-by-commit exhaustive replay of every archived branch",
-    "motifs": [
-      "orbital-survey-rings",
-      "measured-ground-line",
-      "constructive-workbench-grid",
-      "point-route",
-      "vertical-axis",
-      "45-degree-vector",
-      "flat-prism-facets",
-      "typed-evidence-lattice",
-      "gate-checkpoints",
-      "revision-capsules",
-      "provenance-mesh",
-      "instrument-ticks",
-      "intentional-negative-space"
-    ],
-    "source_repositories": [
-      {
-        "repo": "DAK",
-        "source": "Mora 2027 / native orbital graphic",
-        "role": "orbital survey geometry and layered desktop context"
-      },
-      {
-        "repo": "Kaskad",
-        "source": "Jade / Technical Atlas",
-        "role": "typed evidence lattice and claim-state distinctions"
-      },
-      {
-        "repo": "Kungen",
-        "source": "Brandbook v3 / PRISM FIELD",
-        "role": "axis, point route, facet geometry and editorial hierarchy"
-      },
-      {
-        "repo": "MEMENTO",
-        "source": "RIFT Capsule",
-        "role": "event chronology and revision capsules"
-      },
-      {
-        "repo": "Reaper",
-        "source": "Constructivist Studio / Warm Atelier",
-        "role": "task-first grid, workbench panes and state hierarchy"
-      },
-      {
-        "repo": "SAM",
-        "source": "Gatehouse",
-        "role": "gate checkpoints and decision receipts"
-      },
-      {
-        "repo": "VentuSample",
-        "source": "instrument workstation",
-        "role": "unit-aware parameter and metric grouping"
-      },
-      {
-        "repo": "Pytyliki",
-        "source": "Dak Desktop",
-        "role": "44px actions, DPI-aware geometry and opaque control surfaces"
-      },
-      {
-        "repo": "Ynifed",
-        "source": "Decision Mesh",
-        "role": "provenance links and relationship graph"
-      },
-      {
-        "repo": "OPlague",
-        "source": "Imperial Blue Evidence Workbench",
-        "role": "product-owned five-color palette and hardware evidence semantics"
-      }
-    ],
-    "editorial_fields": [
-      "focus",
-      "context",
-      "passport",
-      "route",
-      "method",
-      "check",
-      "continuation"
-    ],
-    "evidence_route": [
-      "scope",
-      "origin",
-      "parse",
-      "normalize",
-      "compare",
-      "verify",
-      "report"
-    ],
-    "evidence_vocabulary": [
-      "verified-source",
-      "parsed-metadata",
-      "candidate-match",
-      "incomplete"
-    ],
-    "progress_semantics": "static information map; not a live progress indicator",
-    "implementation_boundary": "native Slint UI binds real host inventory fields; privileged mutation remains unavailable until a qualified host broker exists"
-  }
+    "Verdant is a product identity, not a safety verdict.",
+    "Keep detection status, severity and telemetry semantics separate from brand color.",
+    "Every warning, error and success state must include an explicit label or icon."
+  ]
 }

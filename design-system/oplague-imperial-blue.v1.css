@@ -1,39 +1,226 @@
-/* IVHS Product Palette v2 — OPlague / Verdant Security. */
-:root,[data-product-theme="dark"]{color-scheme:dark;
-  --ivhs-page:#0C1110;
-  --ivhs-surface:#151D1B;
-  --ivhs-elevated:#202B27;
-  --ivhs-text:#F3F8F5;
-  --ivhs-secondary:#CBDAD3;
-  --ivhs-muted:#91A79C;
-  --ivhs-border:#3C5149;
-  --ivhs-accent:#59D99E;
-  --ivhs-accent-hover:#83E8B8;
-  --ivhs-on-accent:#081C12;
-  --ivhs-selection:#1E3C30;
-  --ivhs-focus:#7AE8B6;
-  --ivhs-success:#59D99E;
-  --ivhs-warning:#E7B65D;
-  --ivhs-danger:#E1736A;
-  --ivhs-info:#68BCE6;
-  --ivhs-space-unit:4px;--ivhs-radius-control:8px;--ivhs-radius-card:12px;--ivhs-radius-panel:16px;--ivhs-radius-window:18px;--ivhs-target-min:44px;--ivhs-focus-width:2px}
-[data-product-theme="light"]{color-scheme:light;
-  --ivhs-page:#F1F6F3;
-  --ivhs-surface:#FFFFFF;
-  --ivhs-elevated:#E6EFEB;
-  --ivhs-text:#16251F;
-  --ivhs-secondary:#344B40;
-  --ivhs-muted:#526B60;
-  --ivhs-border:#C7D6CE;
-  --ivhs-accent:#236D4E;
-  --ivhs-accent-hover:#195A40;
-  --ivhs-on-accent:#FFFFFF;
-  --ivhs-selection:#D7EFE3;
-  --ivhs-focus:#286B57;
-  --ivhs-success:#236D4E;
-  --ivhs-warning:#80560C;
-  --ivhs-danger:#A13D38;
-  --ivhs-info:#236A8A;
-  --ivhs-space-unit:4px;--ivhs-radius-control:8px;--ivhs-radius-card:12px;--ivhs-radius-panel:16px;--ivhs-radius-window:18px;--ivhs-target-min:44px;--ivhs-focus-width:2px}
-:focus-visible{outline:2px solid var(--ivhs-focus);outline-offset:2px}::selection{background:var(--ivhs-selection);color:var(--ivhs-text)}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@import url("./product-palette.v2.css");
+/* OPlague Imperial Blue v1 — project-scoped semantic color adapter. */
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  color-scheme: light;
+  --oplague-imperial-blue: #0A2463;
+  --oplague-strawberry-red: #FB3640;
+  --oplague-charcoal: #605F5E;
+  --oplague-cerulean: #247BA0;
+  --oplague-alabaster-grey: #E2E2E2;
+
+  /* Shared semantic aliases. */
+  --ivhs-page: var(--oplague-alabaster-grey);
+  --ivhs-surface: var(--oplague-alabaster-grey);
+  --ivhs-surface-raised: var(--oplague-alabaster-grey);
+  --ivhs-surface-active: var(--oplague-imperial-blue);
+  --ivhs-text: var(--oplague-charcoal);
+  --ivhs-text-secondary: var(--oplague-charcoal);
+  --ivhs-text-muted: var(--oplague-charcoal);
+  --ivhs-border: var(--oplague-charcoal);
+  --ivhs-accent: var(--oplague-imperial-blue);
+  --ivhs-accent-hover: var(--oplague-alabaster-grey);
+  --ivhs-signal: var(--oplague-cerulean);
+  --ivhs-warning: var(--oplague-charcoal);
+  --ivhs-warning-text: var(--oplague-alabaster-grey);
+  --ivhs-danger: var(--oplague-strawberry-red);
+  --ivhs-selection: var(--oplague-imperial-blue);
+  --ivhs-focus: var(--oplague-cerulean);
+
+  /* Compatibility aliases consumed by the current Control Center stylesheet. */
+  --bg: var(--oplague-alabaster-grey);
+  --panel: var(--oplague-alabaster-grey);
+  --ink: var(--oplague-charcoal);
+  --muted: var(--oplague-charcoal);
+  --dim: var(--oplague-charcoal);
+  --line: var(--oplague-charcoal);
+  --yellow: var(--oplague-imperial-blue);
+}
+
+body {
+  background: var(--oplague-alabaster-grey);
+  color: var(--oplague-charcoal);
+  background-image: none;
+}
+.bar {
+  background: var(--oplague-imperial-blue);
+  border-bottom: 1px solid var(--oplague-cerulean);
+}
+.brand,
+.brand b,
+nav a,
+.quick a {
+  color: var(--oplague-alabaster-grey);
+}
+.brand small,
+nav a,
+.quick a {
+  color: var(--oplague-alabaster-grey);
+}
+nav a:hover,
+.quick a:hover {
+  color: var(--oplague-cerulean);
+}
+.hero {
+  background: var(--oplague-alabaster-grey);
+  border-bottom: 1px solid var(--oplague-charcoal);
+}
+.eyebrow,
+.yellow,
+.category,
+.card a,
+aside code,
+.stat b {
+  color: var(--oplague-imperial-blue);
+}
+.tag,
+.desc,
+aside p,
+.card p,
+.quick p:last-child {
+  color: var(--oplague-charcoal);
+}
+.primary {
+  background: var(--oplague-imperial-blue);
+  color: var(--oplague-alabaster-grey);
+  border: 1px solid var(--oplague-imperial-blue);
+}
+.primary:hover {
+  background: var(--oplague-alabaster-grey);
+  color: var(--oplague-imperial-blue);
+  border-color: var(--oplague-cerulean);
+}
+.secondary {
+  background: var(--oplague-alabaster-grey);
+  color: var(--oplague-imperial-blue);
+  border: 1px solid var(--oplague-cerulean);
+}
+.secondary:hover {
+  border-color: var(--oplague-imperial-blue);
+  color: var(--oplague-imperial-blue);
+}
+aside,
+.quick {
+  background: var(--oplague-imperial-blue);
+  color: var(--oplague-alabaster-grey);
+  border: 1px solid var(--oplague-cerulean);
+}
+aside small,
+aside label,
+aside p,
+aside h2,
+aside .status,
+.quick h2,
+.quick p {
+  color: var(--oplague-alabaster-grey);
+}
+.stat,
+.search,
+.card,
+.pill,
+.filter {
+  background: var(--oplague-alabaster-grey);
+  color: var(--oplague-charcoal);
+  border-color: var(--oplague-charcoal);
+}
+.search {
+  border-color: var(--oplague-cerulean);
+}
+.search,
+.search input {
+  color: var(--oplague-charcoal);
+}
+input,
+input::placeholder,
+kbd,
+.filter,
+.pill,
+.card code {
+  color: var(--oplague-charcoal);
+}
+.filter.active,
+.filter:hover,
+.card:hover {
+  border-color: var(--oplague-cerulean);
+}
+.filter.active {
+  color: var(--oplague-imperial-blue);
+}
+.card {
+  background-image: none;
+}
+.card:hover {
+  transform: translateY(-2px);
+}
+.card a {
+  color: var(--oplague-imperial-blue);
+}
+.card a:hover {
+  color: var(--oplague-cerulean);
+}
+footer {
+  color: var(--oplague-charcoal);
+  border-top-color: var(--oplague-charcoal);
+}
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--oplague-cerulean);
+  outline-offset: 3px;
+}
+.danger,
+[data-tone="danger"],
+button[aria-label*="danger" i] {
+  border-color: var(--oplague-strawberry-red);
+}
+
+/* Prism Field adaptation: point-route motif and geometric negative space. */
+.heroGrid aside {
+  position: relative;
+  overflow: hidden;
+  background-image: url("../assets/ui/oplague-ecosystem-motifs.svg");
+  background-position: right 10px top 8px;
+  background-repeat: no-repeat;
+  background-size: 240px 42px;
+}
+.heroGrid aside code,
+.heroGrid aside h2,
+.heroGrid aside p,
+.heroGrid aside small,
+.heroGrid aside label {
+  position: relative;
+  z-index: 1;
+}
+
+
+/* Portfolio synthesis: keep geometry in the chrome; never tint evidence itself. */
+.heroGrid aside {
+  border-radius: 10px;
+  box-shadow: 0 8px 22px rgba(10, 36, 99, .08);
+}
+.heroGrid aside::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--oplague-cerulean) 28%, transparent);
+  border-radius: inherit;
+}
+
+/* Legacy Imperial Blue selectors retained as source-compatible aliases; values now resolve to Verdant Security. */
+:root,[data-theme="dark"],[data-product-theme="dark"]{
+ color-scheme:dark;
+ --oplague-imperial-blue:var(--ivhs-accent,#59D99E);
+ --oplague-strawberry-red:var(--ivhs-danger,#E1736A);
+ --oplague-charcoal:var(--ivhs-text,#F3F8F5);
+ --oplague-cerulean:var(--ivhs-focus,#7AE8B6);
+ --oplague-alabaster-grey:var(--ivhs-page,#0C1110);
+ --bg:var(--ivhs-page,#0C1110);--panel:var(--ivhs-elevated,#202B27);--ink:var(--ivhs-text,#F3F8F5);
+ --muted:var(--ivhs-muted,#91A79C);--dim:var(--ivhs-muted,#91A79C);--line:var(--ivhs-border,#3C5149);--yellow:var(--ivhs-accent,#59D99E);
+}
+[data-theme="light"],[data-product-theme="light"]{
+ color-scheme:light;
+ --oplague-imperial-blue:#236D4E;--oplague-strawberry-red:#A13D38;--oplague-charcoal:#16251F;--oplague-cerulean:#286B57;--oplague-alabaster-grey:#F1F6F3;
+ --bg:#F1F6F3;--panel:#E6EFEB;--ink:#16251F;--muted:#526B60;--dim:#526B60;--line:#C7D6CE;--yellow:#236D4E;
+}
