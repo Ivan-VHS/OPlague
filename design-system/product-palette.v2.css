@@ -1,0 +1,39 @@
+/* IVHS Product Palette v2 — OPlague / Verdant Security. */
+:root,[data-product-theme="dark"]{color-scheme:dark;
+  --ivhs-page:#0C1110;
+  --ivhs-surface:#151D1B;
+  --ivhs-elevated:#202B27;
+  --ivhs-text:#F3F8F5;
+  --ivhs-secondary:#CBDAD3;
+  --ivhs-muted:#91A79C;
+  --ivhs-border:#3C5149;
+  --ivhs-accent:#59D99E;
+  --ivhs-accent-hover:#83E8B8;
+  --ivhs-on-accent:#081C12;
+  --ivhs-selection:#1E3C30;
+  --ivhs-focus:#7AE8B6;
+  --ivhs-success:#59D99E;
+  --ivhs-warning:#E7B65D;
+  --ivhs-danger:#E1736A;
+  --ivhs-info:#68BCE6;
+  --ivhs-space-unit:4px;--ivhs-radius-control:8px;--ivhs-radius-card:12px;--ivhs-radius-panel:16px;--ivhs-radius-window:18px;--ivhs-target-min:44px;--ivhs-focus-width:2px}
+[data-product-theme="light"]{color-scheme:light;
+  --ivhs-page:#F1F6F3;
+  --ivhs-surface:#FFFFFF;
+  --ivhs-elevated:#E6EFEB;
+  --ivhs-text:#16251F;
+  --ivhs-secondary:#344B40;
+  --ivhs-muted:#526B60;
+  --ivhs-border:#C7D6CE;
+  --ivhs-accent:#236D4E;
+  --ivhs-accent-hover:#195A40;
+  --ivhs-on-accent:#FFFFFF;
+  --ivhs-selection:#D7EFE3;
+  --ivhs-focus:#286B57;
+  --ivhs-success:#236D4E;
+  --ivhs-warning:#80560C;
+  --ivhs-danger:#A13D38;
+  --ivhs-info:#236A8A;
+  --ivhs-space-unit:4px;--ivhs-radius-control:8px;--ivhs-radius-card:12px;--ivhs-radius-panel:16px;--ivhs-radius-window:18px;--ivhs-target-min:44px;--ivhs-focus-width:2px}
+:focus-visible{outline:2px solid var(--ivhs-focus);outline-offset:2px}::selection{background:var(--ivhs-selection);color:var(--ivhs-text)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

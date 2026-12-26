@@ -1,57 +1,10 @@
-/* OPlague Imperial Blue v1 — Qt Widgets semantic adapter. */
-QWidget {
-    background: #E2E2E2;
-    color: #605F5E;
-}
-QMainWindow, QDialog, QMenuBar, QMenu, QToolBar, QStatusBar {
-    background: #0A2463;
-    color: #E2E2E2;
-}
-QMenuBar::item:selected, QMenu::item:selected {
-    background: #E2E2E2;
-    color: #0A2463;
-}
-QLineEdit, QComboBox, QPlainTextEdit, QTextEdit, QListView, QTreeView, QTableView {
-    background: #E2E2E2;
-    color: #605F5E;
-    border: 1px solid #605F5E;
-    selection-background-color: #0A2463;
-    selection-color: #E2E2E2;
-}
-QPushButton, QToolButton {
-    background: #0A2463;
-    color: #E2E2E2;
-    border: 1px solid #0A2463;
-    padding: 8px 12px;
-}
-QPushButton:hover, QToolButton:hover {
-    background: #E2E2E2;
-    color: #0A2463;
-    border-color: #247BA0;
-}
-QPushButton:pressed, QToolButton:pressed {
-    background: #0A2463;
-    color: #E2E2E2;
-}
-QLineEdit:focus, QComboBox:focus, QPlainTextEdit:focus, QTextEdit:focus,
-QPushButton:focus, QToolButton:focus {
-    border: 2px solid #247BA0;
-}
-QPushButton[destructive="true"], QToolButton[destructive="true"] {
-    background: #E2E2E2;
-    color: #605F5E;
-    border: 2px solid #FB3640;
-}
-QProgressBar {
-    background: #E2E2E2;
-    color: #605F5E;
-    border: 1px solid #605F5E;
-}
-QProgressBar::chunk {
-    background: #0A2463;
-}
-QToolTip {
-    background: #0A2463;
-    color: #E2E2E2;
-    border: 1px solid #247BA0;
-}
+/* OPlague — Verdant Security native Qt adapter. */
+QWidget{background:#0C1110;color:#F3F8F5;font-family:"Segoe UI Variable","Segoe UI",sans-serif}
+QFrame,QGroupBox{background:#202B27;color:#F3F8F5;border:1px solid #3C5149;border-radius:12px}
+QLineEdit,QComboBox,QPlainTextEdit,QTextEdit,QListView,QTreeView,QTableView{background:#151D1B;color:#F3F8F5;border:1px solid #3C5149;selection-background-color:#1E3C30;selection-color:#F3F8F5}
+QPushButton,QToolButton{background:#59D99E;color:#081C12;border:1px solid #83E8B8;padding:8px 12px;border-radius:8px;font-weight:700}
+QPushButton:hover,QToolButton:hover{background:#83E8B8;border-color:#7AE8B6}
+QPushButton:pressed,QToolButton:pressed{background:#39B982}
+QLineEdit:focus,QComboBox:focus,QPlainTextEdit:focus,QTextEdit:focus,QPushButton:focus,QToolButton:focus{border:2px solid #7AE8B6}
+QProgressBar{background:#202B27;color:#F3F8F5;border:1px solid #3C5149;border-radius:4px;text-align:center}QProgressBar::chunk{background:#59D99E}
+QToolTip{background:#202B27;color:#F3F8F5;border:1px solid #3C5149}
