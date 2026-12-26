@@ -13,10 +13,10 @@ permissions:
 
 jobs:
   fabric:
-    uses: Ivan-VHS/Reaper/.github/workflows/polyglot-fabric-reusable.yml@cb1630eb98107b11311324640d26bc683b331a83
+    uses: Ivan-VHS/Reaper/.github/workflows/polyglot-fabric-reusable.yml@9a88abe5d87ebef4243bf6a9961b0697ecfa3d8a
     with:
       manifest_path: polyglot.fabric.json
-      engine_ref: cb1630eb98107b11311324640d26bc683b331a83
+      engine_ref: 9a88abe5d87ebef4243bf6a9961b0697ecfa3d8a
       build_target: default
       workers: 8
       system_packages: "pkg-config libfontconfig1-dev libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev"
