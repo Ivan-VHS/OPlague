@@ -28,30 +28,100 @@
       "default": {
         "steps": [
           {
-            "id": "make-check",
-            "command": [
-              "make",
-              "check"
-            ]
-          },
-          {
-            "id": "python-syntax",
+            "id": "python-compile",
             "command": [
               "python",
               "-m",
               "compileall",
               "-q",
-              "src",
-              "tests",
-              "scripts"
-            ]
+              "oplague_app.py",
+              "oplage_app.py",
+              "tests"
+            ],
+            "timeout": 180
           },
           {
-            "id": "rust-workspace-tests",
+            "id": "python-unit-tests",
+            "command": [
+              "python",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-v"
+            ],
+            "timeout": 600
+          },
+          {
+            "id": "python-runtime-verify",
+            "command": [
+              "python",
+              "-m",
+              "oplague",
+              "--verify"
+            ],
+            "timeout": 120
+          },
+          {
+            "id": "python-catalog-check",
+            "command": [
+              "python",
+              "-m",
+              "oplague",
+              "--catalog"
+            ],
+            "timeout": 120
+          },
+          {
+            "id": "rust-format",
+            "command": [
+              "cargo",
+              "fmt",
+              "--all",
+              "--",
+              "--check"
+            ],
+            "timeout": 120
+          },
+          {
+            "id": "rust-tests",
             "command": [
               "cargo",
               "test",
               "--workspace"
+            ],
+            "depends_on": [
+              "rust-format"
+            ],
+            "timeout": 1800
+          },
+          {
+            "id": "rust-clippy",
+            "command": [
+              "cargo",
+              "clippy",
+              "--workspace",
+              "--all-targets",
+              "--",
+              "-D",
+              "warnings"
+            ],
+            "depends_on": [
+              "rust-tests"
+            ],
+            "timeout": 1800
+          },
+          {
+            "id": "rust-desktop-build",
+            "command": [
+              "cargo",
+              "build",
+              "-p",
+              "oplague-desktop"
+            ],
+            "depends_on": [
+              "rust-clippy"
             ],
             "timeout": 1800
           }
