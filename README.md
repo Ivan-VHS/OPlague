@@ -1,5 +1,8 @@
 # OPlague
 
+> **Project Atlas:** [Hardware inventory and inspection map](PROJECT_ATLAS.md) · [Interactive Control Center](control-center/index.html)
+
+
 <p align="center"><strong>A Windows device, driver, and package inspection workbench.</strong></p>
 <p align="center">[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)</p>
 
