@@ -16,10 +16,12 @@ concurrency:
 
 jobs:
   native-matrix:
-    uses: Ivan-VHS/SAM/.github/workflows/reusable-cross-platform-build.yml@00d8dc0d46384b8219862722f657ef839c03eafc28ab924f9d5c9c5b968b1a2b
+    uses: Ivan-VHS/SAM/.github/workflows/reusable-cross-platform-build.yml@8300ffa831e1975e1ef5ac4eeaf86a055ce0722f81752afd0bb9d9569795791c
     with:
       project_kind: "cargo"
       rust_toolchain: "1.100.0"
+      cargo_format_scope: "changed-files"
+      cargo_format_base_sha: "${{ github.event.pull_request.base.sha || github.event.before || '' }}"
       working_directory: "."
       source_directory: "."
       cmake_options: ""

@@ -9,8 +9,16 @@ on:
   workflow_run:
     branches-ignore: [main]
     workflows:
+      - "Repository completeness gate"
+      - "CodeQL Security Analysis"
+      - "Beelzebul security gate"
+      - "Project maturity gates"
+      - "Repository quality"
+      - "Secret history scan"
       - "Orchestration Contract"
     types: [completed]
+  schedule:
+    - cron: "*/15 * * * *"
   push:
     branches: [main]
     paths:
@@ -24,9 +32,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: merge-conveyor-${{ github.repository }}-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.head_sha || github.ref }}
+  group: merge-conveyor-${{ github.repository }}-${{ github.event.pull_request.number || github.run_id }}
   # Preserve an in-flight merge decision; newer events must not abort shared PR-state checks.
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   verified-mainline-consolidation:
