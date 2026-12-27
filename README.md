@@ -5,6 +5,10 @@
 
 <p align="center"><img src="docs/uiux/oplague-ecosystem-workbench-preview.svg" alt="OPlague Workbench concept preview" width="100%"></p>
 
+## Project Atlas
+
+[Open the interactive project map](https://cdn.jsdelivr.net/gh/Ivan-VHS/OPlague@main/PROJECT_ATLAS.html) · [Machine-readable manifest](project-atlas/atlas.json) · [Builder and validation](tools/project_atlas.py)
+
 ## Overview
 
 OPlague helps inspect Windows devices, driver packages, and related evidence in one workbench. It separates read-only discovery from narrowly scoped, user-confirmed system changes.
