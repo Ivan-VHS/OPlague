@@ -45,7 +45,7 @@ def _reject_symlink_chain(path: Path) -> None:
     for part in absolute.parts[1:]:
         current = current / part
         if current.is_symlink():
-            raise DriverApplyError(f"symbolic links are not accepted: {current}")
+            raise DriverApplyError(f"symbolic link paths are not accepted: {current}")
 
 
 def _resolve_file(value: str | os.PathLike[str], label: str) -> Path:
