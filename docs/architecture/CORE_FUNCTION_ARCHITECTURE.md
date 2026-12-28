@@ -1,8 +1,8 @@
 # OPlague: core function compression architecture
 
-**Version:** 1.0  
-**Status:** target architecture / migration blueprint  
-**Target public domain operations:** **12** (within the portfolio standard of 4–40)  
+**Version:** 1.0
+**Status:** target architecture / migration blueprint
+**Target public domain operations:** **12** (within the portfolio standard of 4–40)
 **Primary implementation:** Rust 2021 platform-independent core with separately gated host adapters
 
 ## 1. Objective and scope
