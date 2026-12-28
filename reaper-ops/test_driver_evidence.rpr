@@ -12,8 +12,14 @@ make valid_package := {
 make good := audit["inspect_package"](valid_package, host)
 assert(good["status"] == "evidence_matches_declared_host", "matching package evidence accepted")
 
-make unsigned := valid_package
-change unsigned["signature_status"] := "missing"
+make unsigned := {
+    "package_id": "vendor.display.1",
+    "sha256": "sha256:fixture",
+    "signature_status": "missing",
+    "catalog_match": true,
+    "hardware_ids": ["PCI\\\\VEN_1234&DEV_5678"],
+    "supported_os": ["win-11-24h2"]
+}
 make bad := audit["inspect_package"](unsigned, host)
 assert(bad["status"] == "review_required", "missing signature fails closed")
 assert(bad["operation"] == "read_only", "inspection never mutates Driver Store")
