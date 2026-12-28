@@ -4,10 +4,19 @@ import hashlib
 import json
 import tempfile
 import unittest
+import warnings
 import zipfile
+from unittest.mock import patch
 from pathlib import Path
 
-from tools.udrv_inspector import PackageError, _safe_relative_path, _zip_entry_path, inspect_package
+from tools.udrv_inspector import (
+    MAX_ARCHIVE_ENTRIES,
+    PackageError,
+    _parse_manifest,
+    _safe_relative_path,
+    _zip_entry_path,
+    inspect_package,
+)
 
 
 def make_manifest(payload: bytes, path: str = "payload/sample.inf") -> bytes:
@@ -127,6 +136,50 @@ class UdrvInspectorTests(unittest.TestCase):
             with self.subTest(path=value):
                 with self.assertRaisesRegex(PackageError, "unsafe archive entry path"):
                     _zip_entry_path(value, value.endswith("/"))
+
+    def test_manifest_rejects_boolean_version_and_size(self) -> None:
+        digest = hashlib.sha256(b"").hexdigest()
+        base = {
+            "format": "udrv",
+            "format_version": 1,
+            "id": "example.driver",
+            "version": "1",
+            "payload": [{"path": "payload/sample.inf", "size": 0, "sha256": digest}],
+        }
+        for field, invalid in (("format_version", True), ("size", True)):
+            with self.subTest(field=field):
+                document = json.loads(json.dumps(base))
+                if field == "format_version":
+                    document[field] = invalid
+                else:
+                    document["payload"][0][field] = invalid
+                with self.assertRaises(PackageError):
+                    _parse_manifest(json.dumps(document).encode("utf-8"))
+
+    def test_zip_rejects_case_insensitive_duplicate_entries(self) -> None:
+        payload = b"driver payload"
+        with tempfile.TemporaryDirectory() as directory:
+            archive_path = Path(directory) / "duplicate.udrv"
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", UserWarning)
+                with zipfile.ZipFile(archive_path, "w") as archive:
+                    archive.writestr("manifest.json", make_manifest(payload))
+                    archive.writestr("payload/sample.inf", payload)
+                    archive.writestr("PAYLOAD/SAMPLE.INF", payload)
+            with self.assertRaisesRegex(PackageError, "duplicate archive entry"):
+                inspect_package(archive_path)
+
+    def test_zip_entry_count_limit_is_enforced_before_payload_reads(self) -> None:
+        payload = b"driver payload"
+        with tempfile.TemporaryDirectory() as directory:
+            archive_path = Path(directory) / "many.udrv"
+            with zipfile.ZipFile(archive_path, "w") as archive:
+                archive.writestr("manifest.json", make_manifest(payload))
+                archive.writestr("payload/sample.inf", payload)
+                archive.writestr("payload/second.inf", payload)
+            with patch("tools.udrv_inspector.MAX_ARCHIVE_ENTRIES", 2):
+                with self.assertRaisesRegex(PackageError, "too many entries"):
+                    inspect_package(archive_path)
 
     def test_duplicate_json_keys_are_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
