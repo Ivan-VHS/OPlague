@@ -22,6 +22,7 @@
 
 ## Device Evidence Workbench
 
+- [Evidence-First Workbench Experience v1](DEVICE_WORKBENCH_EXPERIENCE_V1.md) — compact inventory, evidence states, safe plan review and transaction feedback.
 - [Device Evidence Workbench](DEVICE_EVIDENCE_WORKBENCH_V1.md) — eight adapted stages from device inventory to evidence-based recovery.
 - [Machine-readable capability adoption map](../ecosystem/legacy-work-adoption.v1.json) — internal source provenance, canonical owner and evidence maturity.
 
