@@ -23,3 +23,6 @@
 ## Reviewer notes
 
 <!-- Risks, limitations, screenshots, migration steps, or follow-up work. -->
+
+
+**Required running-app screenshot:** For visible UI changes, attach an actual screenshot of the built/running application showing the changed screen and state. A Figma frame or SVG concept alone is not evidence.
