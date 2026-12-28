@@ -110,14 +110,9 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
     expires_datetime = created_datetime.astimezone(timezone.utc) + timedelta(minutes=15)
 
     status = "blocked" if blockers else "ready-for-review"
-    execution_supported = (
-        inf_digest is not None
-        and status == "ready-for-review"
-        and audit_status == "passed"
-        and signature_status == "trusted"
-        and match_type == "hardware-id"
-        and not warnings
-    )
+    # OPlague is an inspection-only product. Readiness describes evidence quality,
+    # never permission or capability to change host device/driver state.
+    execution_supported = False
     plan = {
         "schema": "oplage.driver-operation-plan.v1",
         "created_at": created_datetime.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
@@ -127,7 +122,7 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
         "will_modify_system": False,
         "execution_supported": execution_supported,
         "execution_performed": False,
-        "execution_mode": "explicit-approval-only",
+        "execution_mode": "disabled-read-only",
         "target": {
             "device_instance_id": instance_id,
             "device_name": str(device.get("name") or "")[:1024],
@@ -150,25 +145,22 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
             "inf_sha256": inf_digest,
             "device_instance_id": instance_id,
             "inventory_revision": inventory_revision,
-            "revalidate_before_any_future_apply": True,
+            "external_administration_not_provided": True,
         },
         "actions": [
-            {"stage": "validate-target", "description": "Verify target device identity and current PnP state", "mutates_system": False},
-            {"stage": "verify-package", "description": "Recompute SHA-256 and re-check package audit/signature evidence", "mutates_system": False},
-            {"stage": "review", "description": "Require exact operator confirmation in an elevated session", "mutates_system": False},
-            {"stage": "backup", "description": "Export the current driver package before changing an existing binding", "mutates_system": True},
-            {"stage": "apply", "description": "Apply the selected INF through the platform driver-management API", "mutates_system": True},
-            {"stage": "verify", "description": "Re-query the target device and expected driver state", "mutates_system": False},
-            {"stage": "rollback", "description": "Restore the exported package when post-apply verification fails", "mutates_system": True},
+            {"stage": "validate-target", "description": "Read the selected device identity and current inventory evidence", "mutates_system": False},
+            {"stage": "verify-package", "description": "Recompute SHA-256 and inspect package audit/signature evidence", "mutates_system": False},
+            {"stage": "compare-inf", "description": "Compare declared INF device IDs with the selected device evidence", "mutates_system": False},
+            {"stage": "report", "description": "Emit a non-executable review report; no host changes are available", "mutates_system": False},
         ],
         "warnings": warnings,
         "blockers": blockers,
         "limitations": [
-            "This document is a reviewed preview; execution occurs only through the separate managed operation broker",
-            "The Windows backend uses PnPUtil without shell interpolation or force flags",
-            "Physical device reset, firmware flashing, and arbitrary registry editing are not part of this driver workflow",
-            "Direct ID equality is not a Windows SetupAPI rank or compatibility guarantee",
-            "The operating system's driver-signing and installation policy remains the final enforcement gate",
+            "This document is informational and cannot be executed by OPlague; no operation broker exists",
+            "OPlague never invokes PnPUtil, driver-management APIs, installers, or privileged services",
+            "Driver staging, installation, update, removal, enable/disable, restart, and rollback are outside the product boundary",
+            "Physical device reset, firmware flashing, arbitrary registry editing, and raw IOCTLs are not provided",
+            "Direct ID equality is evidence only, not a Windows SetupAPI rank or compatibility guarantee",
         ],
     }
     plan["plan_sha256"] = hashlib.sha256(_canonical(plan)).hexdigest()
@@ -177,7 +169,7 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
 
 def check_plan_freshness(plan: Mapping[str, Any], *, current_package_sha256: str,
                           current_device_instance_id: str, current_inventory_revision: str | int | None = None) -> dict[str, Any]:
-    """Detect stale package/device/inventory evidence before any future apply stage."""
+    """Detect stale package/device/inventory evidence before external administration."""
     if not isinstance(plan, Mapping) or plan.get("schema") != "oplage.driver-operation-plan.v1":
         raise DryRunError("unsupported operation plan")
     preconditions = plan.get("preconditions")
@@ -205,7 +197,7 @@ def check_plan_freshness(plan: Mapping[str, Any], *, current_package_sha256: str
     if (
         plan.get("will_modify_system") is not False
         or plan.get("execution_performed") is not False
-        or plan.get("execution_mode") != "explicit-approval-only"
+        or plan.get("execution_mode") != "disabled-read-only"
     ):
         reasons.append("operation plan violates the non-applying preflight contract")
     if not isinstance(plan.get("blockers"), list) or plan.get("blockers"):
