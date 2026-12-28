@@ -1,6 +1,7 @@
 slint::include_modules!();
 
 use oplague_core::{BusType, InventorySnapshot};
+use oplague_manager::DashboardStatus;
 use slint::ComponentHandle;
 use std::fs::OpenOptions;
 use std::io::Write;
@@ -86,10 +87,14 @@ fn apply_snapshot(window: &MainWindow, snapshot: &InventorySnapshot) {
     } else {
         "provider unavailable"
     };
+    let dashboard = DashboardStatus::local_defaults();
     window.set_status_message(
         format!(
-            "{} · {} · coverage complete: {}",
-            snapshot.platform, provider_state, snapshot.coverage_complete
+            "{} · {} · coverage complete: {}\n{}",
+            snapshot.platform,
+            provider_state,
+            snapshot.coverage_complete,
+            dashboard.summary()
         )
         .into(),
     );
