@@ -106,72 +106,81 @@ pub struct PreflightCheck {
     pub passed: bool,
 }
 
-/// Evaluate all common guards and add a network recovery check for active network devices.
+/// Immutable facts shared by the declarative preflight guard registry.
+struct PreflightInput<'a> {
+    plan_id: &'a str,
+    criticality: DeviceCriticality,
+    context: &'a PreflightContext,
+}
+
+type GuardCheck = for<'a> fn(&PreflightInput<'a>) -> bool;
+
+#[derive(Clone, Copy)]
+struct PreflightRule {
+    code: PreflightCode,
+    check: GuardCheck,
+}
+
+/* Leaf predicates are deliberately tiny and domain-specific. The table below owns
+ * ordering and membership, so adding a guard does not clone result construction. */
+fn check_plan_id(input: &PreflightInput<'_>) -> bool { valid_token(input.plan_id) }
+fn check_criticality(input: &PreflightInput<'_>) -> bool { input.criticality != DeviceCriticality::Unknown }
+fn check_authentication(input: &PreflightInput<'_>) -> bool { input.context.service_authenticated }
+fn check_elevation(input: &PreflightInput<'_>) -> bool { input.context.elevated }
+fn check_confirmation(input: &PreflightInput<'_>) -> bool { input.context.exact_user_confirmation }
+fn check_recovery_point(input: &PreflightInput<'_>) -> bool { input.context.recovery_point_verified }
+fn check_artifact_hash(input: &PreflightInput<'_>) -> bool { input.context.artifact_hash_verified }
+fn check_signature(input: &PreflightInput<'_>) -> bool { input.context.package_signature_verified }
+fn check_compatibility(input: &PreflightInput<'_>) -> bool { input.context.compatibility_evidence_matches }
+fn check_disk_space(input: &PreflightInput<'_>) -> bool {
+    input.context.free_bytes >= input.context.required_free_bytes
+}
+fn check_unlocked(input: &PreflightInput<'_>) -> bool { input.context.target_files_unlocked }
+fn check_offline_artifact(input: &PreflightInput<'_>) -> bool { input.context.artifact_available_offline }
+fn check_maintenance_window(input: &PreflightInput<'_>) -> bool { input.context.power_and_window_safe }
+fn check_network_recovery(input: &PreflightInput<'_>) -> bool { input.context.alternate_network_path }
+
+const COMMON_PREFLIGHT_RULES: &[PreflightRule] = &[
+    PreflightRule { code: PreflightCode::InvalidPlanId, check: check_plan_id },
+    PreflightRule { code: PreflightCode::DeviceCriticalityUnknown, check: check_criticality },
+    PreflightRule { code: PreflightCode::ServiceNotAuthenticated, check: check_authentication },
+    PreflightRule { code: PreflightCode::ElevationRequired, check: check_elevation },
+    PreflightRule { code: PreflightCode::UserConfirmationRequired, check: check_confirmation },
+    PreflightRule { code: PreflightCode::RecoveryPointRequired, check: check_recovery_point },
+    PreflightRule { code: PreflightCode::ArtifactHashUnverified, check: check_artifact_hash },
+    PreflightRule { code: PreflightCode::PackageSignatureUnverified, check: check_signature },
+    PreflightRule { code: PreflightCode::CompatibilityUnverified, check: check_compatibility },
+    PreflightRule { code: PreflightCode::InsufficientDiskSpace, check: check_disk_space },
+    PreflightRule { code: PreflightCode::TargetFilesLocked, check: check_unlocked },
+    PreflightRule { code: PreflightCode::OfflineArtifactMissing, check: check_offline_artifact },
+    PreflightRule { code: PreflightCode::MaintenanceWindowUnsafe, check: check_maintenance_window },
+];
+
+const NETWORK_PREFLIGHT_RULE: PreflightRule = PreflightRule {
+    code: PreflightCode::NetworkRecoveryPathMissing,
+    check: check_network_recovery,
+};
+
+fn evaluate_rule(input: &PreflightInput<'_>, rule: PreflightRule) -> PreflightCheck {
+    PreflightCheck { code: rule.code, passed: (rule.check)(input) }
+}
+
+/// Evaluate all registered guards in stable order. Network recovery is conditional on
+/// an active network device; unknown criticality remains a failed common guard.
 pub fn evaluate_preflight(
     plan_id: &str,
     criticality: DeviceCriticality,
     context: &PreflightContext,
 ) -> Vec<PreflightCheck> {
-    let mut checks = vec![
-        PreflightCheck {
-            code: PreflightCode::InvalidPlanId,
-            passed: valid_token(plan_id),
-        },
-        PreflightCheck {
-            code: PreflightCode::DeviceCriticalityUnknown,
-            passed: criticality != DeviceCriticality::Unknown,
-        },
-        PreflightCheck {
-            code: PreflightCode::ServiceNotAuthenticated,
-            passed: context.service_authenticated,
-        },
-        PreflightCheck {
-            code: PreflightCode::ElevationRequired,
-            passed: context.elevated,
-        },
-        PreflightCheck {
-            code: PreflightCode::UserConfirmationRequired,
-            passed: context.exact_user_confirmation,
-        },
-        PreflightCheck {
-            code: PreflightCode::RecoveryPointRequired,
-            passed: context.recovery_point_verified,
-        },
-        PreflightCheck {
-            code: PreflightCode::ArtifactHashUnverified,
-            passed: context.artifact_hash_verified,
-        },
-        PreflightCheck {
-            code: PreflightCode::PackageSignatureUnverified,
-            passed: context.package_signature_verified,
-        },
-        PreflightCheck {
-            code: PreflightCode::CompatibilityUnverified,
-            passed: context.compatibility_evidence_matches,
-        },
-        PreflightCheck {
-            code: PreflightCode::InsufficientDiskSpace,
-            passed: context.free_bytes >= context.required_free_bytes,
-        },
-        PreflightCheck {
-            code: PreflightCode::TargetFilesLocked,
-            passed: context.target_files_unlocked,
-        },
-        PreflightCheck {
-            code: PreflightCode::OfflineArtifactMissing,
-            passed: context.artifact_available_offline,
-        },
-        PreflightCheck {
-            code: PreflightCode::MaintenanceWindowUnsafe,
-            passed: context.power_and_window_safe,
-        },
-    ];
+    let input = PreflightInput { plan_id, criticality, context };
+    let mut checks: Vec<PreflightCheck> = COMMON_PREFLIGHT_RULES
+        .iter()
+        .copied()
+        .map(|rule| evaluate_rule(&input, rule))
+        .collect();
 
     if criticality == DeviceCriticality::Network {
-        checks.push(PreflightCheck {
-            code: PreflightCode::NetworkRecoveryPathMissing,
-            passed: context.alternate_network_path,
-        });
+        checks.push(evaluate_rule(&input, NETWORK_PREFLIGHT_RULE));
     }
 
     checks
