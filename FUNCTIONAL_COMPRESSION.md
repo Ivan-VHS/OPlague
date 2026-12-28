@@ -1,6 +1,6 @@
 # Functional Compression Contract — OPlague
 
-**Target:** OPlague read-only hardware and package inspection  
+**Target:** OPlague read-only hardware and package inspection
 **Status:** Target architecture added; implementation refactor remains gated on caller/dependency audit and parity tests.
 
 Объединить десятки операций анализа в четыре механизма, сохранив read-only security boundary и отдельные Rust/native/platform handlers.
