@@ -11,6 +11,7 @@ assert(not inspection["inspection_confidence_gate"](9000, 9500, 0, 0, 0), "low e
 assert(not inspection["inspection_confidence_gate"](10000, 9500, 1, 0, 0), "unknown device IDs must remain visible")
 assert(not inspection["inspection_confidence_gate"](10000, 9500, 0, 1, 0), "ambiguous matches must block confidence")
 assert(not inspection["inspection_confidence_gate"](10000, 9500, 0, 0, 1), "malformed evidence must fail")
+assert(not inspection["inspection_confidence_gate"](10000, -1, 0, 0, 0), "invalid minimum coverage must fail")
 
 assert(inspection["evidence_export_permitted"](true, true, true, false, false, 512, 4096), "requested redacted export may pass")
 assert(not inspection["evidence_export_permitted"](false, true, true, false, false, 512, 4096), "export needs a user action")
