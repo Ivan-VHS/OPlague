@@ -2,6 +2,8 @@ from __future__ import annotations
 import hashlib, stat, tempfile, unittest, zipfile
 from pathlib import Path
 from oplague.inspection import inspect_package, parse_inf_text
+from unittest.mock import patch
+
 from oplague.package_inspector import (
     inspect_package as compatibility_inspect_package,
     parse_inf_text as compatibility_parse_inf_text,
@@ -54,6 +56,33 @@ class InspectorTests(unittest.TestCase):
                 archive.writestr("../escape.inf", SAMPLE)
             with self.assertRaisesRegex(ValueError, "Unsafe archive path"):
                 inspect_package(path)
+
+    def test_rejects_symlink_package_path(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / "real.inf"
+            source.write_text(SAMPLE, encoding="utf-8")
+            link = root / "linked.inf"
+            try:
+                link.symlink_to(source)
+            except (OSError, NotImplementedError):
+                self.skipTest("symlinks are unavailable on this platform")
+            with self.assertRaisesRegex(ValueError, "Symbolic-link package paths"):
+                inspect_package(link)
+
+    def test_rejects_source_mutation_during_hash_and_inspection(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "sample.inf"
+            path.write_text(SAMPLE, encoding="utf-8")
+            original_hash = hashlib.sha256(path.read_bytes()).hexdigest()
+
+            def mutate_and_return_digest(source):
+                path.write_text(SAMPLE + "\\n; mutated\\n", encoding="utf-8")
+                return original_hash
+
+            with patch("oplague.inspection._hash_file", side_effect=mutate_and_return_digest):
+                with self.assertRaisesRegex(ValueError, "changed during inspection"):
+                    inspect_package(path)
 
     def test_rejects_unknown_extension(self):
         with tempfile.TemporaryDirectory() as folder:
