@@ -76,7 +76,7 @@ mod tests {
         });
         match response {
             FacadeResponse::Assembly(Ok(report)) => {
-                assert_eq!(report.source_bytes, "mov eax, ebx".len());
+                assert_eq!(report.instruction_count, 1);
             }
             _ => panic!("unexpected facade response"),
         }
