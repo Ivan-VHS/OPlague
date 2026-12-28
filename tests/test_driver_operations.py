@@ -108,6 +108,7 @@ class DriverOperationTests(unittest.TestCase):
             signature_status="trusted",
             inventory_revision=1,
             created_at="2026-12-10T00:00:00Z",
+            inf_sha256=hashlib.sha256((self.package / "driver.inf").read_bytes()).hexdigest(),
         )
 
     def tearDown(self):
