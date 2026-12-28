@@ -4,7 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Mapping
 
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$", re.IGNORECASE)
@@ -100,6 +100,15 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
     ):
         raise DryRunError("inventory_revision must be a non-negative integer, string, or null")
 
+    plan_created = created_at or _now()
+    try:
+        created_datetime = datetime.fromisoformat(plan_created.replace("Z", "+00:00"))
+    except (AttributeError, TypeError, ValueError) as exc:
+        raise DryRunError("created_at must be an ISO-8601 timestamp with timezone") from exc
+    if created_datetime.tzinfo is None:
+        raise DryRunError("created_at must include a timezone")
+    expires_datetime = created_datetime.astimezone(timezone.utc) + timedelta(minutes=15)
+
     status = "blocked" if blockers else "ready-for-review"
     execution_supported = (
         inf_digest is not None
@@ -111,7 +120,8 @@ def build_dry_run_plan(*, device: Mapping[str, Any], package: Mapping[str, Any],
     )
     plan = {
         "schema": "oplage.driver-operation-plan.v1",
-        "created_at": created_at or _now(),
+        "created_at": created_datetime.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+        "expires_at": expires_datetime.isoformat(timespec="seconds").replace("+00:00", "Z"),
         "operation": operation,
         "status": status,
         "will_modify_system": False,
@@ -178,6 +188,16 @@ def check_plan_freshness(plan: Mapping[str, Any], *, current_package_sha256: str
     expected_plan_digest = hashlib.sha256(_canonical(unsigned_plan)).hexdigest()
     current_digest = _sha(current_package_sha256, "current_package_sha256")
     reasons = []
+    expiry_value = plan.get("expires_at")
+    try:
+        expiry = datetime.fromisoformat(expiry_value.replace("Z", "+00:00"))
+        if expiry.tzinfo is None:
+            raise ValueError("expiry timezone is missing")
+    except (AttributeError, TypeError, ValueError):
+        reasons.append("operation plan has no valid timezone-aware expiry")
+    else:
+        if datetime.now(timezone.utc) >= expiry.astimezone(timezone.utc):
+            reasons.append("operation plan has expired; create and review a new plan")
     if supplied_plan_digest != expected_plan_digest:
         reasons.append("operation plan content digest is invalid or the plan was modified")
     if plan.get("status") != "ready-for-review":
