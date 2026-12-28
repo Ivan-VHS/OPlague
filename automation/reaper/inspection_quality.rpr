@@ -9,7 +9,9 @@ export craft coverage_basis_points(records_with_evidence, records_expected) {
 }
 
 export craft inspection_confidence_gate(coverage_bp, minimum_coverage_bp, unknown_identifier_count, ambiguous_match_count, malformed_record_count) {
-    yield coverage_bp >= minimum_coverage_bp and coverage_bp <= 10000 and
+    yield coverage_bp >= 0 and coverage_bp >= minimum_coverage_bp and
+        minimum_coverage_bp >= 0 and minimum_coverage_bp <= 10000 and
+        coverage_bp <= 10000 and
         unknown_identifier_count >= 0 and ambiguous_match_count >= 0 and
         malformed_record_count == 0 and unknown_identifier_count == 0 and
         ambiguous_match_count == 0
