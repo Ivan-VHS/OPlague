@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/OPlague/blob/main/schemas/oplage.gpu-backend-evidence.v1.schema.json",
+  "title": "OPlague Pytyliki GPU provider evidence v1",
+  "type": "object",
+  "required": [
+    "schema", "captured_at", "source", "verification", "source_report_sha256",
+    "cpu_backend", "cpu_simd_feature_bits", "logical_processors",
+    "recommended_workers", "native_provider_count", "hardware_provider_count",
+    "software_provider_count", "vulkan_available", "vulkan_hardware_accelerated",
+    "vulkan_device_type", "cuda_driver_available", "d3d12_available",
+    "d3d12_hardware_accelerated", "d3d12_warp_software_adapter",
+    "controls_performed", "limitations"
+  ],
+  "properties": {
+    "schema": { "const": "oplage.gpu-backend-evidence.v1" },
+    "captured_at": { "type": "string", "format": "date-time" },
+    "source": {
+      "type": "object",
+      "required": ["provider", "mode", "trust"],
+      "properties": {
+        "provider": { "const": "pytyliki-gpu-probe" },
+        "mode": { "const": "read_only" },
+        "trust": { "const": "untrusted_local_report" }
+      },
+      "additionalProperties": false
+    },
+    "verification": { "const": "schema_bounds_and_provider_consistency" },
+    "source_report_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "cpu_backend": { "const": "cpu-simd-parallel" },
+    "cpu_simd_feature_bits": { "type": "integer", "minimum": 0, "maximum": 7 },
+    "logical_processors": { "type": "integer", "minimum": 1, "maximum": 4096 },
+    "recommended_workers": { "type": "integer", "minimum": 1, "maximum": 32 },
+    "native_provider_count": { "type": "integer", "minimum": 0, "maximum": 3 },
+    "hardware_provider_count": { "type": "integer", "minimum": 0, "maximum": 3 },
+    "software_provider_count": { "type": "integer", "minimum": 1, "maximum": 4 },
+    "vulkan_available": { "type": "boolean" },
+    "vulkan_hardware_accelerated": { "type": "boolean" },
+    "vulkan_device_type": { "enum": ["integrated_gpu", "discrete_gpu", "virtual_gpu", "cpu_software", "other", "unavailable"] },
+    "cuda_driver_available": { "type": "boolean" },
+    "d3d12_available": { "type": "boolean" },
+    "d3d12_hardware_accelerated": { "type": "boolean" },
+    "d3d12_warp_software_adapter": { "type": "boolean" },
+    "controls_performed": { "const": false },
+    "limitations": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "type": "string", "maxLength": 256 }
+    }
+  },
+  "additionalProperties": false
+}
