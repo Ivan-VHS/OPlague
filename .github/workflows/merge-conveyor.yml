@@ -9,6 +9,12 @@ on:
   workflow_run:
     branches-ignore: [main]
     workflows:
+      - "Repository completeness gate"
+      - "CodeQL Security Analysis"
+      - "Beelzebul security gate"
+      - "Project maturity gates"
+      - "Repository quality"
+      - "Secret history scan"
       - "Orchestration Contract"
     types: [completed]
   push:
