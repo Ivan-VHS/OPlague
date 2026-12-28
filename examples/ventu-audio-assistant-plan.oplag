@@ -1,0 +1,25 @@
+# OPLAG v2 static reference plan for optional metadata-only audio assistance.
+# Compilation emits data only. The policies below intentionally deny deployment and runtime effects.
+oplag 2
+project ventusample.metadata_assistant version "1.0.0" target "cloud-neutral"
+
+cloud assistant provider generic region "eu-central-1" topology single_region
+compute advisor_pool cloud assistant class container min 0 max 2 cpu_millis 1000 memory_mib 2048
+queue feature_requests cloud assistant max_messages 10000 visibility_seconds 120
+network private_service cloud assistant exposure private
+identity advisor_identity cloud assistant auth workload_identity
+
+service metadata_advisor cloud assistant kind worker replicas 1 compute advisor_pool network private_service identity advisor_identity
+autoscale advisor_scaling target metadata_advisor min 0 max 2 metric queue_depth
+slo advisor_slo target metadata_advisor availability_milli 99500 latency_ms 5000
+depends metadata_advisor on feature_requests
+
+policy allow_driver_install false
+policy allow_dll_load false
+policy allow_network false
+policy allow_cloud_provisioning false
+policy allow_remote_execution false
+policy allow_public_network false
+policy allow_secret_export false
+policy static_inspection_only true
+policy max_file_bytes 536870912
