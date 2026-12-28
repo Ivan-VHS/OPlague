@@ -1,0 +1,48 @@
+{
+  "schema": "ivhs.polyglot-fabric.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/OPlague",
+  "source_of_truth": "LANGUAGE_PORTFOLIO.json",
+  "mode": "parallel-host-readiness",
+  "parallelism": "auto",
+  "policy": {
+    "toolchain_discovery": "read-only-path-lookup",
+    "automatic_install": false,
+    "automatic_code_execution": false,
+    "adapter_verification": "separate-required-gate",
+    "language_tests": "existing-language-specific-workflows"
+  },
+  "surfaces": [
+    {
+      "id": "opl-v1",
+      "language": "OPL v1",
+      "kind": "domain-dsl",
+      "maturity": "implemented",
+      "execution": "toolchain-or-adapter",
+      "toolchains": [
+        "python"
+      ]
+    },
+    {
+      "id": "python-inspection-host",
+      "language": "Python",
+      "kind": "language",
+      "maturity": "partial",
+      "execution": "toolchain-or-adapter",
+      "toolchains": [
+        "python"
+      ]
+    },
+    {
+      "id": "rust-workspace",
+      "language": "Rust 2024",
+      "kind": "native-runtime",
+      "maturity": "partial",
+      "execution": "toolchain-or-adapter",
+      "toolchains": [
+        "rustc",
+        "cargo"
+      ]
+    }
+  ]
+}
