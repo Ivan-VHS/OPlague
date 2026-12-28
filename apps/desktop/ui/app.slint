@@ -6,7 +6,7 @@ component NavButton inherits Rectangle {
     in property <bool> active: false;
     callback activated();
 
-    height: 46px;
+    height: 48px;
     border-radius: 14px;
     border-width: 1px;
     border-color: active ? #72D5A6 : #354A44;
@@ -33,8 +33,8 @@ component PrimaryAction inherits Rectangle {
     in property <bool> action-enabled: true;
     callback activated();
 
-    height: 48px;
-    border-radius: 12px;
+    height: 50px;
+    border-radius: 14px;
     border-width: 1px;
     border-color: root.action-enabled ? #72D5A6 : #354A44;
     animate border-color { duration: 180ms; }
@@ -63,11 +63,11 @@ component EvidenceStage inherits Rectangle {
     in property <string> heading;
     in property <string> detail;
 
-    min-height: 132px;
-    background: #182321;
+    min-height: 140px;
+    background: #1B2B27;
     border-width: 1px;
-    border-color: #72D5A6;
-    border-radius: 13px;
+    border-color: #4D7667;
+    border-radius: 14px;
 
     VerticalLayout {
         padding: 12px;
@@ -99,14 +99,16 @@ component MetricCard inherits Rectangle {
     in property <string> value: "";
     in property <string> detail: "";
 
-    background: #182321;
+    background: #1D2D29;
     border-width: 1px;
-    border-color: #354A44;
-    border-radius: 5px;
+    border-color: #3E5D52;
+    border-radius: 14px;
+    animate background { duration: 200ms; }
+    animate border-color { duration: 200ms; }
 
     VerticalLayout {
-        padding: 16px;
-        spacing: 8px;
+        padding: 17px;
+        spacing: 9px;
         if root.eyebrow != "" : Text {
             text: root.eyebrow;
             color: #A2B4AE;
@@ -115,7 +117,8 @@ component MetricCard inherits Rectangle {
         if root.value != "" : Text {
             text: root.value;
             color: #FFFFFF;
-            font-size: 18px;
+            font-size: 20px;
+            font-weight: 750;
         }
         if root.detail != "" : Text {
             text: root.detail;
