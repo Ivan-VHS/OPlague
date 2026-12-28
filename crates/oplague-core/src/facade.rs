@@ -1,8 +1,7 @@
-//! Four public application facades over OPlague's read-only evidence core.
+//! One command facade over OPlague's read-only evidence and admission services.
 //!
-//! These entry points keep package parsing, device evidence, sensor assessment
-//! and driver-plan admission behind one stable surface. They do not execute
-//! driver installation or any other privileged host mutation.
+//! Every request is dispatched here, while domain algorithms stay in their
+//! existing modules. The facade does not install drivers or mutate host state.
 
 use crate::assembly::{inspect_assembly_source, AssemblyInspectionError, AssemblyReport};
 use crate::driver_catalog::{CatalogError, DriverCatalogEntry};
@@ -14,28 +13,55 @@ use crate::sensors::{
     SensorEvidenceResult,
 };
 
-/// Inspect bounded assembly source and return source-attributed observations.
-pub fn inspect_source(source: &str) -> Result<AssemblyReport, AssemblyInspectionError> {
-    inspect_assembly_source(source)
+/// A typed command accepted by the single public OPlague facade.
+pub enum FacadeRequest<'a> {
+    InspectSource {
+        source: &'a str,
+    },
+    ValidateDriverEntry {
+        entry: &'a DriverCatalogEntry,
+    },
+    EvaluateSensors {
+        evidence: &'a [SensorEvidence],
+        coverage_complete: bool,
+    },
+    AssessDriverChange {
+        input: InstallAssessmentInput<'a>,
+    },
 }
 
-/// Validate one catalog entry before it can participate in compatibility ranking.
-pub fn inspect_driver_package(entry: &DriverCatalogEntry) -> Result<(), CatalogError> {
-    entry.validate()
+/// The typed response corresponding to a facade command.
+pub enum FacadeResponse {
+    Assembly(Result<AssemblyReport, AssemblyInspectionError>),
+    DriverEntry(Result<(), CatalogError>),
+    Sensors {
+        results: Vec<SensorEvidenceResult>,
+        coverage: SensorCoverage,
+    },
+    DriverAssessment(InstallAssessment),
 }
 
-/// Evaluate a bounded sensor batch and its reported coverage.
-pub fn evaluate_sensors(
-    evidence: &[SensorEvidence],
-    coverage_complete: bool,
-) -> (Vec<SensorEvidenceResult>, SensorCoverage) {
-    evaluate_sensor_batch_core(evidence, coverage_complete)
-}
-
-/// Assess a proposed driver change. This facade is evidence-only; can_apply
-/// remains false even when all evidence is complete.
-pub fn assess_driver_change(input: InstallAssessmentInput<'_>) -> InstallAssessment {
-    assess_driver_install(input)
+/// Execute one read-only OPlague domain command through a single API boundary.
+pub fn execute(request: FacadeRequest<'_>) -> FacadeResponse {
+    match request {
+        FacadeRequest::InspectSource { source } => {
+            FacadeResponse::Assembly(inspect_assembly_source(source))
+        }
+        FacadeRequest::ValidateDriverEntry { entry } => {
+            FacadeResponse::DriverEntry(entry.validate())
+        }
+        FacadeRequest::EvaluateSensors {
+            evidence,
+            coverage_complete,
+        } => {
+            let (results, coverage) =
+                evaluate_sensor_batch_core(evidence, coverage_complete);
+            FacadeResponse::Sensors { results, coverage }
+        }
+        FacadeRequest::AssessDriverChange { input } => {
+            FacadeResponse::DriverAssessment(assess_driver_install(input))
+        }
+    }
 }
 
 #[cfg(test)]
@@ -44,30 +70,55 @@ mod tests {
     use crate::{DeviceStatus, SignatureState};
 
     #[test]
-    fn source_inspection_uses_bounded_read_only_parser() {
-        let report = inspect_source("mov eax, ebx").expect("source should be inspectable");
-        assert_eq!(report.source_bytes, "mov eax, ebx".len());
-    }
-
-    #[test]
-    fn empty_sensor_batch_preserves_read_only_contract() {
-        let (results, coverage) = evaluate_sensors(&[], true);
-        assert!(results.is_empty());
-        assert_eq!(coverage.sensors_total, 0);
-        assert!(coverage.coverage_complete);
-        assert!(!coverage.actuation_performed);
-    }
-
-    #[test]
-    fn driver_change_remains_incomplete_without_package_evidence() {
-        let result = assess_driver_change(InstallAssessmentInput {
-            package_sha256: None,
-            signature: SignatureState::Unknown,
-            exact_hardware_match: None,
-            device_status: DeviceStatus::Present,
-            recovery_point_available: true,
+    fn one_entry_dispatches_bounded_source_inspection() {
+        let response = execute(FacadeRequest::InspectSource {
+            source: "mov eax, ebx",
         });
-        assert_eq!(result.status, crate::install_assessment::InstallAssessmentStatus::Incomplete);
-        assert!(!result.can_apply);
+        match response {
+            FacadeResponse::Assembly(Ok(report)) => {
+                assert_eq!(report.source_bytes, "mov eax, ebx".len());
+            }
+            _ => panic!("unexpected facade response"),
+        }
+    }
+
+    #[test]
+    fn one_entry_dispatches_empty_read_only_sensor_batch() {
+        let response = execute(FacadeRequest::EvaluateSensors {
+            evidence: &[],
+            coverage_complete: true,
+        });
+        match response {
+            FacadeResponse::Sensors { results, coverage } => {
+                assert!(results.is_empty());
+                assert_eq!(coverage.sensors_total, 0);
+                assert!(coverage.coverage_complete);
+                assert!(!coverage.actuation_performed);
+            }
+            _ => panic!("unexpected facade response"),
+        }
+    }
+
+    #[test]
+    fn one_entry_keeps_driver_assessment_non_mutating() {
+        let response = execute(FacadeRequest::AssessDriverChange {
+            input: InstallAssessmentInput {
+                package_sha256: None,
+                signature: SignatureState::Unknown,
+                exact_hardware_match: None,
+                device_status: DeviceStatus::Present,
+                recovery_point_available: true,
+            },
+        });
+        match response {
+            FacadeResponse::DriverAssessment(result) => {
+                assert_eq!(
+                    result.status,
+                    crate::install_assessment::InstallAssessmentStatus::Incomplete
+                );
+                assert!(!result.can_apply);
+            }
+            _ => panic!("unexpected facade response"),
+        }
     }
 }
