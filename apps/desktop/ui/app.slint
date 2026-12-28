@@ -5,11 +5,11 @@ component NavButton inherits Rectangle {
     in property <bool> active: false;
     callback activated();
 
-    height: 46px;
-    border-radius: 12px;
-    border-width: 1px;
-    border-color: active ? #FFE600 : #4A4A4A;
-    background: active ? #2E2E2E : #1F1F1F;
+    height: 48px;
+    border-radius: 14px;
+    border-width: interaction.pressed ? 2px : 1px;
+    border-color: root.active ? #FFE600 : (interaction.has-hover ? #777777 : #3C3C3C);
+    background: root.active ? #2E2E2E : (interaction.pressed ? #353535 : (interaction.has-hover ? #292929 : #171717));
 
     Text {
         x: 14px;
@@ -17,12 +17,15 @@ component NavButton inherits Rectangle {
         height: parent.height;
         vertical-alignment: center;
         text: root.label;
-        color: root.active ? #FFE600 : #D4D4D4;
-        font-size: 15px;
-        font-weight: root.active ? 700 : 500;
+        color: root.active ? #FFE600 : (interaction.has-hover ? #FFFFFF : #D4D4D4);
+        font-size: 14px;
+        font-weight: root.active ? 700 : 550;
     }
 
-    TouchArea { clicked => { root.activated(); } }
+    TouchArea {
+        id: interaction;
+        clicked => { root.activated(); }
+    }
 }
 
 component PrimaryAction inherits Rectangle {
@@ -30,11 +33,11 @@ component PrimaryAction inherits Rectangle {
     in property <bool> action-enabled: true;
     callback activated();
 
-    height: 48px;
-    border-radius: 12px;
-    border-width: 1px;
+    height: 50px;
+    border-radius: 14px;
+    border-width: interaction.pressed ? 2px : 1px;
     border-color: root.action-enabled ? #FFE600 : #4A4A4A;
-    background: root.action-enabled ? #FFE600 : #1F1F1F;
+    background: root.action-enabled ? (interaction.pressed ? #D5BD00 : (interaction.has-hover ? #FFF06A : #FFE600)) : #1F1F1F;
 
     Text {
         width: parent.width;
@@ -48,6 +51,7 @@ component PrimaryAction inherits Rectangle {
     }
 
     TouchArea {
+        id: interaction;
         enabled: root.action-enabled;
         clicked => { if (root.action-enabled) { root.activated(); } }
     }
@@ -61,7 +65,7 @@ component MetricCard inherits Rectangle {
     background: #070707;
     border-width: 1px;
     border-color: #34373D;
-    border-radius: 5px;
+    border-radius: 12px;
 
     VerticalLayout {
         padding: 16px;
