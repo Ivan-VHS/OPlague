@@ -1,0 +1,16 @@
+# OPLAG v1: offline local compute profile for Duck.
+# This is a static declaration only; it never discovers devices or loads a driver.
+oplag 1
+project duck.offline.compute version "1.0.0" target "x86_64-local"
+
+config runtime.profile path "compute-fabric/offline-runtime.v1.json" format json
+config device.policy path "compute-fabric/device-policy.v1.json" format json
+
+require runtime.profile
+require device.policy
+
+policy allow_driver_install false
+policy allow_dll_load false
+policy allow_network false
+policy static_inspection_only true
+policy max_file_bytes 1048576
