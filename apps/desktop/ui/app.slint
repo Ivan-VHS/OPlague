@@ -10,7 +10,7 @@ component NavButton inherits Rectangle {
     border-width: 1px;
     border-color: active ? #FFE600 : #4A4A4A;
     background: active ? #343638 : #1B2025;
-    box-shadow: 0px 3px 10px #00000088;
+    drop-shadow-blur: 10px;\n    drop-shadow-color: #00000088;\n    drop-shadow-offset-y: 3px;
     animate background { duration: 180ms; easing: ease-out; }
     animate border-color { duration: 180ms; easing: ease-out; }
 
@@ -38,7 +38,7 @@ component PrimaryAction inherits Rectangle {
     border-width: 1px;
     border-color: root.action-enabled ? #FFE600 : #4A4A4A;
     background: root.action-enabled ? #FFE600 : #1B2025;
-    box-shadow: 0px 4px 14px #00000099;
+    drop-shadow-blur: 14px;\n    drop-shadow-color: #00000099;\n    drop-shadow-offset-y: 4px;
     animate background { duration: 160ms; easing: ease-out; }
     animate border-color { duration: 160ms; easing: ease-out; }
 
@@ -68,7 +68,7 @@ component MetricCard inherits Rectangle {
     border-width: 1px;
     border-color: #46545A;
     border-radius: 8px;
-    box-shadow: 0px 5px 18px #00000077;
+    drop-shadow-blur: 18px;\n    drop-shadow-color: #00000077;\n    drop-shadow-offset-y: 5px;
 
     VerticalLayout {
         padding: 16px;
