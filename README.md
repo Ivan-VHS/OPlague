@@ -1,69 +1,96 @@
 # OPlague
 
-<p align="center"><strong>A Windows device, driver, and package inspection workbench.</strong></p>
-<p align="center">[English (US)](README.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md)</p>
+<p align="center"><strong>WINDOWS DEVICE INTELLIGENCE / DRIVER EVIDENCE</strong></p>
+<p align="center">[English (US)](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)</p>
+<p align="center"><sub>SOVEREIGN EDITION 2027 · OPLAGUE</sub></p>
 
-<p align="center"><img src="docs/uiux/oplague-ecosystem-workbench-preview.svg" alt="OPlague Workbench concept preview" width="100%"></p>
+## 1. 🜏 ONTOLOGICAL CONTRACT
 
-[Project Atlas](https://cdn.jsdelivr.net/gh/Ivan-VHS/OPlague@main/PROJECT_ATLAS.html) · [Machine-readable manifest](project-atlas/atlas.json) · [Atlas builder](tools/project_atlas.py)
+OPlague is a controlled Windows device operations surface: it turns machine state and driver-package evidence into reviewable decisions before supported system changes are considered.
 
-## Overview
+## 2. ⚔️ SOVEREIGNTY DECLARATION
 
-OPlague is an evidence-oriented Windows workbench for inspecting devices, driver packages, and related system metadata. It brings inventory, package evidence, compatibility review, and bounded change planning into one workflow. Read-only discovery is the default; a supported system mutation always has an explicit target and an approval boundary.
+The documented workflow is local to Windows and its installed system interfaces. Read-only inventory does not require a cloud account. Elevated privileges, Windows APIs, drivers, and package provenance remain host dependencies; sovereignty means explicit control, not a zero-dependency claim.
 
-## Capabilities
+## 3. 🩸 BLOOD PACT SPEC
 
-- Inspect Windows device and driver-package metadata.
-- Review supplied package signature, catalog, hardware-ID, and operating-system-build evidence.
-- Prepare bounded change plans for supported device operations.
-- Keep OPL and OPLAG language/tooling surfaces distinct.
-- Integrate with Reaper through a driver-evidence work order without changing drivers.
+- Read-only inventory is the default.
+- Missing evidence never silently becomes a negative result or approval.
+- Every supported mutation names a target and crosses an explicit approval boundary.
+- Verify actual state after a change.
+- Metadata match is not driver compatibility certification.
 
-## Review workflow
+## 4. 🔮 STAGE Ω ROADMAP
 
-A careful review records the device identifier, Windows build, package identity, signature and catalog evidence, and the exact question being evaluated. Distinguish absent evidence from a negative result: an unavailable catalog or property is not the same as a failed signature check. Keep the inspection report, proposed action, user approval, and post-change observation as separate records so an operator can reconstruct the operation.
+Current: device/package inventory and evidence review. Next: stronger provenance, bounded change plans, and post-action audit. Ω: a verifiable device lifecycle ledger from discovery through approval, supported operation, and recovery—without bypassing Windows policy or Driver Store.
 
-1. Collect read-only inventory and record the target identity.
-2. Inspect package, catalog, signature, hardware-ID, and operating-system evidence.
-3. Review compatibility as a bounded assessment, not an unrestricted guarantee.
-4. Show the proposed action and request explicit approval before any supported mutation.
-5. Verify the resulting state and preserve an auditable record.
+## 5. ⚙️ BOOTSTRAP CHAIN
 
-## Architecture and trust boundaries
-
-The workbench separates device discovery, package evidence, compatibility assessment, and execution. Evidence is presented with source and scope; a metadata match is not a certification that a driver is safe or compatible. The Reaper integration consumes supplied evidence and returns an analysis result. It does not take ownership of the Windows Driver Store or silently replace OPlague's native safety checks.
-
-A trustworthy device workflow should be explainable before it changes the host. Inventory first, inspect the evidence, show the selected target and intended operation, request confirmation, execute only the supported action, then verify the resulting state. The operator should be able to stop after inspection without changing the machine. Missing properties, inaccessible packages, and unsupported device classes must remain visible as gaps rather than being filled with assumptions.
-
-## Check the project
+The workbench targets Windows and installed system interfaces. `make check` is the documented validation entry point; it does not emulate all device operations on a non-Windows host or install drivers by itself.
 
 ~~~sh
 make check
 ~~~
 
-Run the check from a supported development environment. The `make` target is a project validation entry point; it is not a promise that every Windows device operation can be exercised on a non-Windows host.
+## 6. 🛡️ THREAT MODEL MATRIX
 
-## Safety and operating limits
+| Threat surface | Control / response | Limit |
+|---|---|---|
+| Driver package spoofing | Record package identity, catalog/signature evidence, hardware IDs, and Windows build. | No blanket certification for arbitrary packages. |
+| Privilege abuse / silent mutation | Read-only default; explicit target and confirmation for supported changes. | Elevated execution remains a Windows security boundary. |
+| Stale device state | Re-query and verify post-action state; preserve operation evidence. | Unavailable properties must remain unknown. |
 
-Inventory is read-only by default. Supported device or Driver Store changes require an elevated Windows session, a selected target, explicit confirmation, and post-change verification. This project does not guarantee that arbitrary packages are compatible with every Windows build or device revision. Run system-changing workflows only after reviewing the plan and preserving a recovery path.
+## 7. 📐 CONFORMANCE VECTORS
 
-A successful metadata lookup is only one piece of evidence. It does not establish that a package is appropriate for every device revision, Windows build, firmware state, or security policy. Preserve the original source of evidence and record when and how it was collected.
+Conformance uses `make check` plus Windows-host review of inventory, evidence provenance, approval flow, and post-action state. A passing project check does not prove support for every device class.
 
-## Verification principles
+~~~sh
+make check
+~~~
 
-- Separate unavailable evidence from a failed check.
-- Record the Windows build, device identifiers, package version, and tool version.
-- Use an elevated session only for a documented operation that requires it.
-- Keep inspection, approval, execution, and post-change verification distinguishable.
+The commands below define the reproducibility route. They are not a universal pass-rate promise; use the CI run attached to the exact commit for current status.
 
-## Contributing
+## 8. 🗣️ ERROR DIALECT
 
-Keep pull requests narrow and include the exact Windows version, device class, reproducible input, and test result when relevant. Add regression coverage for parsing and policy decisions. Never attach private driver packages, hardware serial numbers, access tokens, or unredacted diagnostic bundles to a public issue. Do not describe a successful metadata match as a signed compatibility certification.
+Keep device ID, package identity, property source, Windows build, operation, and OS error together. No OPL/OPLAG numeric registry is claimed unless the implementation publishes one. Distinguish unavailable metadata, failed verification, policy denial, and execution failure.
 
-## Explore
+Preserve subsystem, operation, input context, native error details, and actionable recovery guidance. Stable numeric codes are used only where the project actually defines them; no code family is invented here.
 
-[Documentation](docs/) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Reaper driver-evidence integration](reaper-ops/driver_evidence.rpr) · [Integration contract](reaper-ops/README.md) · [Releases](https://github.com/Ivan-VHS/OPlague/releases) · [License](LICENSE) · [Licensing & collaboration](LICENSING_AND_COLLABORATION.md)
+## 9. 🧬 ABI / TYPE ALGEBRA
+
+Inventory and driver evidence are structured records. The Reaper work-order surface is `reaper-ops/driver_evidence.rpr`. Package identity, hardware IDs, OS build, signature/catalog evidence, and action result remain separate fields—not one compatibility boolean.
+
+## 10. ⏳ TEMPORAL ANCHOR
+
+- **Anchor date:** 2026-12-28
+- **Baseline commit:** `80773c27e3ad96618e04041a57f23f4df589ce57`
+- **Git tree object:** `3d252ba80c8a6823948266f9335921106c02adb9`
+- **Digest semantics:** native Git object ID; not relabelled as SHA-3 or a release signature.
+
+The commit and Git tree IDs below identify the exact baseline snapshot used for this README rewrite. They are native Git object identifiers, not a fabricated SHA-3 digest or a claim of a signed release.
+
+## 11. 🎭 AESTHETIC ARCHETYPE
+
+Dark Architect / Device Console: hard-edged Windows diagnostics, tabular evidence, restrained hazard accents, and unmistakable read-only versus privileged states. No fake green certification badge.
+
+## 12. 🔄 ECOSYSTEM SYMBIOSIS
+
+OPlague passes driver-evidence work orders to Reaper for analysis. It remains responsible for its own supported Windows device operations; Reaper does not silently install or replace drivers.
+
+## 13. 🪦 ANTI-PATTERNS GRAVEYARD
+
+No silent driver install. No blind Driver Store replacement. No automatic privilege escalation. No universal compatibility badge. Missing evidence is not a failed signature. No driver mutation through a read-only audit path.
+
+## 14. 📜 LICENSE AS COVENANT
+
+Apache License 2.0. Preserve LICENSE and third-party notices. Redistribution and patent provisions follow the actual Apache-2.0 terms; this README adds no extra restrictions.
+
+## 15. ✍️ AUTHORIAL SIGNATURE
+
+Repository owner / maintainer handle: `Ivan-VHS`. No personal GPG fingerprint is asserted in this README. Verify commit signatures through GitHub's commit-verification metadata.
+
+**Maintainer seal:** Ivan-VHS · **Repository:** OPlague · **Edition:** Sovereign 2027
 
 ---
 
-<p align="center"><sub>OPlague · Windows device and driver inspection · Four-language documentation</sub></p>
+<p align="center"><sub>Cold clarity. Explicit boundaries. Verifiable claims. No decorative promises.</sub></p>
