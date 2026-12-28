@@ -21,13 +21,18 @@ class DryRunTests(unittest.TestCase):
         self.assertEqual(plan["status"], "ready-for-review")
         self.assertFalse(plan["will_modify_system"])
         self.assertFalse(plan["execution_supported"])
+        self.assertEqual(plan["execution_mode"], "disabled-read-only")
         self.assertEqual(len(plan["plan_sha256"]), 64)
         self.assertTrue(all(action["mutates_system"] is False for action in plan["actions"]))
+        stages = {action["stage"] for action in plan["actions"]}
+        self.assertTrue(stages.isdisjoint({"backup", "apply", "rollback"}))
+        self.assertTrue(all("PnPUtil" not in action["description"] for action in plan["actions"]))
 
     def test_read_only_plan_keeps_inf_digest_optional(self):
         plan = build_dry_run_plan(device=self.device, package=self.package, match=self.match,
                                   audit_status="passed", signature_status="trusted")
         self.assertFalse(plan["execution_supported"])
+        self.assertTrue(plan["preconditions"]["external_administration_not_provided"])
         self.assertIsNone(plan["preconditions"]["inf_sha256"])
         fresh = check_plan_freshness(plan, current_package_sha256="a" * 64,
                                      current_device_instance_id=self.device["instance_id"])
