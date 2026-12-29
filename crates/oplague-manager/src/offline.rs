@@ -334,10 +334,7 @@ mod tests {
     #[test]
     fn no_provider_keeps_offline_first_mode() {
         let mut cache = CatalogCache::default();
-        assert_eq!(
-            cache.refresh(None).unwrap(),
-            CatalogStatus::NotConfigured
-        );
+        assert_eq!(cache.refresh(None).unwrap(), CatalogStatus::NotConfigured);
     }
 
     #[test]

@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "github-oplague": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "tools": [
+        "get_file_contents",
+        "get_commit",
+        "list_branches",
+        "list_commits",
+        "search_code",
+        "list_pull_requests",
+        "pull_request_read"
+      ],
+      "headers": {
+        "Authorization": "Bearer ${COPILOT_MCP_GITHUB_TOKEN}",
+        "X-MCP-Tools": "get_file_contents,get_commit,list_branches,list_commits,search_code,list_pull_requests,pull_request_read",
+        "X-MCP-Readonly": "true"
+      }
+    }
+  }
+}

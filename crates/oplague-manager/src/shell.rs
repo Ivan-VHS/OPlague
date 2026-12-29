@@ -80,16 +80,23 @@ pub fn notification_decision(
     preferences: &ShellPreferences,
     activity: &ActivityContext,
 ) -> NotificationDecision {
-    if severity == EventSeverity::Info { return NotificationDecision::Suppress; }
+    if severity == EventSeverity::Info {
+        return NotificationDecision::Suppress;
+    }
     if severity == EventSeverity::Warning && !preferences.routine_warnings_enabled {
         return NotificationDecision::Suppress;
     }
     if severity == EventSeverity::Critical && !preferences.critical_notifications_enabled {
         return NotificationDecision::Suppress;
     }
-    if activity.should_defer() { return NotificationDecision::Defer; }
-    if severity == EventSeverity::Critical { NotificationDecision::ShowCritical }
-    else { NotificationDecision::ShowWarning }
+    if activity.should_defer() {
+        return NotificationDecision::Defer;
+    }
+    if severity == EventSeverity::Critical {
+        NotificationDecision::ShowCritical
+    } else {
+        NotificationDecision::ShowWarning
+    }
 }
 
 /// One incoming event to be grouped for the shell.
@@ -120,12 +127,14 @@ pub struct GroupedShellEvent {
 pub fn group_shell_events(events: &[ShellEvent]) -> Vec<GroupedShellEvent> {
     let mut groups: BTreeMap<String, GroupedShellEvent> = BTreeMap::new();
     for event in events {
-        let group = groups.entry(event.category.clone()).or_insert_with(|| GroupedShellEvent {
-            category: event.category.clone(),
-            severity: event.severity,
-            event_count: 0,
-            examples: Vec::new(),
-        });
+        let group = groups
+            .entry(event.category.clone())
+            .or_insert_with(|| GroupedShellEvent {
+                category: event.category.clone(),
+                severity: event.severity,
+                event_count: 0,
+                examples: Vec::new(),
+            });
         group.event_count = group.event_count.saturating_add(1);
         group.severity = group.severity.max(event.severity);
         if group.examples.len() < 3 && !group.examples.contains(&event.device_label) {
@@ -141,7 +150,11 @@ mod tests {
 
     #[test]
     fn routine_events_are_silent_by_default() {
-        let result = notification_decision(EventSeverity::Warning, &ShellPreferences::default(), &ActivityContext::default());
+        let result = notification_decision(
+            EventSeverity::Warning,
+            &ShellPreferences::default(),
+            &ActivityContext::default(),
+        );
         assert_eq!(result, NotificationDecision::Suppress);
     }
 
