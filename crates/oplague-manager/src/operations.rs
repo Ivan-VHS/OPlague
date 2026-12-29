@@ -376,10 +376,7 @@ impl TransactionJournal {
         if !transition_allowed(self.current, next) {
             return Err(JournalError::InvalidTransition);
         }
-        if self
-            .last_elapsed_ms
-            .is_some_and(|last| elapsed_ms <= last)
-        {
+        if self.last_elapsed_ms.is_some_and(|last| elapsed_ms <= last) {
             return Err(JournalError::NonMonotonicTime);
         }
 

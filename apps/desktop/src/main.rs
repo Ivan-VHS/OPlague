@@ -1,6 +1,7 @@
 slint::include_modules!();
 
 use oplague_core::{BusType, InventorySnapshot};
+use oplague_manager::DashboardStatus;
 use slint::ComponentHandle;
 use std::fs::OpenOptions;
 use std::io::Write;
@@ -86,10 +87,14 @@ fn apply_snapshot(window: &MainWindow, snapshot: &InventorySnapshot) {
     } else {
         "provider unavailable"
     };
-    window.set_status_message(
+    let dashboard = DashboardStatus::local_defaults();
+    window.set_status_text(
         format!(
-            "{} · {} · coverage complete: {}",
-            snapshot.platform, provider_state, snapshot.coverage_complete
+            "{} · {} · coverage complete: {}\n{}",
+            snapshot.platform,
+            provider_state,
+            snapshot.coverage_complete,
+            dashboard.summary()
         )
         .into(),
     );
@@ -163,7 +168,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Err(error) => format!("Экспорт снимка не выполнен: {}", error),
         };
         if let Some(window) = export_window.upgrade() {
-            window.set_status_message(message.into());
+            window.set_status_text(message.into());
         }
     });
 
@@ -184,14 +189,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 window.get_usb_count(),
                 window.get_device_count()
             );
-            window.set_status_message(message.into());
+            window.set_status_text(message.into());
         }
     });
 
     let udb_window = window.as_weak();
     window.on_udb_requested(move || {
         if let Some(window) = udb_window.upgrade() {
-            window.set_status_message(
+            window.set_status_text(
                 "UDB · нормализованная модель устройств доступна только для чтения; управляющие операции не подключены."
                     .into(),
             );
@@ -201,7 +206,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let packages_window = window.as_weak();
     window.on_packages_requested(move || {
         if let Some(window) = packages_window.upgrade() {
-            window.set_status_message(
+            window.set_status_text(
                 "Пакеты и обновления · API проверки и установки пакетов не подключён. Системных изменений не выполнялось."
                     .into(),
             );
@@ -211,7 +216,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let latency_window = window.as_weak();
     window.on_latency_requested(move || {
         if let Some(window) = latency_window.upgrade() {
-            window.set_status_message(
+            window.set_status_text(
                 "Лаборатория задержек · ETW/DPC/ISR провайдер ещё не подключён; значения не подменяются."
                     .into(),
             );
@@ -232,7 +237,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     window.on_warnings_requested(move || {
         if let Some(window) = warnings_window.upgrade() {
             let warnings = window.get_warnings_text();
-            window.set_status_message(warnings);
+            window.set_status_text(warnings);
         }
     });
 
