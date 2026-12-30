@@ -147,16 +147,23 @@ impl HealthScore {
     /// Penalties: 25 points per failed device, 15 per confirmed unresolved
     /// conflict, and 20 per invalid driver signature. Result is clamped to 0..=100.
     pub fn from_evidence(evidence: HealthEvidence) -> Option<Self> {
-        if !evidence.coverage_complete ||
-            evidence.total_devices == 0 ||
-            evidence.failed_devices > evidence.total_devices
-        {
+        Self::explain(evidence).map(|explanation| explanation.score)
+    }
+
+    /// Return the score and each documented contribution to it.
+    ///
+    /// Incomplete or empty evidence is not scored, so an unknown result cannot
+    /// be confused with a healthy score.
+    pub fn explain(evidence: HealthEvidence) -> Option<HealthExplanation> {
+        if !evidence.coverage_complete || evidence.total_devices == 0 {
             return None;
         }
 
         let failed_device_penalty = evidence.failed_devices.saturating_mul(25);
-        let unresolved_conflict_penalty = evidence.unresolved_conflicts.saturating_mul(15);
-        let invalid_signature_penalty = evidence.invalid_signatures.saturating_mul(20);
+        let unresolved_conflict_penalty =
+            evidence.unresolved_conflicts.saturating_mul(15);
+        let invalid_signature_penalty =
+            evidence.invalid_signatures.saturating_mul(20);
         let total_penalty = failed_device_penalty
             .saturating_add(unresolved_conflict_penalty)
             .saturating_add(invalid_signature_penalty);
@@ -258,10 +265,7 @@ mod tests {
         assert_eq!(explanation.total_penalty, 115);
         assert_eq!(explanation.score.value(), 0);
         assert_eq!(explanation.total_devices, 8);
-        assert_eq!(
-            HealthScore::from_evidence(evidence),
-            Some(explanation.score)
-        );
+        assert_eq!(HealthScore::from_evidence(evidence), Some(explanation.score));
     }
 
     #[test]
