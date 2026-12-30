@@ -1,10 +1,10 @@
 # OPlague: Device and Driver Management Workbench
 
-> **Project Atlas:** [Interactive module explorer](PROJECT_ATLAS.html) · [Architecture map](PROJECT_ATLAS.md) · [Control Center](control-center/index.html)
+> **Project Atlas:** [Architecture map](PROJECT_ATLAS.md) · [Native Control Center](control-center/README.md) · [Native UI contract](docs/NATIVE_UI_CONTRACT.md)
 
 
-<p align="center"><strong>A Windows device, driver, and package inspection workbench.</strong></p>
-<p align="center">[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)</p>
+**A Windows device, driver, and package inspection workbench.**
+[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)
 
 ![OPlague — project visual preview](docs/uiux/hero.svg)
 
@@ -23,7 +23,7 @@
 > Portfolio map: [Ivan-VHS project portfolio](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
 
 > **Shared experience system:** [IVHS Modern Editorial 2027](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVHS_MODERN_EDITORIAL_2027.md).
-<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS engineering portfolio — OPlague" width="100%"></p>
+<img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS engineering portfolio — OPlague" width="100%">
 
 **English** · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
@@ -52,10 +52,20 @@ OPlague is not globally read-only. The Workbench combines device inventory, pack
 
 OPlague brings device discovery, package evidence, compatibility reasoning, change planning and recovery review into one operator station. Inspection remains non-mutating by default. System-changing driver operations are a separate lifecycle path and must not be exposed until the Pytyliki-owned native privilege broker, recovery checks, exact-plan approval and post-operation verification are implemented and qualified.
 
-## Internal frontend migration
+## Native application surfaces
 
-The current HTML/JavaScript/CSS, Slint and Tkinter surfaces are tracked in [Internal Frontend Migration v1](docs/INTERNAL_FRONTEND_MIGRATION_V1.md), `.vhs/frontend-migration.v1.json` and `examples/frontend-migration.oplag`. Reaper is the target language for view/application semantics; Pytyliki is the intended native host/rendering owner. OPLAG only records the inventory; it does not render UI. Existing frontends remain compatibility surfaces until the replacement is executable and parity-tested.
+The supported packaged workbench is the native Python/Tk application launched by
+`oplague_app.py` (with its implementation in `oplage_app.py`). Its device,
+package, evidence, transaction-preview, theme, motion and budget-planning
+modules are loaded in-process. The separately buildable Rust/Slint desktop is
+also native and compiles its UI into `oplague-desktop`.
 
+HTML, CSS, browser JavaScript, WebView and separate browser dashboards are not
+application dependencies. Control Center, Field Kit navigation and product
+references are now native application modules or Markdown documentation.
+OPL remains the bounded inspection/workflow language; OPLAG remains a static
+platform/inventory manifest. Neither language is repurposed as a browser UI
+runtime. See [Native UI Contract](docs/NATIVE_UI_CONTRACT.md).
 
 ## Device and driver management
 
