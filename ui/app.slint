@@ -5,17 +5,29 @@
 component ActionButton inherits Rectangle {
     in property <string> label;
     in property <bool> dark-mode: true;
+    in property <bool> available: true;
     in property <color> action-background: root.dark-mode ? #F4D34E : #B89500;
     in property <color> action-foreground: root.dark-mode ? #070707 : #FFFFFF;
     callback activated();
 
     height: 48px;
-    background: action-area.pressed ? #247BA0
-        : action-area.has-hover ? #183A77
+    background: !root.available ? (root.dark-mode ? #25282A : #E6E7E4)
+        : action-area.pressed ? (root.dark-mode ? #9B7E25 : #6D5200)
+        : action-area.has-hover ? (root.dark-mode ? #FFE27A : #D5B955)
         : action-background;
     border-width: 1px;
-    border-color: root.dark-mode ? #FFE27A : #D9D2E8;
-    border-radius: 9px;
+    border-color: root.dark-mode ? #FFE27A : #C9B66F;
+    border-radius: 12px;
+    opacity: root.available ? 1 : 0.62;
+
+    Rectangle {
+        x: 1px;
+        y: 1px;
+        width: parent.width - 2px;
+        height: 1px;
+        background: #FFFFFF;
+        opacity: 0.24;
+    }
 
     Text {
         text: root.label;
@@ -41,10 +53,27 @@ component StatCard inherits Rectangle {
     in property <bool> dark-mode: false;
 
     height: 112px;
-    background: root.dark-mode ? #111417 : #F5F6F4;
+    background: root.dark-mode ? #151B20 : #FFFFFF;
     border-width: 1px;
-    border-color: root.dark-mode ? #343A40 : #D9DDD4;
-    border-radius: 14px;
+    border-color: root.dark-mode ? #3B4850 : #D9DDD4;
+    border-radius: 16px;
+
+    Rectangle {
+        x: 1px;
+        y: 1px;
+        width: parent.width - 2px;
+        height: 1px;
+        background: root.dark-mode ? #77857E : #FFFFFF;
+        opacity: 0.55;
+    }
+
+    Rectangle {
+        x: 0px;
+        y: 14px;
+        width: 3px;
+        height: parent.height - 28px;
+        background: root.accent;
+    }
 
     VerticalLayout {
         padding: 14px;
