@@ -26,4 +26,10 @@ make check
 
 Inventory is read-only by default. Supported device or Driver Store changes require an elevated Windows session, a selected target, explicit confirmation, and verification. A metadata match is not a compatibility certification.
 
-**Explore:** [Documentation](docs/) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Releases](https://github.com/Ivan-VHS/OPlague/releases) · [License](LICENSE)
+**Explore:** [Documentation](docs/) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Releases](https://github.com/Ivan-VHS/OPlague/releases) · [License](LICENSE) · [Licensing & collaboration](LICENSING_AND_COLLABORATION.md)
+
+## Reaper driver-evidence integration
+
+[reaper-ops/driver_evidence.rpr](reaper-ops/driver_evidence.rpr) · [Integration contract](reaper-ops/README.md)
+
+Audits supplied package signature, catalog, hardware-ID and OS-build evidence without changing drivers.
