@@ -258,61 +258,6 @@ def _safe_relative_path(value: str, token: Token, label: str) -> str:
     return value
 
 
-
-def _resolve_dependencies(
-    resources: list[dict[str, Any]],
-    declarations: list[tuple[str, str, Token]],
-) -> list[str]:
-    """Resolve a deterministic prerequisite-first order without executing resources."""
-    by_id = {resource["id"]: resource for resource in resources}
-    dependents: dict[str, list[str]] = {resource_id: [] for resource_id in by_id}
-    pending: dict[str, int] = {resource_id: 0 for resource_id in by_id}
-    seen: set[tuple[str, str]] = set()
-
-    for resource_id, dependency_id, token in declarations:
-        if resource_id not in by_id:
-            _fail("OPLAG-E0035", f"dependency source {resource_id!r} is not declared",
-                  token.line, token.column, token.start)
-        if dependency_id not in by_id:
-            _fail("OPLAG-E0036", f"dependency target {dependency_id!r} is not declared",
-                  token.line, token.column, token.start)
-        if resource_id == dependency_id:
-            _fail("OPLAG-E0037", "a resource cannot depend on itself",
-                  token.line, token.column, token.start)
-        edge = (resource_id, dependency_id)
-        if edge in seen:
-            _fail("OPLAG-E0038", f"duplicate dependency {resource_id!r} -> {dependency_id!r}",
-                  token.line, token.column, token.start)
-        seen.add(edge)
-        by_id[resource_id].setdefault("dependencies", []).append(dependency_id)
-        dependents[dependency_id].append(resource_id)
-        pending[resource_id] += 1
-
-    for resource in resources:
-        if "dependencies" in resource:
-            resource["dependencies"].sort()
-
-    ready = sorted(resource_id for resource_id, count in pending.items() if count == 0)
-    order: list[str] = []
-    while ready:
-        current = ready.pop(0)
-        order.append(current)
-        for dependent in sorted(dependents[current]):
-            pending[dependent] -= 1
-            if pending[dependent] == 0:
-                ready.append(dependent)
-                ready.sort()
-
-    if len(order) != len(resources):
-        cycle_nodes = sorted(resource_id for resource_id, count in pending.items() if count > 0)
-        token = next((item[2] for item in declarations
-                      if item[0] in cycle_nodes and item[1] in cycle_nodes),
-                     Token("identifier", "depends", 1, 1, 0, 0))
-        _fail("OPLAG-E0039", f"resource dependency cycle: {', '.join(cycle_nodes)}",
-              token.line, token.column, token.start)
-    return order
-
-
 def _parse_source_versioned(source: str) -> dict[str, Any]:
     """Parse the supported line-oriented OPLAG v1 declaration subset."""
     if not isinstance(source, str):
@@ -384,18 +329,6 @@ def _parse_source_versioned(source: str) -> dict[str, Any]:
                     command_token.column,
                     command_token.start,
                 )
-            continue
-
-        if command == "atom":
-            _expect_count(tokens, {2}, "atom")
-            atom_id = str(_value(tokens, 1, "identifier", "fundamental atom ID"))
-            try:
-                get_atom(atom_id)
-            except FundamentalAtomError as error:
-                _fail("OPLAG-E0051", str(error), tokens[1].line, tokens[1].column, tokens[1].start)
-            if atom_id in atom_ids:
-                _fail("OPLAG-E0052", f"duplicate atom ID {atom_id!r}", tokens[1].line, tokens[1].column, tokens[1].start)
-            atom_ids.add(atom_id)
             continue
 
         if command == "project":
@@ -621,8 +554,6 @@ def _parse_source_versioned(source: str) -> dict[str, Any]:
         "dependency_order": dependency_order,
         "policy": policy,
     }
-    if atom_ids:
-        result["atoms"] = sorted(atom_ids, key=lambda item: get_atom(item).ordinal)
     if language_version == 2:
         from .cloud import parse_cloud_source
 
@@ -673,11 +604,28 @@ def build_manifest(source: str) -> dict[str, Any]:
         {key: value for key, value in resource.items() if not key.startswith("_")}
         for resource in program["resources"]
     ]
-    clean_surfaces = [
-        {key: value for key, value in surface.items() if not key.startswith("_")}
-        for surface in program.get("surfaces", [])
-    ]
-    manifest = {
+    if program["language_version"] == 1:
+        return {
+            "schema": "oplag.manifest.v1",
+            "language": {
+                "id": "oplag",
+                "version": LANGUAGE_VERSION,
+                "source_sha256": hashlib.sha256(source.encode("utf-8")).hexdigest(),
+            },
+            "project": program["project"],
+            "resources": clean_resources,
+            "requirements": program["requirements"],
+            "policy": program["policy"],
+            "execution": {
+                "mode": "static_inspection_only",
+                "driver_install_attempted": False,
+                "native_library_loaded": False,
+                "payload_executed": False,
+                "network_accessed": False,
+            },
+        }
+
+    return {
         "schema": "oplag.manifest.v2",
         "language": {
             "id": "oplag",
@@ -689,7 +637,7 @@ def build_manifest(source: str) -> dict[str, Any]:
         "resources": clean_resources,
         "surfaces": clean_surfaces,
         "requirements": program["requirements"],
-        "dependency_order": program["dependency_order"],
+        "cloud": program["cloud"],
         "policy": program["policy"],
         "execution": {
             "mode": "static_cloud_plan_only",

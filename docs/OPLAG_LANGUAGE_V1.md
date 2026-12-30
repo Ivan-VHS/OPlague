@@ -118,6 +118,10 @@ OPLAG exports data only through oplag.manifest.v1. The optional `surface` declar
 
 OPLAG v1 remains the static platform-manifest contract described above. OPLAG Cloud v2 is a separately versioned extension using the `oplag 2` header and the `oplag.manifest.v2` schema. Cloud declarations are rejected in v1 sources; existing `.opl` inspection plans are unaffected. See [OPLAG Cloud Language v2](OPLAG_CLOUD_LANGUAGE_V2.md) for the full English grammar, semantic model, feature registry and execution boundary.
 
+## Related language surface: OPLAG Cloud v2
+
+OPLAG v1 remains the static platform-manifest contract described above. OPLAG Cloud v2 is a separately versioned extension using the `oplag 2` header and the `oplag.manifest.v2` schema. Cloud declarations are rejected in v1 sources; existing `.opl` inspection plans are unaffected. See [OPLAG Cloud Language v2](OPLAG_CLOUD_LANGUAGE_V2.md) for the full English grammar, semantic model, feature registry and execution boundary.
+
 ## 8. Conformance and versioning
 
 Tests cover valid declarations, deterministic serialization, duplicate resource and frontend surface IDs/paths, unknown requirements, malformed syntax, path traversal, unsupported extensions, ABI/architecture mismatch, policy escalation, internal-surface constraints and optional root-file checks. Any grammar or manifest change must update the schema, positive/negative fixtures and this specification together. Existing UDRV v1 and OPlague inspection contracts are not modified by OPLAG.

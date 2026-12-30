@@ -39,7 +39,8 @@ OPlague collects local device metadata, inspects selected driver-package files a
 | Signature inspection | Signer, signature and timestamp metadata | That a signed driver is safe |
 | Hardware-ID matching | Exact normalized identifiers and candidate relations | Complete hardware compatibility |
 | UDRV v1 | Versioned manifest and file-integrity metadata | Driver installation or loading |
-| OPL v1 | Typed, bounded, workspace-confined inspection plans | General-purpose scripting or implicit host-code execution; a separate supervised user-mode run is outside the OPL plan runtime |
+| OPL v1 | Typed, bounded, workspace-confined inspection plans | Arbitrary host-code execution |
+| OPLAG v2 | Typed, provider-neutral cloud resource and workload plans | Cloud API access, provisioning or remote execution |
 | Evidence Case v1 | Local JSON records and append-only hash chain | Digital signature or non-repudiation |
 | Rust desktop workspace | Slint-based inventory front end | Full parity with every Python inspection path |
 
@@ -93,7 +94,14 @@ python -m oplague.lang check examples/config-audit.opl
 python -m oplague.lang run examples/config-audit.opl
 ~~~
 
-Run the offline test suite:
+Check and compile a provider-neutral OPLAG v2 cloud plan:
+
+~~~sh
+python -m oplag check examples/cloud-platform.oplag
+python -m oplag build examples/cloud-platform.oplag --output build/cloud-platform.manifest.json
+~~~
+
+Run Python tests:
 
 ~~~sh
 python -m unittest discover -s tests -v
@@ -124,6 +132,7 @@ OPlague's desktop presentation belongs to **MORA**, the shared Ivan-VHS design s
 - [Feature matrix](docs/FEATURES.md)
 - [UDRV v1 format](docs/UDRV_FORMAT_V1.md)
 - [OPL language](docs/OPL_LANGUAGE_V1.md)
+- [OPLAG Cloud Language v2](docs/OPLAG_CLOUD_LANGUAGE_V2.md) — typed cloud resource declarations, deterministic manifests and strict no-provisioning boundaries.
 - [Evidence Case v1](docs/OPLAGUE_EVIDENCE_CASE_V1.md)
 - [Security policy](SECURITY.md)
 - [Contributing](CONTRIBUTING.md)
