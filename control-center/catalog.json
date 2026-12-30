@@ -6,10 +6,10 @@
   "tagline": "Единая точка инвентаризации устройств, анализа пакетов и доказательств.",
   "description": "Нативный Rust/Slint Workbench, CLI и read-only инспекционные подсистемы. Desktop UI компилируется в приложение и не использует WebView.",
   "mainApplication": {
-    "name": "OPlague Desktop Workbench",
+    "name": "OPlague Rust/Slint Desktop",
     "path": "apps/desktop/src/main.rs",
-    "role": "Собираемый Rust/Slint desktop UI (apps/desktop); нативный Workbench под хостовой ОС. Это не kernel-mode или driver-management authority.",
-    "status": "partial"
+    "role": "Compiled native Slint desktop UI; the Python/Tk packaged workbench remains the full Windows operator application.",
+    "status": "native"
   },
   "groups": [
     {
@@ -17,10 +17,10 @@
       "title": "Системные приложения",
       "items": [
         {
-          "name": "OPlague Field Kit",
-          "path": "mini-apps/index.html",
-          "detail": "Отдельное приложение-контейнер с 6 мини-приложениями OPlague.",
-          "status": "host"
+          "name": "Packaged Native Workbench",
+          "path": "oplage_app.py",
+          "detail": "Main Python/Tk desktop workbench; started via oplague_app.py and links the inspection, evidence, theme, motion and budget modules in-process.",
+          "status": "primary"
         },
         {
           "name": "OPlague CLI",
@@ -210,8 +210,8 @@
         },
         {
           "name": "IVHS Color System",
-          "path": "design-system/ivhs-color-system-v1.css",
-          "detail": "Общие цветовые токены.",
+          "path": "ui_theme.py",
+          "detail": "Native Tk/ttk semantic palette and theme adapter; versioned design data remains in JSON.",
           "status": "primary"
         },
         {
