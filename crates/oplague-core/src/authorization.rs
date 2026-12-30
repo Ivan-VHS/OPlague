@@ -58,7 +58,10 @@ impl OperationKind {
     }
 
     /// Create an authorization result only when every required gate is present.
-    pub fn authorize(self, evidence: AuthorizationEvidence) -> Result<OperationAuthorization, AuthorizationError> {
+    pub fn authorize(
+        self,
+        evidence: AuthorizationEvidence,
+    ) -> Result<OperationAuthorization, AuthorizationError> {
         let policy = self.policy();
         if policy.requires_elevation && !evidence.elevated_service {
             return Err(AuthorizationError::ElevationRequired);
@@ -130,7 +133,9 @@ mod tests {
     #[test]
     fn read_only_operations_are_authorized_without_mutation_attestations() {
         for operation in [OperationKind::Inventory, OperationKind::AnalyzePackage] {
-            let proof = operation.authorize(AuthorizationEvidence::default()).unwrap();
+            let proof = operation
+                .authorize(AuthorizationEvidence::default())
+                .unwrap();
             assert_eq!(proof.operation(), operation);
             assert!(!proof.mutates_system());
         }
@@ -144,11 +149,18 @@ mod tests {
                 Err(AuthorizationError::ElevationRequired)
             );
             assert_eq!(
-                operation.authorize(AuthorizationEvidence { elevated_service: true, ..Default::default() }),
+                operation.authorize(AuthorizationEvidence {
+                    elevated_service: true,
+                    ..Default::default()
+                }),
                 Err(AuthorizationError::VerifiedSnapshotRequired)
             );
             assert_eq!(
-                operation.authorize(AuthorizationEvidence { elevated_service: true, verified_snapshot: true, ..Default::default() }),
+                operation.authorize(AuthorizationEvidence {
+                    elevated_service: true,
+                    verified_snapshot: true,
+                    ..Default::default()
+                }),
                 Err(AuthorizationError::ExplicitConfirmationRequired)
             );
         }
@@ -157,11 +169,13 @@ mod tests {
     #[test]
     fn mutation_authorization_is_issued_only_after_all_gates() {
         for operation in MUTATING {
-            let proof = operation.authorize(AuthorizationEvidence {
-                elevated_service: true,
-                verified_snapshot: true,
-                explicit_user_confirmation: true,
-            }).unwrap();
+            let proof = operation
+                .authorize(AuthorizationEvidence {
+                    elevated_service: true,
+                    verified_snapshot: true,
+                    explicit_user_confirmation: true,
+                })
+                .unwrap();
             assert_eq!(proof.operation(), operation);
             assert!(proof.mutates_system());
         }
