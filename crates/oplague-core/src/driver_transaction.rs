@@ -15,10 +15,7 @@ impl DeviceKey {
     pub fn parse(value: impl Into<String>) -> Result<Self, TransactionError> {
         let value = value.into();
         let trimmed = value.trim();
-        if trimmed.is_empty()
-            || trimmed.len() > 240
-            || trimmed.chars().any(char::is_control)
-        {
+        if trimmed.is_empty() || trimmed.len() > 240 || trimmed.chars().any(char::is_control) {
             return Err(TransactionError::InvalidInput(
                 "device key must contain 1..240 printable characters".into(),
             ));
@@ -149,9 +146,7 @@ impl DriverPackage {
                 "driver package has no hardware identifiers".into(),
             ));
         }
-        if self.sha256.len() != 64
-            || !self.sha256.bytes().all(|b| b.is_ascii_hexdigit())
-        {
+        if self.sha256.len() != 64 || !self.sha256.bytes().all(|b| b.is_ascii_hexdigit()) {
             return Err(TransactionError::InvalidInput(
                 "package SHA-256 must be exactly 64 hexadecimal characters".into(),
             ));
@@ -247,8 +242,14 @@ pub struct TransactionEvent {
 pub enum TransactionError {
     InvalidInput(String),
     PolicyDenied(String),
-    StaleRevision { expected: u64, actual: u64 },
-    InvalidTransition { from: TransactionPhase, to: TransactionPhase },
+    StaleRevision {
+        expected: u64,
+        actual: u64,
+    },
+    InvalidTransition {
+        from: TransactionPhase,
+        to: TransactionPhase,
+    },
     Provider(String),
     Verification(String),
 }
@@ -259,7 +260,10 @@ impl std::fmt::Display for TransactionError {
             Self::InvalidInput(message) => write!(f, "invalid input: {message}"),
             Self::PolicyDenied(message) => write!(f, "policy denied: {message}"),
             Self::StaleRevision { expected, actual } => {
-                write!(f, "stale device revision: expected {expected}, found {actual}")
+                write!(
+                    f,
+                    "stale device revision: expected {expected}, found {actual}"
+                )
             }
             Self::InvalidTransition { from, to } => {
                 write!(f, "invalid transaction transition: {from:?} -> {to:?}")
@@ -291,7 +295,9 @@ pub fn build_plan(
     policy: &TransactionPolicy,
 ) -> Result<DriverPlan, TransactionError> {
     if !device.present {
-        return Err(TransactionError::PolicyDenied("device is not present".into()));
+        return Err(TransactionError::PolicyDenied(
+            "device is not present".into(),
+        ));
     }
     if device.locked {
         return Err(TransactionError::PolicyDenied(
@@ -425,9 +431,11 @@ fn stable_fingerprint(bytes: &[u8]) -> String {
         second ^= u64::from((*byte).wrapping_add(0x5b));
         second = second.wrapping_mul(0x100000001b3);
     }
-    format!("{first:016x}{second:016x}{:016x}{:016x}",
+    format!(
+        "{first:016x}{second:016x}{:016x}{:016x}",
         first.rotate_left(17) ^ second,
-        second.rotate_right(11) ^ first)
+        second.rotate_right(11) ^ first
+    )
 }
 
 impl DriverTransaction {
@@ -439,9 +447,12 @@ impl DriverTransaction {
             phase_revision: 0,
             events: Vec::new(),
         };
-        tx.transition(TransactionPhase::Prepared, "DRV-TXN-0001",
-            "plan accepted; no platform mutation has occurred".into())
-            .expect("draft to prepared is a valid transition");
+        tx.transition(
+            TransactionPhase::Prepared,
+            "DRV-TXN-0001",
+            "plan accepted; no platform mutation has occurred".into(),
+        )
+        .expect("draft to prepared is a valid transition");
         tx
     }
 
@@ -471,9 +482,7 @@ impl DriverTransaction {
             });
         }
         self.phase_revision = self.phase_revision.checked_add(1).ok_or_else(|| {
-            TransactionError::InvalidInput(
-                "transaction phase revision counter is exhausted".into(),
-            )
+            TransactionError::InvalidInput("transaction phase revision counter is exhausted".into())
         })?;
         self.phase = next;
         self.events.push(TransactionEvent {
@@ -503,8 +512,7 @@ pub trait DriverBackend {
     fn current_revision(&mut self, device: &DeviceKey) -> Result<u64, TransactionError>;
     fn capture(&mut self, plan: &DriverPlan) -> Result<Self::Snapshot, TransactionError>;
     fn stage(&mut self, plan: &DriverPlan) -> Result<Self::Staged, TransactionError>;
-    fn apply(&mut self, plan: &DriverPlan, staged: &Self::Staged)
-        -> Result<(), TransactionError>;
+    fn apply(&mut self, plan: &DriverPlan, staged: &Self::Staged) -> Result<(), TransactionError>;
     fn verify(&mut self, plan: &DriverPlan) -> Result<(), TransactionError>;
     fn restore(
         &mut self,
@@ -516,9 +524,18 @@ pub trait DriverBackend {
 /// Outcome distinguishes an inspected dry-run from a completed state change.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ExecutionOutcome {
-    DryRun { transaction_id: String, reasons: Vec<String> },
-    Committed { transaction_id: String, revision: u64 },
-    RolledBack { transaction_id: String, reason: String },
+    DryRun {
+        transaction_id: String,
+        reasons: Vec<String>,
+    },
+    Committed {
+        transaction_id: String,
+        revision: u64,
+    },
+    RolledBack {
+        transaction_id: String,
+        reason: String,
+    },
 }
 
 /// Execute a reviewed plan. Dry-run exits before any backend mutator is called.
@@ -550,11 +567,7 @@ pub fn execute<B: DriverBackend>(
     let staged = backend.stage(&plan)?;
     let mut transaction = DriverTransaction::prepare(plan.clone());
     if let Err(error) = backend.apply(&plan, &staged) {
-        transaction.transition(
-            TransactionPhase::Failed,
-            "DRV-TXN-0002",
-            error.to_string(),
-        )?;
+        transaction.transition(TransactionPhase::Failed, "DRV-TXN-0002", error.to_string())?;
         if let Some(snapshot) = snapshot.as_ref() {
             backend.restore(&plan, snapshot)?;
             transaction.transition(
@@ -576,11 +589,7 @@ pub fn execute<B: DriverBackend>(
     )?;
 
     if let Err(error) = backend.verify(&plan) {
-        transaction.transition(
-            TransactionPhase::Failed,
-            "DRV-TXN-0005",
-            error.to_string(),
-        )?;
+        transaction.transition(TransactionPhase::Failed, "DRV-TXN-0005", error.to_string())?;
         if let Some(snapshot) = snapshot.as_ref() {
             backend.restore(&plan, snapshot)?;
             transaction.transition(
@@ -622,7 +631,8 @@ mod tests {
             DeviceKey::parse("pci\\ven_1234&dev_5678").unwrap(),
             ["PCI\\VEN_1234&DEV_5678"],
             revision,
-        ).unwrap();
+        )
+        .unwrap();
         value.administrator = true;
         value.external_power = true;
         value
@@ -652,60 +662,125 @@ mod tests {
 
     #[test]
     fn plan_is_dry_and_deterministic() {
-        let first = build_plan(&device(3), DriverOperation::Install,
-            Some(package()), None, &TransactionPolicy::default()).unwrap();
-        let second = build_plan(&device(3), DriverOperation::Install,
-            Some(package()), None, &TransactionPolicy::default()).unwrap();
+        let first = build_plan(
+            &device(3),
+            DriverOperation::Install,
+            Some(package()),
+            None,
+            &TransactionPolicy::default(),
+        )
+        .unwrap();
+        let second = build_plan(
+            &device(3),
+            DriverOperation::Install,
+            Some(package()),
+            None,
+            &TransactionPolicy::default(),
+        )
+        .unwrap();
         assert_eq!(first.idempotency_key, second.idempotency_key);
-        assert!(first.reasons.iter().any(|reason| reason.contains("no platform")));
+        assert!(
+            first
+                .reasons
+                .iter()
+                .any(|reason| reason.contains("no platform"))
+        );
     }
 
     #[test]
     fn rejects_unknown_signature() {
         let mut candidate = package();
         candidate.signature = PackageSignature::Unknown;
-        assert!(build_plan(&device(3), DriverOperation::Install,
-            Some(candidate), None, &TransactionPolicy::default()).is_err());
+        assert!(
+            build_plan(
+                &device(3),
+                DriverOperation::Install,
+                Some(candidate),
+                None,
+                &TransactionPolicy::default()
+            )
+            .is_err()
+        );
     }
 
     #[test]
     fn rejects_hardware_mismatch() {
         let mut candidate = package();
         candidate.hardware_ids = ["USB\\VID_FFFF&PID_FFFF".into()].into_iter().collect();
-        assert!(build_plan(&device(3), DriverOperation::Install,
-            Some(candidate), None, &TransactionPolicy::default()).is_err());
+        assert!(
+            build_plan(
+                &device(3),
+                DriverOperation::Install,
+                Some(candidate),
+                None,
+                &TransactionPolicy::default()
+            )
+            .is_err()
+        );
     }
 
     #[test]
     fn update_requires_recovery_snapshot() {
         let mut previous = old_binding();
         previous.captured = false;
-        assert!(build_plan(&device(3), DriverOperation::Update,
-            Some(package()), Some(previous), &TransactionPolicy::default()).is_err());
+        assert!(
+            build_plan(
+                &device(3),
+                DriverOperation::Update,
+                Some(package()),
+                Some(previous),
+                &TransactionPolicy::default()
+            )
+            .is_err()
+        );
     }
 
     #[test]
     fn stale_revision_is_rejected_before_capture() {
-        let plan = build_plan(&device(3), DriverOperation::Install,
-            Some(package()), None, &TransactionPolicy::default()).unwrap();
+        let plan = build_plan(
+            &device(3),
+            DriverOperation::Install,
+            Some(package()),
+            None,
+            &TransactionPolicy::default(),
+        )
+        .unwrap();
         let mut backend = FakeBackend::new(4);
         let result = execute(&mut backend, plan, ExecutionMode::Apply);
-        assert!(matches!(result, Err(TransactionError::StaleRevision { .. })));
+        assert!(matches!(
+            result,
+            Err(TransactionError::StaleRevision { .. })
+        ));
         assert_eq!(backend.mutations, 0);
     }
 
     #[test]
     fn invalid_phase_transition_is_rejected() {
-        let plan = build_plan(&device(3), DriverOperation::Install,
-            Some(package()), None, &TransactionPolicy::default()).unwrap();
+        let plan = build_plan(
+            &device(3),
+            DriverOperation::Install,
+            Some(package()),
+            None,
+            &TransactionPolicy::default(),
+        )
+        .unwrap();
         let mut tx = DriverTransaction::prepare(plan);
-        assert!(tx.transition(TransactionPhase::Committed, "bad", "skip".into()).is_err());
+        assert!(
+            tx.transition(TransactionPhase::Committed, "bad", "skip".into())
+                .is_err()
+        );
     }
 
     #[test]
     fn revision_exhaustion_does_not_mutate_transaction() {
-        let plan = build_plan(&device(3), DriverOperation::Install,
-            Some(package()), None, &TransactionPolicy::default()).unwrap();
+        let plan = build_plan(
+            &device(3),
+            DriverOperation::Install,
+            Some(package()),
+            None,
+            &TransactionPolicy::default(),
+        )
+        .unwrap();
         let mut tx = DriverTransaction::prepare(plan);
         tx.phase_revision = u64::MAX;
         let previous_events = tx.events.clone();
@@ -731,7 +806,12 @@ mod tests {
 
     impl FakeBackend {
         fn new(revision: u64) -> Self {
-            Self { revision, mutations: 0, fail_apply: false, fail_verify: false }
+            Self {
+                revision,
+                mutations: 0,
+                fail_apply: false,
+                fail_verify: false,
+            }
         }
     }
 
@@ -748,8 +828,11 @@ mod tests {
         fn stage(&mut self, _plan: &DriverPlan) -> Result<Self::Staged, TransactionError> {
             Ok("staged".into())
         }
-        fn apply(&mut self, _plan: &DriverPlan, _staged: &Self::Staged)
-            -> Result<(), TransactionError> {
+        fn apply(
+            &mut self,
+            _plan: &DriverPlan,
+            _staged: &Self::Staged,
+        ) -> Result<(), TransactionError> {
             self.mutations += 1;
             if self.fail_apply {
                 return Err(TransactionError::Provider("simulated apply failure".into()));
@@ -759,12 +842,17 @@ mod tests {
         }
         fn verify(&mut self, _plan: &DriverPlan) -> Result<(), TransactionError> {
             if self.fail_verify {
-                return Err(TransactionError::Verification("simulated verification failure".into()));
+                return Err(TransactionError::Verification(
+                    "simulated verification failure".into(),
+                ));
             }
             Ok(())
         }
-        fn restore(&mut self, _plan: &DriverPlan, snapshot: &Self::Snapshot)
-            -> Result<(), TransactionError> {
+        fn restore(
+            &mut self,
+            _plan: &DriverPlan,
+            snapshot: &Self::Snapshot,
+        ) -> Result<(), TransactionError> {
             self.revision = *snapshot;
             self.mutations += 1;
             Ok(())
@@ -773,8 +861,14 @@ mod tests {
 
     #[test]
     fn dry_run_does_not_call_backend_mutators() {
-        let plan = build_plan(&device(3), DriverOperation::Install,
-            Some(package()), None, &TransactionPolicy::default()).unwrap();
+        let plan = build_plan(
+            &device(3),
+            DriverOperation::Install,
+            Some(package()),
+            None,
+            &TransactionPolicy::default(),
+        )
+        .unwrap();
         let mut backend = FakeBackend::new(3);
         let outcome = execute(&mut backend, plan, ExecutionMode::DryRun).unwrap();
         assert!(matches!(outcome, ExecutionOutcome::DryRun { .. }));
@@ -783,17 +877,32 @@ mod tests {
 
     #[test]
     fn apply_and_verify_commit() {
-        let plan = build_plan(&device(3), DriverOperation::Install,
-            Some(package()), None, &TransactionPolicy::default()).unwrap();
+        let plan = build_plan(
+            &device(3),
+            DriverOperation::Install,
+            Some(package()),
+            None,
+            &TransactionPolicy::default(),
+        )
+        .unwrap();
         let mut backend = FakeBackend::new(3);
         let outcome = execute(&mut backend, plan, ExecutionMode::Apply).unwrap();
-        assert!(matches!(outcome, ExecutionOutcome::Committed { revision: 4, .. }));
+        assert!(matches!(
+            outcome,
+            ExecutionOutcome::Committed { revision: 4, .. }
+        ));
     }
 
     #[test]
     fn failed_update_restores_previous_state() {
-        let plan = build_plan(&device(3), DriverOperation::Update,
-            Some(package()), Some(old_binding()), &TransactionPolicy::default()).unwrap();
+        let plan = build_plan(
+            &device(3),
+            DriverOperation::Update,
+            Some(package()),
+            Some(old_binding()),
+            &TransactionPolicy::default(),
+        )
+        .unwrap();
         let mut backend = FakeBackend::new(3);
         backend.fail_verify = true;
         let outcome = execute(&mut backend, plan, ExecutionMode::Apply).unwrap();
