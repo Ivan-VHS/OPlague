@@ -1,6 +1,6 @@
-import { ScrollView } from "std-widgets.slint";
+import { TextEdit } from "std-widgets.slint";
 
-component NavButton inherits Rectangle {
+export component NavButton inherits Rectangle {
     in property <string> label;
     in property <bool> active: false;
     callback activated();
@@ -516,8 +516,14 @@ export component MainWindow inherits Window {
                             VerticalLayout {
                                 padding: 18px;
                                 spacing: 12px;
-                                Text { text: "ЛОКАЛЬНАЯ ИНВЕНТАРИЗАЦИЯ"; color: #FFD600; font-size: 11px; }
-                                Text { text: root.status-message; color: #FFFFFF; font-size: 13px; }
+                                Text { text: "ЛОКАЛЬНАЯ ИНВЕНТАРИЗАЦИЯ"; color: #0052CC; font-size: 11px; }
+                                TextEdit {
+                                    text: root.status-message;
+                                    read-only: true;
+                                    font-size: 13px;
+                                    height: 340px;
+                                    width: 100%;
+                                }
                                 PrimaryAction {
                                     label: root.scan-busy ? "Сканирование…" : "Сканировать оборудование";
                                     action-enabled: !root.scan-busy;
