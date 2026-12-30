@@ -1,9 +1,9 @@
 # OPlague
 <p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS engineering portfolio — OPlague" width="100%"></p>
 
-[Ivan-VHS brand standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_BRAND_STANDARD_V1.md)
+**Hardware inventory and driver-package analysis with a read-only inspection path.**
 
-## Primary use cases
+OPlague collects local device metadata, inspects selected driver-package files and produces source-attributed evidence. Inspection is read-only and never launches imported input as a side effect. Separately reviewed user-mode code may be run only through an explicit, isolated test workflow when a qualified runner is available; this does not authorize driver, installer or firmware execution.
 
 [Quick start](#get-started) · [Feature matrix](docs/FEATURES.md) · [OPL language](docs/OPL_LANGUAGE_V1.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Evidence Case guide](docs/OPLAGUE_EVIDENCE_CASE_V1.md) · [Security](SECURITY.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
@@ -21,7 +21,60 @@
 
 **Requirements:** Python 3.10+. Windows is required for live device inventory; supported offline file and report workflows can run on other platforms.
 
-Launch the desktop workbench:
+## Primary workflows
+
+- Inspect Windows Plug-and-Play device identity, status and manufacturer metadata.
+- Parse bounded INF, ZIP and UDRV package inputs.
+- Compare normalized hardware identifiers and produce candidates for manual review.
+- Inspect selected Authenticode signature metadata.
+- Preserve ordered inspection evidence in local JSON records.
+- Check and run bounded OPL inspection plans for supported inputs.
+
+## Capabilities and boundaries
+
+| Component | Responsibility | Does not establish |
+|---|---|---|
+| Device inventory | Windows PnP metadata | Driver health certification |
+| Package inspection | Bounded paths, entries, sizes, hashes and metadata | Malware verdict or safety guarantee |
+| Signature inspection | Signer, signature and timestamp metadata | That a signed driver is safe |
+| Hardware-ID matching | Exact normalized identifiers and candidate relations | Complete hardware compatibility |
+| UDRV v1 | Versioned manifest and file-integrity metadata | Driver installation or loading |
+| OPL v1 | Typed, bounded, workspace-confined inspection plans | General-purpose scripting or implicit host-code execution; a separate supervised user-mode run is outside the OPL plan runtime |
+| Evidence Case v1 | Local JSON records and append-only hash chain | Digital signature or non-repudiation |
+| Rust desktop workspace | Slint-based inventory front end | Full parity with every Python inspection path |
+
+Live Plug-and-Play collection is Windows-specific. Offline package and saved-report workflows can run on supported hosts. Imported files are untrusted input and remain subject to parser and resource limits.
+
+OPlague does not install, remove, enable, disable or modify drivers; flash firmware; execute driver/installer payloads; load inspected DLLs; or certify device compatibility. Inspection does not prevent a separately selected user-mode executable or test from being launched through an isolated runner when that capability is implemented. A hash identifies bytes; it is not a publisher signature.
+
+## Architecture
+
+~~~text
+device / driver package / saved report
+                  |
+                  v
+        bounded read-only adapters
+                  |
+          +-------+-------+
+          v               v
+      device facts    package facts
+          +-------+-------+
+                  v
+          candidate + evidence model
+                  |
+                  v
+             local JSON report
+~~~
+
+The Python workbench is launched from oplague_app.py. The Rust workspace contains oplague-core, oplague-hardware and oplague-desktop; it is a separate application and adapter surface.
+
+## Requirements
+
+- Python 3.10 or newer for the Python workbench and tools.
+- Rust 1.85 or newer and Cargo for the Rust workspace.
+- Windows for live Plug-and-Play collection.
+
+## Run the Python workbench
 
 ~~~sh
 python oplague_app.py
