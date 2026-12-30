@@ -2,7 +2,7 @@
 # Decisions are pure and read-only; firmware, driver and device mutation stay disabled.
 # Author: Ivan-VHS
 
-craft valid_device_descriptor(device) {
+export craft valid_device_descriptor(device) {
     when kind(device) != "list" or size(device) != 6 {
         yield false
     }
@@ -21,7 +21,7 @@ craft valid_device_descriptor(device) {
     yield true
 }
 
-craft disposition(device) {
+export craft disposition(device) {
     when not valid_device_descriptor(device) {
         yield "INVALID_DESCRIPTOR"
     }
@@ -37,7 +37,7 @@ craft disposition(device) {
     yield "QUARANTINE"
 }
 
-craft grants_read_only_permission(device, permission) {
+export craft grants_read_only_permission(device, permission) {
     when disposition(device) != "READ_ONLY_APPROVED" {
         yield false
     }
