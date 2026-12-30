@@ -1,0 +1,68 @@
+{
+  "schema": "ivhs.ui-implementation-profile.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/OPlague",
+  "product": "OPlague Device Workbench",
+  "status": "existing-native-ui",
+  "primary_surface": "ui/app.slint",
+  "renderer": {
+    "framework": "Slint 1.19 native compiled UI",
+    "language": "Rust 2024 + Slint",
+    "platform": "Native desktop; host/provider capabilities vary",
+    "maturity": "implemented"
+  },
+  "supporting_stack": [
+    "Rust 2024 workspace",
+    "Slint",
+    "Cargo",
+    "device inventory core",
+    "bounded evidence snapshots"
+  ],
+  "shared_contracts": [
+    "Ivan-VHS/Reaper:docs/UI_ECOSYSTEM_REWORK_V1.md",
+    "Ivan-VHS/Reaper:schemas/ivhs-ui-implementation-profile.v1.schema.json",
+    "udrv package and hardware identity contracts"
+  ],
+  "reuse_from": [
+    {
+      "repository": "Ivan-VHS/Pytyliki",
+      "contract": "CPU/host profile and bounded hardware discovery",
+      "mode": "versioned-data"
+    },
+    {
+      "repository": "Ivan-VHS/Reaper",
+      "contract": "typed command, capability and evidence policy",
+      "mode": "policy"
+    },
+    {
+      "repository": "Ivan-VHS/DAK",
+      "contract": "Duck device and driver capability boundary",
+      "mode": "host-capability"
+    }
+  ],
+  "owned_surfaces": [
+    "device inventory",
+    "topology view",
+    "package inspector",
+    "hardware-ID match review",
+    "driver plan preview",
+    "scan/export receipts"
+  ],
+  "guardrails": [
+    "Inventory and package inspection remain read-only by default.",
+    "A UI click never authorizes a privileged host mutation.",
+    "Unavailable provider values are not displayed as zero.",
+    "Staging or driver changes require separate explicit authorization and recovery evidence."
+  ],
+  "next_steps": [
+    "Reflow the existing Slint MainWindow into navigation, focused workbench and evidence inspector regions.",
+    "Add compact-width navigation, resizable detail panels and row virtualization for large inventories.",
+    "Make scan freshness, source provider and permission state visible in the same visual grammar."
+  ],
+  "validation": [
+    "Run cargo fmt, cargo clippy and all Rust workspace tests.",
+    "Compile the Slint UI for each supported desktop target.",
+    "Test no-device, provider-unavailable, malformed-package and permission-denied states.",
+    "Verify reduced motion, keyboard navigation and text scaling."
+  ]
+}
