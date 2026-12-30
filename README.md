@@ -139,8 +139,7 @@ This runs the Python CLI/workbench tests and verification commands, Rust formatt
 
 ## Run the Python workbench
 
-**Explore:** [Documentation](docs/) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Releases](https://github.com/Ivan-VHS/OPlague/releases) · [License](LICENSE)
-## Repository Atlas
+**Explore:** [Evidence-First Workbench Experience v1](docs/DEVICE_WORKBENCH_EXPERIENCE_V1.md) · [Documentation](docs/) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Releases](https://github.com/Ivan-VHS/OPlague/releases) · [License](LICENSE) · [Licensing & collaboration](LICENSING_AND_COLLABORATION.md)
 
 A generated map of the product surfaces, module roots, architecture registries, entry points, tests and CI delivery paths.
 
