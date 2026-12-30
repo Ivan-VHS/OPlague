@@ -53,3 +53,7 @@ All non-trivial changes follow the PNO independent approval protocol. Automated 
 ## Approval, budget and language policy
 
 Update public documentation in the same change as code, CLI, schema, configuration or build behavior. Follow the compression and integrity standard; verify every retained contract against its source and preserve all limits, warnings and recovery behavior.
+
+## Shared Ivan-VHS style contract
+
+Apply the shared [Ivan-VHS / Infernal Systems Manifesto](IVAN_VHS_STYLE_MANIFESTO.md) and repository [AI context](SYSTEM_CONTEXT.prompt). This shared layer supplements, and never weakens, this repository's local architecture, safety, security, licensing, API/ABI, source-of-truth and verification requirements. Reuse existing capabilities before introducing new subsystems; keep side effects, resource limits and maturity evidence explicit; update tests and documentation with affected contracts.
