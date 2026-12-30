@@ -337,7 +337,11 @@ class OPlagueApp(tk.Tk):
         footer = ttk.Frame(self, padding=(14, 4, 14, 10)); footer.pack(fill="x")
         self.status = tk.StringVar(value="OPlague готов к управлению устройствами и драйверами.")
         ttk.Label(footer, textvariable=self.status, style="Muted.TLabel").pack(side="left")
-        ttk.Label(footer, text="Разработчик: Ivan-VHS", style="Muted.TLabel").pack(side="right")
+        ttk.Label(
+            footer,
+            text="Ctrl+F поиск · Ctrl+R обновить · Ctrl+O INF/ZIP · Ctrl+Shift+O пакетная · Ctrl+, движение",
+            style="Muted.TLabel",
+        ).pack(side="right")
         self.apply_visual_theme()
         self._motion = MotionController(self, app_key="oplague")
         self.drapery_accent.set_preferences(self._motion.preferences)
