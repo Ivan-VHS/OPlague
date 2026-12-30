@@ -1,0 +1,51 @@
+{
+  "schema": "reaper.ecosystem.integration.v1",
+  "version": "1.0.0",
+  "updated_at": "2026-12-30",
+  "toolchain": {
+    "repository": "Ivan-VHS/Reaper",
+    "path": "ecosystem/Reaper",
+    "pinned_commit": "feb5293fcedcd3c987ce2ec32b7ffb8259902f6e",
+    "source_extension": ".rpr",
+    "flow_operator": "::",
+    "minimum_python": "3.10",
+    "install": "python -m pip install --no-deps -e ecosystem/Reaper",
+    "check": "python -m reaper --check ecosystem/Reaper/tests/repository_fabric_v1.rpr",
+    "conformance": "python -m reaper ecosystem/Reaper/tests/repository_fabric_v1.rpr"
+  },
+  "integration_model": "canonical-reaper-source-with-versioned-domain-adapters",
+  "project": {
+    "id": "oplague",
+    "role": "Read-only hardware inventory, device/package inspection and source-attributed evidence",
+    "namespaces": [
+      "std.inspect",
+      "std.security.inspect"
+    ],
+    "adapter_state": "partial",
+    "native_boundaries": [
+      "Rust and Slint desktop/inspection services",
+      "C/C++ bounded helpers and package parsers"
+    ],
+    "reaper_targets": [
+      "inspection plan validation",
+      "normalized device/package evidence records",
+      "compatibility candidate reporting and policy orchestration"
+    ],
+    "constraints": [
+      "all imported device and package data is untrusted and bounded",
+      "inspection remains read-only",
+      "never install, remove, enable, disable, load or execute drivers or firmware",
+      "source hashes do not establish signer trust or security verdicts"
+    ]
+  },
+  "migration": {
+    "target": "repository-owned executable application, CLI, GUI, tests, validators and automation logic authored in Reaper .rpr",
+    "method": "vertical slices with golden, malformed and hostile package fixtures plus differential output and safety checks",
+    "legacy_retirement": "blocked until all evidence gates pass",
+    "third_party": "retain third-party code and licenses; do not copy or rewrite it"
+  },
+  "effects": {
+    "default": "pure",
+    "host_access": "explicit versioned adapter and capability grant"
+  }
+}
