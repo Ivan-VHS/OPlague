@@ -74,30 +74,21 @@ PALETTES: dict[str, dict[str, str]] = {
     "dark": _DARK_PALETTE,
     "light": _LIGHT_PALETTE,
     "dak": {
-        "bg": "#050507", "surface": "#101116", "elevated": "#1E2028",
-        "fg": "#FFFFFF", "secondary": "#F2F3F5", "muted": "#A1A6B3",
-        "heading": "#FFFFFF", "blue": "#FFD600", "blue_hover": "#FFF07A", "on_blue": "#050507",
-        "red": "#C43A45", "red_hover": "#D64C57", "on_red": "#FFFFFF",
-        "border": "#1E2028", "focus": "#FFD600", "selection": "#B88600",
-        "selection_fg": "#FFFFFF", "disabled": "#A1A6B3", "log": "#050507",
-        "log_text": "#FFFFFF", "mode": "dak",
-        "success": "#2EAD68", "warning": "#FFD600", "error": "#FF6B72", "info": "#6CA8FF",
-        "brand": "#FFD600", "brand_hover": "#FFF07A", "on_brand": "#050507",
-        "brand_secondary": "#FFD600", "on_brand_secondary": "#050507",
-        "page": "#050507", "surface_alt": "#1E2028", "text": "#FFFFFF",
-        "accent": "#FFD600", "accent_hover": "#FFF07A", "danger": "#C43A45",
-        "editor": "#101116", "editor_text": "#FFFFFF",
-        "glass": "#101116B8", "glass_elevated": "#1E2028",
-        "glass_border": "#FFFFFF1F", "glass_highlight": "#FFFFFF29",
-        "active_glass": "#FFD60024", "active_glass_border": "#FFD60073",
-        "light_glass": "#FFFFFFD1", "light_glass_border": "#0505071F",
-        "black_1": "#050507", "black_2": "#101116", "black_3": "#1E2028",
-        "yellow_1": "#FFD600", "yellow_2": "#FFF07A", "yellow_3": "#B88600",
-        "white_1": "#FFFFFF", "white_2": "#F2F3F5", "white_3": "#A1A6B3",
-        "gold_glint": "#FFF07A", "gold_soft": "#B88600", "progress_track": "#1E2028"
+        "bg": "#081B29", "surface": "#102B3D", "elevated": "#17384B",
+        "fg": "#EDF4F7", "secondary": "#C6D5DE", "muted": "#A1B6C1",
+        "heading": "#F3F8FA", "blue": "#7EB9D1", "blue_hover": "#9ACBE0", "on_blue": "#08202C",
+        "red": "#FF9A90", "red_hover": "#FFC0B6", "on_red": "#241012",
+        "border": "#3F6172", "focus": "#F0C27B", "selection": "#254A5E",
+        "selection_fg": "#FFFFFF", "disabled": "#92A3AE", "log": "#081B29",
+        "log_text": "#EDF4F7", "mode": "dak",
+        "success": "#8AC9A8", "warning": "#F0C27B", "error": "#FF938E", "info": "#8CBEDC",
+        "brand": "#7EB9D1", "brand_hover": "#9ACBE0", "on_brand": "#08202C",
+        "brand_secondary": "#F0C27B", "on_brand_secondary": "#1D1A11",
+        "page": "#081B29", "surface_alt": "#17384B", "text": "#EDF4F7",
+        "accent": "#7EB9D1", "accent_hover": "#9ACBE0", "danger": "#FF9A90",
+        "editor": "#102B3D", "editor_text": "#EDF4F7",
     },
 }
-
 
 def contrast_ratio(foreground: str, background: str) -> float:
     """Return WCAG contrast ratio for two #RRGGBB colors."""
@@ -119,14 +110,19 @@ def contrast_ratio(foreground: str, background: str) -> float:
 
 
 def _install_semantic_status_tokens() -> None:
-    """Install MORA status roles; the OPlague runtime stays dark and read-only."""
-    for palette in PALETTES.values():
-        palette.update({
-            "success": "#22C55E",
-            "warning": "#FFD700",
-            "error": "#EF4444",
-            "info": "#60A5FA",
-        })
+    """Normalize the fixed OPlague palette to Technical Atlas semantic roles."""
+    palette = PALETTES["dak"]
+    palette.update({
+        "success": "#8AC9A8",
+        "warning": "#F0C27B",
+        "error": "#FF938E",
+        "info": "#8CBEDC",
+        "brand": palette["blue"],
+        "brand_hover": palette["blue_hover"],
+        "on_brand": palette["on_blue"],
+        "brand_secondary": palette["focus"],
+        "on_brand_secondary": "#1D1A11",
+    })
 
 
 def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
