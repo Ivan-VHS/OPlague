@@ -1,0 +1,33 @@
+# OPLAG v2 static plan for local CPU-backed software GPU execution.
+# No cloud provisioning, provider calls, network operations or driver install occur.
+oplag 2
+project duck.software_gpu version "2.0.0" target "cloud-neutral"
+
+cloud primary provider generic region "local-cpu" topology single_region
+compute control_pool cloud primary class container min 1 max 1 cpu_millis 1000 memory_mib 512
+compute ampere_cpu_pool cloud primary class container min 0 max 4 cpu_millis 4000 memory_mib 8192
+compute rdna2_cpu_pool cloud primary class container min 0 max 4 cpu_millis 4000 memory_mib 8192
+storage runtime_report_store cloud primary kind object retention_days 30 encryption required residency "local-cpu"
+queue gpu_submission_queue cloud primary max_messages 65536 visibility_seconds 60
+network private_gpu_network cloud primary exposure private
+identity gpu_worker_identity cloud primary auth workload_identity
+
+service gpu_control_api cloud primary kind api replicas 1 compute control_pool network private_gpu_network identity gpu_worker_identity
+service ampere_software_worker cloud primary kind worker replicas 1 compute ampere_cpu_pool network private_gpu_network identity gpu_worker_identity
+service rdna2_software_worker cloud primary kind worker replicas 1 compute rdna2_cpu_pool network private_gpu_network identity gpu_worker_identity
+autoscale ampere_worker_scaling target ampere_software_worker min 0 max 4 metric queue_depth
+autoscale rdna2_worker_scaling target rdna2_software_worker min 0 max 4 metric queue_depth
+slo control_api_slo target gpu_control_api availability_milli 99900 latency_ms 250
+depends ampere_software_worker on gpu_submission_queue
+depends rdna2_software_worker on gpu_submission_queue
+depends gpu_control_api on runtime_report_store
+
+policy allow_driver_install false
+policy allow_dll_load false
+policy allow_network false
+policy allow_cloud_provisioning false
+policy allow_remote_execution false
+policy allow_public_network false
+policy allow_secret_export false
+policy static_inspection_only true
+policy max_file_bytes 536870912
