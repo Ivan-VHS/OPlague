@@ -171,7 +171,7 @@ class OPlagueApp(tk.Tk):
         header = ttk.Frame(self, style="Hero.TFrame", padding=(20, 14)); header.pack(fill="x", padx=14, pady=(12, 8))
         ttk.Label(header, text="OPLAGUE", style="HeroTitle.TLabel").pack(side="left")
         ttk.Label(header, text=self.locale.message("oplague.header.subtitle"), style="Eyebrow.TLabel").pack(side="left", padx=16)
-        ttk.Label(header, text="DAK", style="Brand.TLabel").pack(side="right")
+        ttk.Label(header, text="DUCK", style="Brand.TLabel").pack(side="right")
         self.theme_button = ttk.Button(
             header, text=f"MORA {self._theme_mode.title()}", command=self.toggle_visual_theme,
         )
