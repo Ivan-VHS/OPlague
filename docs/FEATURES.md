@@ -8,9 +8,10 @@
 | INF/ZIP | metadata, paths, SHA-256 and archive-risk triage | no payload execution; risk indicators are not malware verdicts |
 | Authenticode | Windows signature status, signer and timestamp metadata | selected files only; no safety verdict |
 | Architecture | x86/amd64/arm/arm64/ia64 mapping | target evidence |
-| Compatibility | exact normalized hardware-ID edges | candidate only; not Windows driver ranking |
-| UDRV v1 | manifest, file sizes, SHA-256 | bounded inspection |
-| OPL v1 | typed inspection programs for INF/UDRV/PE/SYS/DLL and JSON/INI; static PE imports/exports | workspace-confined inspection language; no arbitrary host code |
+| Compatibility | exact normalized hardware-ID edges | candidate only |
+| UDRV v1 | manifest, file sizes, SHA-256 | no install/load |
+| Framework Stack v1 | Nine named read-only framework components across Reaper, C#, Pytyliki C11, C++, PHP and PostgreSQL | Managed/reference adapters; desktop integration and Reaper toolchain conformance pending |
+| OPL v1 | typed inspection programs for INF/UDRV/PE/SYS/DLL and JSON/INI; static PE imports/exports | workspace-confined, bounded, read-only; no binary loading or device mutation |
 | Batch reports | ordered summaries and fingerprint | local only |
 | Evidence Case v1 | bounded local JSON case file, per-entry SHA-256 and append-only hash chain | hash chain is not a signature |
 | DRIVE-LENS | HMAC pseudonyms and provenance | no compatibility verdict |
