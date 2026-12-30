@@ -1,0 +1,39 @@
+{
+  "schema": "builder-upt.project.v1",
+  "project_id": "oplague",
+  "name": "OPlague",
+  "version": "development",
+  "description": "Builder-UPT plan for the Windows device and driver evidence workbench. Partial until executed on a supported host.",
+  "targets": [
+    {
+      "target_id": "rust-workspace",
+      "maturity": "partial",
+      "steps": [
+        {
+          "step_id": "build",
+          "dependencies": [],
+          "toolchain": "cargo",
+          "argv": [
+            "cargo",
+            "build",
+            "--workspace"
+          ],
+          "timeout_seconds": 3600
+        },
+        {
+          "step_id": "test",
+          "dependencies": [
+            "build"
+          ],
+          "toolchain": "cargo",
+          "argv": [
+            "cargo",
+            "test",
+            "--workspace"
+          ],
+          "timeout_seconds": 3600
+        }
+      ]
+    }
+  ]
+}
