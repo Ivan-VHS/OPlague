@@ -1,0 +1,74 @@
+{
+  "schema": "ivan-vhs.product-profile.v1",
+  "version": 1,
+  "identity": {
+    "brand": "Ivan-VHS",
+    "product_id": "oplague",
+    "product_name": "OPlague Evidence Workbench",
+    "domain": "device-and-driver-inspection"
+  },
+  "purpose": "Read-only hardware inventory, driver/package inspection, archive evidence and signed inventory reports.",
+  "runtime_stack": [
+    "Rust desktop and inventory core",
+    "C11 native provider bridges",
+    "Slint desktop frontend",
+    "Python analysis and release tools"
+  ],
+  "visual_contract": {
+    "structure_dark": "#101722",
+    "editorial_light": "#F4F7FB",
+    "signal_yellow": "#FFE600",
+    "product_accent": "#5D82BD",
+    "material": [
+      "layered surfaces",
+      "glass edge highlights",
+      "controlled translucency",
+      "tactile controls where physically meaningful"
+    ],
+    "layout": [
+      "4px/8px spacing rhythm",
+      "clear information hierarchy",
+      "high-density work areas",
+      "visible focus and keyboard navigation"
+    ],
+    "accessibility": {
+      "body_text_contrast_minimum": "4.5:1",
+      "focus_visible": true,
+      "color_never_only_signal": true,
+      "reduced_motion": true
+    },
+    "motion_ms": {
+      "micro": [
+        80,
+        140
+      ],
+      "panel": [
+        160,
+        240
+      ],
+      "context": [
+        260,
+        380
+      ]
+    }
+  },
+  "product_focus": [
+    "Read-only PCI/USB inventory",
+    "Evidence snapshot integrity and provenance",
+    "INF/ZIP/PE/COFF inspection",
+    "Archive traversal and signature boundaries",
+    "Explicit non-applied remediation plans"
+  ],
+  "non_negotiable_boundaries": [
+    "Inventory does not change drivers or device configuration",
+    "SHA-256 is integrity evidence, not publisher identity",
+    "Keep raw evidence immutable and separate from conclusions",
+    "Never silently apply repair plans"
+  ],
+  "implementation": {
+    "architecture": "Integrate existing subsystems and contracts before adding components. Preserve module boundaries and use adapters only where toolkits differ.",
+    "application_ui": "Native framework owned by the repository. HTML/CSS/JavaScript are not application-runtime UI; browser page content may be rendered by the selected browser engine.",
+    "tests": "Add regression tests at the owning module boundary; distinguish unit, integration, host and hardware evidence.",
+    "portability": "Keep optional platform and vendor accelerators optional; disclose unavailable providers."
+  }
+}
