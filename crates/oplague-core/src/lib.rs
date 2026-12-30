@@ -188,7 +188,7 @@ impl HealthScore {
 // the same fail-closed authorization contract.
 pub mod authorization;
 pub use authorization::{
-    AuthorizationError, AuthorizationEvidence, OperationAuthorization, OperationKind,
+    AuthorizationEvidence, AuthorizationError, OperationAuthorization, OperationKind,
     OperationPolicy,
 };
 
