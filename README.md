@@ -17,6 +17,10 @@ The desktop workflow tests and packages the Windows workbench and publishes `OPl
 
 **Requirements:** Python 3.10+. Windows is required for live device inventory; supported offline file and report workflows can run on other platforms.
 
+## Internal frontend migration
+
+The current HTML/JavaScript/CSS, Slint and Tkinter surfaces are tracked in [Internal Frontend Migration v1](docs/INTERNAL_FRONTEND_MIGRATION_V1.md), `.vhs/frontend-migration.v1.json` and `examples/frontend-migration.oplag`. Reaper is the target language for view/application semantics; Pytyliki is the intended native host/rendering owner. OPLAG only records the inventory; it does not render UI. Existing frontends remain compatibility surfaces until the replacement is executable and parity-tested.
+
 ## Primary workflows
 
 - Inspect Windows Plug-and-Play device identity, status and manufacturer metadata.

@@ -658,27 +658,10 @@ def build_manifest(source: str) -> dict[str, Any]:
         {key: value for key, value in resource.items() if not key.startswith("_")}
         for resource in program["resources"]
     ]
-    if program["language_version"] == 1:
-        return {
-            "schema": "oplag.manifest.v1",
-            "language": {
-                "id": "oplag",
-                "version": LANGUAGE_VERSION,
-                "source_sha256": hashlib.sha256(source.encode("utf-8")).hexdigest(),
-            },
-            "project": program["project"],
-            "resources": clean_resources,
-            "requirements": program["requirements"],
-            "policy": program["policy"],
-            "execution": {
-                "mode": "static_inspection_only",
-                "driver_install_attempted": False,
-                "native_library_loaded": False,
-                "payload_executed": False,
-                "network_accessed": False,
-            },
-        }
-
+    clean_surfaces = [
+        {key: value for key, value in surface.items() if not key.startswith("_")}
+        for surface in program.get("surfaces", [])
+    ]
     return {
         "schema": "oplag.manifest.v2",
         "language": {
