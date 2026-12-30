@@ -63,9 +63,15 @@ This section translates the owner's durable engineering preferences into reposit
 
 ### Execution and prioritization
 
-Apply [Quality and Clarity Assurance](docs/QUALITY_AND_CLARITY_ASSURANCE.md) to inspection, package evidence, identity reconciliation and all operator-facing diagnostics. Preserve non-mutating inspection, distinguish fact from inference and report unknown evidence explicitly. Any driver/device mutation must be broker-mediated, explicitly approved, journaled and recoverable; firmware writes remain outside this driver lifecycle.
+1. Inspect the real repository, working state, ownership map, dependency graph, contracts, tests and CI before editing.
+2. Rank work by user value, risk reduction, dependency leverage, maintainability and evidence—not by novelty or apparent size.
+3. Make the smallest semantically complete change that advances the larger roadmap. Avoid unrelated refactors, speculative frameworks and parallel edits to shared contracts.
+4. Complete a vertical slice end-to-end where feasible: implementation, negative/boundary tests, integration, docs and automated verification.
+5. When a broader capability is not yet supportable, implement and verify the strongest bounded slice; document the precise gap and next dependency rather than simulating completion.
+6. Use parallel contributors only for genuinely independent work with frozen interfaces, separate file ownership and an integration test. The coordinator owns contract reconciliation and final verification.
+7. Repair failures by root cause. After repeated attempts reveal an external or architectural blocker, stop looping, preserve logs and report the reproducible blocker and recovery path.
 
-## AutoForge inspection and transaction hardening
+### Quality and completion invariants
 
 - Every change must preserve or improve architectural clarity, reliability, security, reproducibility, modularity or developer efficiency; explain the trade-off when it cannot.
 - Keep public API/ABI, syscall, file-format, numerical, timing and hardware contracts versioned and regression-tested.
@@ -74,19 +80,10 @@ Apply [Quality and Clarity Assurance](docs/QUALITY_AND_CLARITY_ASSURANCE.md) to 
 - Keep user data and existing repository changes safe; review the full diff and verify the resulting branch/PR/CI state before reporting.
 - A task is complete only when its stated acceptance criteria pass or the remaining blocker is precisely documented with evidence, impact and a concrete next step.
 
-- Keep parsers, language adapters and quality automation non-mutating. Only the dedicated Windows transaction service may invoke the allowlisted PnPUtil actions behind explicit approval and recovery checks; no firmware or arbitrary host-configuration writes.
-- Treat package and device inputs as hostile. Bound archive expansion, entry count, paths, offsets, recursion, file size and integer arithmetic before parsing or copying.
-- Preserve source provenance and deterministic fingerprints. Unknown telemetry remains unknown; hardware-ID matches remain candidates, not certification.
-- Distinguish offline cross-platform parsing from Windows-only live inventory and test each boundary independently.
+### Ecosystem coherence
 
-## Portfolio alignment v1
+The ecosystem roadmap (DAK, Pytyliki, Kaskad, OPlague/Oplag, Reaper and Ventu/VentuSample) is a strategic direction, not proof that every proposed subsystem or product name is already implemented. Follow the checked-in federation, language profile, ADRs and repository-specific ownership as the current source of truth. Cross-repository changes require explicit versioned contracts, compatibility evidence and coordinated tests; do not force a migration merely to make repositories look uniform.
 
-This repository participates in the Ivan-VHS portfolio under the [Reaper Ecosystem Repository Integration v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/ECOSYSTEM_REPOSITORY_INTEGRATION_V1.md) and the [machine-readable repository registry](https://github.com/Ivan-VHS/Reaper/blob/main/.architecture/ecosystem-repository-registry.v1.json).
+### Required completion note
 
-Apply the shared [Ivan-VHS Code Style v1.1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_CODE_STYLE.md) together with this repository's existing language, domain, ABI, security and documentation standards. Local rules may refine the baseline but must not weaken it.
-
-Preserve native languages, product ownership, public APIs, ABIs, serialized formats, deterministic behavior, resource limits and existing safety boundaries. Reaper source files, a binding manifest or a layout-only CI gate are not proof of runtime integration; use the repository's recorded maturity and promote it only with executed adapter-level evidence. Keep changes focused: no mass renaming, blanket formatting or third-language runtime/tooling introduced solely for uniformity.
-
-## Continuity doctrine (mandatory)
-
-The [Continuity Doctrine v1](docs/CONTINUITY_DOCTRINE_V1.md) is normative for this repository. **C001–C100 are mandatory**. Keep each control's evidence status truthful; a planned control is not implemented evidence, and partial or implemented status requires an assigned executable verification and traceable evidence.
+Report: outcome and design choice; changed files/repositories; exact checks and results; contract/integration effects; Git/PR/CI/release state; remaining risks or external blockers. Keep it concise, factual and evidence-linked.
