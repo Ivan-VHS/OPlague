@@ -24,8 +24,7 @@ on:
       - ".github/workflows/merge-conveyor.yml"
 
   schedule:
-    - cron: "*/15 * * * *"
-
+    - cron: "19 */6 * * *"
   workflow_dispatch:
 
 permissions:
