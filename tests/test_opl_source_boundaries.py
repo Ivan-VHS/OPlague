@@ -13,7 +13,7 @@ class OplSourceBoundaryTests(unittest.TestCase):
     def test_reads_regular_utf8_source(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "inspection.opl"
-            path.write_text('workspace ".";\n', encoding="utf-8", newline="\n")
+            path.write_text('workspace ".";\n', encoding="utf-8")
             resolved, source = read_source_file(path)
             self.assertEqual(resolved, path.resolve())
             self.assertEqual(source, 'workspace ".";\n')
