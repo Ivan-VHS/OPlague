@@ -1,78 +1,63 @@
-# OPlague · MORA Device Workbench 2026
+# OPlague Imperial Blue — Design System
 
-## Product boundary
+## 1. Цветовая система
 
-OPlague is a local, read-only device inventory and evidence workbench. MORA changes presentation, not the hardware contract: scan, inspect and export evidence remain the supported operations. Driver, firmware, device configuration, kernel and ring-0 mutations remain unavailable unless separately specified and authorized by the product's security architecture.
+OPlague использует фиксированную пятицветную палитру. Она применяется к оболочке Workbench, навигации, панелям, кнопкам и Control Center. Палитра не переопределяет цвета импортированных материалов, измерений и технических доказательств.
 
-## Screens
+| Цвет | HEX | Основное назначение |
+|---|---|---|
+| Imperial Blue | `#0A2463` | Структура, навигация, главные действия и выбранные элементы |
+| Strawberry Red | `#FB3640` | Маркер ошибки, опасная граница и destructive outline |
+| Charcoal | `#605F5E` | Основной текст, вторичный текст и структурные границы |
+| Cerulean | `#247BA0` | Focus ring, вторичный акцент и активная обводка |
+| Alabaster Grey | `#E2E2E2` | Рабочий фон, панели и текст на Imperial Blue |
 
-- **Overview & Pulse:** actual inventory counts, scan status, evidence completeness and warnings. Unknown values stay unknown; no synthetic hardware metrics.
-- **Bus Topology:** PCI/PCIe/USB graph and node selection, with a stable details inspector.
-- **UDRV Unifier / Package Forge:** explicit source selection, manifest review, build and integrity verification for data-only bundles.
-- **Driver Evidence:** signed/verified/invalid/unknown states, source references, timestamps and checksums.
-- **Latency Lab:** only real provider data; unsupported ETW measurements remain N/A.
-- **Settings:** MORA Dark/Light, reduced motion, text scale and accessibility.
+Машиночитаемый источник: [`oplague-imperial-blue.v1.json`](../design-system/oplague-imperial-blue.v1.json). CSS и Qt адаптеры находятся рядом с ним.
 
-## Visual system
+## 2. Семантическое применение
 
-Smoked charcoal and walnut surfaces; brushed blue-silver for primary inspection actions; coral danger; warm porcelain for the light theme. The same 8 px grid, 44 px targets, 2 px focus and tactile hover/pressed states apply. The native Slint workbench remains responsive from a 900 logical-pixel window width; on compact windows, the inspector and secondary panels are expected to move to stacked layouts rather than hide data.
+- Холст и рабочие поверхности — Alabaster Grey; карточки отделяются Charcoal-границей и интервалами, а не дополнительными оттенками.
+- Шапка и боковая навигация — Imperial Blue с Alabaster Grey текстом.
+- Основная кнопка — Imperial Blue с Alabaster Grey текстом. При наведении она инвертируется в Alabaster Grey с Imperial Blue текстом и Cerulean границей.
+- Выбранный пункт навигации — Alabaster Grey на Imperial Blue области с текстом Imperial Blue.
+- Cerulean используется для рамки фокуса и вторичных границ, но не как мелкий текст на светлом фоне.
+- Strawberry Red используется как маркер, иконка или outline. Красная заливка с текстом запрещена для этой палитры.
 
-## Native architecture
+## 3. Контраст и доступность
 
-The Slint tree is the native view layer. Rust application services and `oplague-core` own device inventory, hardware adapter and evidence state. UI callbacks request only the declared read-only scan/export and safe bundle operations; they do not call arbitrary shell commands or privileged hardware interfaces.
+Относительные коэффициенты контраста рассчитаны по WCAG:
 
-- Базовый шаг: 8 logical px.
-- Минимальный размер окна: 1100×720 logical px.
-- Верхний header: около 56–64 px.
-- Sidebar: около 220 px.
-- Inspector drawer: около 360 px.
-- Радиус карточек: 12 px.
-- Радиус интерактивных control: 6–8 px.
-- Векторное масштабирование для HiDPI и 4K.
+| Пара | Контраст | Применение |
+|---|---:|---|
+| Imperial Blue / Alabaster Grey | 11.22:1 | обычный текст и интерфейс |
+| Charcoal / Alabaster Grey | 4.92:1 | обычный текст и вторичные подписи |
+| Cerulean / Alabaster Grey | 3.67:1 | фокус и графические границы, не мелкий текст |
+| Strawberry Red / Alabaster Grey | 2.84:1 | только графический маркер/outline |
+| Strawberry Red / Imperial Blue | 3.95:1 | только крупный графический сигнал |
 
-Размеры — исходные ориентиры; responsive режим адаптируется к меньшему размеру, а не обрезает контент.
+Клавиатурный focus остаётся видимым и не подменяется hover. Цвет никогда не является единственным способом передачи статуса: подпись и пиктограмма обязательны. Строки UNKNOWN, UNSUPPORTED, PARTIAL, INVALID и VERIFIED сохраняют собственную семантику.
 
-## 5. Элементы
+## 4. Геометрия и типографика
 
-- Primary action: синий фон, белый текст.
-- Secondary action: белый фон, синяя рамка и текст.
-- Destructive action: белый фон, красная рамка; красная заливка — только при явном подтверждении/наведении.
-- Status pill: OK, WARNING, ERROR, UNKNOWN и UNSUPPORTED имеют разные подписи и визуальные формы.
-- Driver badge: SIGNED/VERIFIED, INVALID, UNKNOWN и UNSIGNED не объединяются в один статус.
-- Таблицы: сортировка, поиск, фильтрация, закреплённый заголовок и видимый фокус.
-- Inspector Drawer: паспорт узла, идентификаторы, драйвер, доказательства, события и доступные операции.
+- Базовая шкала отступов: 4, 8, 12, 16, 24, 32 и 48 logical px.
+- Минимальная интерактивная область: 44×44 logical px.
+- UI-шрифт: Segoe UI Variable на Windows, затем Inter/Noto Sans и системный fallback.
+- Технические идентификаторы, версии, хеши и пути используют моноширинный шрифт.
+- Скругления и визуальные эффекты сдержанные; важнее читаемая иерархия инвентаризации, источников и доказательств.
 
-## 6. Duck Agent states
+## 5. Статусы, данные и границы продукта
 
-- Surface: спокойная утка, состояние соответствует фактическим данным.
-- Scanning: ограниченная анимация сканирования.
-- Finding: подсветка узла только после получения диагностики.
-- Critical: красный alert с сообщением и временем события.
-- Kernel Dive: экспертные представления доступны только при наличии данных провайдера.
-
-Движение не должно изображать DPC/ISR без настоящего источника. Предусмотреть reduced-motion.
-
-## 7. Доступность
-
-- Клавиатурная навигация и логичный порядок Tab.
-- Видимый focus ring толщиной около 2 px.
-- Контраст текста минимум WCAG AA для обычного текста.
-- Масштабирование UI и длинных идентификаторов.
-- Локализация без захардкоженной ширины текста.
-- Screen-reader labels на кнопках и интерактивных графах.
-- Описание конфликтов словами, не только цветом.
-
-## 8. Текущая реализация
-
-Первый Slint экран использует базовую палитру, sidebar, dashboard, карточки, read-only summary и сканирование. Полный набор 180 SVG-иконок, анимация маскота, граф топологии, Inspector Drawer, tray и HiDPI QA остаются задачами roadmap.
+- VERIFIED, WARNING, ERROR, UNKNOWN и UNSUPPORTED всегда имеют текстовую метку и соответствующую форму/иконку.
+- Strawberry Red не делает вывод об угрозе сам по себе: это только визуальный маркер уже определённого состояния.
+- Цвета измерений, технических графиков, спектров, импортированных изображений и пользовательских данных не перекрашиваются ради брендинга.
+- OPlague не является глобально read-only продуктом. Эта нативная Slint-поверхность в текущей сборке показывает не изменяющую систему инвентаризацию/инспекцию и существующий локальный экспорт снимка. Квалифицированный broker для привилегированных операций с драйверами/устройствами в этой сборке не подключён; интерфейс не должен выдавать такой backend за доступный.
+- Native Slint Desktop, Python/Tk Workbench и Control Center используют один и тот же смысловой порядок пяти цветов.
 
 
-## 9. Retro-Future Luxury shell layer
+## Cross-repository visual system
 
-The shared [Retro-Future Luxury UI Standard v1](RETRO_FUTURE_LUXURY_UI_STANDARD_V1.md) is applied as a material/interaction layer over Tri-Color Duck UI. The OPlague identity remains read-only, with cyan structural/measurement cues, amber attention, red critical states and neutral graphite/porcelain surfaces.
+The current consolidated design contract is [OPlague Ecosystem Visual Synthesis v2](uiux/OPLAGUE_ECOSYSTEM_VISUAL_SYNTHESIS_V2.md). It draws reusable composition and geometry from all ten accessible portfolio repositories while keeping OPlague's exact five-color palette and hardware-evidence semantics.
 
-The native Slint application compiles from `apps/desktop/ui/app.slint` (see `apps/desktop/build.rs`). The desktop receives a 68 px title/status band, graphite metal surfaces, slightly rounded active navigation, a 44 px action baseline and a restrained warm-metal primary action. The Tk utility theme exposes separate `MATERIAL_TOKENS`; the one-palette `PALETTES["dak"]` semantic contract is deliberately unchanged.
+## Prism Field graphical layer
 
-Symbian/Pocket PC interaction influence is limited to predictable option hierarchy, direct navigation and explicit command surfaces. Primary actions remain keyboard-focusable and labelled. XP-like depth is reserved for title chrome and pressed/active controls. Workbench data panes remain opaque.
-
-Read-only scope, package provenance, driver signatures, compatibility evidence and telemetry truth are unchanged. Material styling never implies that a driver operation or hardware scan occurred.
+OPlague adopts a product-specific adaptation of KUNGEN v3's structural graphics: axis, 45° direction, point route, measured ground line, flat facets and negative space. The seven-field editorial sequence is mapped to focus, context, passport, route, method, check and continuation. KUNGEN's logos, colors, martial-arts diagrams and curriculum assets are not imported. See [OPlague Prism Field v1](uiux/OPLAGUE_PRISM_FIELD_V1.md).
