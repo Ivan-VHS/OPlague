@@ -2,7 +2,7 @@
   "schema": "oplague.module-boundaries.v1",
   "version": 1,
   "repository": "Ivan-VHS/OPlague",
-  "status": "canonical-inspection-module-with-compatibility-facade-staged-ci-pending",
+  "status": "canonical-inspection-modules-and-helper-owners-declared; ci-pending",
   "modules": [
     {
       "id": "package-inspection",
