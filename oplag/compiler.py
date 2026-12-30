@@ -14,6 +14,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from .atoms import FundamentalAtomError, get_atom
 
 LANGUAGE_VERSION = "1.0.0"
 MAX_SOURCE_BYTES = 1024 * 1024
@@ -334,6 +335,7 @@ def _parse_source_versioned(source: str) -> dict[str, Any]:
     resource_ids: set[str] = set()
     resource_paths: set[str] = set()
     dependency_declarations: list[tuple[str, str, Token]] = []
+    atom_ids: set[str] = set()
     first_statement_seen = False
     byte_offset = 0
 
@@ -382,6 +384,18 @@ def _parse_source_versioned(source: str) -> dict[str, Any]:
                     command_token.column,
                     command_token.start,
                 )
+            continue
+
+        if command == "atom":
+            _expect_count(tokens, {2}, "atom")
+            atom_id = str(_value(tokens, 1, "identifier", "fundamental atom ID"))
+            try:
+                get_atom(atom_id)
+            except FundamentalAtomError as error:
+                _fail("OPLAG-E0051", str(error), tokens[1].line, tokens[1].column, tokens[1].start)
+            if atom_id in atom_ids:
+                _fail("OPLAG-E0052", f"duplicate atom ID {atom_id!r}", tokens[1].line, tokens[1].column, tokens[1].start)
+            atom_ids.add(atom_id)
             continue
 
         if command == "project":
@@ -607,6 +621,8 @@ def _parse_source_versioned(source: str) -> dict[str, Any]:
         "dependency_order": dependency_order,
         "policy": policy,
     }
+    if atom_ids:
+        result["atoms"] = sorted(atom_ids, key=lambda item: get_atom(item).ordinal)
     if language_version == 2:
         from .cloud import parse_cloud_source
 
@@ -661,7 +677,7 @@ def build_manifest(source: str) -> dict[str, Any]:
         {key: value for key, value in surface.items() if not key.startswith("_")}
         for surface in program.get("surfaces", [])
     ]
-    return {
+    manifest = {
         "schema": "oplag.manifest.v2",
         "language": {
             "id": "oplag",
@@ -687,6 +703,14 @@ def build_manifest(source: str) -> dict[str, Any]:
             "secrets_resolved": False,
         },
     }
+    if program.get("atoms"):
+        manifest["fundamental_atoms"] = {
+            "schema": "ivan-vhs.fundamental-atoms.v1",
+            "version": "1.0.0",
+            "ids": program["atoms"],
+            "execution": "catalog_only",
+        }
+    return manifest
 
 
 def manifest_json(source: str) -> str:
