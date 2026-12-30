@@ -67,58 +67,9 @@ fn inventory_text(snapshot: &oplague_core::InventorySnapshot) -> (String, String
     ];
 
     if snapshot.devices.is_empty() {
-        lines.push(if snapshot.supported {
-            "Провайдер не вернул устройств. Это не доказывает отсутствие оборудования.".to_owned()
-        } else {
-            "Для этой платформы пока нет работающего аппаратного провайдера.".to_owned()
-        });
-    } else {
-        for (index, device) in snapshot.devices.iter().enumerate() {
-            let driver = match &device.driver {
-                Some(binding) => format!(
-                    "{} · версия: {} · подпись: {}",
-                    binding.name,
-                    binding.version.as_deref().unwrap_or("неизвестна"),
-                    signature_label(binding.signature)
-                ),
-                None => "драйвер не определён провайдером".to_owned(),
-            };
-            let ids = if device.hardware_ids.is_empty() {
-                "не предоставлены".to_owned()
-            } else {
-                device.hardware_ids.join(", ")
-            };
-
-            lines.push(format!(
-                "{}. {}\n   Шина: {} · Состояние: {}\n   Instance ID: {}\n   Hardware ID: {}\n   Driver: {}",
-                index + 1,
-                device.friendly_name,
-                bus_label(device.bus),
-                status_label(device.status),
-                device.instance_id,
-                ids,
-                driver
-            ));
-            lines.push(String::new());
-        }
-    }
-
-    if !snapshot.warnings.is_empty() {
-        lines.push("Ограничения и предупреждения провайдера:".to_owned());
-        for warning in &snapshot.warnings {
-            lines.push(format!("• {warning}"));
-        }
-        lines.push(String::new());
-    }
-
-    lines.push(
-        "Только чтение: эта операция не меняла конфигурацию устройств и не устанавливала драйверы."
-            .to_owned(),
-    );
-    if !snapshot.coverage_complete {
-        lines.push(
-            "Индекс здоровья не рассчитывается: покрытие инвентаризации не подтверждено как полное."
-                .to_owned(),
+        return (
+            "Устройства не обнаружены".to_owned(),
+            "Сканирование завершено; проверьте доступность системного инвентаризатора.".to_owned(),
         );
     }
 
@@ -164,7 +115,7 @@ fn apply_snapshot(window: &MainWindow, snapshot: &InventorySnapshot) {
     } else {
         "provider unavailable"
     };
-    window.set_status_text(
+    window.set_status_message(
         format!(
             "{} · {} · coverage complete: {}\n{}",
             snapshot.platform,
@@ -252,7 +203,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Err(error) => format!("Экспорт снимка не выполнен: {}", error),
         };
         if let Some(window) = export_window.upgrade() {
-            window.set_status_text(message.into());
+            window.set_status_message(message.into());
         }
     });
 
@@ -273,14 +224,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 window.get_usb_count(),
                 window.get_device_count()
             );
-            window.set_status_text(message.into());
+            window.set_status_message(message.into());
         }
     });
 
     let udb_window = window.as_weak();
     window.on_udb_requested(move || {
         if let Some(window) = udb_window.upgrade() {
-            window.set_status_text(
+            window.set_status_message(
                 "UDB · нормализованная модель устройств доступна только для чтения; управляющие операции не подключены."
                     .into(),
             );
@@ -290,7 +241,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let packages_window = window.as_weak();
     window.on_packages_requested(move || {
         if let Some(window) = packages_window.upgrade() {
-            window.set_status_text(
+            window.set_status_message(
                 "Пакеты и обновления · API проверки и установки пакетов не подключён. Системных изменений не выполнялось."
                     .into(),
             );
@@ -300,7 +251,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let latency_window = window.as_weak();
     window.on_latency_requested(move || {
         if let Some(window) = latency_window.upgrade() {
-            window.set_status_text(
+            window.set_status_message(
                 "Лаборатория задержек · ETW/DPC/ISR провайдер ещё не подключён; значения не подменяются."
                     .into(),
             );
@@ -310,8 +261,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let snapshots_window = window.as_weak();
     window.on_snapshots_requested(move || {
         if let Some(window) = snapshots_window.upgrade() {
-            window.set_status_text(
-                "Snapshot & Recovery · история сохранённых снимков ещё не подключена. Используйте Export snapshot для создания локального файла."
+            window.set_status_message(
+                "Time Duck · история сохранённых снимков ещё не подключена. Используйте Export snapshot для создания локального файла."
                     .into(),
             );
         }
@@ -321,7 +272,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     window.on_warnings_requested(move || {
         if let Some(window) = warnings_window.upgrade() {
             let warnings = window.get_warnings_text();
-            window.set_status_text(warnings);
+            window.set_status_message(warnings);
         }
     });
 
