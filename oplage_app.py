@@ -165,9 +165,9 @@ class OPlagueApp(tk.Tk):
         self._text_size = 10
         self._mono_font = tkfont.Font(self, family="Consolas", size=self._text_size)
         self._device_sort_state: dict[str, bool] = {}
-        header = ttk.Frame(self, padding=(16, 12)); header.pack(fill="x")
-        ttk.Label(header, text="OPLAGUE", style="Title.TLabel").pack(side="left")
-        ttk.Label(header, text=self.locale.message("oplague.header.subtitle"), style="Muted.TLabel").pack(side="left", padx=16)
+        header = ttk.Frame(self, style="Hero.TFrame", padding=(20, 14)); header.pack(fill="x", padx=14, pady=(12, 8))
+        ttk.Label(header, text="OPLAGUE", style="HeroTitle.TLabel").pack(side="left")
+        ttk.Label(header, text=self.locale.message("oplague.header.subtitle"), style="Eyebrow.TLabel").pack(side="left", padx=16)
         ttk.Label(header, text="DAK", style="Brand.TLabel").pack(side="right")
         self.theme_choice = ttk.Combobox(
             header, state="readonly", width=27, values=tuple(NATURAL_THEME_OPTIONS),
@@ -335,13 +335,9 @@ class OPlagueApp(tk.Tk):
         self.report = ScrolledText(packages, wrap="word", font=("Consolas", 10), state="disabled")
         self.report.pack(fill="both", expand=True)
         footer = ttk.Frame(self, padding=(14, 4, 14, 10)); footer.pack(fill="x")
-        self.status = tk.StringVar(value="OPlague готов к управлению устройствами и драйверами.")
-        ttk.Label(footer, textvariable=self.status, style="Muted.TLabel").pack(side="left")
-        ttk.Label(
-            footer,
-            text="Ctrl+F поиск · Ctrl+R обновить · Ctrl+O INF/ZIP · Ctrl+Shift+O пакетная · Ctrl+, движение",
-            style="Muted.TLabel",
-        ).pack(side="right")
+        self.status = tk.StringVar(value=self.locale.message("oplague.status.readOnly"))
+        ttk.Label(footer, textvariable=self.status, style="Status.TLabel").pack(side="left")
+        ttk.Label(footer, text="Разработчик: Ivan-VHS", style="Muted.TLabel").pack(side="right")
         self.apply_visual_theme()
         self._motion = MotionController(self, app_key="oplague")
         self.drapery_accent.set_preferences(self._motion.preferences)
