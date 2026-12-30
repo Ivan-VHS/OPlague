@@ -18,9 +18,8 @@ component NavButton inherits Rectangle {
         height: parent.height;
         vertical-alignment: center;
         text: root.label;
-        color: root.active ? #E8C56F : #E8E8E8;
-        font-size: 15px;
-        font-weight: root.active ? 700 : 500;
+        color: root.active ? #FFE600 : #E5EDF2;
+        font-size: 16px;
     }
 
     TouchArea { clicked => { root.activated(); } }
@@ -163,7 +162,7 @@ export component MainWindow inherits Window {
         // Persistent product context.
         Rectangle {
             height: 64px;
-            background: #141A1D;
+            background: #0A0A0A;
             HorizontalLayout {
                 padding-left: 22px;
                 padding-right: 24px;
@@ -226,7 +225,7 @@ export component MainWindow inherits Window {
 
         if root.width >= 1180px: Rectangle {
             height: 44px;
-            background: #182126;
+            background: #17191D;
             HorizontalLayout {
                 padding-left: 18px;
                 padding-right: 20px;
@@ -377,7 +376,7 @@ export component MainWindow inherits Window {
 
                         Rectangle {
                             height: 148px;
-                            background: #171717;
+                            background: #17191D;
                             border-width: 1px;
                             border-color: #72D5A6;
                             border-radius: 12px;
@@ -509,7 +508,7 @@ export component MainWindow inherits Window {
                         }
 
                         Rectangle {
-                            background: #171717;
+                            background: #17191D;
                             border-width: 1px;
                             border-color: #354A44;
                             border-radius: 12px;
@@ -714,7 +713,7 @@ export component MainWindow inherits Window {
                         spacing: 12px;
                         Rectangle {
                             height: 130px;
-                            background: #171717;
+                            background: #17191D;
                             border-width: 1px;
                             border-color: #354A44;
                             border-radius: 12px;
