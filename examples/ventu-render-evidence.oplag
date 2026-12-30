@@ -1,0 +1,27 @@
+# OPLAG v2: static capacity model for Ventu render and QC receipts.
+# Compilation is offline and data-only. This file does not provision services.
+oplag 2
+project ventu.render_evidence version "1.0.0" target "cloud-neutral"
+
+cloud primary provider generic region "eu-central-1" topology single_region
+compute signal_audit_pool cloud primary class container min 1 max 4 cpu_millis 2000 memory_mib 4096
+storage render_receipts cloud primary kind object retention_days 180 encryption required residency "eu-central-1"
+queue quality_reports cloud primary max_messages 100000 visibility_seconds 60
+network private_ingress cloud primary exposure private
+identity audit_identity cloud primary auth workload_identity
+
+service render_quality_auditor cloud primary kind worker replicas 1 compute signal_audit_pool network private_ingress identity audit_identity
+autoscale audit_scaling target render_quality_auditor min 1 max 4 metric queue_depth
+slo audit_slo target render_quality_auditor availability_milli 99500 latency_ms 2500
+depends render_quality_auditor on quality_reports
+depends render_quality_auditor on render_receipts
+
+policy allow_driver_install false
+policy allow_dll_load false
+policy allow_network false
+policy allow_cloud_provisioning false
+policy allow_remote_execution false
+policy allow_public_network false
+policy allow_secret_export false
+policy static_inspection_only true
+policy max_file_bytes 536870912
