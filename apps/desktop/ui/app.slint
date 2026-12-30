@@ -8,8 +8,11 @@ component NavButton inherits Rectangle {
     height: 48px;
     border-radius: 14px;
     border-width: 1px;
-    border-color: active ? #59D99E : #3C5149;
-    background: active ? #263A32 : #202B27;
+    border-color: active ? #FFE600 : #4A4A4A;
+    background: active ? #343638 : #1B2025;
+    drop-shadow-blur: 10px;\n    drop-shadow-color: #00000088;\n    drop-shadow-offset-y: 3px;
+    animate background { duration: 180ms; easing: ease-out; }
+    animate border-color { duration: 180ms; easing: ease-out; }
 
     Text {
         x: 14px;
@@ -58,8 +61,11 @@ component PrimaryAction inherits Rectangle {
     height: 50px;
     border-radius: 14px;
     border-width: 1px;
-    border-color: root.action-enabled ? #59D99E : #3C5149;
-    background: root.action-enabled ? #59D99E : #202B27;
+    border-color: root.action-enabled ? #FFE600 : #4A4A4A;
+    background: root.action-enabled ? #FFE600 : #1B2025;
+    drop-shadow-blur: 14px;\n    drop-shadow-color: #00000099;\n    drop-shadow-offset-y: 4px;
+    animate background { duration: 160ms; easing: ease-out; }
+    animate border-color { duration: 160ms; easing: ease-out; }
 
     Text {
         width: parent.width;
@@ -119,10 +125,11 @@ component MetricCard inherits Rectangle {
     in property <string> value: "";
     in property <string> detail: "";
 
-    background: #0C1110;
+    background: #101519;
     border-width: 1px;
-    border-color: #3C5149;
-    border-radius: 5px;
+    border-color: #46545A;
+    border-radius: 8px;
+    drop-shadow-blur: 18px;\n    drop-shadow-color: #00000077;\n    drop-shadow-offset-y: 5px;
 
     VerticalLayout {
         padding: 17px;
