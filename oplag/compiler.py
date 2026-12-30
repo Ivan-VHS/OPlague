@@ -258,7 +258,62 @@ def _safe_relative_path(value: str, token: Token, label: str) -> str:
     return value
 
 
-def _parse_source_versioned(source: str) -> dict[str, Any]:
+
+def _resolve_dependencies(
+    resources: list[dict[str, Any]],
+    declarations: list[tuple[str, str, Token]],
+) -> list[str]:
+    """Resolve a deterministic prerequisite-first order without executing resources."""
+    by_id = {resource["id"]: resource for resource in resources}
+    dependents: dict[str, list[str]] = {resource_id: [] for resource_id in by_id}
+    pending: dict[str, int] = {resource_id: 0 for resource_id in by_id}
+    seen: set[tuple[str, str]] = set()
+
+    for resource_id, dependency_id, token in declarations:
+        if resource_id not in by_id:
+            _fail("OPLAG-E0035", f"dependency source {resource_id!r} is not declared",
+                  token.line, token.column, token.start)
+        if dependency_id not in by_id:
+            _fail("OPLAG-E0036", f"dependency target {dependency_id!r} is not declared",
+                  token.line, token.column, token.start)
+        if resource_id == dependency_id:
+            _fail("OPLAG-E0037", "a resource cannot depend on itself",
+                  token.line, token.column, token.start)
+        edge = (resource_id, dependency_id)
+        if edge in seen:
+            _fail("OPLAG-E0038", f"duplicate dependency {resource_id!r} -> {dependency_id!r}",
+                  token.line, token.column, token.start)
+        seen.add(edge)
+        by_id[resource_id].setdefault("dependencies", []).append(dependency_id)
+        dependents[dependency_id].append(resource_id)
+        pending[resource_id] += 1
+
+    for resource in resources:
+        if "dependencies" in resource:
+            resource["dependencies"].sort()
+
+    ready = sorted(resource_id for resource_id, count in pending.items() if count == 0)
+    order: list[str] = []
+    while ready:
+        current = ready.pop(0)
+        order.append(current)
+        for dependent in sorted(dependents[current]):
+            pending[dependent] -= 1
+            if pending[dependent] == 0:
+                ready.append(dependent)
+                ready.sort()
+
+    if len(order) != len(resources):
+        cycle_nodes = sorted(resource_id for resource_id, count in pending.items() if count > 0)
+        token = next((item[2] for item in declarations
+                      if item[0] in cycle_nodes and item[1] in cycle_nodes),
+                     Token("identifier", "depends", 1, 1, 0, 0))
+        _fail("OPLAG-E0039", f"resource dependency cycle: {', '.join(cycle_nodes)}",
+              token.line, token.column, token.start)
+    return order
+
+
+def parse_source(source: str) -> dict[str, Any]:
     """Parse the supported line-oriented OPLAG v1 declaration subset."""
     if not isinstance(source, str):
         raise TypeError("source must be text")
@@ -280,7 +335,6 @@ def _parse_source_versioned(source: str) -> dict[str, Any]:
     resource_ids: set[str] = set()
     resource_paths: set[str] = set()
     dependency_declarations: list[tuple[str, str, Token]] = []
-    atom_ids: set[str] = set()
     first_statement_seen = False
     byte_offset = 0
 
@@ -637,7 +691,7 @@ def build_manifest(source: str) -> dict[str, Any]:
         "resources": clean_resources,
         "surfaces": clean_surfaces,
         "requirements": program["requirements"],
-        "cloud": program["cloud"],
+        "dependency_order": program["dependency_order"],
         "policy": program["policy"],
         "execution": {
             "mode": "static_cloud_plan_only",
