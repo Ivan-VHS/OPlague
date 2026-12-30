@@ -15,10 +15,10 @@
     "Python analysis and release tools"
   ],
   "visual_contract": {
-    "structure_dark": "#101722",
-    "editorial_light": "#F4F7FB",
+    "structure_dark": "#0C1110",
+    "editorial_light": "#F1F6F3",
     "signal_yellow": "#FFE600",
-    "product_accent": "#5D82BD",
+    "product_accent": "#59D99E",
     "material": [
       "layered surfaces",
       "glass edge highlights",
@@ -50,7 +50,12 @@
         260,
         380
       ]
-    }
+    },
+    "rules": [
+      "Use the product's existing product-palette.v2.json as the canonical source for accent and surfaces.",
+      "Use signal yellow only for the shared Ivan-VHS focus/action semantic where the product system allows it.",
+      "Never repaint diagnostic, waveform, measurement or evidence data as brand chrome."
+    ]
   },
   "product_focus": [
     "Read-only PCI/USB inventory",
