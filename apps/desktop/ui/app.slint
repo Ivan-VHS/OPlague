@@ -441,86 +441,8 @@ export component MainWindow inherits Window {
                             }
                         }
                     }
-                    if root.current-page == "Топология шин": VerticalLayout {
-                        spacing: 12px;
-                        Rectangle {
-                            background: #111315;
-                            border-width: 1px;
-                            border-color: #34373D;
-                            border-radius: 5px;
-                            VerticalLayout {
-                                padding: 18px;
-                                spacing: 10px;
-                                Text { text: "ТОПОЛОГИЯ ПО РЕЗУЛЬТАТАМ СКАНИРОВАНИЯ"; color: #FFD700; font-size: 11px; }
-                                Text { text: root.topology-summary; color: #FFFFFF; font-size: 16px; }
-                                Text { text: root.topology-details; color: #A6A6A6; font-size: 13px; }
-                                PrimaryAction {
-                                    label: root.scan-busy ? "Сканирование…" : "Обновить топологию";
-                                    action-enabled: !root.scan-busy;
-                                    width: 230px;
-                                    activated => { root.scan-requested(); }
-                                }
-                            }
-                        }
-                    }
-                    if root.current-page == "Унификатор UDB": VerticalLayout {
-                        spacing: 12px;
-                        Rectangle {
-                            background: #111315;
-                            border-width: 1px;
-                            border-color: #34373D;
-                            border-radius: 5px;
-                            VerticalLayout {
-                                padding: 18px;
-                                spacing: 10px;
-                                Text { text: "НОРМАЛИЗОВАННЫЕ ЗАПИСИ УСТРОЙСТВ"; color: #FFD700; font-size: 11px; }
-                                Text {
-                                    text: root.normalized-devices;
-                                    color: #FFFFFF;
-                                    font-size: 12px;
-                                    font-family: "monospace";
-                                    wrap: word-wrap;
-                                }
-                                PrimaryAction {
-                                    label: root.scan-busy ? "Сканирование…" : "Обновить записи";
-                                    action-enabled: !root.scan-busy;
-                                    width: 230px;
-                                    activated => { root.scan-requested(); }
-                                }
-                            }
-                        }
-                    }
-                    if root.current-page == "Диагностика": VerticalLayout {
-                        spacing: 12px;
-                        Rectangle {
-                            background: #111315;
-                            border-width: 1px;
-                            border-color: #34373D;
-                            border-radius: 5px;
-                            VerticalLayout {
-                                padding: 18px;
-                                spacing: 10px;
-                                Text { text: "СОСТОЯНИЕ АДАПТЕРА И ПОЛНОТА ДОКАЗАТЕЛЬСТВ"; color: #FFD700; font-size: 11px; }
-                                Text {
-                                    text: root.diagnostics-summary;
-                                    color: #FFFFFF;
-                                    font-size: 12px;
-                                    font-family: "monospace";
-                                    wrap: word-wrap;
-                                }
-                                PrimaryAction {
-                                    label: root.scan-busy ? "Сканирование…" : "Повторить диагностику";
-                                    action-enabled: !root.scan-busy;
-                                    width: 230px;
-                                    activated => { root.scan-requested(); }
-                                }
-                            }
-                        }
-                    }
-                    if root.current-page != "Обзор и пульс"
-                        && root.current-page != "Топология шин"
-                        && root.current-page != "Унификатор UDB"
-                        && root.current-page != "Диагностика": VerticalLayout {
+
+                    if root.current-page != "Обзор и пульс": VerticalLayout {
                         spacing: 12px;
                         Rectangle {
                             height: 130px;
