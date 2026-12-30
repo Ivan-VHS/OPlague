@@ -41,20 +41,18 @@ def spacing_px(index: int) -> int:
     return VISUAL_SPACING_SCALE_PX[min(index, len(VISUAL_SPACING_SCALE_PX) - 1)]
 
 _DARK_PALETTE: dict[str, str] = {
-    "bg":"#0C1110","surface":"#151D1B","elevated":"#202B27",
-    "fg":"#F3F8F5","secondary":"#CBDAD3","muted":"#91A79C",
-    "heading":"#F3F8F5","blue":"#59D99E","blue_hover":"#83E8B8","on_blue":"#081C12",
-    "red":"#B4473F","red_hover":"#CB5A50","on_red":"#FFFFFF",
-    "border":"#3C5149","focus":"#7AE8B6","selection":"#1E3C30",
-    "selection_fg":"#F3F8F5","disabled":"#91A79C","log":"#0C1110","log_text":"#F3F8F5",
-    "success":"#79C59B","warning":"#E7B65D","error":"#E1736A","info":"#68BCE6",
-    "brand":"#59D99E","brand_hover":"#83E8B8","on_brand":"#081C12","on_brand_hover":"#081C12",
-    "brand_secondary":"#202B27","on_brand_secondary":"#F3F8F5",
-    "page":"#0C1110","surface_alt":"#202B27","text":"#F3F8F5",
-    "accent":"#59D99E","accent_hover":"#83E8B8","danger":"#E1736A",
-    "editor":"#151D1B","editor_text":"#F3F8F5","mode":"dark",
-    "glass":"#151D1B","glass_elevated":"#202B27","glass_border":"#3C5149",
-    "gold_glint":"#59D99E","gold_soft":"#202B27","progress_track":"#202B27",
+    "bg":"#08090B", "surface":"#111417", "elevated":"#171B1F",
+    "fg":"#FFFFFF", "secondary":"#D5D9D8", "muted":"#A4ACB0",
+    "heading":"#FFFFFF", "blue":"#F4D34E", "blue_hover":"#FFE27A", "on_blue":"#080808",
+    "red":"#9E5048", "red_hover":"#87443D", "on_red":"#FFFFFF",
+    "border":"#343A40", "focus":"#F4D34E", "selection":"#3B3520",
+    "selection_fg":"#FFFFFF", "disabled":"#8B9498", "log":"#08090B", "log_text":"#FFFFFF",
+    "success":"#8EAA82", "warning":"#E6B968", "error":"#D1847B", "info":"#9CB6C7",
+    "brand":"#F4D34E", "brand_hover":"#FFE27A", "on_brand":"#080808", "on_brand_hover":"#080808",
+    "brand_secondary":"#2E2E2E", "on_brand_secondary":"#FFFFFF",
+    "page":"#08090B", "surface_alt":"#171B1F", "text":"#FFFFFF",
+    "accent":"#F4D34E", "accent_hover":"#FFE27A", "danger":"#9E5048",
+    "editor":"#111417", "editor_text":"#FFFFFF", "mode":"dark",
 }
 _LIGHT_PALETTE: dict[str, str] = {
     "bg":"#F1F6F3","surface":"#FFFFFF","elevated":"#E6EFEB",
@@ -75,7 +73,24 @@ _LIGHT_PALETTE: dict[str, str] = {
 PALETTES: dict[str, dict[str, str]] = {
     "dark": _DARK_PALETTE,
     "light": _LIGHT_PALETTE,
-    "dak": dict(_DARK_PALETTE),
+    "dak": {
+        "bg": "#08090B", "surface": "#111417", "elevated": "#171B1F",
+        "fg": "#FFFFFF", "secondary": "#D5D9D8", "muted": "#A4ACB0",
+        "heading": "#FFFFFF", "blue": "#F4D34E", "blue_hover": "#FFE27A", "on_blue": "#080808",
+        "red": "#9E5048", "red_hover": "#87443D", "on_red": "#FFFFFF",
+        "border": "#343A40", "focus": "#F4D34E", "selection": "#3B3520",
+        "selection_fg": "#FFFFFF", "disabled": "#8B9498", "log": "#08090B",
+        "log_text": "#FFFFFF", "mode": "dak",
+        "success": "#8EAA82", "warning": "#E6B968", "error": "#D1847B", "info": "#9CB6C7",
+        "brand": "#F4D34E", "brand_hover": "#FFE27A", "on_brand": "#080808", "on_brand_hover": "#080808",
+        "brand_secondary": "#2E2E2E", "on_brand_secondary": "#FFFFFF",
+        "page": "#08090B", "surface_alt": "#171B1F", "text": "#FFFFFF",
+        "accent": "#F4D34E", "accent_hover": "#FFE27A", "danger": "#9E5048",
+        "editor": "#111417", "editor_text": "#FFFFFF",
+        "glass": "#111417", "glass_elevated": "#171B1F",
+        "glass_border": "#343A40", "gold_glint": "#F4D34E",
+        "gold_soft": "#2E2E2E", "progress_track": "#2E2E2E",
+    },
 }
 
 
@@ -113,15 +128,16 @@ def contrast_ratio(foreground: str, background: str) -> float:
 def _install_semantic_status_tokens() -> None:
     """Keep DAK status colors muted and reserve the brand accent for interaction."""
     PALETTES["dak"].update({
-        "success": "#38C58A",
-        "warning": "#FFE600",
-        "error": "#FF6B72",
-        "info": "#8FB3CF",
-        "brand": "#FFE600",
-        "brand_hover": "#FFF29A",
-        "on_brand": "#050505",
-        "brand_secondary": "#D7D7D2",
-        "on_brand_secondary": "#050505",
+        "success": "#8EAA82",
+        "warning": "#E6B968",
+        "error": "#D1847B",
+        "info": "#9CB6C7",
+        "brand": "#F4D34E",
+        "brand_hover": "#FFE27A",
+        "on_brand": "#080808",
+        "on_brand_hover": "#080808",
+        "brand_secondary": "#2E2E2E",
+        "on_brand_secondary": "#FFFFFF",
     })
 
 _install_semantic_status_tokens()
@@ -566,12 +582,12 @@ def apply_native_backdrop(root: tk.Misc) -> bool:
 
 # Premium shell materials and task chrome. These are not semantic status colors.
 MATERIAL_TOKENS: dict[str, str | int] = {
-    "chassis": "#050505",
-    "frame": "#141414",
-    "frame_edge": "#3A3A3A",
-    "surface_glass": "#141414",
-    "surface_opaque": "#141414",
-    "surface_raised": "#1F1F1F",
+    "chassis": "#08090B",
+    "frame": "#111417",
+    "frame_edge": "#343A40",
+    "surface_glass": "#111417",
+    "surface_opaque": "#111417",
+    "surface_raised": "#171B1F",
     "metal_edge": "#666666",
     "specular": "rgba(255, 255, 255, .05)",
     "target_min_px": MINIMUM_INTERACTIVE_TARGET_PX,
