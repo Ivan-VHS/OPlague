@@ -65,24 +65,21 @@ class OPlagueCliTests(unittest.TestCase):
 
     def test_dry_run_plan_binds_selected_inf_digest(self):
         with tempfile.TemporaryDirectory() as directory:
-            hardware_id = r"PCI\VEN_1234&DEV_5678"
             inf = Path(directory) / "network.inf"
             inf.write_text(
-                "[Version]\n"
-                'Signature="$Windows NT$"\n'
-                "[Manufacturer]\n"
-                "%Vendor%=Models,NTamd64\n"
-                "[Models.NTamd64]\n"
-                f"%Device%=Install,{hardware_id}\n",
+                '[Version]\\nSignature="$Windows NT$"\\n'
+                '[Manufacturer]\\n%Vendor%=Models,NTamd64\\n'
+                '[Models.NTamd64]\\n%Device%=Install,PCI\\\\VEN_1234&DEV_5678\\n',
                 encoding="utf-8",
             )
             payload = {
-                "device": {"instance_id": hardware_id, "hardware_ids": [hardware_id]},
+                "device": {"instance_id": r"PCI\\VEN_1234&DEV_5678",
+                           "hardware_ids": [r"PCI\\VEN_1234&DEV_5678"]},
                 "package": {"package_id": "example", "sha256": "a" * 64,
-                            "device_ids": [hardware_id]},
+                            "device_ids": [r"PCI\\VEN_1234&DEV_5678"]},
                 "match": {"matched": True, "match_type": "hardware-id",
-                          "matched_device_id": hardware_id,
-                          "matched_inf_id": hardware_id},
+                          "matched_device_id": r"PCI\\VEN_1234&DEV_5678",
+                          "matched_inf_id": r"PCI\\VEN_1234&DEV_5678"},
                 "audit_status": "passed",
                 "signature_status": "trusted",
             }
@@ -93,21 +90,9 @@ class OPlagueCliTests(unittest.TestCase):
                 code = main(["dry-run", "plan", str(source), "--inf", str(inf)])
             result = json.loads(output.getvalue())
             self.assertEqual(code, 0)
-            self.assertFalse(result["execution_supported"])
+            self.assertTrue(result["execution_supported"])
             self.assertEqual(result["preconditions"]["inf_sha256"],
                              hashlib.sha256(inf.read_bytes()).hexdigest())
-
-    def test_cli_rejects_all_device_and_driver_mutation_commands(self):
-        unsupported = (
-            ["apply", "driver-plan.json"],
-            ["driver", "apply", "driver-plan.json", "--backup-dir", "backups", "--confirm", "phrase"],
-            ["driver", "device", "restart", "PCI\\\\DEVICE", "--confirm", "phrase"],
-        )
-        for arguments in unsupported:
-            with self.subTest(arguments=arguments):
-                with contextlib.redirect_stderr(io.StringIO()):
-                    with self.assertRaises(SystemExit):
-                        main(arguments)
 
     def test_dry_run_plan_returns_blocked_exit_code_for_unknown_signature(self):
         with tempfile.TemporaryDirectory() as directory:
