@@ -8,9 +8,9 @@ OPlague is a Windows device and driver workbench. Inventory and package inspecti
 
 ## Visual reference
 
-![OPlague Workbench screenshot](assets/screenshots/oplague-workbench.png)
+![OPlague visual preview](docs/uiux/hero.svg)
 
-The screenshot shows the committed Workbench surface. The [hero artwork](docs/uiux/hero.svg) and [concept board](docs/uiux/concept-board.svg) are design references, not proof that every illustrated control is implemented.
+The committed visual material is a design reference, not a verified screenshot of the running Workbench. No screenshot file could be confirmed at the previously referenced path. The [concept board](docs/uiux/concept-board.svg) is likewise a design reference, not proof that every illustrated control is implemented.
 
 ## Operator workflow
 
