@@ -2,26 +2,25 @@
 <title id="title">OPLAGUE — IVAN-VHS PORTFOLIO</title>
 <desc id="desc">READ-ONLY HARDWARE &amp; DRIVER ANALYSIS. Imperial Noir &amp; Glass portfolio presentation with a restrained VHS timecode and signal motif.</desc>
 <defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B0D0C"/><stop offset=".55" stop-color="#151918"/><stop offset="1" stop-color="#252827"/></linearGradient>
-  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#FFFFFF" stroke-opacity=".055" stroke-width="1"/></pattern>
-  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFC928" stop-opacity=".9"/><stop offset="1" stop-color="#FFC928" stop-opacity="0"/></linearGradient>
+  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#E2E2E2" stroke-opacity=".055" stroke-width="1"/></pattern>
+  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#247BA0" stop-opacity=".9"/><stop offset="1" stop-color="#247BA0" stop-opacity="0"/></linearGradient>
 </defs>
-<rect width="1200" height="320" fill="url(#noir)"/>
+<rect width="1200" height="320" fill="#0A2463"/>
 <rect width="1200" height="320" fill="url(#grid)"/>
-<path d="M0 0 H1200 V8 H0Z" fill="#FFC928"/>
-<path d="M0 312 H1200 V320 H0Z" fill="#FFC928"/>
-<path d="M0 0 L210 0 L0 210Z" fill="#FFC928" opacity=".055"/>
-<path d="M720 0 H770 L570 320 H520Z M790 0 H820 L620 320 H590Z" fill="#FFC928" opacity=".06"/>
-<rect x="42" y="40" width="7" height="240" fill="#FFC928"/>
-<text x="78" y="68" fill="#FFC928" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="3">UTKA / INSPECTION</text>
-<text x="78" y="163" fill="#FFFFFF" font-family="Inter,Arial,sans-serif" font-size="86" font-weight="900" letter-spacing="-2">OPLAGUE</text>
-<text x="82" y="207" fill="#FFC928" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="800" letter-spacing="1.8">READ-ONLY HARDWARE & DRIVER ANALYSIS</text>
-<text x="82" y="249" fill="#E4E0D6" font-family="Inter,Arial,sans-serif" font-size="18">Inspect evidence. Preserve provenance. Never modify the device.</text>
+<path d="M0 0 H1200 V8 H0Z" fill="#247BA0"/>
+<path d="M0 312 H1200 V320 H0Z" fill="#247BA0"/>
+<path d="M0 0 L210 0 L0 210Z" fill="#247BA0" opacity=".055"/>
+<path d="M720 0 H770 L570 320 H520Z M790 0 H820 L620 320 H590Z" fill="#247BA0" opacity=".06"/>
+<rect x="42" y="40" width="7" height="240" fill="#247BA0"/>
+<text x="78" y="68" fill="#E2E2E2" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="3">UTKA / INSPECTION</text>
+<text x="78" y="163" fill="#E2E2E2" font-family="Inter,Arial,sans-serif" font-size="86" font-weight="900" letter-spacing="-2">OPLAGUE</text>
+<text x="82" y="207" fill="#E2E2E2" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="800" letter-spacing="1.8">READ-ONLY HARDWARE & DRIVER ANALYSIS</text>
+<text x="82" y="249" fill="#E2E2E2" font-family="Inter,Arial,sans-serif" font-size="18">Inspect evidence. Preserve provenance. Never modify the device.</text>
 <path d="M82 272 H760" stroke="url(#edge)" stroke-width="3"/>
-<text x="82" y="297" fill="#8F897E" font-family="IBM Plex Mono,Consolas,monospace" font-size="12" letter-spacing="2">UNIFIED UI/UX 2026 · 50 PRODUCT PATTERNS · ACCESSIBLE BY DESIGN</text>
-<rect x="865" y="35" width="290" height="250" rx="18" fill="#0B0D0C" stroke="#FFC928" stroke-opacity=".7" stroke-width="2"/>
-<rect x="880" y="50" width="260" height="220" rx="12" fill="url(#grid)" stroke="#FFFFFF" stroke-opacity=".12"/>
-<path d="M1030 72 L1120 105 V168 C1120 215 1081 245 1030 263 C979 245 940 215 940 168 V105Z" fill="none" stroke="#3975A8" stroke-width="7"/><circle cx="1020" cy="150" r="35" fill="none" stroke="#FFFFFF" stroke-width="5"/><path d="M1046 177 L1088 219" stroke="#FFC928" stroke-width="11" stroke-linecap="round"/><path d="M1000 150 H1040 M1020 130 V170" stroke="#FFC928" stroke-width="3"/>
-<circle cx="892" cy="63" r="3" fill="#FFC928"/><circle cx="907" cy="63" r="3" fill="#FFFFFF" opacity=".6"/><circle cx="922" cy="63" r="3" fill="#FFFFFF" opacity=".3"/>
-<text x="1140" y="295" fill="#8F897E" font-family="IBM Plex Mono,Consolas,monospace" font-size="11" text-anchor="end">IVHS / OPLAGUE</text>
+<text x="82" y="297" fill="#E2E2E2" font-family="IBM Plex Mono,Consolas,monospace" font-size="12" letter-spacing="2">UNIFIED UI/UX 2026 · 50 PRODUCT PATTERNS · ACCESSIBLE BY DESIGN</text>
+<rect x="865" y="35" width="290" height="250" rx="18" fill="#0A2463" stroke="#247BA0" stroke-opacity=".7" stroke-width="2"/>
+<rect x="880" y="50" width="260" height="220" rx="12" fill="url(#grid)" stroke="#E2E2E2" stroke-opacity=".12"/>
+<path d="M1030 72 L1120 105 V168 C1120 215 1081 245 1030 263 C979 245 940 215 940 168 V105Z" fill="none" stroke="#247BA0" stroke-width="7"/><circle cx="1020" cy="150" r="35" fill="none" stroke="#E2E2E2" stroke-width="5"/><path d="M1046 177 L1088 219" stroke="#247BA0" stroke-width="11" stroke-linecap="round"/><path d="M1000 150 H1040 M1020 130 V170" stroke="#247BA0" stroke-width="3"/>
+<circle cx="892" cy="63" r="3" fill="#247BA0"/><circle cx="907" cy="63" r="3" fill="#E2E2E2" opacity=".6"/><circle cx="922" cy="63" r="3" fill="#FB3640" opacity=".95"/>
+<text x="1140" y="295" fill="#E2E2E2" font-family="IBM Plex Mono,Consolas,monospace" font-size="11" text-anchor="end">IVHS / OPLAGUE</text>
 </svg>

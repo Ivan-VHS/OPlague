@@ -1,4 +1,8 @@
-"""Compatibility facade for the canonical OPlague MORA theme module."""
+"""Compatibility import for the canonical OPlague Imperial Blue theme (legacy DAK key).
+
+The application theme is maintained once at the repository root. This module
+keeps legacy tools-first import paths on that same implementation.
+"""
 from __future__ import annotations
 
 import sys

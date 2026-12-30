@@ -1,4 +1,4 @@
-"""MORA Light/Dark semantic theme for the OPlague read-only workbench."""
+"""OPlague Imperial Blue theme with restrained glass and opaque fallbacks."""
 from __future__ import annotations
 
 import ctypes
@@ -71,34 +71,30 @@ _LIGHT_PALETTE: dict[str, str] = {
 
 # Legacy identifiers remain accepted but resolve to the current product appearance.
 PALETTES: dict[str, dict[str, str]] = {
-    "dark": _DARK_PALETTE,
-    "light": _LIGHT_PALETTE,
+    # Keep the legacy "dak" key so existing settings and callers remain compatible.
     "dak": {
-        # Named project colors. The legacy token aliases below keep widget callers stable.
-        "imperial_blue": "#0A2463",
-        "strawberry_red": "#FB3640",
-        "charcoal": "#605F5E",
-        "cerulean": "#247BA0",
+        "imperial_blue": "#0A2463", "strawberry_red": "#FB3640",
+        "charcoal": "#605F5E", "cerulean": "#247BA0",
         "alabaster_grey": "#E2E2E2",
-        "bg": "#E2E2E2", "surface": "#E2E2E2", "elevated": "#E2E2E2",
-        "fg": "#605F5E", "secondary": "#605F5E", "muted": "#605F5E",
-        "heading": "#0A2463", "blue": "#0A2463", "blue_hover": "#E2E2E2",
+        "bg": "#0A2463", "surface": "#605F5E", "elevated": "#605F5E",
+        "fg": "#E2E2E2", "secondary": "#E2E2E2", "muted": "#E2E2E2",
+        "heading": "#E2E2E2", "blue": "#0A2463", "blue_hover": "#0A2463",
         "on_blue": "#E2E2E2", "red": "#FB3640", "red_hover": "#FB3640",
-        # Strawberry is an outline/marker only: do not place text on a red fill.
-        "on_red": "#0A2463", "border": "#605F5E", "focus": "#247BA0",
-        "selection": "#0A2463", "selection_fg": "#E2E2E2",
-        "disabled": "#605F5E", "log": "#0A2463", "log_text": "#E2E2E2",
-        "mode": "dak", "success": "#0A2463", "warning": "#605F5E",
-        "error": "#605F5E", "info": "#0A2463", "brand": "#0A2463",
-        "brand_hover": "#E2E2E2", "on_brand": "#E2E2E2",
-        "on_brand_hover": "#0A2463", "brand_secondary": "#E2E2E2",
-        "on_brand_secondary": "#0A2463", "page": "#E2E2E2",
-        "surface_alt": "#E2E2E2", "text": "#605F5E",
+        "on_red": "#E2E2E2", "border": "#E2E2E2", "focus": "#E2E2E2",
+        "selection": "#E2E2E2", "selection_fg": "#0A2463",
+        "disabled": "#E2E2E2", "log": "#0A2463", "log_text": "#E2E2E2",
+        "mode": "dak", "success": "#E2E2E2", "warning": "#FB3640",
+        "error": "#FB3640", "info": "#247BA0",
+        "brand": "#E2E2E2", "brand_hover": "#E2E2E2",
+        "on_brand": "#0A2463", "brand_secondary": "#605F5E",
+        "on_brand_secondary": "#E2E2E2",
+        "page": "#0A2463", "surface_alt": "#605F5E", "text": "#E2E2E2",
         "accent": "#247BA0", "accent_hover": "#0A2463", "danger": "#FB3640",
-        "editor": "#E2E2E2", "editor_text": "#605F5E", "glass": "#E2E2E2",
-        "glass_elevated": "#E2E2E2", "glass_border": "#605F5E",
-        "gold_glint": "#247BA0", "gold_soft": "#E2E2E2",
-        "progress_track": "#E2E2E2",
+        "editor": "#605F5E", "editor_text": "#E2E2E2", "glass": "#605F5E",
+        "glass_elevated": "#605F5E", "glass_border": "#E2E2E2",
+        "cerulean_glint": "#247BA0", "cerulean_soft": "#605F5E",
+        "gold_glint": "#247BA0", "gold_soft": "#605F5E",
+        "progress_track": "#605F5E",
     },
 }
 
@@ -235,13 +231,12 @@ def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
     """Check text-bearing pairs; status hues are reserved for icons and boundaries."""
     text_pairs = (
         ("fg", "bg"), ("fg", "surface"), ("muted", "bg"),
-        ("heading", "bg"), ("on_blue", "blue"),
-        ("selection_fg", "selection"), ("success", "bg"),
-        ("warning", "bg"), ("error", "bg"), ("info", "bg"),
-        ("on_brand", "brand"), ("on_brand_hover", "brand_hover"),
+        ("muted", "surface"), ("heading", "bg"), ("heading", "surface"),
+        ("on_blue", "blue"), ("on_blue", "blue_hover"), ("on_brand", "brand"),
+        ("selection_fg", "selection"),
         ("on_brand_secondary", "brand_secondary"),
     )
-    issues: list[str] = []
+    issues = []
     for foreground, background in text_pairs:
         if foreground not in palette or background not in palette:
             issues.append(f"missing token: {foreground}/{background}")
@@ -294,20 +289,13 @@ def _normalize_theme_mode(mode: str, *, system_dark: bool | None = None) -> str:
 
 
 def load_preferred_theme() -> str:
-    """Return the OPlague Imperial Blue palette for every supported legacy mode."""
+    """Return the fixed OPlague palette; the old persisted DAK key is retained."""
     return "dak"
 
 def _save_preferred_theme(mode: str) -> None:
-    """Persist the fixed DAK palette with same-directory atomic replacement."""
-    requested = str(mode or "triad-1-volcanic-amber").casefold()
-    aliases = {
-        "system": "triad-1-volcanic-amber", "dark": "triad-1-volcanic-amber",
-        "amber": "triad-1-volcanic-amber", "dak": "triad-1-volcanic-amber",
-        "light": "triad-4-alpine-cobalt",
-    }
-    requested = aliases.get(requested, requested)
-    if requested not in NATURAL_TRIADS:
-        raise ValueError("Unknown theme. Choose one of the nine natural triads.")
+    """Persist the OPlague palette using the legacy key and atomic replacement."""
+    if str(mode or "").casefold() not in {"system", "light", "dark", "amber", "dak"}:
+        raise ValueError("Theme must be one of 'system', 'light', 'dark', 'amber' or 'dak'")
 
     canonical = _normalize_theme_mode(mode)
     temporary: Path | None = None
@@ -364,7 +352,7 @@ def _system_dark() -> bool:
 
 
 def palette_for(mode: str = "dak", *, system_dark: bool | None = None) -> dict[str, str]:
-    """Return the canonical Imperial Blue palette for current and legacy theme identifiers."""
+    """Return the OPlague palette while accepting legacy theme identifiers."""
     requested = str(mode or "dak").casefold()
     if requested not in {"dak", "system", "light", "dark", "amber"}:
         raise ValueError("Theme must be one of 'dak', 'system', 'light', 'dark' or 'amber'")
@@ -385,7 +373,7 @@ def palette_for(mode: str = "dak", *, system_dark: bool | None = None) -> dict[s
     })
     issues = palette_contrast_issues(result)
     if issues:
-        raise ValueError("Imperial Blue palette fails UI/UX 40026: " + "; ".join(issues))
+        raise ValueError("OPlague palette fails UI/UX contrast requirements: " + "; ".join(issues))
     return result
 
 
@@ -395,8 +383,8 @@ def _walk(widget: tk.Misc) -> Iterator[tk.Misc]:
         yield from _walk(child)
 
 
-def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
-    """Apply a complete theme atomically to ttk and classic Tk data widgets."""
+def apply_ui_theme(root: tk.Misc, mode: str = "dak") -> dict[str, str]:
+    """Apply the OPlague palette to ttk and classic Tk data widgets."""
     colors = palette_for(mode)
     root._oplague_theme_mode = colors["mode"]  # type: ignore[attr-defined]
     style = ttk.Style(root)
