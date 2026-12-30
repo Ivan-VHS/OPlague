@@ -10,7 +10,9 @@ The root [README](../README.md) is the product entry point for purpose, capabili
 - [UDRV format v1](UDRV_FORMAT_V1.md) — package manifest, path rules and resource bounds.
 - [Development status](FEATURES.md) — use the feature matrix as the current source for implementation maturity.
 
-## Evidence and trust
+- [LCO environmental sensor evidence profile](ENVIRONMENTAL_SENSOR_EVIDENCE_LCO_V1.md) — read-only inspection of environmental instrumentation and driver/package provenance; preserves the no-install/no-flash boundary.
+- [Facility Evidence Snapshot v1](../schemas/oplage.facility-snapshot.v1.schema.json) — device inventory and declared sensor capabilities only; actual measurement streams stay in Pytyliki/DAK.
+- [LCO scientific continuity NEXT-10](engineering/next10/lco-scientific-continuity-v1.md) — ten evidence-gated repository-specific stages, dependencies, risks and Known/Inferred/Unknown status.
 
 - [Device compatibility graph](DEVICE_COMPATIBILITY_GRAPH.md) — exact hardware-ID candidates, not a compatibility certificate.
 - [Authenticode](AUTHENTICODE.md) — selected-file signature metadata and trust boundary.
