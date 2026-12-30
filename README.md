@@ -143,6 +143,25 @@ OPlague is distributed under [Apache-2.0](LICENSE).
 
 This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
 
-## Governance: approvals, amounts and language choice
 
-See [the approval, amounts and language policy](docs/APPROVAL_BUDGET_LANGUAGE_POLICY_V1.md) and [its machine-readable profile](governance/approval-policy.v1.json). C, C++ and C# are accepted by module ownership and target constraints; no blanket migration is required. Non-zero spending remains blocked until currency, budget and approval bands are configured. Policy files do not replace verified GitHub Rulesets or CI enforcement.
+## Driver & Shell Manager v1
+
+OPlague now includes a platform-independent policy/planning layer for deterministic
+driver-candidate review, exact hardware-ID matching, version pinning, offline
+catalog metadata, protected cache-retention plans, preflight checks, a transaction
+state machine, explicit-consent aggregate telemetry and quiet shell-notification
+rules.
+
+This layer is deliberately **plan-only**. It does not install, remove, enable,
+disable, load or roll back drivers. No privileged system service, production cloud
+provider, artifact downloader or native tray/context-menu provider is claimed as
+implemented. A successful preflight is not an execution authorization.
+
+- [Driver & Shell Manager v1 architecture](docs/DRIVER_SHELL_MANAGER_V1.md)
+- [ADR-0003: plan-only driver operation boundary](docs/adr/0003-driver-manager-plan-only-boundary.md)
+- Rust crate: crates/oplague-manager/
+
+Reaper now supplies both the bounded UDRV resource-budget policy and a fail-closed
+operation-preflight contract that can only admit a plan for display;
+ Pytyliki processor evidence and MEMENTO local-first records are optional peer
+contracts, not implicit runtime dependencies.

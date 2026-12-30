@@ -80,23 +80,16 @@ pub fn notification_decision(
     preferences: &ShellPreferences,
     activity: &ActivityContext,
 ) -> NotificationDecision {
-    if severity == EventSeverity::Info {
-        return NotificationDecision::Suppress;
-    }
+    if severity == EventSeverity::Info { return NotificationDecision::Suppress; }
     if severity == EventSeverity::Warning && !preferences.routine_warnings_enabled {
         return NotificationDecision::Suppress;
     }
     if severity == EventSeverity::Critical && !preferences.critical_notifications_enabled {
         return NotificationDecision::Suppress;
     }
-    if activity.should_defer() {
-        return NotificationDecision::Defer;
-    }
-    if severity == EventSeverity::Critical {
-        NotificationDecision::ShowCritical
-    } else {
-        NotificationDecision::ShowWarning
-    }
+    if activity.should_defer() { return NotificationDecision::Defer; }
+    if severity == EventSeverity::Critical { NotificationDecision::ShowCritical }
+    else { NotificationDecision::ShowWarning }
 }
 
 /// One incoming event to be grouped for the shell.
@@ -127,14 +120,12 @@ pub struct GroupedShellEvent {
 pub fn group_shell_events(events: &[ShellEvent]) -> Vec<GroupedShellEvent> {
     let mut groups: BTreeMap<String, GroupedShellEvent> = BTreeMap::new();
     for event in events {
-        let group = groups
-            .entry(event.category.clone())
-            .or_insert_with(|| GroupedShellEvent {
-                category: event.category.clone(),
-                severity: event.severity,
-                event_count: 0,
-                examples: Vec::new(),
-            });
+        let group = groups.entry(event.category.clone()).or_insert_with(|| GroupedShellEvent {
+            category: event.category.clone(),
+            severity: event.severity,
+            event_count: 0,
+            examples: Vec::new(),
+        });
         group.event_count = group.event_count.saturating_add(1);
         group.severity = group.severity.max(event.severity);
         if group.examples.len() < 3 && !group.examples.contains(&event.device_label) {
@@ -150,41 +141,24 @@ mod tests {
 
     #[test]
     fn routine_events_are_silent_by_default() {
-        let result = notification_decision(
-            EventSeverity::Warning,
-            &ShellPreferences::default(),
-            &ActivityContext::default(),
-        );
+        let result = notification_decision(EventSeverity::Warning, &ShellPreferences::default(), &ActivityContext::default());
         assert_eq!(result, NotificationDecision::Suppress);
     }
 
     #[test]
     fn critical_events_are_deferred_during_recording_or_fullscreen() {
-        let activity = ActivityContext {
-            recording: true,
-            ..ActivityContext::default()
-        };
-        let result = notification_decision(
-            EventSeverity::Critical,
-            &ShellPreferences::default(),
-            &activity,
-        );
+        let activity = ActivityContext { recording: true, ..ActivityContext::default() };
+        let result = notification_decision(EventSeverity::Critical, &ShellPreferences::default(), &activity);
         assert_eq!(result, NotificationDecision::Defer);
     }
 
     #[test]
     fn hotplug_events_are_grouped_and_bounded() {
-        let events = (0..8)
-            .map(|index| ShellEvent {
-                category: "usb".to_owned(),
-                device_label: format!("USB device {index}"),
-                severity: if index == 7 {
-                    EventSeverity::Critical
-                } else {
-                    EventSeverity::Info
-                },
-            })
-            .collect::<Vec<_>>();
+        let events = (0..8).map(|index| ShellEvent {
+            category: "usb".to_owned(),
+            device_label: format!("USB device {index}"),
+            severity: if index == 7 { EventSeverity::Critical } else { EventSeverity::Info },
+        }).collect::<Vec<_>>();
         let grouped = group_shell_events(&events);
         assert_eq!(grouped.len(), 1);
         assert_eq!(grouped[0].event_count, 8);

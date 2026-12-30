@@ -42,6 +42,26 @@ The Python workbench is oplage_app.py, with the correctly named oplague_app.py c
 
 ## Package inspection boundary
 
-The bounded INF/ZIP inspector is owned by oplague/inspection.py, separately from the management service. It contains package-size, archive-entry, expanded-size, compression-ratio and INF-size limits. It does not extract or execute package payloads. The management service accepts a regular .inf input, validates its package-local catalog signature and hashes the package tree before staging or installation.
+The bounded INF/ZIP inspector is owned by `oplague/inspection.py`, separately
+from the Tkinter workbench. The module contains the package-size, archive-entry,
+expanded-size, compression-ratio and INF-size limits; it never extracts or
+executes driver content. The GUI consumes this API, while the correctly named
+`oplague_app.py` compatibility entry point imports inspection functions from
+the package directly. Existing package-inspection regression tests remain the
+acceptance suite for the unchanged parsing and archive-safety behavior.
 
-Linux/macOS can inspect saved data. Live PnP and the current transaction backend are Windows-only. There is no firmware, raw device IOCTL, arbitrary registry or device-removal backend in this release.
+
+## Driver & Shell Manager
+
+The platform-independent manager policy crate is documented in
+[DRIVER_SHELL_MANAGER_V1.md](DRIVER_SHELL_MANAGER_V1.md). It sits after the
+existing read-only inventory and package-inspection adapters and before the
+unprivileged desktop. It ranks metadata candidates, evaluates preflight
+conditions, models a bounded transaction state machine, plans offline-cache
+retention and decides notification visibility.
+
+This layer is plan-only. It has no privileged executor, cloud transport,
+artifact downloader, persistent transaction store or installed OS shell
+extension. The desktop reports those missing providers rather than claiming
+that they are active. See [ADR-0003](adr/0003-driver-manager-plan-only-boundary.md)
+for the security boundary.
