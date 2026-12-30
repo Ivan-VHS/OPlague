@@ -152,15 +152,10 @@ impl HealthScore {
     /// Penalties: 25 points per failed device, 15 per confirmed unresolved
     /// conflict, and 20 per invalid driver signature. Result is clamped to 0..=100.
     pub fn from_evidence(evidence: HealthEvidence) -> Option<Self> {
-        Self::explain(evidence).map(|explanation| explanation.score)
-    }
-
-    /// Return the score and each documented contribution to it.
-    ///
-    /// Incomplete or empty evidence is not scored, so an unknown result cannot
-    /// be confused with a healthy score.
-    pub fn explain(evidence: HealthEvidence) -> Option<HealthExplanation> {
-        if !evidence.coverage_complete || evidence.total_devices == 0 {
+        if !evidence.coverage_complete ||
+            evidence.total_devices == 0 ||
+            evidence.failed_devices > evidence.total_devices
+        {
             return None;
         }
 
