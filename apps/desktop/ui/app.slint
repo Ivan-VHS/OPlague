@@ -83,6 +83,11 @@ export component MainWindow inherits Window {
 
     in-out property <string> current-page: "Обзор и пульс";
     in-out property <string> devices-summary: "Инвентаризация…";
+    in-out property <string> device-count: "0";
+    in-out property <string> pci-count: "0";
+    in-out property <string> usb-count: "0";
+    in-out property <string> device-list: "Сканирование не выполнялось.";
+    in-out property <string> warnings-text: "Предупреждения ещё не получены.";
     in-out property <string> status-message: "Подготовка локального адаптера…";
     in-out property <string> device-count: "0";
     in-out property <string> pci-count: "0";
@@ -177,7 +182,7 @@ export component MainWindow inherits Window {
                 MenuButton {
                     label: "Файл";
                     active: root.current-page == "Журнал";
-                    activated => { root.current-page = "Журнал"; root.snapshots-requested(); }
+                    activated => { root.current-page = "Журнал"; root.export-requested(); }
                 }
                 MenuButton {
                     label: "Обзор";
@@ -203,9 +208,9 @@ export component MainWindow inherits Window {
                     activated => { root.current-page = "Диагностика"; root.warnings-requested(); }
                 }
                 MenuButton {
-                    label: "Пакеты";
-                    active: root.current-page == "Пакеты драйверов";
-                    activated => { root.current-page = "Пакеты драйверов"; root.packages-requested(); }
+                    label: "Устройства";
+                    active: root.current-page == "Унификатор UDB" || root.current-page == "Пакеты драйверов";
+                    activated => { root.current-page = "Унификатор UDB"; root.udb-requested(); }
                 }
                 MenuButton {
                     label: "Профили";
@@ -215,7 +220,12 @@ export component MainWindow inherits Window {
                 MenuButton {
                     label: "Настройки";
                     active: root.current-page == "Настройки";
-                    activated => { root.current-page = "Настройки"; root.status-text = "Изменения системы отключены: текущая сборка работает только на чтение."; }
+                    activated => { root.current-page = "Настройки"; }
+                }
+                MenuButton {
+                    label: "Система";
+                    active: root.current-page == "Time DAK";
+                    activated => { root.current-page = "Time DAK"; root.snapshots-requested(); }
                 }
                 Rectangle { horizontal-stretch: 1; background: transparent; }
                 Text {
