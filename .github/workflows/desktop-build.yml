@@ -53,7 +53,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Compile and test
         run: |
-          python -m compileall -q oplague_app.py oplage_app.py oplague tests
+          python tools/native_surface_gate.py
+          python control-center/validate.py
+          python -m oplague.lang web-check examples/web/hello.opl
+          python -m compileall -q oplague_app.py oplage_app.py oplague control-center tools tests
           python tools/validate_visual_canon.py ui_theme.py
           python tools/validate_engineering_evolution.py
           python -m unittest discover -s tests -v
