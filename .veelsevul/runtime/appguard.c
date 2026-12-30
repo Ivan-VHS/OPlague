@@ -1,6 +1,5 @@
 #include "appguard.h"
 #include <string.h>
-
 static int vee_valid_context(unsigned level, const char *rule, const char *object) {
     return level >= 1U && level <= 666U && rule != NULL && rule[0] != '\0' &&
            object != NULL && object[0] != '\0';
