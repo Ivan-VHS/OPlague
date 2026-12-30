@@ -1,0 +1,26 @@
+# Static capacity model only. OPLAG does not provision or execute this service.
+oplag 2
+project ventusample.private_assistance version "1.0.0" target "cloud-neutral"
+
+cloud private_model_scope provider generic region "eu-central-1" topology single_region
+compute model_worker_pool cloud private_model_scope class container min 0 max 2 cpu_millis 8000 memory_mib 32768
+storage model_artifact_cache cloud private_model_scope kind object retention_days 30 encryption required residency "eu-central-1"
+queue offline_assistance_jobs cloud private_model_scope max_messages 50000 visibility_seconds 120
+network private_worker_plane cloud private_model_scope exposure private
+identity model_worker_identity cloud private_model_scope auth workload_identity
+
+service prompt_advisor cloud private_model_scope kind worker replicas 1 compute model_worker_pool network private_worker_plane identity model_worker_identity
+autoscale advisor_scaling target prompt_advisor min 0 max 2 metric queue_depth
+slo advisor_slo target prompt_advisor availability_milli 99000 latency_ms 30000
+depends prompt_advisor on offline_assistance_jobs
+depends prompt_advisor on model_artifact_cache
+
+policy allow_driver_install false
+policy allow_dll_load false
+policy allow_network false
+policy allow_cloud_provisioning false
+policy allow_remote_execution false
+policy allow_public_network false
+policy allow_secret_export false
+policy static_inspection_only true
+policy max_file_bytes 536870912
