@@ -286,7 +286,8 @@ def load_identity_key(path: str | os.PathLike[str]) -> bytes:
 
 
 def _normalize_devices(
-    devices: Sequence[Mapping[str, Any]], identity_key: bytes | None = None
+    devices: Sequence[Mapping[str, Any]],
+    identity_key: bytes | None = None,
 ) -> list[dict[str, Any]]:
     if not isinstance(devices, (list, tuple)) or len(devices) > MAX_DEVICES:
         raise ValueError(f"devices must be a list of at most {MAX_DEVICES} records")
@@ -296,10 +297,15 @@ def _normalize_devices(
         if not isinstance(raw, Mapping):
             raise TypeError(f"devices[{index}] must be an object")
         instance_id = _safe_text(raw.get("InstanceId", raw.get("instance_id")), 2048)
-        if identity_key is None:
-            fingerprint = hashlib.sha256(instance_id.encode("utf-8")).hexdigest() if instance_id else ""
+        if instance_id:
+            identity_bytes = instance_id.encode("utf-8")
+            fingerprint = (
+                hmac.new(identity_key, identity_bytes, hashlib.sha256).hexdigest()
+                if identity_key is not None
+                else hashlib.sha256(identity_bytes).hexdigest()
+            )
         else:
-            fingerprint = hmac.new(identity_key, instance_id.encode("utf-8"), hashlib.sha256).hexdigest() if instance_id else ""
+            fingerprint = ""
         if fingerprint and fingerprint in seen_ids:
             raise ValueError(f"duplicate PnP identity at devices[{index}]")
         if fingerprint:
@@ -323,13 +329,15 @@ def build_device_snapshot(
 ) -> dict[str, Any]:
     """Build a normalized, deterministic snapshot from an already-read inventory.
 
-    When supplied, identity_key pseudonymizes PnP instance identifiers with
-    HMAC-SHA256 instead of exposing a globally correlatable plain SHA-256.
+    Supplying a stable secret key changes device fingerprints to HMAC-SHA256,
+    preventing cross-installation correlation from public, unkeyed device hashes.
+    The key is never copied into the snapshot or its digest.
     """
-    if identity_key is not None and (
-        not isinstance(identity_key, bytes) or len(identity_key) < 32
-    ):
-        raise ValueError("identity_key must contain at least 32 bytes")
+    if identity_key is not None:
+        if not isinstance(identity_key, bytes):
+            raise TypeError("identity_key must be bytes")
+        if not 32 <= len(identity_key) <= 4096:
+            raise ValueError("identity_key must contain at least 32 bytes")
     normalized = _normalize_devices(devices, identity_key)
     if not isinstance(packages, (list, tuple)) or len(packages) > 256:
         raise ValueError("packages must contain at most 256 object records")
