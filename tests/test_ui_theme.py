@@ -33,16 +33,22 @@ class OPlagueThemeTests(unittest.TestCase):
     def test_only_the_dak_palette_is_available(self):
         self.assertEqual(set(PALETTES), {"dak"})
         palette = palette_for("dak")
-        self.assertEqual(palette["bg"], "#050505")
-        self.assertEqual(palette["surface"], "#111315")
-        self.assertEqual(palette["elevated"], "#1A1C20")
-        self.assertEqual(palette["fg"], "#F5F5F5")
-        self.assertEqual(palette["secondary"], "#D8DADF")
-        self.assertEqual(palette["muted"], "#979BA4")
-        self.assertEqual(palette["brand"], "#FFD700")
-        self.assertEqual(palette["brand_hover"], "#FFE36A")
-        self.assertEqual(palette["border"], "#34373D")
-        self.assertEqual(palette["selection"], "#332A00")
+        self.assertEqual(palette["bg"], "#050507")
+        self.assertEqual(palette["surface"], "#101116")
+        self.assertEqual(palette["elevated"], "#1E2028")
+        self.assertEqual(palette["fg"], "#FFFFFF")
+        self.assertEqual(palette["secondary"], "#F2F3F5")
+        self.assertEqual(palette["muted"], "#A1A6B3")
+        self.assertEqual(palette["brand"], "#FFD600")
+        self.assertEqual(palette["brand_hover"], "#FFF07A")
+        self.assertEqual(palette["border"], "#1E2028")
+        self.assertEqual(palette["selection"], "#B88600")
+        self.assertEqual(palette["glass"], "#101116B8")
+        self.assertEqual(palette["glass_elevated"], "#1E2028")
+        self.assertEqual(palette["glass_border"], "#FFFFFF1F")
+        self.assertEqual(palette["gold_glint"], "#FFF07A")
+        self.assertEqual(palette["gold_soft"], "#B88600")
+        self.assertEqual(palette["progress_track"], "#1E2028")
 
     def test_dark_palette_uses_verdant_security_tokens(self):
         palette = palette_for("dark")
@@ -194,3 +200,19 @@ class OPlagueThemeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+    def test_cyber_gold_nine_color_scale_and_glass_tokens(self):
+        palette = palette_for("dak")
+        expected = {
+            "black_1": "#050507", "black_2": "#101116", "black_3": "#1E2028",
+            "yellow_1": "#FFD600", "yellow_2": "#FFF07A", "yellow_3": "#B88600",
+            "white_1": "#FFFFFF", "white_2": "#F2F3F5", "white_3": "#A1A6B3",
+        }
+        for token, color in expected.items():
+            self.assertEqual(palette[token], color)
+        self.assertEqual(palette["active_glass"], "#FFD60024")
+        self.assertEqual(palette["active_glass_border"], "#FFD60073")
+        self.assertEqual(palette["light_glass"], "#FFFFFFD1")
+        self.assertEqual(palette["light_glass_border"], "#0505071F")
