@@ -157,8 +157,9 @@ export component MainWindow inherits Window {
     preferred-height: 900px;
     min-width: 960px;
     min-height: 540px;
-    background: #0C1110;
+    background: root.dark-mode ? #0C1110 : #F1F6F3;
 
+    in-out property <bool> dark-mode: true;
     in-out property <string> current-page: "Обзор и пульс";
     in-out property <string> previous-page: "Обзор и пульс";
     in-out property <string> devices-summary: root.device-count;
@@ -174,6 +175,7 @@ export component MainWindow inherits Window {
     in-out property <string> devices-summary: "0";
     in-out property <bool> scan-busy: false;
 
+    callback theme-mode-changed(dark: bool);
     callback scan-requested();
     callback export-requested();
     callback overview-requested();
@@ -190,7 +192,7 @@ export component MainWindow inherits Window {
         // Persistent product context.
         Rectangle {
             height: 64px;
-            background: #202B27;
+            background: root.dark-mode ? #202B27 : #FFFFFF;
             HorizontalLayout {
                 padding-left: 22px;
                 padding-right: 24px;
@@ -198,7 +200,7 @@ export component MainWindow inherits Window {
 
                 Text {
                     text: "●";
-                    color: #F3F8F5;
+                    color: root.dark-mode ? #F3F8F5 : #16251F;
                     font-size: 28px;
                     vertical-alignment: center;
                 }
@@ -240,6 +242,14 @@ export component MainWindow inherits Window {
                     width: 104px;
                     activated => { root.export-requested(); }
                 }
+                PrimaryAction {
+                    label: root.dark-mode ? "MORA Dark" : "MORA Light";
+                    width: 132px;
+                    activated => {
+                        root.dark-mode = !root.dark-mode;
+                        root.theme-mode-changed(root.dark-mode);
+                    }
+                }
                 Rectangle {
                     width: 7px;
                     height: 7px;
@@ -249,11 +259,11 @@ export component MainWindow inherits Window {
             }
         }
 
-        Rectangle { height: 1px; background: #F3F8F5; }
+        Rectangle { height: 1px; background: root.dark-mode ? #3C5149 : #C7D6CE; }
 
         if root.width >= 1180px: Rectangle {
             height: 44px;
-            background: #181818;
+            background: root.dark-mode ? #181818 : #E6EFEB;
             HorizontalLayout {
                 padding-left: 18px;
                 padding-right: 20px;
