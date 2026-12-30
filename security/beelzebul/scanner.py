@@ -5,16 +5,13 @@ import argparse, json, math, os, re, subprocess, sys
 from pathlib import Path
 from typing import Any
 VERSION="1.1.0"
-
-# Versioned source artefacts shared with peer scanners. Product-facing reports,
-# workflows and local policy remain adapters and are not compared as core code.
-FEDERATION_FILES = frozenset({
+FEDERATION_FILES=frozenset({
     "security/beelzebul/scanner.py",
     "security/beelzebul/test_scanner.py",
     "security/beelzebul.v1.json",
     "schemas/beelzebul.security.v1.schema.json",
 })
-ADAPTER_FILES = frozenset({
+ADAPTER_FILES=frozenset({
     "docs/BEELZEBUL.md",
     ".github/workflows/beelzebul.yml",
 })
