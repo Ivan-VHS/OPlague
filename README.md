@@ -6,7 +6,7 @@
 
 > **Portfolio naming:** [Ivan-VHS Product Naming Standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/PRODUCT_NAMING_STANDARD.md)
 
-**Главный центр приложения:** [Control Center](control-center/) · [Карта системы](CONTROL_CENTER.md).
+**Нативные приложения:** [Portable Workbench release (Tk)](https://github.com/Ivan-VHS/OPlague/releases) · [Rust/Slint Workbench](apps/desktop/) · [HTML preview](control-center/).
 
 
 ![OPlague Ecosystem Visual Synthesis v2 — Workbench preview](docs/uiux/oplague-ecosystem-workbench-preview.svg)

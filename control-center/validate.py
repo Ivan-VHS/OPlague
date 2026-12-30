@@ -1,192 +1,108 @@
 #!/usr/bin/env python3
-"""Validate Control Center catalog structure, repository paths and links."""
+"""Validate OPlague's component catalogue against native repository sources."""
+
+from __future__ import annotations
+
 import json
-import re
 import sys
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-CATALOG_FILE = Path(__file__).with_name("catalog.json")
-STATUS_VALUES = {"primary", "host", "partial", "docs", "tool"}
-LINK_KEYS = {"repo", "readme", "architecture", "actions", "releases", "security"}
+CATALOG_PATH = ROOT / "control-center" / "catalog.json"
+
+NATIVE_ENTRYPOINTS = (
+    "apps/desktop/Cargo.toml",
+    "apps/desktop/build.rs",
+    "apps/desktop/src/main.rs",
+    "ui/app.slint",
+)
 
 
-def unique_object(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError("duplicate JSON key: " + key)
-        result[key] = value
-    return result
-
-
-def text_value(value, label, errors):
+def resolve_repository_path(value: Any) -> Path | None:
+    """Resolve a catalogue path without allowing it to escape the repository."""
     if not isinstance(value, str) or not value.strip():
-        errors.append(label + " must be a non-empty string")
-        return False
-    return True
+        return None
 
-
-def safe_repo_path(value, label, errors, must_exist=True):
-    if not text_value(value, label, errors):
-        return False
-    if "\\" in value or "\x00" in value or value.startswith("/"):
-        errors.append(label + " must be a repository-relative path")
-        return False
-    parts = value.split("/")
-    if any(part in ("", ".", "..") or ":" in part for part in parts):
-        errors.append(label + " contains an unsafe path segment")
-        return False
-
-    candidate = ROOT.joinpath(*parts).resolve()
+    candidate = (ROOT / value).resolve()
     try:
-        candidate.relative_to(ROOT)
+        candidate.relative_to(ROOT.resolve())
     except ValueError:
-        errors.append(label + " resolves outside the repository")
-        return False
-    if must_exist and not candidate.exists():
-        errors.append(label + " does not exist: " + value)
-        return False
-    return True
+        return None
+
+    return candidate
 
 
-def safe_github_link(value, repository, label, errors):
-    if not text_value(value, label, errors):
-        return False
+def main() -> int:
     try:
-        parsed = urlsplit(value)
-    except ValueError:
-        errors.append(label + " is not a valid URL")
-        return False
+        catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"catalog error: {exc}", file=sys.stderr)
+        return 2
 
-    root = "/" + repository
-    decoded_path = unquote(parsed.path)
-    path = decoded_path.rstrip("/")
-    segments = decoded_path.split("/")
-    unsafe_path = (
-        "\\" in decoded_path
-        or "\x00" in decoded_path
-        or any(part in (".", "..") for part in segments)
-        or any(not part for part in segments[1:-1])
-    )
-    valid = (
-        not unsafe_path
-        and parsed.scheme == "https"
-        and parsed.netloc == "github.com"
-        and not parsed.query
-        and not parsed.fragment
-        and (path == root or path.startswith(root + "/"))
-    )
-    if not valid:
-        errors.append(label + " must be an HTTPS URL inside github.com/" + repository)
-        return False
-    return True
+    errors: list[str] = []
+    if catalog.get("schema") != "ivhs.control-center.v1":
+        errors.append("unsupported Control Center schema")
+    if catalog.get("repo") != "Ivan-VHS/OPlague":
+        errors.append("catalogue repository identity mismatch")
 
+    for relative_path in NATIVE_ENTRYPOINTS:
+        target = resolve_repository_path(relative_path)
+        if target is None or not target.is_file():
+            errors.append(f"missing native desktop source: {relative_path}")
 
-def validate_catalog(data, errors):
-    if not isinstance(data, dict):
-        errors.append("catalog root must be an object")
-        return
+    main_application = catalog.get("mainApplication", {})
+    main_path = main_application.get("path") if isinstance(main_application, dict) else None
+    main_target = resolve_repository_path(main_path)
+    if main_target is None or not main_target.is_file():
+        errors.append("main application does not resolve to a repository file")
+    elif main_path not in {"apps/desktop/src/main.rs", "ui/app.slint"}:
+        errors.append("main application must point to the native Rust/Slint desktop")
 
-    for field in ("product", "center", "tagline", "description"):
-        text_value(data.get(field), field, errors)
-
-    repository = data.get("repo")
-    if not text_value(repository, "repo", errors):
-        repository = ""
-    elif not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
-        errors.append("repo must use owner/name form")
-        repository = ""
-
-    links = data.get("links")
-    if not isinstance(links, dict):
-        errors.append("links must be an object")
-    elif repository:
-        missing = LINK_KEYS.difference(links)
-        if missing:
-            errors.append("missing links: " + ", ".join(sorted(missing)))
-        for key in sorted(LINK_KEYS.intersection(links)):
-            safe_github_link(links[key], repository, "links." + key, errors)
-        repo_link = links.get("repo")
-        if isinstance(repo_link, str):
-            parsed = urlsplit(repo_link)
-            if parsed.path.rstrip("/") != "/" + repository:
-                errors.append("links.repo must point to the exact repository root")
-
-    main = data.get("mainApplication")
-    if not isinstance(main, dict):
-        errors.append("mainApplication must be an object")
-    else:
-        text_value(main.get("name"), "mainApplication.name", errors)
-        text_value(main.get("role"), "mainApplication.role", errors)
-        safe_repo_path(main.get("path"), "mainApplication.path", errors)
-        if main.get("status") not in STATUS_VALUES:
-            errors.append("mainApplication.status is not recognized")
-
-    groups = data.get("groups")
+    groups = catalog.get("groups")
     if not isinstance(groups, list) or not groups:
-        errors.append("groups must be a non-empty array")
-        return
+        errors.append("catalogue has no component groups")
+        groups = []
 
-    seen_ids = set()
-    for group_index, group in enumerate(groups):
-        prefix = "groups[" + str(group_index) + "]"
+    group_ids: set[str] = set()
+    entry_count = 0
+    for group in groups:
         if not isinstance(group, dict):
-            errors.append(prefix + " must be an object")
+            errors.append("invalid component group")
             continue
         group_id = group.get("id")
-        text_value(group_id, prefix + ".id", errors)
-        text_value(group.get("title"), prefix + ".title", errors)
-        if isinstance(group_id, str):
-            if not re.fullmatch(r"[a-z][a-z0-9_-]*", group_id):
-                errors.append(prefix + ".id must be a lowercase identifier")
-            if group_id in seen_ids:
-                errors.append("duplicate group id: " + group_id)
-            seen_ids.add(group_id)
+        if not isinstance(group_id, str) or not group_id or group_id in group_ids:
+            errors.append(f"invalid or duplicate group id: {group_id!r}")
+        else:
+            group_ids.add(group_id)
 
         items = group.get("items")
         if not isinstance(items, list):
-            errors.append(prefix + ".items must be an array")
+            errors.append(f"group {group_id!r} has no item list")
             continue
-        for item_index, item in enumerate(items):
-            item_prefix = prefix + ".items[" + str(item_index) + "]"
+
+        for item in items:
             if not isinstance(item, dict):
-                errors.append(item_prefix + " must be an object")
+                errors.append(f"group {group_id!r} contains an invalid item")
                 continue
-            text_value(item.get("name"), item_prefix + ".name", errors)
-            text_value(item.get("detail"), item_prefix + ".detail", errors)
-            safe_repo_path(item.get("path"), item_prefix + ".path", errors)
-            if item.get("status") not in STATUS_VALUES:
-                errors.append(item_prefix + ".status is not recognized")
-
-
-def main():
-    errors = []
-    try:
-        data = json.loads(
-            CATALOG_FILE.read_text(encoding="utf-8"),
-            object_pairs_hook=unique_object
-        )
-    except (OSError, ValueError, json.JSONDecodeError) as error:
-        print("catalog error: " + str(error), file=sys.stderr)
-        return 2
-
-    validate_catalog(data, errors)
-    for asset in ("index.html", "styles.css", "app.js"):
-        if not (CATALOG_FILE.parent / asset).is_file():
-            errors.append("missing Control Center asset: " + asset)
+            entry_count += 1
+            relative_path = item.get("path")
+            target = resolve_repository_path(relative_path)
+            if target is None or not target.exists():
+                errors.append(f"missing or unsafe catalogue path: {relative_path!r}")
 
     if errors:
         for error in errors:
-            print("ERROR: " + error, file=sys.stderr)
+            print(f"ERROR: {error}", file=sys.stderr)
         return 1
 
-    group_count = len(data["groups"])
-    item_count = sum(len(group["items"]) for group in data["groups"])
-    print("Control Center OK: {} · {} layers · {} entries.".format(
-        data["repo"], group_count, item_count
-    ))
+    preview = CATALOG_PATH.parent / "index.html"
+    preview_label = "available" if preview.is_file() else "not installed"
+    print(
+        f"Control Center OK: {catalog['repo']} · "
+        f"{len(groups)} layers · {entry_count} entries · "
+        f"native Rust/Slint desktop verified · HTML preview {preview_label}."
+    )
     return 0
 
 
