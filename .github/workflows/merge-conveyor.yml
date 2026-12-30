@@ -8,8 +8,7 @@ on:
     types: [submitted, edited, dismissed]
   workflow_run:
     workflows:
-      - "OPlague Unified CI"
-      - "OPlague offline inspection evidence"
+      - "Repository completeness gate"
       - "CodeQL Security Analysis"
       - "Beelzebul security gate"
       - "Repository completeness contract"
