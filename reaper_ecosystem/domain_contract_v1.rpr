@@ -27,6 +27,15 @@ export craft device_evidence_valid(record) {
     yield true
 }
 
+export craft evidence_record_fresh(record, now_ms, max_age_ms) {
+    when not device_evidence_valid(record) { yield false }
+    when kind(now_ms) != "number" or now_ms % 1 != 0 or now_ms < 0 { yield false }
+    when kind(max_age_ms) != "number" or max_age_ms % 1 != 0 or max_age_ms < 0 { yield false }
+    when record[4] > now_ms { yield false }
+    when now_ms - record[4] > max_age_ms { yield false }
+    yield true
+}
+
 export craft evidence_batch_valid(records) {
     when kind(records) != "list" or size(records) == 0 or
          size(records) > OPLAGUE_MAX_EVIDENCE_RECORDS { yield false }
