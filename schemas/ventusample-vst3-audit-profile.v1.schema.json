@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/OPlague/blob/main/schemas/ventusample-vst3-audit-profile.v1.schema.json",
+  "title": "VentuSample VST3 Static Audit Profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "owner",
+    "consumer",
+    "mode",
+    "status",
+    "input",
+    "inspection",
+    "disposition",
+    "host_boundary",
+    "policy"
+  ],
+  "properties": {
+    "schema": {
+      "const": "oplague.ventusample-vst3-audit-profile.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "owner": {
+      "const": "OPlague"
+    },
+    "consumer": {
+      "const": "VentuSample"
+    },
+    "mode": {
+      "const": "static_inspection_only"
+    },
+    "status": {
+      "const": "declarative_contract"
+    },
+    "input": {
+      "type": "object",
+      "required": [
+        "artifact",
+        "file_format",
+        "max_file_bytes",
+        "max_entries"
+      ],
+      "properties": {
+        "artifact": {
+          "const": "local_vst3_inventory"
+        },
+        "file_format": {
+          "const": "json"
+        },
+        "max_file_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 536870912
+        },
+        "max_entries": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        }
+      },
+      "additionalProperties": false
+    },
+    "inspection": {
+      "type": "object",
+      "required": [
+        "allowed",
+        "prohibited"
+      ],
+      "properties": {
+        "allowed": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "prohibited": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "disposition": {
+      "type": "object",
+      "required": [
+        "trusted_metadata",
+        "untrusted_metadata",
+        "malformed_metadata",
+        "unknown_permissions"
+      ],
+      "properties": {
+        "trusted_metadata": {
+          "const": "eligible_for_manual_host_review"
+        },
+        "untrusted_metadata": {
+          "const": "quarantine"
+        },
+        "malformed_metadata": {
+          "const": "reject"
+        },
+        "unknown_permissions": {
+          "const": "deny"
+        }
+      },
+      "additionalProperties": false
+    },
+    "host_boundary": {
+      "type": "object",
+      "required": [
+        "implemented_vst3_scope",
+        "execution_is_in_process_in_current_ventusample_host",
+        "operating_system_sandbox_claimed",
+        "automatic_plugin_loading",
+        "instrument_support",
+        "sidechain_support",
+        "native_editor_embedding",
+        "persistent_plugin_state",
+        "automatic_plugin_delay_compensation"
+      ],
+      "properties": {
+        "implemented_vst3_scope": {
+          "const": "trusted_user_selected_mono_stereo_float32_audio_effects"
+        },
+        "execution_is_in_process_in_current_ventusample_host": {
+          "const": true
+        },
+        "operating_system_sandbox_claimed": {
+          "const": false
+        },
+        "automatic_plugin_loading": {
+          "const": false
+        },
+        "instrument_support": {
+          "const": false
+        },
+        "sidechain_support": {
+          "const": false
+        },
+        "native_editor_embedding": {
+          "const": false
+        },
+        "persistent_plugin_state": {
+          "const": false
+        },
+        "automatic_plugin_delay_compensation": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "policy": {
+      "type": "object",
+      "required": [
+        "allow_driver_install",
+        "allow_dll_load",
+        "allow_network",
+        "static_inspection_only"
+      ],
+      "properties": {
+        "allow_driver_install": {
+          "const": false
+        },
+        "allow_dll_load": {
+          "const": false
+        },
+        "allow_network": {
+          "const": false
+        },
+        "static_inspection_only": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "oplague.ventusample-vst3-audit-profile.v1",
+  "version": 1,
+  "owner": "OPlague",
+  "consumer": "VentuSample",
+  "mode": "static_inspection_only",
+  "status": "declarative_contract",
+  "input": {
+    "artifact": "local_vst3_inventory",
+    "file_format": "json",
+    "max_file_bytes": 536870912,
+    "max_entries": 4096
+  },
+  "inspection": {
+    "allowed": [
+      "descriptor_schema",
+      "vendor_and_class_identity",
+      "declared_audio_bus_layout",
+      "binary_file_metadata",
+      "publisher_and_path_provenance"
+    ],
+    "prohibited": [
+      "load_module",
+      "execute_plugin_code",
+      "instantiate_vst3_component",
+      "invoke_plugin_entrypoint",
+      "write_driver_store",
+      "network_access"
+    ]
+  },
+  "disposition": {
+    "trusted_metadata": "eligible_for_manual_host_review",
+    "untrusted_metadata": "quarantine",
+    "malformed_metadata": "reject",
+    "unknown_permissions": "deny"
+  },
+  "host_boundary": {
+    "implemented_vst3_scope": "trusted_user_selected_mono_stereo_float32_audio_effects",
+    "execution_is_in_process_in_current_ventusample_host": true,
+    "operating_system_sandbox_claimed": false,
+    "automatic_plugin_loading": false,
+    "instrument_support": false,
+    "sidechain_support": false,
+    "native_editor_embedding": false,
+    "persistent_plugin_state": false,
+    "automatic_plugin_delay_compensation": false
+  },
+  "policy": {
+    "allow_driver_install": false,
+    "allow_dll_load": false,
+    "allow_network": false,
+    "static_inspection_only": true
+  }
+}

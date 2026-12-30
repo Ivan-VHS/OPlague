@@ -1,0 +1,13 @@
+# OPLAG v1 — metadata-only VST3 audit profile for VentuSample.
+# This bundle does not load plug-ins, execute binaries or create a sandbox.
+oplag 1
+project ventusample.vst3.audit version "1.0.0" target "local-offline"
+
+config audit.profile path "federation/audio/ventusample-vst3-audit.v1.json" format json schema "schemas/ventusample-vst3-audit-profile.v1.schema.json"
+require audit.profile
+
+policy allow_driver_install false
+policy allow_dll_load false
+policy allow_network false
+policy static_inspection_only true
+policy max_file_bytes 536870912
