@@ -8,6 +8,7 @@ component ActionButton inherits Rectangle {
     in property <bool> available: true;
     in property <color> action-background: root.dark-mode ? #F4D34E : #B89500;
     in property <color> action-foreground: root.dark-mode ? #070707 : #FFFFFF;
+    in property <bool> available: true;
     callback activated();
 
     height: 48px;
