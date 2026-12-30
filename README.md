@@ -160,3 +160,8 @@ Open the [Visual Help Atlas](VISUAL_HELP_ATLAS.md) for a compact project overvie
 ## Search visibility and product growth
 
 See the [OPlague growth, SEO, SERM, CRM and ROI playbook](docs/GROWTH_VISIBILITY_PLAYBOOK_2026.md), the [offline HTML visibility audit](growth/search_visibility_audit.py) and the [Google Sheets measurement workbook](growth/google_sheets_dashboard.gs).
+
+
+## Market, enterprise and growth strategy
+
+See the [2027 market positioning, enterprise packaging, SaaS fit, SEO and 90-day growth plan](docs/GROWTH_VISIBILITY_PLAYBOOK_2026.md). It distinguishes current capabilities from commercial roadmap items and defines measurable adoption goals.
