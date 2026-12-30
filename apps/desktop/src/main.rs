@@ -1,11 +1,64 @@
 slint::include_modules!();
 
-use oplague_core::{BusType, InventorySnapshot};
+use oplague_core::{BusType, DeviceStatus, InventorySnapshot, SignatureState};
 use oplague_manager::DashboardStatus;
 use slint::ComponentHandle;
+use std::cell::RefCell;
+use std::rc::Rc;
 use std::fs::OpenOptions;
 use std::io::Write;
 use std::time::{SystemTime, UNIX_EPOCH};
+
+fn bus_label(bus: BusType) -> &'static str {
+    match bus {
+        BusType::Pci => "PCI / PCIe",
+        BusType::Usb => "USB",
+        BusType::Hid => "HID",
+        BusType::Acpi => "ACPI",
+        BusType::Audio => "Audio",
+        BusType::Network => "Network",
+        BusType::Unknown => "Unknown bus",
+    }
+}
+
+fn device_status_label(status: DeviceStatus) -> &'static str {
+    match status {
+        DeviceStatus::Present => "Present",
+        DeviceStatus::Problem => "Problem",
+        DeviceStatus::Unknown => "Unknown",
+    }
+}
+
+fn signature_label(signature: SignatureState) -> &'static str {
+    match signature {
+        SignatureState::Verified => "Verified",
+        SignatureState::Invalid => "Invalid",
+        SignatureState::Unknown => "Unknown",
+    }
+}
+
+fn topology_text(snapshot: &InventorySnapshot) -> String {
+    let buses = [
+        BusType::Pci, BusType::Usb, BusType::Hid, BusType::Acpi,
+        BusType::Audio, BusType::Network, BusType::Unknown,
+    ];
+    let bus_lines = buses.iter().map(|bus| {
+        let count = snapshot.devices.iter().filter(|device| device.bus == *bus).count();
+        format!("{}: {}", bus_label(*bus), count)
+    }).collect::<Vec<_>>().join("\\n");
+    let present = snapshot.devices.iter()
+        .filter(|device| device.status == DeviceStatus::Present).count();
+    let problem = snapshot.devices.iter()
+        .filter(|device| device.status == DeviceStatus::Problem).count();
+    let unknown = snapshot.devices.iter()
+        .filter(|device| device.status == DeviceStatus::Unknown).count();
+
+    format!(
+        "TOPOLOGY · LAST SNAPSHOT\\nPlatform: {}\\nProvider supported: {}\\nCoverage complete: {}\\n\\n{}\\n\\nDevice state: present={} · problem={} · unknown={}",
+        snapshot.platform, snapshot.supported, snapshot.coverage_complete,
+        bus_lines, present, problem, unknown
+    )
+}
 
 fn inventory_text(snapshot: &InventorySnapshot) -> (String, String) {
     if !snapshot.supported {
@@ -28,9 +81,35 @@ fn inventory_text(snapshot: &InventorySnapshot) -> (String, String) {
         .devices
         .iter()
         .take(12)
-        .map(|device| format!("• {}", device.friendly_name))
+        .map(|device| {
+            let hardware_ids = if device.hardware_ids.is_empty() {
+                "hardware IDs: not reported".to_owned()
+            } else {
+                format!(
+                    "hardware IDs: {}",
+                    device.hardware_ids.iter().take(4).cloned().collect::<Vec<_>>().join(", ")
+                )
+            };
+            let driver = match &device.driver {
+                Some(binding) => format!(
+                    "driver: {} · version: {} · signature: {}",
+                    binding.name,
+                    binding.version.as_deref().unwrap_or("not reported"),
+                    signature_label(binding.signature),
+                ),
+                None => "driver: not reported".to_owned(),
+            };
+            format!(
+                "• {}\\n  bus: {} · state: {}\\n  {}\\n  {}",
+                device.friendly_name,
+                bus_label(device.bus),
+                device_status_label(device.status),
+                hardware_ids,
+                driver,
+            )
+        })
         .collect::<Vec<_>>()
-        .join("\n");
+        .join("\\n\\n");
     let overflow = snapshot.devices.len().saturating_sub(12);
     let summary = if overflow > 0 {
         format!(
@@ -151,11 +230,14 @@ fn export_snapshot() -> Result<String, String> {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let window = MainWindow::new()?;
     let initial = oplague_hardware::discover();
+    let latest_snapshot = Rc::new(RefCell::new(initial.clone()));
     apply_snapshot(&window, &initial);
 
     let scan_window = window.as_weak();
+    let scan_snapshot = Rc::clone(&latest_snapshot);
     window.on_scan_requested(move || {
         let snapshot = oplague_hardware::discover();
+        *scan_snapshot.borrow_mut() = snapshot.clone();
         if let Some(window) = scan_window.upgrade() {
             apply_snapshot(&window, &snapshot);
         }
@@ -173,31 +255,36 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
 
     let overview_window = window.as_weak();
+    let overview_snapshot = Rc::clone(&latest_snapshot);
     window.on_overview_requested(move || {
         let snapshot = oplague_hardware::discover();
+        *overview_snapshot.borrow_mut() = snapshot.clone();
         if let Some(window) = overview_window.upgrade() {
             apply_snapshot(&window, &snapshot);
         }
     });
 
     let topology_window = window.as_weak();
+    let topology_snapshot = Rc::clone(&latest_snapshot);
     window.on_topology_requested(move || {
         if let Some(window) = topology_window.upgrade() {
-            let message = format!(
-                "Топология шин · PCI: {} · USB: {} · всего: {}. Данные получены последним сканированием.",
-                window.get_pci_count(),
-                window.get_usb_count(),
-                window.get_device_count()
-            );
-            window.set_status_text(message.into());
+            window.set_status_text(topology_text(&topology_snapshot.borrow()).into());
         }
     });
 
     let udb_window = window.as_weak();
+    let udb_snapshot = Rc::clone(&latest_snapshot);
     window.on_udb_requested(move || {
         if let Some(window) = udb_window.upgrade() {
+            let snapshot = udb_snapshot.borrow();
+            let (_, details) = inventory_text(&snapshot);
+            let heading = format!(
+                "UNIFIED DEVICE BUS · READ-ONLY\\n{} devices · provider supported={} · coverage complete={}\\n\\n{}",
+                snapshot.devices.len(), snapshot.supported, snapshot.coverage_complete, details
+            );
+            window.set_device_list(heading.into());
             window.set_status_text(
-                "UDB · нормализованная модель устройств доступна только для чтения; управляющие операции не подключены."
+                "UDB detail view loaded from the last normalized hardware snapshot. No device changes were requested."
                     .into(),
             );
         }
