@@ -1,0 +1,13 @@
+# OPLAG inventory for VentuSample's optional VST3 effect host.
+# This file validates metadata only; it does not scan or load native plug-ins.
+oplag 1
+project ventu.audio.plugin-host version "1.0.0" target "x86_64-pc-windows-msvc"
+
+config host.profile path "ventu-plugin-host-profile.v1.json" format json
+require host.profile
+
+policy allow_driver_install false
+policy allow_dll_load false
+policy allow_network false
+policy static_inspection_only true
+policy max_file_bytes 536870912

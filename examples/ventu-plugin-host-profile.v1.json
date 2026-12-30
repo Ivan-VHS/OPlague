@@ -1,0 +1,42 @@
+{
+  "schema": "ventu.vst3-host-profile.v1",
+  "repository": "Ivan-VHS/VentuSample",
+  "host": "VentuSample",
+  "version": 1,
+  "format": "VST3",
+  "host_role": "audio_effect_host",
+  "implementation_status": "optional_native_adapter",
+  "build_requirement": "locally_installed_Steinberg_VST3_SDK",
+  "module_execution": "native_in_process_after_explicit_user_load",
+  "default_module_load": false,
+  "trust_policy": {
+    "trusted_publishers_only": true,
+    "trusted_locations_only": true,
+    "out_of_process_sandbox": false,
+    "user_confirmation_required": true
+  },
+  "implemented": [
+    "audio_effect_class_discovery",
+    "mono_or_stereo_main_audio_input",
+    "mono_or_stereo_main_audio_output",
+    "Float32_block_processing",
+    "normalized_parameter_updates",
+    "latency_reporting",
+    "tail_reporting"
+  ],
+  "not_implemented": [
+    "VST3_instruments",
+    "MIDI_event_buses",
+    "sidechain_and_multi_bus_layouts",
+    "vendor_editor_embedding",
+    "persistent_component_and_controller_state",
+    "project_preset_recall",
+    "automatic_plugin_delay_compensation",
+    "universal_third_party_compatibility_qualification"
+  ],
+  "inspection_boundary": {
+    "oplague_loads_plugin_code": false,
+    "oplague_installs_plugins": false,
+    "oplague_validates_static_profile_only": true
+  }
+}
