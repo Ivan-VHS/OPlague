@@ -14,7 +14,6 @@ on:
       - "Beelzebul security gate"
       - "Repository completeness contract"
       - "Secret history scan"
-      - "Fast Feedback Quality Gate"
       - "Orchestration Contract"
     types: [completed]
   push:

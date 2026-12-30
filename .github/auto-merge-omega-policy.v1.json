@@ -11,9 +11,8 @@
   "include_all_current_head_commit_statuses": true,
   "allow_fork_prs": false,
   "required_workflows": [
-    "OPlague Unified CI",
-    "OPlague offline inspection evidence",
-    "CodeQL Security Analysis",
+    "Repository completeness gate",
+    "CodeQL",
     "Beelzebul security gate",
     "Repository completeness contract",
     "Secret history scan",
