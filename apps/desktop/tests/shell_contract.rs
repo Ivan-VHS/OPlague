@@ -11,10 +11,7 @@ fn slint_exposes_the_native_inventory_contract_to_rust() {
         "warnings-text",
         "status-text",
     ] {
-        assert!(
-            UI.contains(&format!("property <string> {property}")),
-            "{property}"
-        );
+        assert!(UI.contains(&format!("property <string> {property}")), "{property}");
     }
 
     for callback in [
