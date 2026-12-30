@@ -1,4 +1,4 @@
-"""OPlague read-only Windows device and driver evidence workbench."""
+"""OPlague Windows device and driver management workbench."""
 from __future__ import annotations
 
 import ctypes
@@ -43,6 +43,7 @@ from tools.metric_analysis import analyze_device_profiles
 from tools.device_graph import build_dry_run_plan
 from tools.report_export import render_report
 from tools.authenticode import inspect_authenticode_files
+from oplague.device_management_ui import DeviceManagementPanel
 
 TEXT_SIZE_MIN = 9
 TEXT_SIZE_MAX = 18
@@ -185,6 +186,8 @@ class OPlagueApp(tk.Tk):
         self.tabs = ttk.Notebook(self); self.tabs.pack(fill="both", expand=True, padx=14, pady=(0, 10))
         inventory = ttk.Frame(self.tabs, padding=12); packages = ttk.Frame(self.tabs, padding=12)
         self.tabs.add(inventory, text="Устройства"); self.tabs.add(packages, text="Проверка пакетов")
+        management = DeviceManagementPanel(self.tabs)
+        self.tabs.add(management, text="Управление устройствами и драйверами")
         self.device_rows: list[dict[str, str]] = []
         self.inspected_drivers: list[dict[str, Any]] = []
         metrics = ttk.Frame(self.tabs, padding=12)
@@ -330,8 +333,8 @@ class OPlagueApp(tk.Tk):
         self.report = ScrolledText(packages, wrap="word", font=("Consolas", 10), state="disabled")
         self.report.pack(fill="both", expand=True)
         footer = ttk.Frame(self, padding=(14, 4, 14, 10)); footer.pack(fill="x")
-        self.status = tk.StringVar(value=self.locale.message("oplague.status.readOnly"))
-        ttk.Label(footer, textvariable=self.status, style="Status.TLabel").pack(side="left")
+        self.status = tk.StringVar(value="OPlague готов к управлению устройствами и драйверами.")
+        ttk.Label(footer, textvariable=self.status, style="Muted.TLabel").pack(side="left")
         ttk.Label(footer, text="Разработчик: Ivan-VHS", style="Muted.TLabel").pack(side="right")
         self.apply_visual_theme()
         self._motion = MotionController(self, app_key="oplague")
