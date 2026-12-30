@@ -25,7 +25,7 @@ from tools.i18n import LocaleContext
 from ui_motion import MotionController, MotionPreferences, fade_in_window
 from budget_planner import open_budget_planner
 from typing import Any
-from tools.ui_theme import apply_theme as apply_anatidae_theme, toggle_theme
+from tools.ui_theme import apply_theme, set_dpi_awareness, toggle_theme, load_preferred_theme
 
 import oplague as package_inspection
 
@@ -161,20 +161,25 @@ class OPlagueApp(tk.Tk):
         self.locale = LocaleContext.load()
         self.title(self.locale.message("oplague.window.title") + " · Ivan-VHS")
         self.minsize(760, 520)
-        self._theme_mode = os.environ.get("MORA_THEME_MODE", "dark").strip().casefold()
-        if self._theme_mode not in {"light", "dark"}:
-            self._theme_mode = "dark"
+        self._theme_mode = load_preferred_theme()
         self._text_size = 10
         self._mono_font = tkfont.Font(self, family="Consolas", size=self._text_size)
         self._device_sort_state: dict[str, bool] = {}
-        header = ttk.Frame(self, style="Hero.TFrame", padding=(20, 14)); header.pack(fill="x", padx=14, pady=(12, 8))
-        ttk.Label(header, text="OPLAGUE", style="HeroTitle.TLabel").pack(side="left")
-        ttk.Label(header, text=self.locale.message("oplague.header.subtitle"), style="Eyebrow.TLabel").pack(side="left", padx=16)
-        ttk.Label(header, text="DUCK", style="Brand.TLabel").pack(side="right")
-        self.theme_button = ttk.Button(
-            header, text=f"MORA {self._theme_mode.title()}", command=self.toggle_visual_theme,
+        header = ttk.Frame(self, padding=(16, 12)); header.pack(fill="x")
+        ttk.Label(header, text="OPLAGUE", style="Title.TLabel").pack(side="left")
+        ttk.Label(header, text=self.locale.message("oplague.header.subtitle"), style="Muted.TLabel").pack(side="left", padx=16)
+        ttk.Label(header, text="DAK", style="Brand.TLabel").pack(side="right")
+        self.theme_choice = ttk.Combobox(
+            header, state="readonly", width=27, values=tuple(NATURAL_THEME_OPTIONS),
         )
-        self.theme_button.pack(side="right", padx=(0, 8))
+        selected_label = next(
+            (label for label, theme_id in NATURAL_THEME_OPTIONS.items()
+             if theme_id == self._theme_mode),
+            next(iter(NATURAL_THEME_OPTIONS)),
+        )
+        self.theme_choice.set(selected_label)
+        self.theme_choice.pack(side="right", padx=(0, 8))
+        self.theme_choice.bind("<<ComboboxSelected>>", lambda _event: self.apply_visual_theme())
         self.motion_button = ttk.Button(header, text="Движение · Ctrl+,", command=self.show_motion_settings)
         ttk.Button(header, text="Профиль качества", command=self.show_project_quality).pack(side="right", padx=(0, 8))
         self.motion_button.pack(side="right", padx=(0, 8))
@@ -439,19 +444,10 @@ class OPlagueApp(tk.Tk):
         window.geometry(f"+{self.winfo_rootx() + 120}+{self.winfo_rooty() + 100}")
 
     def apply_visual_theme(self) -> None:
-        """Apply the selected MORA Light/Dark mode to all OPlague surfaces."""
-        colors = apply_ui_theme(self, self._theme_mode)
-        self._theme_mode = colors["mode"]
-        if hasattr(self, "theme_button"):
-            self.theme_button.configure(text=f"MORA {self._theme_mode.title()}")
-
-    def toggle_visual_theme(self) -> None:
-        """Toggle only between MORA Light and MORA Dark, preserving the choice."""
-        self._theme_mode = "light" if self._theme_mode == "dark" else "dark"
-        colors = apply_ui_theme(self, self._theme_mode)
-        self._theme_mode = colors["mode"]
-        if hasattr(self, "theme_button"):
-            self.theme_button.configure(text=f"MORA {self._theme_mode.title()}")
+        """Apply the selected natural triad across ttk and native Tk data widgets."""
+        label = self.theme_choice.get() if hasattr(self, "theme_choice") else ""
+        self._theme_mode = NATURAL_THEME_OPTIONS.get(label, self._theme_mode)
+        apply_ui_theme(self, self._theme_mode)
 
     def _layout_metric_inputs(self, event: tk.Event | None = None) -> None:
         width = int(getattr(event, "width", 0) or self.winfo_width())
