@@ -1,0 +1,22 @@
+# Static OPLAG v2 capacity profile for Ventu's offline quality worker.
+# This is planning metadata only: it does not provision compute or move audio.
+oplag 2
+project ventu.audio_quality_worker version "1.0.0" target "local-offline-render-profile"
+
+cloud primary provider generic region "eu-central-1" topology single_region
+compute offline_worker cloud primary class container min 1 max 2 cpu_millis 2000 memory_mib 4096
+storage render_manifests cloud primary kind object retention_days 30 encryption required residency "eu-central-1"
+queue local_render_jobs cloud primary max_messages 1024 visibility_seconds 60
+network private_ingress cloud primary exposure private
+identity worker_identity cloud primary auth workload_identity
+service quality_worker cloud primary kind worker replicas 1 compute offline_worker network private_ingress identity worker_identity
+
+policy allow_driver_install false
+policy allow_dll_load false
+policy allow_network false
+policy allow_cloud_provisioning false
+policy allow_remote_execution false
+policy allow_public_network false
+policy allow_secret_export false
+policy static_inspection_only true
+policy max_file_bytes 268435456
