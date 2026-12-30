@@ -202,13 +202,13 @@ export component MainWindow inherits Window {
                 }
                 Text {
                     text: "OPlague";
-                    color: #F3F8F5;
+                    color: root.dark-mode ? #F3F8F5 : #16251F;
                     font-size: 23px;
                     vertical-alignment: center;
                 }
                 Text {
                     text: "DAK DRIVER CORE";
-                    color: #F3F8F5;
+                    color: root.dark-mode ? #F3F8F5 : #16251F;
                     font-size: 11px;
                     vertical-alignment: center;
                 }
@@ -217,7 +217,7 @@ export component MainWindow inherits Window {
 
                 Text {
                     text: "LOCAL · INVENTORY";
-                    color: #F3F8F5;
+                    color: root.dark-mode ? #F3F8F5 : #16251F;
                     font-size: 11px;
                     vertical-alignment: center;
                 }
@@ -228,7 +228,7 @@ export component MainWindow inherits Window {
                 }
                 Text {
                     text: "INSPECTION";
-                    color: #F3F8F5;
+                    color: root.dark-mode ? #F3F8F5 : #16251F;
                     font-size: 10px;
                     font-weight: 800;
                     vertical-alignment: center;
@@ -327,7 +327,7 @@ export component MainWindow inherits Window {
                 Rectangle { horizontal-stretch: 1; background: transparent; }
                 Text {
                     text: "CHANGE PLANS · APPROVAL REQUIRED";
-                    color: #F3F8F5;
+                    color: root.dark-mode ? #F3F8F5 : #16251F;
                     font-size: 10px;
                     vertical-alignment: center;
                 }
@@ -342,12 +342,12 @@ export component MainWindow inherits Window {
             // Product navigation: high contrast, compact, task-oriented.
             Rectangle {
                 width: root.width < 1180px ? 196px : 220px;
-                background: #181818;
+                background: root.dark-mode ? #181818 : #E6EFEB;
                 VerticalLayout {
                     padding: 14px;
                     spacing: 7px;
 
-                    Text { text: "WORKSPACE"; color: #F3F8F5; font-size: 10px; }
+                    Text { text: "WORKSPACE"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 10px; }
 
                     NavButton {
                     dark-mode: root.dark-mode;
@@ -405,14 +405,14 @@ export component MainWindow inherits Window {
                     }
 
                     Rectangle { vertical-stretch: 1; background: transparent; }
-                    Text { text: "EVIDENCE-FIRST WORKBENCH"; color: #F3F8F5; font-size: 10px; }
-                    Text { text: "Preview 0.1.0"; color: #F3F8F5; font-size: 11px; }
+                    Text { text: "EVIDENCE-FIRST WORKBENCH"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 10px; }
+                    Text { text: "Preview 0.1.0"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 11px; }
                 }
             }
 
             Rectangle {
                 horizontal-stretch: 1;
-                background: #202B27;
+                background: root.dark-mode ? #202B27 : #E6EFEB;
                 ScrollView {
                     VerticalLayout {
                         width: 100%;
@@ -421,7 +421,7 @@ export component MainWindow inherits Window {
 
                     Text {
                         text: root.current-page;
-                        color: #F3F8F5;
+                        color: root.dark-mode ? #F3F8F5 : #16251F;
                         font-size: root.width < 1180px ? 23px : 28px;
                     }
 
@@ -430,18 +430,18 @@ export component MainWindow inherits Window {
 
                         Rectangle {
                             height: 148px;
-                            background: #181818;
+                            background: root.dark-mode ? #181818 : #E6EFEB;
                             border-width: 1px;
-                            border-color: #F3F8F5;
+                            border-color: root.dark-mode ? #F3F8F5 : #16251F;
                             border-radius: 12px;
                             VerticalLayout {
                                 padding: root.width < 1180px ? 16px : 20px;
                                 spacing: 8px;
-                                Text { text: "УТИНЫЙ РАДАР ЗДОРОВЬЯ"; color: #F3F8F5; font-size: 11px; }
-                                Text { text: "Индекс здоровья пока не рассчитан"; color: #F3F8F5; font-size: 23px; }
+                                Text { text: "УТИНЫЙ РАДАР ЗДОРОВЬЯ"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 11px; }
+                                Text { text: "Индекс здоровья пока не рассчитан"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 23px; }
                                 Text {
                                     text: "Оценка появится только после получения полного набора проверяемых данных.";
-                                    color: #F3F8F5;
+                                    color: root.dark-mode ? #F3F8F5 : #16251F;
                                     font-size: 13px;
                                 }
                             }
@@ -453,16 +453,16 @@ export component MainWindow inherits Window {
                             MetricCard {
                                 dark-mode: root.dark-mode;
                                 horizontal-stretch: 1;
-                                background: #202B27;
+                                background: root.dark-mode ? #202B27 : #E6EFEB;
                                 border-width: 1px;
-                                border-color: #F3F8F5;
+                                border-color: root.dark-mode ? #F3F8F5 : #16251F;
                                 border-radius: 12px;
                                 VerticalLayout {
                                     padding: 16px;
                                     spacing: 8px;
-                                    Text { text: "ОБОРУДОВАНИЕ"; color: #F3F8F5; font-size: 11px; }
-                                    Text { text: root.scan-summary; color: #F3F8F5; font-size: 18px; }
-                                    Text { text: "PCI · USB · локальная инвентаризация"; color: #F3F8F5; font-size: 11px; }
+                                    Text { text: "ОБОРУДОВАНИЕ"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 11px; }
+                                    Text { text: root.scan-summary; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 18px; }
+                                    Text { text: "PCI · USB · локальная инвентаризация"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 11px; }
                                 }
                             }
                             MetricCard {
@@ -506,15 +506,15 @@ export component MainWindow inherits Window {
                         }
 
                         Rectangle {
-                            background: #181818;
+                            background: root.dark-mode ? #181818 : #E6EFEB;
                             border-width: 1px;
-                            border-color: #F3F8F5;
+                            border-color: root.dark-mode ? #F3F8F5 : #16251F;
                             border-radius: 12px;
                             VerticalLayout {
                                 padding: 18px;
                                 spacing: 12px;
-                                Text { text: "ЛОКАЛЬНАЯ ИНВЕНТАРИЗАЦИЯ"; color: #F3F8F5; font-size: 11px; }
-                                Text { text: root.status-text; color: #F3F8F5; font-size: 13px; }
+                                Text { text: "ЛОКАЛЬНАЯ ИНВЕНТАРИЗАЦИЯ"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 11px; }
+                                Text { text: root.status-text; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 13px; }
                                 PrimaryAction {
                                     dark-mode: root.dark-mode;
 
@@ -528,13 +528,13 @@ export component MainWindow inherits Window {
 
                         Rectangle {
                             height: 72px;
-                            background: #181818;
+                            background: root.dark-mode ? #181818 : #E6EFEB;
                             border-radius: 8px;
                             VerticalLayout {
                                 padding: 12px;
                                 Text {
                                     text: "Безопасный режим: приложение только читает сведения об оборудовании. Установка, удаление и перенастройка драйверов пока не выполняются.";
-                                    color: #F3F8F5;
+                                    color: root.dark-mode ? #F3F8F5 : #16251F;
                                     font-size: 12px;
                                 }
                             }
@@ -542,18 +542,18 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Настройки": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #181818;
+                            background: root.dark-mode ? #181818 : #E6EFEB;
                             border-width: 1px;
-                            border-color: #F3F8F5;
+                            border-color: root.dark-mode ? #F3F8F5 : #16251F;
                             border-radius: 12px;
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
-                                Text { text: "НАСТРОЙКИ БЕЗОПАСНОГО РЕЖИМА"; color: #F3F8F5; font-size: 11px; }
-                                Text { text: "Локальная инвентаризация · только чтение"; color: #F3F8F5; font-size: 21px; }
+                                Text { text: "НАСТРОЙКИ БЕЗОПАСНОГО РЕЖИМА"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 11px; }
+                                Text { text: "Локальная инвентаризация · только чтение"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 21px; }
                                 Text {
                                     text: "Изменение драйверов, установка пакетов и перенастройка устройств недоступны в текущей сборке. Интерфейс не имитирует операции, для которых ещё нет проверенного адаптера.";
-                                    color: #F3F8F5;
+                                    color: root.dark-mode ? #F3F8F5 : #16251F;
                                     font-size: 13px;
                                 }
                                 PrimaryAction {
@@ -568,20 +568,20 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Топология шин": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #181818;
+                            background: root.dark-mode ? #181818 : #E6EFEB;
                             border-width: 1px;
-                            border-color: #F3F8F5;
+                            border-color: root.dark-mode ? #F3F8F5 : #16251F;
                             border-radius: 12px;
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
-                                Text { text: "BUS TOPOLOGY EVIDENCE"; color: #F3F8F5; font-size: 11px; }
-                                Text { text: "PCI devices"; color: #F3F8F5; font-size: 12px; }
-                                Text { text: root.pci-count; color: #F3F8F5; font-size: 24px; }
-                                Text { text: "USB devices"; color: #F3F8F5; font-size: 12px; }
-                                Text { text: root.usb-count; color: #F3F8F5; font-size: 24px; }
-                                Text { text: "All enumerated devices"; color: #F3F8F5; font-size: 12px; }
-                                Text { text: root.device-count; color: #F3F8F5; font-size: 24px; }
+                                Text { text: "BUS TOPOLOGY EVIDENCE"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 11px; }
+                                Text { text: "PCI devices"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 12px; }
+                                Text { text: root.pci-count; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 24px; }
+                                Text { text: "USB devices"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 12px; }
+                                Text { text: root.usb-count; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 24px; }
+                                Text { text: "All enumerated devices"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 12px; }
+                                Text { text: root.device-count; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 24px; }
                                 PrimaryAction {
                                     dark-mode: root.dark-mode;
 
@@ -589,21 +589,21 @@ export component MainWindow inherits Window {
                                     width: 220px;
                                     activated => { root.topology-requested(); }
                                 }
-                                Text { text: root.status-text; color: #F3F8F5; font-size: 12px; }
+                                Text { text: root.status-text; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 12px; }
                             }
                         }
                     } if root.current-page == "Унификатор UDB": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #181818;
+                            background: root.dark-mode ? #181818 : #E6EFEB;
                             border-width: 1px;
-                            border-color: #F3F8F5;
+                            border-color: root.dark-mode ? #F3F8F5 : #16251F;
                             border-radius: 12px;
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
-                                Text { text: "DEVICE REGISTRY · READ ONLY"; color: #F3F8F5; font-size: 11px; }
-                                Text { text: root.device-list; color: #F3F8F5; font-size: 13px; }
+                                Text { text: "DEVICE REGISTRY · READ ONLY"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 11px; }
+                                Text { text: root.device-list; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 13px; }
                                 PrimaryAction {
                                     dark-mode: root.dark-mode;
 
@@ -616,16 +616,16 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Пакеты драйверов": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #181818;
+                            background: root.dark-mode ? #181818 : #E6EFEB;
                             border-width: 1px;
-                            border-color: #F3F8F5;
+                            border-color: root.dark-mode ? #F3F8F5 : #16251F;
                             border-radius: 12px;
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
-                                Text { text: "DRIVER PACKAGE EVIDENCE"; color: #F3F8F5; font-size: 11px; }
-                                Text { text: "Пакетная инвентаризация и доказательства совместимости"; color: #F3F8F5; font-size: 18px; }
-                                Text { text: root.status-text; color: #F3F8F5; font-size: 13px; }
+                                Text { text: "DRIVER PACKAGE EVIDENCE"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 11px; }
+                                Text { text: "Пакетная инвентаризация и доказательства совместимости"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 18px; }
+                                Text { text: root.status-text; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 13px; }
                                 PrimaryAction {
                                     dark-mode: root.dark-mode;
 
@@ -638,16 +638,16 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Лаборатория задержек": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #181818;
+                            background: root.dark-mode ? #181818 : #E6EFEB;
                             border-width: 1px;
-                            border-color: #F3F8F5;
+                            border-color: root.dark-mode ? #F3F8F5 : #16251F;
                             border-radius: 12px;
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
-                                Text { text: "LATENCY EVIDENCE"; color: #F3F8F5; font-size: 11px; }
-                                Text { text: "ETW / DPC / ISR"; color: #F3F8F5; font-size: 20px; }
-                                Text { text: root.status-text; color: #F3F8F5; font-size: 13px; }
+                                Text { text: "LATENCY EVIDENCE"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 11px; }
+                                Text { text: "ETW / DPC / ISR"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 20px; }
+                                Text { text: root.status-text; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 13px; }
                                 PrimaryAction {
                                     dark-mode: root.dark-mode;
 
@@ -660,15 +660,15 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Time DAK": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #181818;
+                            background: root.dark-mode ? #181818 : #E6EFEB;
                             border-width: 1px;
-                            border-color: #F3F8F5;
+                            border-color: root.dark-mode ? #F3F8F5 : #16251F;
                             border-radius: 12px;
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
-                                Text { text: "SNAPSHOT & RECOVERY EVIDENCE"; color: #F3F8F5; font-size: 11px; }
-                                Text { text: root.status-text; color: #F3F8F5; font-size: 13px; }
+                                Text { text: "SNAPSHOT & RECOVERY EVIDENCE"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 11px; }
+                                Text { text: root.status-text; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 13px; }
                                 PrimaryAction {
                                     dark-mode: root.dark-mode;
 
@@ -688,15 +688,15 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Диагностика": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #181818;
+                            background: root.dark-mode ? #181818 : #E6EFEB;
                             border-width: 1px;
-                            border-color: #F3F8F5;
+                            border-color: root.dark-mode ? #F3F8F5 : #16251F;
                             border-radius: 12px;
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
-                                Text { text: "PROVIDER & INVENTORY WARNINGS"; color: #F3F8F5; font-size: 11px; }
-                                Text { text: root.warnings-text; color: #F3F8F5; font-size: 13px; }
+                                Text { text: "PROVIDER & INVENTORY WARNINGS"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 11px; }
+                                Text { text: root.warnings-text; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 13px; }
                                 PrimaryAction {
                                     dark-mode: root.dark-mode;
 
@@ -709,16 +709,16 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Журнал": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #181818;
+                            background: root.dark-mode ? #181818 : #E6EFEB;
                             border-width: 1px;
-                            border-color: #F3F8F5;
+                            border-color: root.dark-mode ? #F3F8F5 : #16251F;
                             border-radius: 12px;
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
-                                Text { text: "LOCAL ACTIVITY RECEIPTS"; color: #F3F8F5; font-size: 11px; }
-                                Text { text: root.status-text; color: #F3F8F5; font-size: 13px; }
-                                Text { text: "Операции установки, удаления и системной перенастройки не выполняются."; color: #F3F8F5; font-size: 12px; }
+                                Text { text: "LOCAL ACTIVITY RECEIPTS"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 11px; }
+                                Text { text: root.status-text; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 13px; }
+                                Text { text: "Операции установки, удаления и системной перенастройки не выполняются."; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 12px; }
                             }
                         }
                     } if root.current-page != "Обзор и пульс" && root.current-page != "Настройки"
@@ -729,25 +729,25 @@ export component MainWindow inherits Window {
                         spacing: 12px;
                         Rectangle {
                             height: 130px;
-                            background: #181818;
+                            background: root.dark-mode ? #181818 : #E6EFEB;
                             border-width: 1px;
-                            border-color: #F3F8F5;
+                            border-color: root.dark-mode ? #F3F8F5 : #16251F;
                             border-radius: 12px;
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 8px;
-                                Text { text: "АДАПТЕР НЕ ПОДКЛЮЧЁН"; color: #F3F8F5; font-size: 11px; }
-                                Text { text: root.current-page; color: #F3F8F5; font-size: 22px; }
+                                Text { text: "АДАПТЕР НЕ ПОДКЛЮЧЁН"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 11px; }
+                                Text { text: root.current-page; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 22px; }
                                 Text {
                                     text: "У этого раздела пока нет активного системного провайдера в текущем Rust/Slint приложении. Интерфейс не подменяет отсутствующую операцию демонстрационными данными.";
-                                    color: #F3F8F5;
+                                    color: root.dark-mode ? #F3F8F5 : #16251F;
                                     font-size: 13px;
                                 }
                             }
                         }
                         Text {
                             text: "Недоступные действия остаются выключенными. Установка, удаление и изменение драйверов не выполняются.";
-                            color: #F3F8F5;
+                            color: root.dark-mode ? #F3F8F5 : #16251F;
                             font-size: 13px;
                         }
                     }
@@ -756,7 +756,7 @@ export component MainWindow inherits Window {
                     Rectangle { height: 1px; background: #F3F8F5; }
                     Text {
                         text: "OPlague · Native Desktop Inspection Workbench · Local-first";
-                        color: #F3F8F5;
+                        color: root.dark-mode ? #F3F8F5 : #16251F;
                         font-size: 11px;
                     }
                     }
@@ -766,52 +766,52 @@ export component MainWindow inherits Window {
             // Right inspector: values are populated from the latest OS inventory snapshot.
             Rectangle {
                 width: 256px;
-                background: #181818;
+                background: root.dark-mode ? #181818 : #E6EFEB;
                 border-width: 1px;
-                border-color: #F3F8F5;
+                border-color: root.dark-mode ? #F3F8F5 : #16251F;
                 VerticalLayout {
                     padding: 16px;
                     spacing: 9px;
 
-                    Text { text: "ИНСПЕКТОР"; color: #F3F8F5; font-size: 13px; font-weight: 700; }
-                    Text { text: "ОБОРУДОВАНИЕ"; color: #F3F8F5; font-size: 10px; }
-                    Text { text: root.device-count; color: #F3F8F5; font-size: 25px; font-weight: 700; }
+                    Text { text: "ИНСПЕКТОР"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 13px; font-weight: 700; }
+                    Text { text: "ОБОРУДОВАНИЕ"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 10px; }
+                    Text { text: root.device-count; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 25px; font-weight: 700; }
                     HorizontalLayout {
-                        Text { text: "PCI / PCIe"; color: #F3F8F5; font-size: 11px; }
+                        Text { text: "PCI / PCIe"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 11px; }
                         Rectangle { horizontal-stretch: 1; background: transparent; }
-                        Text { text: root.pci-count; color: #F3F8F5; font-size: 12px; }
+                        Text { text: root.pci-count; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 12px; }
                     }
                     HorizontalLayout {
-                        Text { text: "USB"; color: #F3F8F5; font-size: 11px; }
+                        Text { text: "USB"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 11px; }
                         Rectangle { horizontal-stretch: 1; background: transparent; }
-                        Text { text: root.usb-count; color: #F3F8F5; font-size: 12px; }
+                        Text { text: root.usb-count; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 12px; }
                     }
                     Rectangle { height: 1px; background: #F3F8F5; }
-                    Text { text: "ПОСЛЕДНЕЕ СКАНИРОВАНИЕ"; color: #F3F8F5; font-size: 10px; }
+                    Text { text: "ПОСЛЕДНЕЕ СКАНИРОВАНИЕ"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 10px; }
                     Text {
                         text: root.scan-summary;
-                        color: #F3F8F5;
+                        color: root.dark-mode ? #F3F8F5 : #16251F;
                         font-size: 12px;
                         wrap: word-wrap;
                     }
-                    Text { text: "СПИСОК УСТРОЙСТВ"; color: #F3F8F5; font-size: 10px; }
+                    Text { text: "СПИСОК УСТРОЙСТВ"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 10px; }
                     Text {
                         text: root.device-list;
-                        color: #F3F8F5;
+                        color: root.dark-mode ? #F3F8F5 : #16251F;
                         font-size: 10px;
                         wrap: word-wrap;
                     }
-                    Text { text: "СОСТОЯНИЕ АДАПТЕРА"; color: #F3F8F5; font-size: 10px; }
+                    Text { text: "СОСТОЯНИЕ АДАПТЕРА"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 10px; }
                     Text {
                         text: root.status-text;
-                        color: #F3F8F5;
+                        color: root.dark-mode ? #F3F8F5 : #16251F;
                         font-size: 11px;
                         wrap: word-wrap;
                     }
-                    Text { text: "ПРЕДУПРЕЖДЕНИЯ"; color: #F3F8F5; font-size: 10px; }
+                    Text { text: "ПРЕДУПРЕЖДЕНИЯ"; color: root.dark-mode ? #F3F8F5 : #16251F; font-size: 10px; }
                     Text {
                         text: root.warnings-text;
-                        color: #F3F8F5;
+                        color: root.dark-mode ? #F3F8F5 : #16251F;
                         font-size: 10px;
                         wrap: word-wrap;
                     }
@@ -830,7 +830,7 @@ export component MainWindow inherits Window {
                     }
                     Text {
                         text: "LOCAL · READ ONLY · NO DRIVER WRITES";
-                        color: #F3F8F5;
+                        color: root.dark-mode ? #F3F8F5 : #16251F;
                         font-size: 9px;
                     }
                 }
@@ -839,20 +839,20 @@ export component MainWindow inherits Window {
 
         Rectangle {
             height: 32px;
-            background: #202B27;
+            background: root.dark-mode ? #202B27 : #E6EFEB;
             HorizontalLayout {
                 padding-left: 20px;
                 padding-right: 20px;
                 Text {
                     text: root.status-text;
-                    color: #F3F8F5;
+                    color: root.dark-mode ? #F3F8F5 : #16251F;
                     font-size: 10px;
                     vertical-alignment: center;
                 }
                 Rectangle { horizontal-stretch: 1; background: transparent; }
                 Text {
                     text: "DAK · OPlague · READ ONLY";
-                    color: #F3F8F5;
+                    color: root.dark-mode ? #F3F8F5 : #16251F;
                     font-size: 10px;
                     vertical-alignment: center;
                 }
