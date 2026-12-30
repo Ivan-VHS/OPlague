@@ -45,7 +45,7 @@ fn topology_text(snapshot: &InventorySnapshot) -> String {
     let bus_lines = buses.iter().map(|bus| {
         let count = snapshot.devices.iter().filter(|device| device.bus == *bus).count();
         format!("{}: {}", bus_label(*bus), count)
-    }).collect::<Vec<_>>().join("\\n");
+    }).collect::<Vec<_>>().join("\n");
     let present = snapshot.devices.iter()
         .filter(|device| device.status == DeviceStatus::Present).count();
     let problem = snapshot.devices.iter()
@@ -54,7 +54,7 @@ fn topology_text(snapshot: &InventorySnapshot) -> String {
         .filter(|device| device.status == DeviceStatus::Unknown).count();
 
     format!(
-        "TOPOLOGY · LAST SNAPSHOT\\nPlatform: {}\\nProvider supported: {}\\nCoverage complete: {}\\n\\n{}\\n\\nDevice state: present={} · problem={} · unknown={}",
+        "TOPOLOGY · LAST SNAPSHOT\nPlatform: {}\nProvider supported: {}\nCoverage complete: {}\n\n{}\n\nDevice state: present={} · problem={} · unknown={}",
         snapshot.platform, snapshot.supported, snapshot.coverage_complete,
         bus_lines, present, problem, unknown
     )
@@ -100,7 +100,7 @@ fn inventory_text(snapshot: &InventorySnapshot) -> (String, String) {
                 None => "driver: not reported".to_owned(),
             };
             format!(
-                "• {}\\n  bus: {} · state: {}\\n  {}\\n  {}",
+                "• {}\n  bus: {} · state: {}\n  {}\n  {}",
                 device.friendly_name,
                 bus_label(device.bus),
                 device_status_label(device.status),
@@ -109,7 +109,7 @@ fn inventory_text(snapshot: &InventorySnapshot) -> (String, String) {
             )
         })
         .collect::<Vec<_>>()
-        .join("\\n\\n");
+        .join("\n\n");
     let overflow = snapshot.devices.len().saturating_sub(12);
     let summary = if overflow > 0 {
         format!(
@@ -227,6 +227,65 @@ fn export_snapshot() -> Result<String, String> {
     Err("Не удалось создать уникальный файл снимка.".to_owned())
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use oplague_core::{DriverBinding, HardwareDevice};
+
+    fn sample_snapshot() -> InventorySnapshot {
+        InventorySnapshot {
+            platform: "Linux".to_owned(),
+            supported: true,
+            coverage_complete: true,
+            devices: vec![HardwareDevice {
+                instance_id: "PCI\\\\VEN_1234&DEV_5678".to_owned(),
+                friendly_name: "Example PCI device".to_owned(),
+                bus: BusType::Pci,
+                hardware_ids: vec!["PCI\\\\VEN_1234&DEV_5678".to_owned()],
+                driver: Some(DriverBinding {
+                    name: "example-driver".to_owned(),
+                    version: Some("1.2.3".to_owned()),
+                    signature: SignatureState::Verified,
+                }),
+                status: DeviceStatus::Present,
+            }],
+            warnings: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn inventory_view_exposes_real_hardware_and_driver_evidence() {
+        let (_, detail) = inventory_text(&sample_snapshot());
+        assert!(detail.contains("Example PCI device"));
+        assert!(detail.contains("PCI / PCIe"));
+        assert!(detail.contains("PCI\\\\VEN_1234&DEV_5678"));
+        assert!(detail.contains("example-driver"));
+        assert!(detail.contains("1.2.3"));
+        assert!(detail.contains("Verified"));
+        assert!(detail.contains("Present"));
+    }
+
+    #[test]
+    fn topology_view_reports_each_bus_and_observed_device_state() {
+        let snapshot = sample_snapshot();
+        let topology = topology_text(&snapshot);
+        assert!(topology.contains("PCI / PCIe: 1"));
+        assert!(topology.contains("USB: 0"));
+        assert!(topology.contains("present=1"));
+        assert!(topology.contains("problem=0"));
+        assert!(topology.contains("unknown=0"));
+    }
+
+    #[test]
+    fn unsupported_provider_never_claims_empty_inventory_is_healthy() {
+        let snapshot = InventorySnapshot::empty("UnsupportedOS", false);
+        let (summary, detail) = inventory_text(&snapshot);
+        assert_eq!(summary, "Адаптер недоступен");
+        assert!(detail.contains("адаптер"));
+        assert!(topology_text(&snapshot).contains("Provider supported: false"));
+    }
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let window = MainWindow::new()?;
     let initial = oplague_hardware::discover();
@@ -279,7 +338,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let snapshot = udb_snapshot.borrow();
             let (_, details) = inventory_text(&snapshot);
             let heading = format!(
-                "UNIFIED DEVICE BUS · READ-ONLY\\n{} devices · provider supported={} · coverage complete={}\\n\\n{}",
+                "UNIFIED DEVICE BUS · READ-ONLY\n{} devices · provider supported={} · coverage complete={}\n\n{}",
                 snapshot.devices.len(), snapshot.supported, snapshot.coverage_complete, details
             );
             window.set_device_list(heading.into());
