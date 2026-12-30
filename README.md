@@ -139,35 +139,11 @@ This runs the Python CLI/workbench tests and verification commands, Rust formatt
 
 ## Run the Python workbench
 
-```sh
-python oplague_app.py
-```
+**Explore:** [Documentation](docs/) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Releases](https://github.com/Ivan-VHS/OPlague/releases) · [License](LICENSE)
+## Repository Atlas
 
-Create a reviewed install/update plan (the input JSON contains device, package path, INF path, direct-ID match, audit state and signature state):
+A generated map of the product surfaces, module roots, architecture registries, entry points, tests and CI delivery paths.
 
-~~~sh
-python -m tools.oplague_cli dry-run plan driver-plan-input.json > driver-plan.json
-~~~
+Run `python tools/repository_atlas.py` to create `ATLAS.html` (interactive dashboard) and `ATLAS.md` (GitHub-renderable map). Run `python tools/repository_atlas.py --check` to validate discovered architecture JSON files.
 
-Apply a reviewed plan or manage one exact PnP device (Windows, elevated terminal):
-
-~~~powershell
-py -3 oplague_app.py
-~~~
-
-The primary desktop experience targets Windows. The Python inspection and analysis tools are designed to keep their data handling bounded and local.
-
-## Native workspace
-
-The repository also contains a Rust workspace for the desktop application and native device-management components. With Rust 1.85 or newer:
-
-~~~bash
-cargo build --workspace
-cargo test --workspace
-~~~
-
-The shared runner does not install, remove, enable, disable or load drivers. See [VHS Federated Toolchain](docs/VHS_FEDERATED_TOOLCHAIN.md).
-
-## Polyglot Native
-
-Optional native interop module: [ABI, build instructions and project-specific boundaries](modules/polyglot-native/README.md) · [C ABI header](modules/polyglot-native/include/ivhs_polyglot.h) · [smoke test](modules/polyglot-native/tests/polyglot_smoke.c).
+The **Repository Atlas** GitHub Actions workflow publishes both reports as a downloadable artifact on pushes to `main`; it can also be started manually from Actions.
