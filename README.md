@@ -3,9 +3,7 @@
 
 [Ivan-VHS brand standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_BRAND_STANDARD_V1.md)
 
-OPlague is a local workbench for investigating computer devices and driver packages. It collects read-only device information, inspects selected package metadata, compares hardware identifiers and builds source-attributed reports. Its purpose is to help a user understand what a package or device record actually says — not to install a driver or make the decision on the user's behalf.
-
-<p align="center"><img src="assets/oplague-workbench-preview.svg" alt="Illustrative OPlague inspection workbench layout; no live device data is shown" width="100%"></p>
+## Primary use cases
 
 [Quick start](#get-started) · [Feature matrix](docs/FEATURES.md) · [OPL language](docs/OPL_LANGUAGE_V1.md) · [UDRV format](docs/UDRV_FORMAT_V1.md) · [Evidence Case guide](docs/OPLAGUE_EVIDENCE_CASE_V1.md) · [Security](SECURITY.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 

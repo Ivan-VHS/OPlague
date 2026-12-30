@@ -323,7 +323,7 @@ def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
     except tk.TclError:
         pass
 
-    style.configure(".", font=(ui_font, 11), background=colors["bg"], foreground=colors["fg"])
+    style.configure(".", font=(ui_font, 12), background=colors["bg"], foreground=colors["fg"])
     style.configure("TFrame", background=colors["bg"])
     edge_light = "#62656A"
     edge_shadow = "#080808"
@@ -358,8 +358,8 @@ def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
         darkcolor=edge_light, relief="sunken",
     )
     style.configure("TLabel", background=colors["bg"], foreground=colors["fg"])
-    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, 24, "bold"))
-    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, 16, "bold"), padding=(4, 5))
+    style.configure("Title.TLabel", background=colors["bg"], foreground=colors["heading"], font=(display_font, 20, "bold"))
+    style.configure("Section.TLabel", background=colors["bg"], foreground=colors["heading"], font=(section_font, 12, "bold"), padding=(4, 5))
     style.configure("Muted.TLabel", background=colors["bg"], foreground=colors["muted"])
     for status_name in ("Success", "Warning", "Error", "Info"):
         token = status_name.lower()
@@ -417,7 +417,7 @@ def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
         foreground=[("selected", colors["fg"]), ("active", colors["fg"])],
     )
     style.configure("TLabelframe", background=colors["surface"], bordercolor=colors["border"])
-    style.configure("TLabelframe.Label", background=colors["surface"], foreground=colors["heading"], font=(section_font, 14, "bold"))
+    style.configure("TLabelframe.Label", background=colors["surface"], foreground=colors["heading"], font=(section_font, 12, "bold"))
     style.configure(
         "Treeview", rowheight=MINIMUM_INTERACTIVE_TARGET_PX, background=colors["surface"],
         fieldbackground=colors["surface"], foreground=colors["fg"],
@@ -430,7 +430,7 @@ def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
     )
     style.configure(
         "Treeview.Heading", padding=(9, 9), background=colors["elevated"],
-        foreground=colors["fg"], relief="flat", font=(ui_font, 11, "bold"),
+        foreground=colors["fg"], relief="flat", font=(ui_font, 12, "bold"),
     )
     style.configure("TSeparator", background=colors["border"])
     style.configure("Horizontal.TProgressbar", background=colors["brand"], troughcolor=colors["elevated"])

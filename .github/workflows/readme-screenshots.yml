@@ -49,13 +49,17 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/screenshots/oplague-workbench.png
+          if ($LASTEXITCODE -ne 0) { throw "Could not stage the live screenshot." }
           git diff --cached --quiet
           if ($LASTEXITCODE -ne 0) {
             git commit -m "docs(readme): refresh live OPlague screenshot"
+            if ($LASTEXITCODE -ne 0) { throw "Could not commit the live screenshot." }
+            git reset --hard HEAD
+            if ($LASTEXITCODE -ne 0) { throw "Could not clean generated build changes after committing the screenshot." }
+            git clean -fd
+            if ($LASTEXITCODE -ne 0) { throw "Could not clean generated untracked build changes." }
             git push origin "HEAD:$env:TARGET_BRANCH"
-            if ($LASTEXITCODE -ne 0) {
-              throw "The PR branch advanced during capture; rerun the screenshot workflow on the latest head."
-            }
+            if ($LASTEXITCODE -ne 0) { throw "Could not push the live screenshot to the PR branch." }
           }
 
       - name: Upload screenshot artifact
