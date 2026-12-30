@@ -87,7 +87,6 @@ fn apply_snapshot(window: &MainWindow, snapshot: &InventorySnapshot) {
     } else {
         "provider unavailable"
     };
-    let dashboard = DashboardStatus::local_defaults();
     window.set_status_text(
         format!(
             "{} · {} · coverage complete: {}\n{}",
