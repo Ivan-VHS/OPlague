@@ -1,9 +1,10 @@
 # OPlague: робоче середовище для пристроїв і драйверів
 
-<!-- README_LANGUAGE_SWITCHER -->
-**Мови:** [English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)
-<!-- /README_LANGUAGE_SWITCHER -->
-> Мапа проєктів: [єдиний каталог проєктів Ivan-VHS](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
+![OPlague — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
+
+**IVAN-VHS / IMPERIAL NOIR & GLASS.** Проєкти портфеля мають спільну візуальну оболонку; призначення, технічні межі, зрілість і власна ідентичність кожного продукту залишаються визначальними.
+
+**Read-only інвентаризація обладнання та аналіз пакетів драйверів.**
 
 [English](README.md) · **Українська** · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
