@@ -2,8 +2,6 @@ from __future__ import annotations
 import hashlib, stat, tempfile, unittest, zipfile
 from pathlib import Path
 from oplague.inspection import inspect_package, parse_inf_text
-from unittest.mock import patch
-
 from oplague.package_inspector import (
     inspect_package as compatibility_inspect_package,
     parse_inf_text as compatibility_parse_inf_text,

@@ -286,8 +286,7 @@ def load_identity_key(path: str | os.PathLike[str]) -> bytes:
 
 
 def _normalize_devices(
-    devices: Sequence[Mapping[str, Any]],
-    identity_key: bytes | None = None,
+    devices: Sequence[Mapping[str, Any]], identity_key: bytes | None = None
 ) -> list[dict[str, Any]]:
     if not isinstance(devices, (list, tuple)) or len(devices) > MAX_DEVICES:
         raise ValueError(f"devices must be a list of at most {MAX_DEVICES} records")
@@ -297,15 +296,7 @@ def _normalize_devices(
         if not isinstance(raw, Mapping):
             raise TypeError(f"devices[{index}] must be an object")
         instance_id = _safe_text(raw.get("InstanceId", raw.get("instance_id")), 2048)
-        if instance_id:
-            identity_bytes = instance_id.encode("utf-8")
-            fingerprint = (
-                hmac.new(identity_key, identity_bytes, hashlib.sha256).hexdigest()
-                if identity_key is not None
-                else hashlib.sha256(identity_bytes).hexdigest()
-            )
-        else:
-            fingerprint = ""
+        fingerprint = (hmac.new(identity_key, instance_id.encode("utf-8"), hashlib.sha256).hexdigest() if identity_key is not None else hashlib.sha256(instance_id.encode("utf-8")).hexdigest()) if instance_id else ""
         if fingerprint and fingerprint in seen_ids:
             raise ValueError(f"duplicate PnP identity at devices[{index}]")
         if fingerprint:
@@ -329,16 +320,14 @@ def build_device_snapshot(
 ) -> dict[str, Any]:
     """Build a normalized, deterministic snapshot from an already-read inventory.
 
-    Supplying a stable secret key changes device fingerprints to HMAC-SHA256,
-    preventing cross-installation correlation from public, unkeyed device hashes.
-    The key is never copied into the snapshot or its digest.
+    When supplied, identity_key is used as an HMAC key so identical device IDs
+    remain correlatable only by parties holding the same key.
     """
-    if identity_key is not None:
-        if not isinstance(identity_key, bytes):
-            raise TypeError("identity_key must be bytes")
-        if not 32 <= len(identity_key) <= 4096:
-            raise ValueError("identity_key must contain at least 32 bytes")
-    normalized = _normalize_devices(devices, identity_key)
+    if identity_key is not None and (
+        not isinstance(identity_key, bytes) or len(identity_key) < 32
+    ):
+        raise ValueError("identity_key must be at least 32 bytes")
+    normalized = _normalize_devices(devices, identity_key=identity_key)
     if not isinstance(packages, (list, tuple)) or len(packages) > 256:
         raise ValueError("packages must contain at most 256 object records")
     if any(not isinstance(item, Mapping) for item in packages):
@@ -628,41 +617,43 @@ def _package_reports(paths: Sequence[str]) -> list[dict[str, Any]]:
 def export_device_snapshot(
     snapshot: Mapping[str, Any], output: str | os.PathLike[str]
 ) -> Path:
-    """Validate and atomically export one immutable device snapshot as JSON."""
+    """Validate and atomically export one normalized read-only device snapshot."""
     _validated_metrics(snapshot, "snapshot")
-    destination = Path(output)
+    if not isinstance(snapshot.get("devices"), list) or not isinstance(snapshot.get("packages"), list):
+        raise ValueError("snapshot devices and packages must be arrays")
+    digest = snapshot.get("snapshot_sha256")
+    if not isinstance(digest, str) or len(digest) != 64:
+        raise ValueError("snapshot fingerprint is missing or invalid")
+    canonical_value = dict(snapshot)
+    canonical_value.pop("snapshot_sha256", None)
+    canonical = json.dumps(
+        canonical_value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode("utf-8")
+    if not hmac.compare_digest(hashlib.sha256(canonical).hexdigest(), digest):
+        raise ValueError("snapshot fingerprint does not match its contents")
+
+    destination = Path(output).expanduser()
     if destination.is_symlink():
-        raise ValueError("snapshot output must not be a symbolic link")
+        raise ValueError("snapshot export destination must not be a symbolic link")
     if not destination.parent.is_dir():
-        raise ValueError(f"snapshot output directory does not exist: {destination.parent}")
-    rendered = json.dumps(
-        snapshot, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False
-    ) + "\n"
-    temporary: Path | None = None
+        raise ValueError(f"snapshot export directory does not exist: {destination.parent}")
+    rendered = json.dumps(snapshot, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n"
+    temporary = destination.with_name(f".{destination.name}.{os.getpid()}.tmp")
+    descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     try:
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            encoding="utf-8",
-            newline="\n",
-            prefix=f".{destination.name}.",
-            suffix=".tmp",
-            dir=destination.parent,
-            delete=False,
-        ) as stream:
-            temporary = Path(stream.name)
+        with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as stream:
             stream.write(rendered)
             stream.flush()
             os.fsync(stream.fileno())
         if destination.is_symlink():
-            raise ValueError("snapshot output became a symbolic link")
+            raise ValueError("snapshot export destination became a symbolic link")
         os.replace(temporary, destination)
-        temporary = None
-    finally:
-        if temporary is not None:
-            try:
-                temporary.unlink()
-            except OSError:
-                pass
+    except Exception:
+        try:
+            temporary.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
     return destination
 
 
@@ -694,11 +685,7 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         if args.command == "snapshot":
-            result = build_device_snapshot(
-                capture_pnp_devices(),
-                packages=_package_reports(args.package),
-                identity_key=load_identity_key(),
-            )
+            result = build_device_snapshot(capture_pnp_devices(), packages=_package_reports(args.package), identity_key=load_identity_key())
         else:
             result = compare_device_snapshots(
                 _read_json(args.reference), _read_json(args.candidate),

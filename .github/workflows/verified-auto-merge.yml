@@ -3,8 +3,8 @@ name: Verified Mainline Auto-Merge
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main]
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+    branches: [main]
   pull_request_review:
     types: [submitted, edited, dismissed]
   pull_request_target:
@@ -60,10 +60,13 @@ jobs:
           ' .github/auto-merge-omega-policy.v1.json >/dev/null
 
 
-  windows-desktop-build:
-    name: Windows desktop executable
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: windows-latest
+  evaluate-and-enable:
+    if: >-
+      (github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository) &&
+      (github.event_name != 'pull_request_review' || github.event.pull_request.head.repo.full_name == github.repository) &&
+      (github.event_name == 'pull_request_target' || github.event_name == 'pull_request_review' ||
+       ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
@@ -123,7 +126,6 @@ jobs:
 
   auto-merge:
     name: Enable native GitHub auto-merge
-    # Compatibility check context only. All merge mutations are owned by Merge Conveyor.
     needs: [linux-validation, readme, license]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
