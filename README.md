@@ -155,13 +155,8 @@ cargo build --workspace
 cargo test --workspace
 ~~~
 
-## Documentation
+The shared runner does not install, remove, enable, disable or load drivers. See [VHS Federated Toolchain](docs/VHS_FEDERATED_TOOLCHAIN.md).
 
-- [Project contract](docs/UNIFIED_PROJECT_CONTRACT.md)
-- [Device compatibility graph](docs/DEVICE_COMPATIBILITY_GRAPH.md)
-- [UDRV format](docs/UDRV_FORMAT_V1.md)
-- [Security guard](docs/RED_SPARROW_GUARD.md)
+## Polyglot Native
 
-## Contributing and license
-
-See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [LICENSE](LICENSE).
+Optional native interop module: [ABI, build instructions and project-specific boundaries](modules/polyglot-native/README.md) · [C ABI header](modules/polyglot-native/include/ivhs_polyglot.h) · [smoke test](modules/polyglot-native/tests/polyglot_smoke.c).
