@@ -27,7 +27,7 @@ class DirectoryInspectionTests(unittest.TestCase):
 
     def test_discovery_is_sorted_case_insensitive_and_ignores_other_files(self):
         result = discover_package_files(self.root)
-        relative = [item.relative_to(self.root.resolve()).as_posix() for item in result]
+        relative = [item.relative_to(self.root).as_posix() for item in result]
         self.assertEqual(relative, ["a-first.inf", "nested/middle.INF", "z-last.zip"])
 
     def test_directory_inspection_uses_batch_preflight_and_sorted_order(self):
