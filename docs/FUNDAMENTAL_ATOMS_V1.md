@@ -33,3 +33,16 @@ The initial executable subset covers checked bitfield masks/extraction, width-bo
 ## Versioning
 
 IDs and ordinals are stable within v1. Additive entries require a new versioned catalog revision and explicit conformance fixtures. Renaming or changing the meaning of an ID requires a migration record; do not silently reuse an ID.
+
+## Oplag declarations
+
+Oplag source may name compile-time catalog references:
+
+```oplag
+oplag 1
+project atom.catalog version "1.0.0" target "x86_64-test"
+atom bitfield_mask
+atom file_descriptor
+```
+
+The compiler validates the stable IDs and emits `fundamental_atoms.execution = "catalog_only"`. These declarations do not authorize hardware access, native-library loading, driver installation, cloud provisioning, or execution of payloads.
