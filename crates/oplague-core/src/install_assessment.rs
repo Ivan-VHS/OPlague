@@ -119,10 +119,7 @@ mod tests {
     #[test]
     fn complete_evidence_requires_a_separate_confirmation() {
         let result = assess_driver_install(valid_input());
-        assert_eq!(
-            result.status,
-            InstallAssessmentStatus::ReadyForExplicitApproval
-        );
+        assert_eq!(result.status, InstallAssessmentStatus::ReadyForExplicitApproval);
         assert!(!result.can_apply);
     }
 
