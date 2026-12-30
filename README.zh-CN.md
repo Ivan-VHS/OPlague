@@ -70,4 +70,12 @@ OPlague 的桌面界面采用 Ivan-VHS 产品共用的 **MORA** 设计系统。�
 
 [功能矩阵](docs/FEATURES.md) · [架构](docs/ARCHITECTURE.md) · [信息架构](docs/INFORMATION_ARCHITECTURE.md) · [OPL 语言参考](docs/OPL_LANGUAGE_V1.md) · [UDRV 格式](docs/UDRV_FORMAT_V1.md) · [发布说明](docs/RELEASE.md) · [文档索引](docs/README.md)
 
-提交更改前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题请参阅 [SECURITY.md](SECURITY.md)。
+许可证：[Apache-2.0](LICENSE)。
+
+## 新手资源
+
+- [入门指南](GETTING_STARTED.zh-CN.md)
+- [常见问题](FAQ.zh-CN.md)
+
+## 仓库工程完整性
+项目 0→100 验收地图见[工程完整性配置](docs/REPOSITORY_ENGINEERING_COMPLETENESS_V1.md)。路径与工作流机器契约见[repository-completeness.v1.json](repository-completeness.v1.json)。运行 `python tools/verify_repository_completeness.py` 进行检查。
