@@ -14,6 +14,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
 from .atoms import FundamentalAtomError, get_atom
 
 LANGUAGE_VERSION = "1.0.0"
