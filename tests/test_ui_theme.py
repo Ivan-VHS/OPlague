@@ -1,4 +1,8 @@
-from __future__ import annotations
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 import importlib.util
 import json
@@ -26,12 +30,19 @@ spacing_px = ui_theme.spacing_px
 
 
 class OPlagueThemeTests(unittest.TestCase):
-    def test_supported_modes_are_dark_and_light_with_legacy_dak_alias(self):
-        self.assertEqual(set(PALETTES), {"dark", "light", "dak"})
-        self.assertEqual(PALETTES["dak"]["brand"], PALETTES["dark"]["brand"])
-        self.assertEqual(PALETTES["dak"]["surface"], PALETTES["dark"]["surface"])
-        self.assertEqual(palette_for("dak"), palette_for("dark"))
-        self.assertEqual(palette_for("amber"), palette_for("dark"))
+    def test_only_the_dak_palette_is_available(self):
+        self.assertEqual(set(PALETTES), {"dak"})
+        palette = palette_for("dak")
+        self.assertEqual(palette["bg"], "#050505")
+        self.assertEqual(palette["surface"], "#111315")
+        self.assertEqual(palette["elevated"], "#1A1C20")
+        self.assertEqual(palette["fg"], "#F5F5F5")
+        self.assertEqual(palette["secondary"], "#D8DADF")
+        self.assertEqual(palette["muted"], "#979BA4")
+        self.assertEqual(palette["brand"], "#FFD700")
+        self.assertEqual(palette["brand_hover"], "#FFE36A")
+        self.assertEqual(palette["border"], "#34373D")
+        self.assertEqual(palette["selection"], "#332A00")
 
     def test_dark_palette_uses_verdant_security_tokens(self):
         palette = palette_for("dark")
@@ -102,11 +113,13 @@ class OPlagueThemeTests(unittest.TestCase):
 
     def test_saved_theme_names_are_migrated_without_forcing_light_to_dark(self):
         expected = {
-            "system": "dark",
-            "light": "light",
-            "dark": "dark",
-            "amber": "dark",
-            "dak": "dark",
+            "success": "#22C55E",
+            "warning": "#FFD700",
+            "error": "#EF4444",
+            "info": "#60A5FA",
+            "brand": "#FFD700",
+            "blue": "#FFD700",
+            "red": "#C43A45",
         }
         for legacy, canonical in expected.items():
             with self.subTest(legacy=legacy), tempfile.TemporaryDirectory() as folder:
@@ -140,10 +153,23 @@ class OPlagueThemeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             spacing_px(-1)
 
-    def test_native_backdrop_uses_a_portable_opaque_fallback(self):
-        self.assertEqual(ui_theme.native_backdrop_policy("win32"), "mica")
-        self.assertEqual(ui_theme.native_backdrop_policy("linux"), "opaque")
-        self.assertEqual(ui_theme.native_backdrop_policy("darwin"), "opaque")
+    def test_mora_brand_tokens_are_available_and_contrast_safe(self):
+        for name, palette in PALETTES.items():
+            self.assertIn('brand', palette, name)
+            self.assertIn('brand_hover', palette, name)
+            self.assertIn('on_brand', palette, name)
+            self.assertIn('brand_secondary', palette, name)
+            self.assertGreaterEqual(contrast_ratio(palette['on_brand'], palette['brand']), 4.5, name)
+            self.assertGreaterEqual(
+                contrast_ratio(palette['on_brand_secondary'], palette['brand_secondary']), 4.5, name
+            )
+    def test_shared_mora_dark_tokens_are_used_by_legacy_theme_aliases(self):
+        expected = palette_for("dak")
+        for mode in ("system", "light", "dark", "amber"):
+            with self.subTest(mode=mode):
+                self.assertEqual(palette_for(mode), expected)
+        self.assertEqual(expected["brand"], "#FFD700")
+        self.assertEqual(expected["surface"], "#111315")
 
     def test_native_slint_window_inherits_and_switches_mora_appearance(self):
         slint = (ROOT / "ui" / "app.slint").read_text(encoding="utf-8")

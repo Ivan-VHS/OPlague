@@ -74,36 +74,21 @@ PALETTES: dict[str, dict[str, str]] = {
     "dark": _DARK_PALETTE,
     "light": _LIGHT_PALETTE,
     "dak": {
-        "bg": "#08090B", "surface": "#111417", "elevated": "#171B1F",
-        "fg": "#FFFFFF", "secondary": "#D5D9D8", "muted": "#A4ACB0",
-        "heading": "#FFFFFF", "blue": "#F4D34E", "blue_hover": "#FFE27A", "on_blue": "#080808",
-        "red": "#9E5048", "red_hover": "#87443D", "on_red": "#FFFFFF",
-        "border": "#343A40", "focus": "#F4D34E", "selection": "#3B3520",
-        "selection_fg": "#FFFFFF", "disabled": "#8B9498", "log": "#08090B",
+        "bg": "#050505", "surface": "#111315", "elevated": "#1A1C20",
+        "fg": "#F5F5F5", "secondary": "#D8DADF", "muted": "#979BA4",
+        "heading": "#F5F5F5", "blue": "#FFD700", "blue_hover": "#FFE36A", "on_blue": "#070707",
+        "red": "#C43A45", "red_hover": "#D64C57", "on_red": "#FFFFFF",
+        "border": "#34373D", "focus": "#FFE36A", "selection": "#332A00",
+        "selection_fg": "#FFFFFF", "disabled": "#979BA4", "log": "#050505",
         "log_text": "#FFFFFF", "mode": "dak",
-        "success": "#8EAA82", "warning": "#E6B968", "error": "#D1847B", "info": "#9CB6C7",
-        "brand": "#F4D34E", "brand_hover": "#FFE27A", "on_brand": "#080808", "on_brand_hover": "#080808",
-        "brand_secondary": "#2E2E2E", "on_brand_secondary": "#FFFFFF",
-        "page": "#08090B", "surface_alt": "#171B1F", "text": "#FFFFFF",
-        "accent": "#F4D34E", "accent_hover": "#FFE27A", "danger": "#9E5048",
-        "editor": "#111417", "editor_text": "#FFFFFF",
-        "glass": "#111417", "glass_elevated": "#171B1F",
-        "glass_border": "#343A40", "gold_glint": "#F4D34E",
-        "gold_soft": "#2E2E2E", "progress_track": "#2E2E2E",
+        "success": "#2EAD68", "warning": "#FFD700", "error": "#FF6B72", "info": "#6CA8FF",
+        "brand": "#FFD700", "brand_hover": "#FFE36A", "on_brand": "#070707",
+        "brand_secondary": "#FFD700", "on_brand_secondary": "#070707",
+        "page": "#050505", "surface_alt": "#1A1C20", "text": "#FFFFFF",
+        "accent": "#FFD700", "accent_hover": "#FFE36A", "danger": "#C43A45",
+        "editor": "#151515", "editor_text": "#FFFFFF",
     },
 }
-
-
-def _install_semantic_status_tokens() -> None:
-    """Keep status colors distinct from the Verdant Security brand accent."""
-    PALETTES["dak"].update({
-        "success":"#79C59B","warning":"#E7B65D","error":"#E1736A","info":"#68BCE6",
-        "brand":"#59D99E","brand_hover":"#83E8B8","on_brand":"#081C12","on_brand_hover":"#081C12",
-        "brand_secondary":"#202B27","on_brand_secondary":"#F3F8F5",
-    })
-
-
-_install_semantic_status_tokens()
 
 
 def contrast_ratio(foreground: str, background: str) -> float:
@@ -126,24 +111,14 @@ def contrast_ratio(foreground: str, background: str) -> float:
 
 
 def _install_semantic_status_tokens() -> None:
-    """Keep DAK status colors muted and reserve the brand accent for interaction."""
-    PALETTES["dak"].update({
-        "success": "#8EAA82",
-        "warning": "#E6B968",
-        "error": "#D1847B",
-        "info": "#9CB6C7",
-        "brand": "#F4D34E",
-        "brand_hover": "#FFE27A",
-        "on_brand": "#080808",
-        "on_brand_hover": "#080808",
-        "brand_secondary": "#2E2E2E",
-        "on_brand_secondary": "#FFFFFF",
-    })
-
-_install_semantic_status_tokens()
-
-
-_install_semantic_status_tokens()
+    """Install MORA status roles; the OPlague runtime stays dark and read-only."""
+    for palette in PALETTES.values():
+        palette.update({
+            "success": "#22C55E",
+            "warning": "#FFD700",
+            "error": "#EF4444",
+            "info": "#60A5FA",
+        })
 
 
 def palette_contrast_issues(palette: dict[str, str]) -> list[str]:
@@ -391,8 +366,8 @@ def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
     style.configure(
         "TButton", padding=(14, 13), focuscolor=colors["focus"],
         foreground=colors["fg"], background=colors["surface"],
-        bordercolor=colors["border"], lightcolor=edge_light,
-        darkcolor=edge_shadow, borderwidth=1, relief="raised", focusthickness=2,
+        bordercolor=colors["border"], lightcolor=colors["surface"],
+        darkcolor=colors["border"], borderwidth=1, relief="raised", focusthickness=2,
     )
     style.map(
         "TButton",
@@ -403,8 +378,7 @@ def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
     style.configure(
         "Primary.TButton", padding=(spacing_px(4), spacing_px(3)), foreground=colors["on_brand"],
         background=colors["brand"], bordercolor=colors["brand"],
-        lightcolor=colors["brand_hover"], darkcolor=colors["brand_secondary"],
-        borderwidth=1, relief="raised",
+        lightcolor=colors["brand_hover"], darkcolor=colors["border"], borderwidth=1, relief="raised",
     )
     style.map(
         "Primary.TButton",
