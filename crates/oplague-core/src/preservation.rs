@@ -58,81 +58,69 @@ fn valid_token(value: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || b"._-".contains(&c))
 }
 
-fn parse_two_digits(bytes: &[u8]) -> Option<u32> {
-    if bytes.len() != 2 || !bytes.iter().all(u8::is_ascii_digit) {
+fn decimal_value(bytes: &[u8]) -> Option<u32> {
+    if bytes.is_empty() || !bytes.iter().all(u8::is_ascii_digit) {
         return None;
     }
-    Some(u32::from(bytes[0] - b'0') * 10 + u32::from(bytes[1] - b'0'))
+    Some(bytes.iter().fold(0u32, |value, digit| {
+        value * 10 + u32::from(*digit - b'0')
+    }))
 }
 
 fn valid_timestamp(value: &str) -> bool {
-    // Narrow RFC3339 profile: UTC Z, seconds, optional 1-9 digit fraction.
-    // Reject oversized or impossible timestamps before accepting provider evidence.
-    let bytes = value.as_bytes();
-    if !(20..=30).contains(&bytes.len()) ||
-        bytes[4] != b'-' || bytes[7] != b'-' || bytes[10] != b'T' ||
-        bytes[13] != b':' || bytes[16] != b':' {
+    // Deliberately narrow RFC3339 profile: UTC "Z", seconds, optional fractions.
+    let Some((date, time)) = value.split_once('T') else {
+        return false;
+    };
+    let date = date.as_bytes();
+    if date.len() != 10 || date[4] != b'-' || date[7] != b'-' {
         return false;
     }
 
-    if !bytes[0..4].iter().all(u8::is_ascii_digit) ||
-        !bytes[5..7].iter().all(u8::is_ascii_digit) ||
-        !bytes[8..10].iter().all(u8::is_ascii_digit) ||
-        !bytes[11..13].iter().all(u8::is_ascii_digit) ||
-        !bytes[14..16].iter().all(u8::is_ascii_digit) ||
-        !bytes[17..19].iter().all(u8::is_ascii_digit) {
-        return false;
-    }
-
-    let year = u32::from(bytes[0] - b'0') * 1000
-        + u32::from(bytes[1] - b'0') * 100
-        + u32::from(bytes[2] - b'0') * 10
-        + u32::from(bytes[3] - b'0');
-    let month = match parse_two_digits(&bytes[5..7]) {
-        Some(value @ 1..=12) => value,
+    let (year, month, day) = match (
+        decimal_value(&date[..4]),
+        decimal_value(&date[5..7]),
+        decimal_value(&date[8..10]),
+    ) {
+        (Some(year), Some(month), Some(day)) if year > 0 => (year, month, day),
         _ => return false,
     };
-    let day = match parse_two_digits(&bytes[8..10]) {
-        Some(value) => value,
-        None => return false,
-    };
-    let hour = match parse_two_digits(&bytes[11..13]) {
-        Some(value) => value,
-        None => return false,
-    };
-    let minute = match parse_two_digits(&bytes[14..16]) {
-        Some(value) => value,
-        None => return false,
-    };
-    let second = match parse_two_digits(&bytes[17..19]) {
-        Some(value) => value,
-        None => return false,
-    };
-
-    if year == 0 || hour > 23 || minute > 59 || second > 59 {
-        return false;
-    }
 
     let leap_year = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
     let days_in_month = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
         2 if leap_year => 29,
         2 => 28,
-        4 | 6 | 9 | 11 => 30,
-        _ => 31,
+        _ => return false,
     };
     if day == 0 || day > days_in_month {
         return false;
     }
 
-    if bytes.len() == 20 {
-        return bytes[19] == b'Z';
-    }
-    if bytes[19] != b'.' || bytes[bytes.len() - 1] != b'Z' {
+    let Some(time) = time.strip_suffix('Z') else {
+        return false;
+    };
+    let clock = match time.split_once('.') {
+        Some((clock, fraction))
+            if !fraction.is_empty() && fraction.bytes().all(|c| c.is_ascii_digit()) => clock,
+        Some(_) => return false,
+        None => time,
+    };
+    let clock = clock.as_bytes();
+    if clock.len() != 8 || clock[2] != b':' || clock[5] != b':' {
         return false;
     }
-    let fraction = &bytes[20..bytes.len() - 1];
-    !fraction.is_empty() && fraction.len() <= 9 &&
-        fraction.iter().all(u8::is_ascii_digit)
+    let (hour, minute, second) = match (
+        decimal_value(&clock[..2]),
+        decimal_value(&clock[3..5]),
+        decimal_value(&clock[6..8]),
+    ) {
+        (Some(hour), Some(minute), Some(second)) => (hour, minute, second),
+        _ => return false,
+    };
+
+    hour <= 23 && minute <= 59 && second <= 59
 }
 
 /// Compare observed copies with canonical digest/size without changing storage.
@@ -372,4 +360,5 @@ mod tests {
 
         assert_eq!(independent_verified_domains(&results, &observations), 1);
     }
+
 }
