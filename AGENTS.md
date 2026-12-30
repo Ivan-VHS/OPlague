@@ -29,13 +29,14 @@ The repository must follow [`docs/CONTINUITY_DOCTRINE_V1.md`](docs/CONTINUITY_DO
 
 Use the [VHS Language Work Router v1.1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_WORK_ROUTER_V1.md), central registry and this repository's `.vhs/workstream-map.v1.json` before every non-trivial task. Validate the local map with `.vhs/workstream-map.v1.schema.json`.
 
-- Classify each task into Language Engineering, Hardware & Native Engineering, or Domain & Integration Engineering; name one primary owner.
-- OPlague is primary for OPL/OPLAG language work, device/driver evidence, and explicitly approved Windows PnP and Driver Store lifecycle transactions. Keep OPL `.opl` and OPLAG `.oplag` distinct until a versioned migration says otherwise.
-- A broad “улучшить железо” implementation request routes first to Pytyliki. OPlague joins only when read-only inventory, package metadata, device-ID candidates or evidence reports are part of the task.
-- Reaper owns cross-project policy and workflow semantics; Pytyliki owns bounded generic native mechanisms; VentuSample owns offline audio/DSP; Ynifed records decisions and provenance.
-- Never let OPL/OPLAG language adapters or imported package payloads perform host writes. Windows device/driver changes may only pass through oplague/device_management.py and its dedicated UI: exact target, fresh evidence, expiring plan, typed confirmation, already elevated session, native C request guard, allowlisted PnPUtil argument vector, post-state verification and audit. Do not use /force for removal or weaken signature enforcement. Do not turn a metadata match into compatibility certification.
-- Use registry paths as discovery hints, not relocation instructions. Preserve parser bounds, provenance, the separation between inspection and authorized transactions, and current maturity labels.
-
+- The three workstreams are Language Engineering, Hardware & Native Engineering, and Domain & Integration Engineering. Every task has exactly one primary workstream, repository and language track.
+- **Oplag (.oplag)** is the cloud-oriented language track. Its currently delivered v1 surface is a deterministic static platform-manifest compiler; cloud providers, live control planes, network access and deployment backends are not shipped.
+- **OPL (.opl)** is a separate read-only inspection DSL for device, driver-package, PE/DLL and configuration evidence. Never merge OPL and Oplag because their names are similar.
+- A broad “улучшить железо” implementation request routes to Pytyliki. OPlague joins only for read-only device/package inventory, OPL inspection or evidence reports. Cloud-resource declarations and service-topology language work route to Oplag.
+- For Oplag work, distinguish syntax/compiler engineering from cloud-domain modelling. Build typed, provider-neutral resource and policy contracts before any external execution adapter; never infer live cloud capability from a static manifest.
+- Reaper owns cross-project policy and workflow semantics; Pytyliki owns bounded generic native mechanisms; Ventu owns the syntax-oriented VENTU track and audio-domain profile; Ynifed owns decision-context history.
+- Never install, remove, enable, unload, mutate or execute drivers, devices or package payloads. Do not turn a metadata match into compatibility certification.
+- Treat path anchors as discovery hints. Preserve parser bounds, provenance, read-only guarantees, versioned formats and actual maturity labels.
 ## VHS Language Fabric v1
 
 The authoritative ecosystem language contract is [VHS Language Fabric](https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_FABRIC_V1.md); this repository's exact ownership and compatibility inventory is `.vhs/language-profile.v1.json`.

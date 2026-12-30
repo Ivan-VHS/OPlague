@@ -9,7 +9,7 @@
       "source_extensions": [
         ".oplag"
       ],
-      "domain": "declarative platform, cloud topology, workload and driver-package metadata language",
+      "domain": "cloud-oriented declarative platform language; the shipped v1 scope is static local platform-resource manifests, not live cloud execution",
       "maturity": "bootstrap",
       "frontend": {
         "lexer": "implemented",
@@ -55,8 +55,7 @@
         "OPLAG grammar, static parser and declaration validation",
         "configuration/driver/library resource declarations and requirement references",
         "deterministic static JSON manifest generation; no native or device execution",
-        "OPLAG v2 cloud provider/region scopes, bounded workload declarations and deterministic data-only cloud plans",
-        "Twenty named English cloud-language capabilities with static semantic and dependency validation; no provider execution"
+        "Cloud-oriented design identity is recorded separately from shipped maturity; v1 has no provider API, network control plane, credential manager or deployment backend"
       ]
     }
   ],
