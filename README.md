@@ -13,9 +13,13 @@
 ![OPlague visual preview](docs/uiux/hero.svg)
 
 
-## Repository handbook
+**Hardware inventory, driver intelligence and controlled lifecycle workbench.**
 
-Russian-language guide: [start](docs/handbook/index.md) · [learning path](docs/handbook/LEARNING_PATH.md) · [architecture](docs/handbook/ARCHITECTURE_MAP.md) · [verification](docs/handbook/QUALITY_AND_COMPLETION.md).
+OPlague is not globally read-only. The Workbench combines device inventory, package inspection, evidence records, change planning and a controlled hardware-lifecycle path. Inventory and package inspection remain non-mutating; install, remove, enable, disable and update actions belong to a separate typed host broker and require operator approval, administrator authorization, exact device matching, integrity checks, recovery and post-change verification. The current packaged inspection adapters do not yet ship a qualified driver/device mutation backend.
+
+[![CI](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/ci.yml)
+[![Desktop build](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/desktop-build.yml)
+[![CodeQL](https://github.com/Ivan-VHS/OPlague/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/OPlague/actions/workflows/codeql.yml)
 
 ## Desktop application
 
@@ -102,7 +106,7 @@ Read-only inventory and package inspection remain available as evidence workflow
 
 Live Plug-and-Play collection is Windows-specific. Offline package and saved-report workflows can run on supported hosts. Imported files are untrusted input and remain subject to parser and resource limits.
 
-Inspection remains non-mutating. Device and Driver Store changes require an exact target, an expiring plan, typed confirmation, an already elevated Windows session, package/signature checks, post-state verification and a local audit record. OPlague does not flash firmware, execute package payloads, load inspected DLLs, force-delete active drivers or certify device compatibility. A hash identifies bytes; it is not a publisher signature.
+The shipped inspection adapters do not install, remove, enable, disable or modify drivers; flash firmware; execute package payloads; or load inspected DLLs. The Workbench is designed to support controlled lifecycle operations through a separate allow-listed broker, but those operations remain unavailable until their platform adapter, authorization path, recovery behavior and verification tests are qualified. OPlague does not certify device compatibility. A hash identifies bytes; it is not a publisher signature.
 
 ## Architecture
 
@@ -119,13 +123,13 @@ device / driver package / saved report
                   v
           evidence + change plan
                   |
-                  v
-             local JSON report
+          operator review / approval
                   |
-                  v
-       approved transaction plan
+          qualified host broker
                   |
-        PnPUtil + audit + verify
+        verify + recovery receipt
+                  |
+             local JSON case
 ~~~
 
 The Python workbench is launched from `oplague_app.py`. The Rust workspace contains `oplague-core`, `oplague-hardware` and `oplague-desktop`; it is a separate application and adapter surface.
