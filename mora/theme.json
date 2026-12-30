@@ -63,8 +63,7 @@
   "interaction": {
     "minimumTargetPx": 44,
     "focusRingPx": 2,
-    "keyboardFocusOffsetPx": 3,
-    "pressedOffsetPx": 1
+    "focusColor": "#FFE36A"
   },
   "motion": {
     "fastMs": 90,
@@ -89,10 +88,5 @@
     "code": "JetBrains Mono",
     "fallback": "Segoe UI, SF Pro Display, system-ui"
   },
-  "defaultPalette": "OPlague",
-  "appearance": {
-    "id": "verdant-security",
-    "name": "Verdant Security",
-    "description": "Graphite security workbench with a restrained emerald signal accent."
-  }
+  "defaultPalette": "dak"
 }
