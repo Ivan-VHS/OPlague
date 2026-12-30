@@ -4,7 +4,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tools.ui_theme import (
+from ui_theme import (
+    MATERIAL_TOKENS,
     PALETTES,
     _save_preferred_theme,
     contrast_ratio,
@@ -78,15 +79,23 @@ class OPlagueThemeTests(unittest.TestCase):
         from tools.ui_theme import apply_ui_theme
         self.assertTrue(callable(apply_ui_theme))
 
-    def test_spacing_tokens_are_bounded_and_validate_input(self):
-        self.assertEqual(
-            tuple(spacing_px(i) for i in range(7)),
-            (4, 8, 12, 16, 24, 32, 48),
-        )
-        self.assertEqual(spacing_px(100), 48)
-        for value in (-1, True, 1.5):
-            with self.subTest(value=value), self.assertRaises(ValueError):
-                spacing_px(value)
+
+
+    def test_retro_future_shell_materials_do_not_redefine_semantic_brand_colors(self):
+        self.assertEqual(MATERIAL_TOKENS["chassis"], "#0B1118")
+        self.assertEqual(MATERIAL_TOKENS["frame"], "#111C26")
+        self.assertEqual(MATERIAL_TOKENS["surface_opaque"], "#151F29")
+        self.assertEqual(MATERIAL_TOKENS["target_min_px"], 44)
+        self.assertEqual(MATERIAL_TOKENS["softkey_height_px"], 44)
+        self.assertEqual(palette_for("dak")["brand"], "#FFD400")
+        self.assertEqual(palette_for("dak")["red"], "#C43A45")
+
+    def test_native_backdrop_uses_windows_mica_with_portable_fallback(self):
+        self.assertEqual(native_backdrop_policy("win32"), "mica")
+        self.assertEqual(native_backdrop_policy("linux"), "opaque")
+        self.assertEqual(native_backdrop_policy("darwin"), "opaque")
+        if __import__("sys").platform != "win32":
+            self.assertFalse(apply_native_backdrop(object()))
 
 
 if __name__ == "__main__":

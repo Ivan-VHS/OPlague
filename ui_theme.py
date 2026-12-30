@@ -553,14 +553,14 @@ def apply_native_backdrop(root: tk.Misc) -> bool:
 
 # Premium shell materials and task chrome. These are not semantic status colors.
 MATERIAL_TOKENS: dict[str, str | int] = {
-    "chassis": "#08090B",
-    "frame": "#111417",
-    "frame_edge": "#343A40",
-    "surface_glass": "#111417",
-    "surface_opaque": "#111417",
-    "surface_raised": "#171B1F",
-    "metal_edge": "#666666",
-    "specular": "rgba(255, 255, 255, .05)",
+    "chassis": "#0B1118",
+    "frame": "#111C26",
+    "frame_edge": "#526777",
+    "surface_glass": "rgba(17, 28, 38, .88)",
+    "surface_opaque": "#151F29",
+    "surface_raised": "#1E2D39",
+    "metal_edge": "#71899A",
+    "specular": "rgba(230, 241, 248, .10)",
     "target_min_px": MINIMUM_INTERACTIVE_TARGET_PX,
     "focus_ring_px": FOCUS_RING_WIDTH_PX,
     "softkey_height_px": 44,

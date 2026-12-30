@@ -24,12 +24,11 @@ Text contrast is approximately 11.2:1 for Alabaster on Imperial Blue and 4.9:1 o
 - Unsupported hosts use a solid Charcoal panel; glass is progressive enhancement, never a dependency.
 - Preserve the 8px grid, 44px target baseline, 12px card and 6px control radii.
 
-## Interaction and motion
+Inventory and package inspection remain read-only. Package checks inspect bounded metadata and hashes; they do not execute archive content. Compatibility output remains a candidate plan, not a safety verdict. No driver installation, firmware flashing or hidden device mutation is introduced. Existing DPI, keyboard, Reduce Motion and Eco behavior remains authoritative.
 
-Primary actions use Alabaster fill and Imperial Blue text. Secondary actions use Charcoal with Alabaster text. Focus is a 2px Alabaster outline. Strawberry Red and Cerulean remain non-text signals and never replace the explicit status label.
 
-Reuse the existing bounded motion preferences. Reduce Motion removes spatial movement; Eco mode suppresses optional visual work. Do not animate inspection data, hashes, evidence order or hardware state.
+## Retro-Future Luxury UI v1
 
-## Product boundary
+OPlague adopts [Retro-Future Luxury UI Standard v1](RETRO_FUTURE_LUXURY_UI_STANDARD_V1.md) as a presentation extension. Graphite, brushed metal and smoked-glass accents frame the read-only evidence workspace. The existing single `dak` palette and semantic status colors remain unchanged; `MATERIAL_TOKENS` adds frame, edge and opaque/glass material values without redefining brand actions.
 
-This theme changes appearance only. Device inventory and package inspection remain non-mutating; local evidence/report writes and typed lifecycle plans are separate application workflows. Driver/device mutation remains unavailable until a qualified host broker, approvals, recovery and post-change verification are implemented. Package contents are not executed.
+The canonical Slint desktop source is `apps/desktop/ui/app.slint`; its build entry is `apps/desktop/build.rs`. The Tk/ttk tooling continues to use `ui_theme.py`. The styling must not alter hardware permissions or imply installation, loading, writing or a completed scan.
