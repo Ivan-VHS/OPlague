@@ -150,6 +150,11 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
 
                 mode = (entry.external_attr >> 16) & 0xFFFF
                 file_type = stat.S_IFMT(mode)
+                if file_type == stat.S_IFLNK:
+                    symbolic_links.append(entry.filename)
+                    continue
+                if file_type not in (0, stat.S_IFREG, stat.S_IFDIR):
+                    raise ValueError(f"Non-regular archive entry is not allowed: {entry.filename}")
                 if entry.is_dir():
                     if file_type not in (0, stat.S_IFDIR):
                         raise ValueError(
@@ -172,6 +177,12 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
                     raise ValueError(
                         f"Encrypted archive entry is not supported: {entry.filename}"
                     )
+
+                suffix = PurePosixPath(entry.filename).suffix.casefold()
+                if suffix in {".ps1", ".bat", ".cmd", ".vbs", ".js", ".sh"}:
+                    script_candidates.append(entry.filename)
+                if suffix in {".cab", ".zip", ".7z", ".rar"}:
+                    nested_archives.append(entry.filename)
 
                 expanded += entry.file_size
                 if expanded > MAX_EXPANDED_BYTES:
@@ -238,9 +249,9 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
                     "nested_archives": nested_archives,
                     "warning_count": warning_count,
                     "limitations": [
-                        "Structural metadata review only; no archive member was extracted or executed",
-                        "Not malware detection",
-                        "Does not establish publisher trust",
+                        "structural metadata review only",
+                        "not malware detection",
+                        "archive contents were not extracted or executed",
                     ],
                 },
                 "inspection": "Metadata-only; contents were not extracted or executed",
