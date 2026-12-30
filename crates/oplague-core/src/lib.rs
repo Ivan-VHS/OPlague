@@ -3,6 +3,10 @@
 #![forbid(unsafe_code)]
 
 pub mod assembly;
+pub mod facade;
+pub mod driver_catalog;
+pub mod preservation;
+pub mod sensors;
 /// Guarded install, update and rollback planning for platform driver adapters.
 pub mod driver_transaction;
 pub mod install_assessment;
