@@ -1,5 +1,5 @@
 ---
-applyTo: "**/*.asm,**/*.c,**/*.css,**/*.h,**/*.html,**/*.js,**/*.mjs,**/*.py,**/*.rpr,**/*.rs,**/*.s,**/*.sh,**/*.slint,**/*.swift,**/*.qss"
+applyTo: "**/*.asm,**/*.c,**/*.cpp,**/*.cs,**/*.css,**/*.h,**/*.hpp,**/*.html,**/*.js,**/*.mjs,**/*.py,**/*.rpr,**/*.rs,**/*.s,**/*.sh,**/*.slint,**/*.swift,**/*.qss"
 ---
 
 # Polyglot engineering instructions — 2026
@@ -26,6 +26,18 @@ These rules apply to every source file matched above. Read the root `AGENTS.md`,
 **Canonical owner:** OPL/OPLAG runtime and read-only hardware inspection.
 
 Keep unsafe isolated, document safety invariants, reject malformed package data and run fmt, clippy and cargo tests.
+
+### C++ interoperability (.cpp, .hpp)
+
+**Canonical owner:** Existing ABI/FFI bridges and bounded native adapters; not a second policy runtime.
+
+Keep changes inside established versioned native boundaries. Preserve layout, ownership, calling convention and error mapping; compile the affected target and add ABI/negative-boundary tests where a public interface changes.
+
+### C# interoperability (.cs)
+
+**Canonical owner:** Existing versioned managed adapters and interoperability examples; not a second policy runtime.
+
+Keep managed code scoped to explicit contracts and adapters. Preserve serialized shapes and numeric/error semantics; test unavailable native backends and malformed responses. Do not create a parallel OPL/OPLAG policy engine.
 
 ### Python (.py)
 

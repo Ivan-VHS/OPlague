@@ -88,37 +88,41 @@ def _safe_archive_name(name: str) -> None:
     ):
         raise ValueError(f"Unsafe archive path detected: {name}")
 
+def inspect_package(filename: str | Path) -> dict[str, Any]:
+    """Inspect INF or ZIP metadata without extracting or executing driver content."""
+    path = Path(filename).expanduser()
+    if path.is_symlink():
+        raise ValueError(f"Symbolic-link package paths are not allowed: {path.name}")
+    if not path.is_file():
+        raise FileNotFoundError(f"Package file not found: {path}")
+    size = path.stat().st_size
+    if size > MAX_PACKAGE_BYTES:
+        raise ValueError("Package exceeds the 512 MiB inspection limit")
 
-def _inspect_inf_file(stream: BinaryIO, path: Path, size: int, digest: str) -> dict[str, Any]:
-    if size > MAX_INF_BYTES:
-        raise ValueError(f"INF file is too large to inspect: {path.name}")
-    stream.seek(0)
-    raw_inf = stream.read(MAX_INF_BYTES + 1)
-    if len(raw_inf) > MAX_INF_BYTES or len(raw_inf) != size:
-        raise ValueError(f"INF file changed or exceeded its declared bound: {path.name}")
-    text = _decode_inf(raw_inf)
-    targets = detect_inf_target_architectures(text)
-    return {
+    suffix = path.suffix.casefold()
+    report: dict[str, Any] = {
         "file_name": path.name,
         "path": str(path.resolve()),
         "size_bytes": size,
-        "sha256": digest,
-        "format": "INF",
-        "inf_metadata": _inf(raw_inf, path.name),
-        "compatibility": extract_inf_compatibility(text),
-        "architecture_targets": targets,
-        "target_analysis": evaluate_driver_targets(current_host_architecture() or "unknown", targets),
+        "sha256": _hash_file(path),
+        "format": suffix.lstrip(".").upper(),
     }
+    if suffix == ".inf":
+        if size > MAX_INF_BYTES:
+            raise ValueError(f"INF file is too large to inspect: {path.name}")
+        raw_inf = path.read_bytes()
+        decoded = _decode_inf(raw_inf)
+        report["inf_metadata"] = _inf(raw_inf, path.name)
+        report["compatibility"] = extract_inf_compatibility(decoded)
+        targets = detect_inf_target_architectures(decoded)
+        report["architecture_targets"] = targets
+        report["target_analysis"] = evaluate_driver_targets(
+            current_host_architecture() or "unknown", targets
+        )
+        return report
+    if suffix != ".zip":
+        raise ValueError("Supported package formats are .inf and .zip")
 
-
-def inspect_package(filename: str | Path) -> dict[str, Any]:
-    """Inspect INF or ZIP metadata without extracting or executing driver content.
-
-    The package is opened once and the same file descriptor is used for hashing
-    and ZIP/INF reads. Symlinks, non-regular files and files that change identity
-    between the initial lookup and open are rejected.
-    """
-    path = Path(filename).expanduser()
     try:
         before = path.lstat()
     except FileNotFoundError:
@@ -128,162 +132,117 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
     if not stat.S_ISREG(before.st_mode):
         raise ValueError("Package path must be a regular file")
 
-    flags = os.O_RDONLY
-    if hasattr(os, "O_NOFOLLOW"):
-        flags |= os.O_NOFOLLOW
-    if hasattr(os, "O_BINARY"):
-        flags |= os.O_BINARY
-    try:
-        descriptor = os.open(path, flags)
-    except OSError as error:
-        no_follow_error = getattr(errno, "ELOOP", None)
-        if no_follow_error is not None and error.errno == no_follow_error:
-            raise ValueError("Package path must not be a symbolic link") from error
-        raise
+            expanded = 0
+            inf_files: list[dict[str, Any]] = []
+            seen_paths: set[str] = set()
+            duplicate_paths: list[str] = []
+            symbolic_links: list[str] = []
+            script_candidates: list[str] = []
+            nested_archives: list[str] = []
+            catalog_files: list[str] = []
 
-    with os.fdopen(descriptor, "rb") as stream:
-        opened = os.fstat(stream.fileno())
-        if not stat.S_ISREG(opened.st_mode):
-            raise ValueError("Package path must be a regular file")
-        if (opened.st_dev, opened.st_ino) != (before.st_dev, before.st_ino):
-            raise ValueError("Package path changed while it was being opened")
-        if opened.st_size > MAX_PACKAGE_BYTES:
-            raise ValueError("Package exceeds the 512 MiB inspection limit")
+            for entry in entries:
+                _safe_archive_name(entry.filename)
+                canonical_name = entry.filename.replace("\\", "/").rstrip("/")
+                folded_name = canonical_name.casefold()
+                if folded_name in seen_paths:
+                    duplicate_paths.append(entry.filename)
+                    continue
+                seen_paths.add(folded_name)
 
-        digest, bytes_read = _hash_open_file(stream, MAX_PACKAGE_BYTES)
-        if bytes_read != opened.st_size:
-            raise ValueError("Package changed while it was being hashed")
-
-        suffix = path.suffix.casefold()
-        if suffix == ".inf":
-            return _inspect_inf_file(stream, path, bytes_read, digest)
-        if suffix != ".zip":
-            raise ValueError("Supported package formats are .inf and .zip")
-
-        try:
-            with zipfile.ZipFile(stream) as archive:
-                entries = archive.infolist()
-                if len(entries) > MAX_ARCHIVE_ENTRIES:
-                    raise ValueError("Archive contains more than 10,000 entries")
-
-                expanded = 0
-                inf_files: list[dict[str, Any]] = []
-                catalog_files: list[str] = []
-                seen_paths: set[str] = set()
-                duplicate_paths: list[str] = []
-                symbolic_links: list[str] = []
-                script_candidates: list[str] = []
-                nested_archives: list[str] = []
-
-                for entry in entries:
-                    _safe_archive_name(entry.filename)
-                    canonical_name = entry.filename.replace("\\", "/").rstrip("/")
-                    folded_name = canonical_name.casefold()
-                    if folded_name in seen_paths:
-                        duplicate_paths.append(entry.filename)
-                        continue
-                    seen_paths.add(folded_name)
-
-                    mode = (entry.external_attr >> 16) & 0xFFFF
-                    file_type = stat.S_IFMT(mode)
-                    if file_type == stat.S_IFLNK:
-                        symbolic_links.append(entry.filename)
-                        continue
-                    if file_type not in (0, stat.S_IFREG, stat.S_IFDIR):
+                mode = (entry.external_attr >> 16) & 0xFFFF
+                file_type = stat.S_IFMT(mode)
+                if file_type == stat.S_IFLNK:
+                    symbolic_links.append(entry.filename)
+                    continue
+                if file_type not in (0, stat.S_IFREG, stat.S_IFDIR):
+                    raise ValueError(
+                        f"Non-regular archive entry is not allowed: {entry.filename}"
+                    )
+                if entry.is_dir():
+                    if file_type not in (0, stat.S_IFDIR):
                         raise ValueError(
-                            f"Non-regular archive entry is not allowed: {entry.filename}"
+                            f"Archive directory has an invalid file type: {entry.filename}"
                         )
-                    if entry.is_dir():
-                        if file_type not in (0, stat.S_IFDIR):
-                            raise ValueError(
-                                f"Archive directory has an invalid file type: {entry.filename}"
-                            )
-                        continue
-                    if file_type != 0 and file_type != stat.S_IFREG:
+                    continue
+                if file_type not in (0, stat.S_IFREG):
+                    raise ValueError(
+                        f"Non-regular archive entry is not allowed: {entry.filename}"
+                    )
+                if entry.flag_bits & 0x1:
+                    raise ValueError(
+                        f"Encrypted archive entry is not supported: {entry.filename}"
+                    )
+
+                relative = PurePosixPath(canonical_name)
+                member_suffix = relative.suffix.casefold()
+                if member_suffix in {".ps1", ".psm1", ".bat", ".cmd", ".vbs", ".js", ".wsf", ".sh"}:
+                    script_candidates.append(entry.filename)
+                if member_suffix in {".cab", ".zip", ".7z", ".rar", ".msi"}:
+                    nested_archives.append(entry.filename)
+                if member_suffix == ".cat":
+                    catalog_files.append(entry.filename)
+
+                expanded += entry.file_size
+                if expanded > MAX_EXPANDED_BYTES:
+                    raise ValueError("Archive exceeds the expanded-size inspection limit")
+                if entry.file_size and not entry.compress_size:
+                    raise ValueError(f"Suspicious compressed entry: {entry.filename}")
+                if (
+                    entry.compress_size
+                    and entry.file_size / entry.compress_size > MAX_COMPRESSION_RATIO
+                ):
+                    raise ValueError(f"Suspicious compression ratio: {entry.filename}")
+
+                if member_suffix == ".inf":
+                    if entry.file_size > MAX_INF_BYTES:
+                        raise ValueError(f"INF file is too large to inspect: {entry.filename}")
+                    # Read only bounded INF metadata into memory. No member is
+                    # written to disk, extracted, or executed.
+                    with archive.open(entry, "r") as member:
+                        raw_inf = member.read(MAX_INF_BYTES + 1)
+                    if len(raw_inf) > MAX_INF_BYTES or len(raw_inf) != entry.file_size:
                         raise ValueError(
-                            f"Non-regular archive entry is not allowed: {entry.filename}"
+                            f"INF entry size does not match its declared bound: {entry.filename}"
                         )
-                    if entry.flag_bits & 0x1:
-                        raise ValueError(
-                            f"Encrypted archive entry is not supported: {entry.filename}"
-                        )
+                    decoded = _decode_inf(raw_inf)
+                    inf_files.append({
+                        "file": entry.filename,
+                        "metadata": _inf(raw_inf, entry.filename),
+                        "compatibility": extract_inf_compatibility(decoded),
+                    })
 
-                    expanded += entry.file_size
-                    if expanded > MAX_EXPANDED_BYTES:
-                        raise ValueError("Archive exceeds the expanded-size inspection limit")
-                    if entry.file_size and not entry.compress_size:
-                        raise ValueError(f"Suspicious compressed entry: {entry.filename}")
-                    if (
-                        entry.compress_size
-                        and entry.file_size / entry.compress_size > MAX_COMPRESSION_RATIO
-                    ):
-                        raise ValueError(f"Suspicious compression ratio: {entry.filename}")
-
-                    member_suffix = PurePosixPath(entry.filename).suffix.casefold()
-                    if member_suffix in {".ps1", ".psm1", ".bat", ".cmd", ".vbs", ".js", ".wsf", ".sh"}:
-                        script_candidates.append(entry.filename)
-                    if member_suffix in {".cab", ".zip", ".7z", ".rar", ".msi"}:
-                        nested_archives.append(entry.filename)
-                    if member_suffix == ".cat":
-                        catalog_files.append(entry.filename)
-
-                    if member_suffix == ".inf":
-                        if entry.file_size > MAX_INF_BYTES:
-                            raise ValueError(
-                                f"INF file is too large to inspect: {entry.filename}"
-                            )
-                        with archive.open(entry, "r") as source:
-                            raw_inf = source.read(MAX_INF_BYTES + 1)
-                        if len(raw_inf) > MAX_INF_BYTES or len(raw_inf) != entry.file_size:
-                            raise ValueError(
-                                f"INF entry size does not match its declared bound: {entry.filename}"
-                            )
-                        text = _decode_inf(raw_inf)
-                        targets = detect_inf_target_architectures(text)
-                        inf_files.append({
-                            "file": entry.filename,
-                            "metadata": _inf(raw_inf, entry.filename),
-                            "compatibility": extract_inf_compatibility(text),
-                            "architecture_targets": targets,
-                            "target_analysis": evaluate_driver_targets(
-                                current_host_architecture() or "unknown", targets
-                            ),
-                        })
-
-                warning_count = (
-                    len(duplicate_paths) + len(symbolic_links)
-                    + len(script_candidates) + len(nested_archives)
-                )
-                archive_security = {
+            warning_count = (
+                len(duplicate_paths)
+                + len(symbolic_links)
+                + len(script_candidates)
+                + len(nested_archives)
+            )
+            report.update({
+                "entry_count": len(entries),
+                "expanded_size_bytes": expanded,
+                "inf_files": inf_files,
+                "catalog_files": catalog_files,
+                "archive_security": {
                     "schema": "oplage.archive-risk.v1",
                     "metadata_only": True,
-                    "disposition": "manual_review" if warning_count else "no_metadata_flags",
+                    "disposition": "manual_review" if warning_count else "no_structural_warnings",
                     "duplicate_paths": duplicate_paths,
                     "symbolic_links": symbolic_links,
                     "script_candidates": script_candidates,
                     "nested_archives": nested_archives,
                     "warning_count": warning_count,
                     "limitations": [
-                        "Metadata-only classification; no archive member was extracted or executed",
-                        "not malware detection",
-                        "does not establish publisher trust",
+                        "Structural metadata review only; no archive member was extracted or executed",
+                        "Not malware detection",
+                        "Does not establish publisher trust",
                     ],
-                }
-                return {
-                    "file_name": path.name,
-                    "path": str(path.resolve()),
-                    "size_bytes": bytes_read,
-                    "sha256": digest,
-                    "format": "ZIP",
-                    "entry_count": len(entries),
-                    "expanded_size_bytes": expanded,
-                    "inf_files": inf_files,
-                    "catalog_files": catalog_files,
-                    "archive_security": archive_security,
-                    "inspection": "Metadata-only; contents were not extracted or executed",
-                }
-        except zipfile.BadZipFile as error:
-            raise ValueError(f"Invalid ZIP archive: {error}") from error
+                },
+                "inspection": "Metadata-only; contents were not extracted or executed",
+            })
+            return report
+    except zipfile.BadZipFile as error:
+        raise ValueError(f"Invalid ZIP archive: {error}") from error
 
 
 __all__ = [
