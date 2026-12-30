@@ -62,22 +62,20 @@ OPlague brings device discovery, package evidence, compatibility reasoning, chan
 The current HTML/JavaScript/CSS, Slint and Tkinter surfaces are tracked in [Internal Frontend Migration v1](docs/INTERNAL_FRONTEND_MIGRATION_V1.md), `.vhs/frontend-migration.v1.json` and `examples/frontend-migration.oplag`. Reaper is the target language for view/application semantics; Pytyliki is the intended native host/rendering owner. OPLAG only records the inventory; it does not render UI. Existing frontends remain compatibility surfaces until the replacement is executable and parity-tested.
 
 
-## Device and driver management
+## Lifecycle management status
 
-The desktop includes a dedicated management tab. It supports enabling, disabling or restarting one selected PnP device; staging a signed INF package; installing/updating a package for one evidence-matched device; and removing an unused, non-boot-critical OEM package.
+The current packaged inspection adapters do **not** ship a qualified device/driver mutation backend. Device discovery, package inspection, evidence matching and change-plan review are the delivered path; a management tab, plan schema or PnPUtil reference must not be read as proof that install, update, enable, disable, restart or removal is currently executable.
 
-Each change is previewed, revalidated and confirmed with a typed challenge. The user must launch OPlague in an elevated Windows session; the application does not elevate itself. Previous driver packages are exported before update/removal. Automatic rollback is limited to the verified single-device update case.
+The planned lifecycle path is intentionally separate: bind a plan to one exact device/package identity, revalidate package integrity and compatibility, require explicit operator approval in an already elevated Windows session, execute only through a narrow allow-listed broker, preserve recovery material, and verify the resulting host state. That path remains gated until the broker, recovery checks, independent tests and post-operation verification are implemented and qualified.
 
-Read-only inventory and package inspection remain available as evidence workflows. The separate management path is Windows-only; firmware flashing, forced package removal, raw device IOCTLs and arbitrary registry edits are not supported.
+Firmware flashing, arbitrary registry edits, raw device IOCTLs, forced package removal and arbitrary package execution remain unsupported.
 
 ## Primary workflows
 
 - Inspect Windows Plug-and-Play device identity, status and manufacturer metadata.
 - Parse bounded INF, ZIP and UDRV package inputs.
 - Compare normalized hardware identifiers and produce candidates for manual review.
-- Install/update a reviewed signed INF package through the Windows PnPUtil backend.
-- Enable, disable, restart or remove one exact PnP device instance.
-- Export the current driver package before updates, verify post-operation state, and attempt rollback on a failed update.
+- Prepare typed device/driver change plans for operator review; execution remains gated on a qualified host broker.
 - Inspect selected Authenticode signature metadata.
 - Preserve ordered inspection evidence in local JSON records.
 - Check and run bounded OPL inspection plans for supported inputs.
@@ -88,8 +86,8 @@ Read-only inventory and package inspection remain available as evidence workflow
 | Component | Responsibility | Does not establish |
 |---|---|---|
 | Device inventory | Windows PnP metadata | Driver health certification |
-| Device management | Enable, disable and restart one PnP instance | Explicit plan, confirmation and elevation |
-| Driver Store management | Stage/install signed INF packages; remove unused OEM packages | Backup, audit, no force removal; Windows ranking still applies |
+| Device management | Planned exact-instance lifecycle operations; no qualified mutation backend is shipped | Do not claim enable/disable/restart as released functionality |
+| Driver Store management | Planned signed-INF staging/update/removal behind a qualified broker | No current claim of executable Driver Store mutation |
 | Package inspection | Bounded paths, entries, sizes, hashes and metadata | Malware verdict or safety guarantee |
 | Signature inspection | Signer, signature and timestamp metadata | That a signed driver is safe |
 | Hardware-ID matching | Exact normalized identifiers and candidate relations | Complete hardware compatibility |
@@ -123,7 +121,7 @@ device / driver package / saved report
                   v
        approved transaction plan
                   |
-        PnPUtil + audit + verify
+        qualified allow-listed broker (planned; not shipped)
 ~~~
 
 The Python workbench is launched from `oplague_app.py`. The Rust workspace contains `oplague-core`, `oplague-hardware` and `oplague-desktop`; it is a separate application and adapter surface.
