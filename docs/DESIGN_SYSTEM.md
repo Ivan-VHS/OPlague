@@ -1,63 +1,26 @@
-# OPlague Imperial Blue — Design System
+# OPlague · MORA Device Workbench 2026
 
-## 1. Цветовая система
+## Product boundary
 
-OPlague использует фиксированную пятицветную палитру. Она применяется к оболочке Workbench, навигации, панелям, кнопкам и Control Center. Палитра не переопределяет цвета импортированных материалов, измерений и технических доказательств.
+OPlague is a local, read-only device inventory and evidence workbench. MORA changes presentation, not the hardware contract: scan, inspect and export evidence remain the supported operations. Driver, firmware, device configuration, kernel and ring-0 mutations remain unavailable unless separately specified and authorized by the product's security architecture.
 
-| Цвет | HEX | Основное назначение |
-|---|---|---|
-| Imperial Blue | `#0A2463` | Структура, навигация, главные действия и выбранные элементы |
-| Strawberry Red | `#FB3640` | Маркер ошибки, опасная граница и destructive outline |
-| Charcoal | `#605F5E` | Основной текст, вторичный текст и структурные границы |
-| Cerulean | `#247BA0` | Focus ring, вторичный акцент и активная обводка |
-| Alabaster Grey | `#E2E2E2` | Рабочий фон, панели и текст на Imperial Blue |
+## Screens
 
-Машиночитаемый источник: [`oplague-imperial-blue.v1.json`](../design-system/oplague-imperial-blue.v1.json). CSS и Qt адаптеры находятся рядом с ним.
+- **Overview & Pulse:** actual inventory counts, scan status, evidence completeness and warnings. Unknown values stay unknown; no synthetic hardware metrics.
+- **Bus Topology:** PCI/PCIe/USB graph and node selection, with a stable details inspector.
+- **UDRV Unifier / Package Forge:** explicit source selection, manifest review, build and integrity verification for data-only bundles.
+- **Driver Evidence:** signed/verified/invalid/unknown states, source references, timestamps and checksums.
+- **Latency Lab:** only real provider data; unsupported ETW measurements remain N/A.
+- **Settings:** MORA Dark/Light, reduced motion, text scale and accessibility.
 
-## 2. Семантическое применение
+## Visual system
 
-- Холст и рабочие поверхности — Alabaster Grey; карточки отделяются Charcoal-границей и интервалами, а не дополнительными оттенками.
-- Шапка и боковая навигация — Imperial Blue с Alabaster Grey текстом.
-- Основная кнопка — Imperial Blue с Alabaster Grey текстом. При наведении она инвертируется в Alabaster Grey с Imperial Blue текстом и Cerulean границей.
-- Выбранный пункт навигации — Alabaster Grey на Imperial Blue области с текстом Imperial Blue.
-- Cerulean используется для рамки фокуса и вторичных границ, но не как мелкий текст на светлом фоне.
-- Strawberry Red используется как маркер, иконка или outline. Красная заливка с текстом запрещена для этой палитры.
+Smoked charcoal and walnut surfaces; brushed blue-silver for primary inspection actions; coral danger; warm porcelain for the light theme. The same 8 px grid, 44 px targets, 2 px focus and tactile hover/pressed states apply. The native Slint workbench remains responsive from a 900 logical-pixel window width; on compact windows, the inspector and secondary panels are expected to move to stacked layouts rather than hide data.
 
-## 3. Контраст и доступность
+## Native architecture
 
-Относительные коэффициенты контраста рассчитаны по WCAG:
+The Slint tree is the native view layer. Rust application services and `oplague-core` own device inventory, hardware adapter and evidence state. UI callbacks request only the declared read-only scan/export and safe bundle operations; they do not call arbitrary shell commands or privileged hardware interfaces.
 
-| Пара | Контраст | Применение |
-|---|---:|---|
-| Imperial Blue / Alabaster Grey | 11.22:1 | обычный текст и интерфейс |
-| Charcoal / Alabaster Grey | 4.92:1 | обычный текст и вторичные подписи |
-| Cerulean / Alabaster Grey | 3.67:1 | фокус и графические границы, не мелкий текст |
-| Strawberry Red / Alabaster Grey | 2.84:1 | только графический маркер/outline |
-| Strawberry Red / Imperial Blue | 3.95:1 | только крупный графический сигнал |
+## Motion and accessibility
 
-Клавиатурный focus остаётся видимым и не подменяется hover. Цвет никогда не является единственным способом передачи статуса: подпись и пиктограмма обязательны. Строки UNKNOWN, UNSUPPORTED, PARTIAL, INVALID и VERIFIED сохраняют собственную семантику.
-
-## 4. Геометрия и типографика
-
-- Базовая шкала отступов: 4, 8, 12, 16, 24, 32 и 48 logical px.
-- Минимальная интерактивная область: 44×44 logical px.
-- UI-шрифт: Segoe UI Variable на Windows, затем Inter/Noto Sans и системный fallback.
-- Технические идентификаторы, версии, хеши и пути используют моноширинный шрифт.
-- Скругления и визуальные эффекты сдержанные; важнее читаемая иерархия инвентаризации, источников и доказательств.
-
-## 5. Статусы, данные и границы продукта
-
-- VERIFIED, WARNING, ERROR, UNKNOWN и UNSUPPORTED всегда имеют текстовую метку и соответствующую форму/иконку.
-- Strawberry Red не делает вывод об угрозе сам по себе: это только визуальный маркер уже определённого состояния.
-- Цвета измерений, технических графиков, спектров, импортированных изображений и пользовательских данных не перекрашиваются ради брендинга.
-- OPlague не является глобально read-only продуктом. Эта нативная Slint-поверхность в текущей сборке показывает не изменяющую систему инвентаризацию/инспекцию и существующий локальный экспорт снимка. Квалифицированный broker для привилегированных операций с драйверами/устройствами в этой сборке не подключён; интерфейс не должен выдавать такой backend за доступный.
-- Native Slint Desktop, Python/Tk Workbench и Control Center используют один и тот же смысловой порядок пяти цветов.
-
-
-## Cross-repository visual system
-
-The current consolidated design contract is [OPlague Ecosystem Visual Synthesis v2](uiux/OPLAGUE_ECOSYSTEM_VISUAL_SYNTHESIS_V2.md). It draws reusable composition and geometry from all ten accessible portfolio repositories while keeping OPlague's exact five-color palette and hardware-evidence semantics.
-
-## Prism Field graphical layer
-
-OPlague adopts a product-specific adaptation of KUNGEN v3's structural graphics: axis, 45° direction, point route, measured ground line, flat facets and negative space. The seven-field editorial sequence is mapped to focus, context, passport, route, method, check and continuation. KUNGEN's logos, colors, martial-arts diagrams and curriculum assets are not imported. See [OPlague Prism Field v1](uiux/OPLAGUE_PRISM_FIELD_V1.md).
+Uptown easing is limited to navigation/selection; it is not applied to scanning, evidence state or package integrity checks. Reduced-motion removes non-essential animation. Focus and status are visible independently of color.
