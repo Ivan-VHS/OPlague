@@ -1,0 +1,22 @@
+# Static inventory for a hypothetical DAK workstation profile.
+# This manifest is descriptive only: no package is installed or loaded.
+oplag 1
+project dak.workstation.audit version "1.0.0" target "x86_64-pc-windows-msvc"
+
+config kernel.profile path "profiles/dak-kernel.json" format json schema "schemas/dak-kernel.schema.json"
+config boot.inventory path "audit/boot-inventory.json" format json schema "schemas/boot-inventory.schema.json"
+driver display.candidate path "drivers/display.inf" architecture x64 hardware_id "PCI\\VEN_1234&DEV_5678"
+driver storage.candidate path "drivers/storage.inf" architecture x64 hardware_id "PCI\\VEN_ABCD&DEV_1001"
+library symbol.reader path "tools/symbol-reader.dll" architecture x64 abi win64 version 1
+
+require kernel.profile
+require boot.inventory
+require display.candidate
+require storage.candidate
+require symbol.reader
+
+policy allow_driver_install false
+policy allow_dll_load false
+policy allow_network false
+policy static_inspection_only true
+policy max_file_bytes 536870912
