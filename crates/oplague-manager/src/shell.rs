@@ -147,18 +147,31 @@ mod tests {
 
     #[test]
     fn critical_events_are_deferred_during_recording_or_fullscreen() {
-        let activity = ActivityContext { recording: true, ..ActivityContext::default() };
-        let result = notification_decision(EventSeverity::Critical, &ShellPreferences::default(), &activity);
+        let activity = ActivityContext {
+            recording: true,
+            ..ActivityContext::default()
+        };
+        let result = notification_decision(
+            EventSeverity::Critical,
+            &ShellPreferences::default(),
+            &activity,
+        );
         assert_eq!(result, NotificationDecision::Defer);
     }
 
     #[test]
     fn hotplug_events_are_grouped_and_bounded() {
-        let events = (0..8).map(|index| ShellEvent {
-            category: "usb".to_owned(),
-            device_label: format!("USB device {index}"),
-            severity: if index == 7 { EventSeverity::Critical } else { EventSeverity::Info },
-        }).collect::<Vec<_>>();
+        let events = (0..8)
+            .map(|index| ShellEvent {
+                category: "usb".to_owned(),
+                device_label: format!("USB device {index}"),
+                severity: if index == 7 {
+                    EventSeverity::Critical
+                } else {
+                    EventSeverity::Info
+                },
+            })
+            .collect::<Vec<_>>();
         let grouped = group_shell_events(&events);
         assert_eq!(grouped.len(), 1);
         assert_eq!(grouped[0].event_count, 8);
