@@ -5,25 +5,23 @@
 component ActionButton inherits Rectangle {
     in property <string> label;
     in property <bool> dark-mode: true;
-    in property <color> action-background: root.dark-mode ? #FFD400 : #B99200;
-    in property <color> action-foreground: root.dark-mode ? #070707 : #090909;
+    in property <color> action-background: #0A2463;
+    in property <color> action-foreground: #E2E2E2;
+    in property <bool> available: true;
     callback activated();
 
-    height: 46px;
-    background: action-background;
-    opacity: action-area.pressed ? 0.84 : action-area.has-hover ? 0.94 : 1.0;
-    animate opacity { duration: 130ms; }
+    height: 48px;
+    background: action-area.pressed ? #247BA0
+        : action-area.has-hover ? #183A77
+        : action-background;
     border-width: 1px;
-    border-color: action-area.has-hover
-        ? (root.dark-mode ? #FFF0A6 : #8C6B00)
-        : (root.dark-mode ? #FFE16A : #D9D2E8);
-    animate border-color { duration: 130ms; }
-    border-radius: 9px;
+    border-color: #247BA0;
+    border-radius: 10px;
 
     Text {
         text: root.label;
         color: root.action-foreground;
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 700;
         horizontal-alignment: center;
         vertical-alignment: center;
@@ -31,6 +29,7 @@ component ActionButton inherits Rectangle {
 
     TouchArea {
         id: action-area;
+        enabled: root.available;
         clicked => { root.activated(); }
     }
 }
@@ -39,14 +38,14 @@ component StatCard inherits Rectangle {
     in property <string> heading;
     in property <string> value;
     in property <string> note;
-    in property <color> accent: root.dark-mode ? #FFE600 : #B99200;
+    in property <color> accent: #247BA0;
     in property <bool> dark-mode: false;
 
-    height: 112px;
-    background: root.dark-mode ? #171A1D : #FCFCF8;
+    height: 124px;
+    background: root.dark-mode ? #151515 : #FFFFFF;
     border-width: 1px;
-    border-color: root.dark-mode ? #3E4447 : #D9DDD4;
-    border-radius: 14px;
+    border-color: root.dark-mode ? #247BA0 : #605F5E;
+    border-radius: 16px;
 
     VerticalLayout {
         padding: 14px;
