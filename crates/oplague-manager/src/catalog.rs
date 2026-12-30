@@ -59,10 +59,7 @@ impl StabilityEvidence {
         if observed < 10 {
             return None;
         }
-        Some(
-            ((u64::from(self.successful_installs.min(observed)) * 20) / u64::from(observed))
-                as u8,
-        )
+        Some(((u64::from(self.successful_installs.min(observed)) * 20) / u64::from(observed)) as u8)
     }
 }
 
@@ -387,11 +384,7 @@ mod tests {
 
     #[test]
     fn substring_match_is_not_accepted() {
-        let result = evaluate_candidate(
-            &candidate(),
-            &["PCI\\VEN_1234".to_owned()],
-            &context(),
-        );
+        let result = evaluate_candidate(&candidate(), &["PCI\\VEN_1234".to_owned()], &context());
         assert_eq!(result.disposition, CandidateDisposition::Blocked);
     }
 
@@ -402,11 +395,7 @@ mod tests {
         let mut host = context();
         host.pinned_version = Some("1.9.0".to_owned());
 
-        let result = evaluate_candidate(
-            &item,
-            &["PCI\\VEN_1234&DEV_ABCD".to_owned()],
-            &host,
-        );
+        let result = evaluate_candidate(&item, &["PCI\\VEN_1234&DEV_ABCD".to_owned()], &host);
         assert_eq!(result.disposition, CandidateDisposition::Blocked);
     }
 
@@ -414,11 +403,7 @@ mod tests {
     fn unknown_signature_requires_review() {
         let mut item = candidate();
         item.signature = SignatureState::Unknown;
-        let result = evaluate_candidate(
-            &item,
-            &["PCI\\VEN_1234&DEV_ABCD".to_owned()],
-            &context(),
-        );
+        let result = evaluate_candidate(&item, &["PCI\\VEN_1234&DEV_ABCD".to_owned()], &context());
         assert_eq!(result.disposition, CandidateDisposition::ManualReview);
     }
 
