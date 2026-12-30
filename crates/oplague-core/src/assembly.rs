@@ -156,25 +156,56 @@ impl std::fmt::Display for AssemblyInspectionError {
 impl std::error::Error for AssemblyInspectionError {}
 
 const X86_64_MARKERS: &[&str] = &[
-    "rax", "rbx", "rcx", "rdx", "rsi", "rdi", "rsp", "rbp", "r8", "r9",
-    "r10", "r11", "r12", "r13", "r14", "r15", "movabs", "syscall", "endbr64",
+    "rax", "rbx", "rcx", "rdx", "rsi", "rdi", "rsp", "rbp", "r8", "r9", "r10", "r11", "r12", "r13",
+    "r14", "r15", "movabs", "syscall", "endbr64",
 ];
 const X86_MARKERS: &[&str] = &[
-    "eax", "ebx", "ecx", "edx", "esi", "edi", "esp", "ebp", "eip", "pushl",
-    "popl", "movl", "retl", "cli", "hlt", "in", "out",
+    "eax", "ebx", "ecx", "edx", "esi", "edi", "esp", "ebp", "eip", "pushl", "popl", "movl", "retl",
+    "cli", "hlt", "in", "out",
 ];
 const ARM32_MARKERS: &[&str] = &[
     "ldmia", "stmia", "ldmfd", "stmfd", "bx", "blx", "rfe", "swi",
 ];
 const AARCH64_MARKERS: &[&str] = &[
-    "adrp", "stp", "ldp", "blr", "br", "cbz", "cbnz", "tbz", "tbnz", "csel",
-    "cset", "eret", "mrs", "msr", "svc",
+    "adrp", "stp", "ldp", "blr", "br", "cbz", "cbnz", "tbz", "tbnz", "csel", "cset", "eret", "mrs",
+    "msr", "svc",
 ];
 const RISCV_MARKERS: &[&str] = &[
-    "addi", "slti", "sltiu", "xori", "ori", "andi", "slli", "srli", "srai",
-    "lui", "auipc", "jal", "jalr", "beq", "bne", "blt", "bge", "bltu",
-    "bgeu", "lb", "lh", "lw", "lbu", "lhu", "sb", "sh", "sw", "ecall",
-    "ebreak", "fence", "fence.i", "mret", "sret", "wfi", "sfence.vma",
+    "addi",
+    "slti",
+    "sltiu",
+    "xori",
+    "ori",
+    "andi",
+    "slli",
+    "srli",
+    "srai",
+    "lui",
+    "auipc",
+    "jal",
+    "jalr",
+    "beq",
+    "bne",
+    "blt",
+    "bge",
+    "bltu",
+    "bgeu",
+    "lb",
+    "lh",
+    "lw",
+    "lbu",
+    "lhu",
+    "sb",
+    "sh",
+    "sw",
+    "ecall",
+    "ebreak",
+    "fence",
+    "fence.i",
+    "mret",
+    "sret",
+    "wfi",
+    "sfence.vma",
 ];
 
 fn is_identifier_start(byte: u8) -> bool {
@@ -231,38 +262,34 @@ fn strip_line_comment(line: &str) -> &str {
 }
 
 fn contains_marker(text: &str, marker: &str) -> bool {
-    text.split(|character: char| {
-        !(character.is_ascii_alphanumeric() || character == '_')
-    })
-    .any(|token| token.eq_ignore_ascii_case(marker))
+    text.split(|character: char| !(character.is_ascii_alphanumeric() || character == '_'))
+        .any(|token| token.eq_ignore_ascii_case(marker))
 }
 
 fn has_any_marker(mnemonic: &str, operands: &str, markers: &[&str]) -> bool {
-    markers.iter().any(|marker| {
-        mnemonic.eq_ignore_ascii_case(marker) || contains_marker(operands, marker)
-    })
+    markers
+        .iter()
+        .any(|marker| mnemonic.eq_ignore_ascii_case(marker) || contains_marker(operands, marker))
 }
 
 fn instruction_class(mnemonic: &str) -> Option<&'static str> {
     match mnemonic {
-        "mov" | "movabs" | "movq" | "movl" | "lea" | "leaq" | "ldr" | "str"
-        | "ldp" | "stp" | "lb" | "lh" | "lw" | "lbu" | "lhu" | "sb" | "sh" | "sw"
-        | "push" | "pushq" | "pushl" | "pop" | "popq" | "popl" => Some("data-movement"),
-        "add" | "addq" | "addl" | "sub" | "subq" | "subl" | "inc" | "dec"
-        | "imul" | "mul" | "idiv" | "div" | "addi" | "slti" | "sltiu" | "lui"
-        | "auipc" | "slli" | "srli" | "srai" | "sll" | "srl" | "sra" => Some("arithmetic"),
-        "and" | "andi" | "or" | "ori" | "xor" | "xori" | "test" | "cmp"
-        | "slt" | "sltu" => Some("logic"),
-        "call" | "callq" | "jmp" | "je" | "jne" | "jz" | "jnz" | "ja" | "jb"
-        | "jae" | "jbe" | "jal" | "jalr" | "beq" | "bne" | "blt" | "bge"
-        | "bltu" | "bgeu" | "br" | "blr" | "cbz" | "cbnz" | "b" | "bl"
-        | "ret" | "retq" | "bx" | "blx" => Some("control-flow"),
-        "syscall" | "sysenter" | "int" | "int3" | "ud2" | "ecall" | "ebreak"
-        | "svc" | "hvc" | "smc" | "mret" | "sret" | "wfi" | "wfe" | "sfence.vma"
-        | "fence" | "fence.i" | "eret" | "cli" | "sti" | "hlt" | "rdmsr" | "wrmsr"
-        | "lgdt" | "lidt" | "invlpg" | "dsb" | "isb" | "tlbi" | "mrs" | "msr" => {
-            Some("system")
+        "mov" | "movabs" | "movq" | "movl" | "lea" | "leaq" | "ldr" | "str" | "ldp" | "stp"
+        | "lb" | "lh" | "lw" | "lbu" | "lhu" | "sb" | "sh" | "sw" | "push" | "pushq" | "pushl"
+        | "pop" | "popq" | "popl" => Some("data-movement"),
+        "add" | "addq" | "addl" | "sub" | "subq" | "subl" | "inc" | "dec" | "imul" | "mul"
+        | "idiv" | "div" | "addi" | "slti" | "sltiu" | "lui" | "auipc" | "slli" | "srli"
+        | "srai" | "sll" | "srl" | "sra" => Some("arithmetic"),
+        "and" | "andi" | "or" | "ori" | "xor" | "xori" | "test" | "cmp" | "slt" | "sltu" => {
+            Some("logic")
         }
+        "call" | "callq" | "jmp" | "je" | "jne" | "jz" | "jnz" | "ja" | "jb" | "jae" | "jbe"
+        | "jal" | "jalr" | "beq" | "bne" | "blt" | "bge" | "bltu" | "bgeu" | "br" | "blr"
+        | "cbz" | "cbnz" | "b" | "bl" | "ret" | "retq" | "bx" | "blx" => Some("control-flow"),
+        "syscall" | "sysenter" | "int" | "int3" | "ud2" | "ecall" | "ebreak" | "svc" | "hvc"
+        | "smc" | "mret" | "sret" | "wfi" | "wfe" | "sfence.vma" | "fence" | "fence.i" | "eret"
+        | "cli" | "sti" | "hlt" | "rdmsr" | "wrmsr" | "lgdt" | "lidt" | "invlpg" | "dsb"
+        | "isb" | "tlbi" | "mrs" | "msr" => Some("system"),
         "nop" | "nopw" | "nopq" | "leave" | "leaveq" | "cld" | "std" => Some("other"),
         _ => None,
     }
@@ -270,10 +297,34 @@ fn instruction_class(mnemonic: &str) -> Option<&'static str> {
 
 fn is_sensitive_instruction(mnemonic: &str, operands: &str) -> bool {
     let fixed = [
-        "cli", "sti", "hlt", "in", "out", "rdmsr", "wrmsr", "lgdt", "lidt",
-        "lldt", "ltr", "lmsw", "invlpg", "wbinvd", "clts", "mret", "sret",
-        "wfi", "wfe", "sfence.vma", "hfence.vvma", "hfence.gvma", "eret",
-        "dsb", "isb", "tlbi", "smc", "hvc",
+        "cli",
+        "sti",
+        "hlt",
+        "in",
+        "out",
+        "rdmsr",
+        "wrmsr",
+        "lgdt",
+        "lidt",
+        "lldt",
+        "ltr",
+        "lmsw",
+        "invlpg",
+        "wbinvd",
+        "clts",
+        "mret",
+        "sret",
+        "wfi",
+        "wfe",
+        "sfence.vma",
+        "hfence.vvma",
+        "hfence.gvma",
+        "eret",
+        "dsb",
+        "isb",
+        "tlbi",
+        "smc",
+        "hvc",
     ];
 
     fixed.contains(&mnemonic)
@@ -298,7 +349,10 @@ fn classify_architecture(
     if lower_mnemonic == ".intel_syntax" {
         syntax.gnu_intel = true;
     }
-    if matches!(lower_mnemonic.as_str(), "bits" | "section" | "global" | "extern") {
+    if matches!(
+        lower_mnemonic.as_str(),
+        "bits" | "section" | "global" | "extern"
+    ) {
         if lower_operands.contains(".text") || lower_mnemonic != "extern" {
             syntax.nasm = true;
         }
@@ -313,8 +367,17 @@ fn classify_architecture(
     if has_any_marker(&lower_mnemonic, &lower_operands, X86_64_MARKERS)
         || matches!(
             lower_mnemonic.as_str(),
-            "movq" | "movabsq" | "leaq" | "addq" | "subq" | "xorq"
-                | "cmpq" | "testq" | "pushq" | "popq" | "retq"
+            "movq"
+                | "movabsq"
+                | "leaq"
+                | "addq"
+                | "subq"
+                | "xorq"
+                | "cmpq"
+                | "testq"
+                | "pushq"
+                | "popq"
+                | "retq"
         )
     {
         scores[1] = scores[1].saturating_add(3);
@@ -323,24 +386,24 @@ fn classify_architecture(
         scores[0] = scores[0].saturating_add(2);
     }
     if has_any_marker(&lower_mnemonic, &lower_operands, ARM32_MARKERS)
-        || lower_operands.split(|character: char| !character.is_ascii_alphanumeric()).any(
-            |token| {
+        || lower_operands
+            .split(|character: char| !character.is_ascii_alphanumeric())
+            .any(|token| {
                 token.len() > 1
                     && token.starts_with('r')
                     && token[1..].bytes().all(|byte| byte.is_ascii_digit())
-            },
-        )
+            })
     {
         scores[2] = scores[2].saturating_add(2);
     }
     if has_any_marker(&lower_mnemonic, &lower_operands, AARCH64_MARKERS)
-        || lower_operands.split(|character: char| !character.is_ascii_alphanumeric()).any(
-            |token| {
+        || lower_operands
+            .split(|character: char| !character.is_ascii_alphanumeric())
+            .any(|token| {
                 token.len() > 1
                     && token.starts_with('w')
                     && token[1..].bytes().all(|byte| byte.is_ascii_digit())
-            },
-        )
+            })
     {
         scores[3] = scores[3].saturating_add(3);
     }
@@ -383,7 +446,8 @@ fn architecture_from_scores(scores: [u32; 5]) -> AssemblyArchitecture {
     if best_score == 0 {
         return AssemblyArchitecture::Unknown;
     }
-    if active_architectures > 1 && second_score >= 3 && second_score.saturating_mul(2) >= best_score {
+    if active_architectures > 1 && second_score >= 3 && second_score.saturating_mul(2) >= best_score
+    {
         return AssemblyArchitecture::Mixed;
     }
 
@@ -413,9 +477,7 @@ fn dialect_from_markers(
                 AssemblyDialect::ArmUnified
             }
             AssemblyArchitecture::RiscV => AssemblyDialect::RiscV,
-            AssemblyArchitecture::X86 | AssemblyArchitecture::X86_64
-                if markers.gas_directive =>
-            {
+            AssemblyArchitecture::X86 | AssemblyArchitecture::X86_64 if markers.gas_directive => {
                 AssemblyDialect::GnuIntel
             }
             _ => AssemblyDialect::Unknown,
@@ -423,12 +485,7 @@ fn dialect_from_markers(
     }
 }
 
-fn push_diagnostic(
-    report: &mut AssemblyReport,
-    line: usize,
-    code: &'static str,
-    message: String,
-) {
+fn push_diagnostic(report: &mut AssemblyReport, line: usize, code: &'static str, message: String) {
     if report.diagnostics.len() < MAX_RETAINED_FINDINGS {
         report.diagnostics.push(AssemblyDiagnostic {
             line: line as u32,
@@ -444,9 +501,7 @@ fn push_diagnostic(
 ///
 /// This is not a complete grammar or opcode validator. It never opens paths or
 /// executes source; the caller supplies the UTF-8 source string.
-pub fn inspect_assembly_source(
-    source: &str,
-) -> Result<AssemblyReport, AssemblyInspectionError> {
+pub fn inspect_assembly_source(source: &str) -> Result<AssemblyReport, AssemblyInspectionError> {
     if source.len() > MAX_ASSEMBLY_SOURCE_BYTES {
         return Err(AssemblyInspectionError::SourceTooLarge);
     }
@@ -521,7 +576,9 @@ pub fn inspect_assembly_source(
             }
         }
 
-        let token_end = statement.find(char::is_whitespace).unwrap_or(statement.len());
+        let token_end = statement
+            .find(char::is_whitespace)
+            .unwrap_or(statement.len());
         let token = &statement[..token_end];
         let operands = statement[token_end..].trim();
         let mnemonic = token.to_ascii_lowercase();
@@ -530,9 +587,22 @@ pub fn inspect_assembly_source(
         if mnemonic.starts_with('.')
             || matches!(
                 mnemonic.as_str(),
-                "section" | "segment" | "bits" | "org" | "align" | "db" | "dw"
-                    | "dd" | "dq" | "dt" | "resb" | "resw" | "resd" | "resq"
-                    | "times" | "equ"
+                "section"
+                    | "segment"
+                    | "bits"
+                    | "org"
+                    | "align"
+                    | "db"
+                    | "dw"
+                    | "dd"
+                    | "dq"
+                    | "dt"
+                    | "resb"
+                    | "resw"
+                    | "resd"
+                    | "resq"
+                    | "times"
+                    | "equ"
             )
         {
             report.directive_count = report.directive_count.saturating_add(1);
@@ -549,7 +619,9 @@ pub fn inspect_assembly_source(
         }
 
         if token.is_empty()
-            || !token.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'.'))
+            || !token
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'.'))
         {
             continue;
         }
@@ -615,10 +687,9 @@ mod tests {
 
     #[test]
     fn detects_riscv_source_without_claiming_to_assemble_it() {
-        let report = inspect_assembly_source(
-            ".text\n.globl _start\n_start:\n  addi x1, x0, 7\n  ebreak\n",
-        )
-        .expect("valid source");
+        let report =
+            inspect_assembly_source(".text\n.globl _start\n_start:\n  addi x1, x0, 7\n  ebreak\n")
+                .expect("valid source");
         assert_eq!(report.architecture, AssemblyArchitecture::RiscV);
         assert_eq!(report.dialect, AssemblyDialect::RiscV);
         assert_eq!(report.instruction_count, 2);
@@ -631,24 +702,40 @@ mod tests {
         )
         .expect("valid source");
         assert_eq!(report.architecture, AssemblyArchitecture::Aarch64);
-        assert!(report.instructions.iter().any(|item| item.mnemonic == "msr" && item.sensitive));
-        assert!(report.diagnostics.iter().any(|item| item.code == "OPL-ASM-W001"));
+        assert!(
+            report
+                .instructions
+                .iter()
+                .any(|item| item.mnemonic == "msr" && item.sensitive)
+        );
+        assert!(
+            report
+                .diagnostics
+                .iter()
+                .any(|item| item.code == "OPL-ASM-W001")
+        );
     }
 
     #[test]
     fn flags_x86_privileged_instructions_as_static_findings() {
         let report = inspect_assembly_source("cli\nhlt\n").expect("valid source");
         assert_eq!(report.architecture, AssemblyArchitecture::X86);
-        assert_eq!(report.instructions.iter().filter(|item| item.sensitive).count(), 2);
+        assert_eq!(
+            report
+                .instructions
+                .iter()
+                .filter(|item| item.sensitive)
+                .count(),
+            2
+        );
         assert_eq!(report.instruction_count, 2);
     }
 
     #[test]
     fn ignores_comments_and_preserves_arm_immediates() {
-        let report = inspect_assembly_source(
-            "start: mov r0, #1 @ comment\n  bx lr\n  # comment only\n",
-        )
-        .expect("valid source");
+        let report =
+            inspect_assembly_source("start: mov r0, #1 @ comment\n  bx lr\n  # comment only\n")
+                .expect("valid source");
         assert_eq!(report.architecture, AssemblyArchitecture::Arm32);
         assert_eq!(report.instruction_count, 2);
     }
@@ -657,15 +744,25 @@ mod tests {
     fn reports_duplicate_labels() {
         let report = inspect_assembly_source("entry:\nentry:\n").expect("valid source");
         assert!(report.labels.iter().any(|item| item.duplicate));
-        assert!(report.diagnostics.iter().any(|item| item.code == "OPL-ASM-E001"));
+        assert!(
+            report
+                .diagnostics
+                .iter()
+                .any(|item| item.code == "OPL-ASM-E001")
+        );
     }
 
     #[test]
     fn detects_mixed_architecture_markers() {
-        let report = inspect_assembly_source("movq %rax, %rbx\naddi x1, x0, 1\n")
-            .expect("valid source");
+        let report =
+            inspect_assembly_source("movq %rax, %rbx\naddi x1, x0, 1\n").expect("valid source");
         assert_eq!(report.architecture, AssemblyArchitecture::Mixed);
-        assert!(report.diagnostics.iter().any(|item| item.code == "OPL-ASM-W002"));
+        assert!(
+            report
+                .diagnostics
+                .iter()
+                .any(|item| item.code == "OPL-ASM-W002")
+        );
     }
 
     #[test]

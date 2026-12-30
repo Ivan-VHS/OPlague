@@ -62,9 +62,11 @@ fn decimal_value(bytes: &[u8]) -> Option<u32> {
     if bytes.is_empty() || !bytes.iter().all(u8::is_ascii_digit) {
         return None;
     }
-    Some(bytes.iter().fold(0u32, |value, digit| {
-        value * 10 + u32::from(*digit - b'0')
-    }))
+    Some(
+        bytes
+            .iter()
+            .fold(0u32, |value, digit| value * 10 + u32::from(*digit - b'0')),
+    )
 }
 
 fn valid_timestamp(value: &str) -> bool {
@@ -103,7 +105,10 @@ fn valid_timestamp(value: &str) -> bool {
     };
     let clock = match time.split_once('.') {
         Some((clock, fraction))
-            if !fraction.is_empty() && fraction.bytes().all(|c| c.is_ascii_digit()) => clock,
+            if !fraction.is_empty() && fraction.bytes().all(|c| c.is_ascii_digit()) =>
+        {
+            clock
+        }
         Some(_) => return false,
         None => time,
     };
@@ -284,7 +289,10 @@ mod tests {
             "2024-01-01T12:00:00.1234567890Z",
             "0000-01-01T00:00:00Z",
         ] {
-            assert!(!valid_timestamp(invalid), "accepted invalid timestamp: {invalid}");
+            assert!(
+                !valid_timestamp(invalid),
+                "accepted invalid timestamp: {invalid}"
+            );
         }
     }
 
@@ -360,5 +368,4 @@ mod tests {
 
         assert_eq!(independent_verified_domains(&results, &observations), 1);
     }
-
 }

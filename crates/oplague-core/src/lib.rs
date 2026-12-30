@@ -3,11 +3,11 @@
 #![forbid(unsafe_code)]
 
 pub mod assembly;
-pub mod preservation;
-pub mod sensors;
 /// Guarded install, update and rollback planning for platform driver adapters.
 pub mod driver_transaction;
 pub mod install_assessment;
+pub mod preservation;
+pub mod sensors;
 
 /// Hardware bus used to discover a device.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -161,10 +161,8 @@ impl HealthScore {
         }
 
         let failed_device_penalty = evidence.failed_devices.saturating_mul(25);
-        let unresolved_conflict_penalty =
-            evidence.unresolved_conflicts.saturating_mul(15);
-        let invalid_signature_penalty =
-            evidence.invalid_signatures.saturating_mul(20);
+        let unresolved_conflict_penalty = evidence.unresolved_conflicts.saturating_mul(15);
+        let invalid_signature_penalty = evidence.invalid_signatures.saturating_mul(20);
         let total_penalty = failed_device_penalty
             .saturating_add(unresolved_conflict_penalty)
             .saturating_add(invalid_signature_penalty);
@@ -191,7 +189,7 @@ impl HealthScore {
 // the same fail-closed authorization contract.
 pub mod authorization;
 pub use authorization::{
-    AuthorizationEvidence, AuthorizationError, OperationAuthorization, OperationKind,
+    AuthorizationError, AuthorizationEvidence, OperationAuthorization, OperationKind,
     OperationPolicy,
 };
 
@@ -266,7 +264,10 @@ mod tests {
         assert_eq!(explanation.total_penalty, 115);
         assert_eq!(explanation.score.value(), 0);
         assert_eq!(explanation.total_devices, 8);
-        assert_eq!(HealthScore::from_evidence(evidence), Some(explanation.score));
+        assert_eq!(
+            HealthScore::from_evidence(evidence),
+            Some(explanation.score)
+        );
     }
 
     #[test]
