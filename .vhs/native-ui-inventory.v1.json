@@ -1,0 +1,78 @@
+{
+  "schema": "oplague.native-ui-inventory.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/OPlague",
+  "application": "OPlague",
+  "canonical_application_entry": "oplague_app.py",
+  "native_application_implementation": "oplage_app.py",
+  "alternate_native_desktop": "apps/desktop/src/main.rs",
+  "native_ui_contract": "oplague-native-ui-v1",
+  "runtime_policy": {
+    "browser_runtime": false,
+    "html": false,
+    "css": false,
+    "javascript_ui": false,
+    "webview": false,
+    "local_http_ui_server": false,
+    "static_browser_assets": false,
+    "headless_http_json_api_example": true,
+    "developer_javascript": "CI/test tooling only; not loaded by the app"
+  },
+  "surfaces": [
+    {
+      "id": "packaged-python-workbench",
+      "source_files": [
+        "oplague_app.py",
+        "oplage_app.py",
+        "ui_theme.py",
+        "ui_motion.py",
+        "tools/ui_theme.py",
+        "budget_planner.py"
+      ],
+      "languages": [
+        "python"
+      ],
+      "renderer": "tk_ttk_native",
+      "status": "primary",
+      "integration": "loaded in-process by the packaged application"
+    },
+    {
+      "id": "rust-slint-desktop",
+      "source_files": [
+        "apps/desktop/Cargo.toml",
+        "apps/desktop/build.rs",
+        "apps/desktop/src/main.rs",
+        "apps/desktop/ui/app.slint"
+      ],
+      "languages": [
+        "rust",
+        "slint",
+        "toml"
+      ],
+      "renderer": "slint_compiled_native",
+      "status": "native-alternate",
+      "integration": "compiled into oplague-desktop"
+    },
+    {
+      "id": "control-center-catalog",
+      "source_files": [
+        "control-center/catalog.json",
+        "control-center/validate.py"
+      ],
+      "languages": [
+        "json",
+        "python"
+      ],
+      "renderer": "native-catalog-data",
+      "status": "native-data",
+      "integration": "validated catalogue consumed as app-owned data"
+    }
+  ],
+  "safety": {
+    "driver_install_requires_broker": true,
+    "driver_payload_execution": false,
+    "arbitrary_dll_load": false,
+    "firmware_write": false,
+    "read_only_inventory_default": true
+  }
+}
