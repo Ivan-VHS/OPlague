@@ -25,4 +25,8 @@ The correctly spelled `oplague_app.py` entry point delegates to the existing imp
 
 A future native application broker must validate the manifest, resolve the entry point within a trusted OPlague installation, invoke an approved runtime directly, avoid shell interpolation and require explicit first-launch approval. OPlague remains read-only: DAK integration must not add driver installation, package execution or device mutation.
 
-[OPlague project README](../../README.md) · [DAK repository](https://github.com/Ivan-VHS/DAK)
+Project: [Ivan-VHS/OPlague](https://github.com/Ivan-VHS/OPlague). Project author/developer: Ivan-VHS.
+
+## Mora window profile
+
+See [window-profile.v1.json](window-profile.v1.json). The workbench adapts the sample's focus and contextual-window idea to a read-only inventory: device/driver records remain primary, while provenance, provider limitations and signature evidence live in the context panel. Refresh is user-triggered. Mora does not gain driver installation, package execution, privileged writes or background hardware polling. The profile remains **specified, not activated**.
