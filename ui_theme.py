@@ -437,60 +437,53 @@ def apply_ui_theme(root: tk.Misc, mode: str | None = None) -> dict[str, str]:
         foreground=colors["fg"], relief="flat", font=(ui_font, 11, "bold"),
     )
     style.configure("TSeparator", background=colors["border"])
-    style.configure("Horizontal.TProgressbar", background=colors["brand"], troughcolor=colors["elevated"], bordercolor=colors["border"], lightcolor=colors["brand_hover"], darkcolor=colors["brand_secondary"])
+    style.configure("Horizontal.TProgressbar", background=colors["brand"], troughcolor=colors["elevated"])
+    # Finish the native control family with the same tactile states as buttons,
+    # keeping inventory evidence and trust/status signals semantically untouched.
     style.configure(
-        "TCombobox",
-        fieldbackground=colors["surface"], background=colors["elevated"],
-        foreground=colors["fg"], bordercolor=colors["border"],
-        arrowcolor=colors["brand"], padding=(9, 7),
+        "TCombobox", fieldbackground=colors["surface"], background=colors["elevated"],
+        foreground=colors["fg"], arrowcolor=colors["brand"], bordercolor=colors["border"],
+        lightcolor=colors["surface"], darkcolor=colors["border"],
+        padding=(10, 7), relief="sunken",
     )
     style.map(
         "TCombobox",
-        fieldbackground=[("readonly", colors["surface"]), ("focus", colors["surface"])],
-        foreground=[("readonly", colors["fg"]), ("disabled", colors["disabled"])],
-        bordercolor=[("focus", colors["focus"])],
+        fieldbackground=[("disabled", colors["elevated"]), ("readonly", colors["surface"])],
+        foreground=[("disabled", colors["disabled"]), ("readonly", colors["fg"])],
+        bordercolor=[("focus", colors["focus"]), ("!focus", colors["border"])],
     )
     style.configure(
-        "TSpinbox",
-        fieldbackground=colors["surface"], background=colors["elevated"],
-        foreground=colors["fg"], bordercolor=colors["border"],
-        arrowcolor=colors["brand"], padding=(8, 7),
+        "TSpinbox", fieldbackground=colors["surface"], background=colors["elevated"],
+        foreground=colors["fg"], arrowcolor=colors["brand"], bordercolor=colors["border"],
+        padding=(9, 6), relief="sunken",
     )
     style.map(
         "TSpinbox",
-        fieldbackground=[("readonly", colors["surface"]), ("focus", colors["surface"])],
+        fieldbackground=[("disabled", colors["elevated"]), ("focus", colors["surface"])],
         foreground=[("disabled", colors["disabled"])],
-        bordercolor=[("focus", colors["focus"])],
+        bordercolor=[("focus", colors["focus"]), ("!focus", colors["border"])],
     )
-    for widget_style in ("TCheckbutton", "TRadiobutton"):
+    for control in ("TCheckbutton", "TRadiobutton"):
         style.configure(
-            widget_style, background=colors["bg"], foreground=colors["fg"],
-            padding=(5, 6), focuscolor=colors["focus"],
+            control, background=colors["bg"], foreground=colors["fg"],
+            padding=(5, 5), focuscolor=colors["focus"],
         )
         style.map(
-            widget_style,
-            background=[("active", colors["bg"])],
-            foreground=[("disabled", colors["disabled"]), ("active", colors["heading"])],
-            indicatorcolor=[("selected", colors["brand"]), ("active", colors["elevated"])],
+            control,
+            background=[("active", colors["selection"]), ("!active", colors["bg"])],
+            foreground=[("disabled", colors["disabled"]), ("active", colors["fg"])],
         )
     style.configure(
         "TScale", background=colors["bg"], troughcolor=colors["elevated"],
-        bordercolor=colors["border"], lightcolor=colors["brand"],
-        darkcolor=colors["border"],
+        sliderlength=20, bordercolor=colors["border"],
     )
     style.configure(
-        "TScrollbar", background=colors["elevated"],
-        troughcolor=colors["bg"], bordercolor=colors["border"],
-        arrowcolor=colors["secondary"],
+        "Vertical.TScrollbar", background=colors["elevated"], troughcolor=colors["bg"],
+        bordercolor=colors["border"], arrowcolor=colors["muted"], width=12,
     )
     style.configure(
-        "Toolbar.TButton", padding=(12, 10), foreground=colors["fg"],
-        background=colors["elevated"], bordercolor=colors["border"],
-    )
-    style.map(
-        "Toolbar.TButton",
-        background=[("pressed", colors["selection"]), ("active", colors["surface_alt"])],
-        foreground=[("disabled", colors["disabled"]), ("active", colors["heading"])],
+        "Horizontal.TScrollbar", background=colors["elevated"], troughcolor=colors["bg"],
+        bordercolor=colors["border"], arrowcolor=colors["muted"], width=12,
     )
 
     for widget in _walk(root):
