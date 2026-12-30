@@ -1,0 +1,181 @@
+{
+  "schema": "vhs.polyglot-fabric.v1",
+  "id": "OPlague",
+  "name": "OPlague · Inspection and Evidence Fabric",
+  "lanes": [
+    {
+      "id": "python-tests",
+      "language": "Python",
+      "argv": [
+        "{python}",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "optional": false,
+      "timeout_seconds": 1800
+    },
+    {
+      "id": "opl-example-check",
+      "language": "OPL",
+      "argv": [
+        "{python}",
+        "-m",
+        "oplague.lang",
+        "check",
+        "examples/config-audit.opl"
+      ],
+      "optional": false,
+      "timeout_seconds": 300
+    },
+    {
+      "id": "rust-format",
+      "language": "Rust",
+      "argv": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "requires": [
+        "cargo"
+      ],
+      "optional": true,
+      "timeout_seconds": 600
+    },
+    {
+      "id": "rust-tests",
+      "language": "Rust",
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--offline"
+      ],
+      "requires": [
+        "cargo"
+      ],
+      "optional": true,
+      "timeout_seconds": 1800
+    },
+    {
+      "id": "rust-clippy",
+      "language": "Rust",
+      "argv": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "depends_on": [
+        "rust-tests"
+      ],
+      "requires": [
+        "cargo"
+      ],
+      "optional": true,
+      "timeout_seconds": 1800
+    },
+    {
+      "id": "native-inspection-configure",
+      "language": "C/C++",
+      "argv": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "{build_dir}",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DBUILD_TESTING=ON",
+        "-DFETCHCONTENT_FULLY_DISCONNECTED=ON"
+      ],
+      "build_key": "native-inspection",
+      "requires": [
+        "cmake"
+      ],
+      "optional": true,
+      "timeout_seconds": 900
+    },
+    {
+      "id": "native-inspection-build",
+      "language": "C/C++",
+      "argv": [
+        "cmake",
+        "--build",
+        "{build_dir}",
+        "--config",
+        "Release",
+        "--parallel",
+        "2"
+      ],
+      "build_key": "native-inspection",
+      "depends_on": [
+        "native-inspection-configure"
+      ],
+      "requires": [
+        "cmake"
+      ],
+      "optional": true,
+      "timeout_seconds": 1800
+    },
+    {
+      "id": "native-inspection-tests",
+      "language": "C/C++",
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "{build_dir}",
+        "-C",
+        "Release",
+        "--output-on-failure"
+      ],
+      "build_key": "native-inspection",
+      "depends_on": [
+        "native-inspection-build"
+      ],
+      "requires": [
+        "ctest"
+      ],
+      "optional": true,
+      "timeout_seconds": 1200
+    },
+    {
+      "id": "swift-native-tests",
+      "language": "Swift",
+      "argv": [
+        "swift",
+        "test",
+        "--package-path",
+        "native",
+        "--skip-update"
+      ],
+      "requires": [
+        "swift"
+      ],
+      "optional": true,
+      "timeout_seconds": 1200
+    },
+    {
+      "id": "reaper-dsl-check",
+      "language": "Reaper",
+      "argv": [
+        "reaper",
+        "--check",
+        "tests/chatgpt_github_fabric.rpr"
+      ],
+      "requires": [
+        "reaper"
+      ],
+      "optional": true,
+      "timeout_seconds": 180
+    }
+  ]
+}
