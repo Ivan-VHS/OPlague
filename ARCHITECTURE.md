@@ -84,3 +84,43 @@ OPlague is one device-lifecycle workbench organized around the Steward lifecycle
 - Consolidate implementations only after evidence parity, malformed-input coverage, authorization tests and recovery-path tests prove equivalence.
 
 A monolithization change is complete only when the same lifecycle state and evidence are observed from every supported frontend, while read-only operation remains independently usable.
+
+
+## Implementation map and verification evidence
+
+**Document status:** current inspection architecture plus a separately gated lifecycle target. The shipped inspection baseline must remain distinguishable from future privileged device changes.
+
+| Concern | Implementation | Test or validation source |
+|---|---|---|
+| Driver catalogue and device authorization | [crates/oplague-core/src/driver_catalog.rs](crates/oplague-core/src/driver_catalog.rs), [crates/oplague-core/src/authorization.rs](crates/oplague-core/src/authorization.rs) | Rust crate tests are colocated with the core modules; inspect the module tests before making a coverage claim. |
+| Desktop shell integration | [apps/desktop/src/main.rs](apps/desktop/src/main.rs) | [apps/desktop/tests/shell_contract.rs](apps/desktop/tests/shell_contract.rs) |
+| Native device inventory slice | [native/device_inventory](native/device_inventory/) | [native/device_inventory/tests/test_inventory.c](native/device_inventory/tests/test_inventory.c) |
+| Build composition | [Cargo.toml](Cargo.toml), [CMakeLists.txt](CMakeLists.txt) | Workspace and native test targets defined by those manifests. |
+
+These paths were confirmed in the repository tree on 2026-12-30. This documentation update did not execute Rust or native tests. A test that covers the desktop contract or native inventory does not prove privileged driver installation, rollback or hardware compatibility.
+
+## Inspection state and rejection cases
+
+```mermaid
+stateDiagram-v2
+    [*] --> Discovered
+    Discovered --> Normalized: identity parsed
+    Discovered --> Rejected: missing or malformed identity
+    Normalized --> Inspected: bounded package/device inspection
+    Normalized --> Rejected: unsupported or ambiguous input
+    Inspected --> EvidenceReady: provenance and limits recorded
+    Inspected --> Rejected: size, path or format limit exceeded
+    EvidenceReady --> Reviewed
+    Reviewed --> [*]: read-only report
+    Reviewed --> ChangeGated: separate authorization required
+    ChangeGated --> [*]: remains unavailable until implementation gate passes
+```
+
+- **Identity ambiguity:** multiple or incomplete hardware identifiers must remain ambiguous; do not promote a fuzzy match to an exact match.
+- **Malformed packages:** reject invalid metadata, unsafe archive paths, unsupported formats and inputs that exceed configured size/entry limits.
+- **Stale evidence:** retain the source and observation time; do not reuse an old device snapshot as current state.
+- **Authorization failure:** stop before any host mutation. A readable plan or local approval note is not proof that a privileged operation was performed.
+- **Recovery uncertainty:** never promise atomic rollback. Any future change operation must publish its recovery prerequisites and failure state before execution.
+- **Unsupported actions:** arbitrary package execution, unrestricted shell commands and antivirus verdicts remain outside the inspection contract.
+
+The repository status is therefore not one lifecycle-wide implemented label: read-only inspection, package parsing, authorization, mutation and post-change verification must each be assessed at their own implementation layer.
