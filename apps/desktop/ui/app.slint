@@ -42,8 +42,8 @@ component NavButton inherits Rectangle {
         height: parent.height;
         vertical-alignment: center;
         text: root.label;
-        color: root.active ? #E2E2E2 : #E2E2E2;
-        font-size: 14px;
+        color: root.active ? #8BC4D5 : #E5EDF2;
+        font-size: 16px;
     }
 
     TouchArea { clicked => { root.activated(); } }
@@ -91,8 +91,8 @@ component PrimaryAction inherits Rectangle {
         horizontal-alignment: center;
         vertical-alignment: center;
         text: root.label;
-        color: root.action-enabled ? #070707 : #B8B8B8;
-        font-size: 14px;
+        color: #101820;
+        font-size: 16px;
     }
 
     TouchArea {
@@ -102,12 +102,12 @@ component PrimaryAction inherits Rectangle {
 }
 
 export component MainWindow inherits Window {
-    title: "OPlague — Hardware Inspection Workbench";
-    preferred-width: 1440px;
-    preferred-height: 900px;
+    title: "OPlague — DuckDriver Core";
+    width: 1280px;
+    height: 860px;
     min-width: 960px;
-    min-height: 620px;
-    background: #070707;
+    min-height: 640px;
+    background: #101922;
 
     in-out property <string> current-page: "Обзор и пульс";
     in-out property <string> devices-summary: "Инвентаризация…";
