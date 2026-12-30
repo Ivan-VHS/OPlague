@@ -185,12 +185,10 @@ See [apps/desktop/COMMAND_DECK.md](apps/desktop/COMMAND_DECK.md) for the app-spe
 
 OPlague is distributed under [Apache-2.0](LICENSE).
 
-## Sovereign repository operations
+## Commercial 66 visual system
 
-This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
-
-
-## Driver & Shell Manager v1
+This repository uses the shared [COMMERCIAL 66 palette](design-system/COMMERCIAL_66_COLOR_SYSTEM_V1.md) with [machine-readable tokens](design-system/commercial-66.json). Visual balance target: **60% neutral surfaces / 25% structural contrast / 10% primary accent / 5% supporting and status accents**. OPlague identity accent: **Trust Blue** (`#3975A8`). Hardware inventory, driver evidence and safety-related statuses retain their semantic colors.
+## New contributor resources
 
 - [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
 - [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
