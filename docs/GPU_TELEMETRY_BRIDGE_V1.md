@@ -1,6 +1,6 @@
 # OPlague GPU telemetry bridge v1
 
-OPlague can export a bounded, read-only GPU sensor snapshot for ingestion by DAK. The first provider is the existing local NVIDIA `nvidia-smi` collector. Unsupported values remain JSON `null`; the exporter never fills missing sensors with estimates.
+OPlague can export a bounded, read-only GPU sensor snapshot for ingestion by DAK. The read-only providers are NVIDIA `nvidia-smi` and AMD `amd-smi`; NVIDIA is preferred when both tools are present, otherwise AMD SMI is used. Unsupported values remain JSON `null`; the exporter never fills missing sensors with estimates.
 
 ## Export
 
@@ -11,12 +11,12 @@ python -m tools.gpu_telemetry_export --output dist/gpu-telemetry.json
 ```
 
 The output follows [oplage.gpu-telemetry.v1.schema.json](../schemas/oplage.gpu-telemetry.v1.schema.json) and contains:
-- device name and driver version;
+- device name and driver version where the vendor exposes them;
 - GPU temperature, utilization, VRAM use/total, board power and graphics/memory clocks where supported;
 - UTC capture time, provider identity and a SHA-256 digest over the canonical payload without the digest field;
 - `controls_performed: false` and `source.mode: read_only`.
 
-The snapshot does not contain user identifiers, voltage requests, clock writes, fan controls, memory contents, driver binaries or shader data. The current provider is NVIDIA-only. An unavailable or unsupported provider produces an explicit unavailable snapshot, not fabricated metrics.
+The snapshot does not contain user identifiers, voltage requests, clock writes, fan controls, memory contents, driver binaries or shader data. AMD values are read from the machine-readable `amd-smi static --json` and `amd-smi metric --json` interfaces. Values whose units are absent or unsupported remain null. An unavailable provider produces an explicit unavailable snapshot, not fabricated metrics.
 
 ## DAK / Reaper integration
 
@@ -33,4 +33,4 @@ The bridge keeps the following rules:
 
 The SHA-256 field detects accidental or transport-level changes only when compared with a digest computed from the received canonical payload. It is not a signature or source attestation. The kernel must independently verify the OPlague publisher/build provenance or accept the file only as untrusted local telemetry.
 
-The first version is read-only and contains no direct hardware controls. AMD and Intel providers require their own verified, read-only telemetry adapters and must preserve the same schema semantics.
+The first version is read-only and contains no direct hardware controls. Intel telemetry remains out of scope until a verified read-only adapter can preserve the same schema semantics.
