@@ -13,8 +13,16 @@ def _id_values(value: Any) -> list[str]:
     return [str(item).strip() for item in values if isinstance(item, str) and item.strip()]
 
 
+def validate_inventory_timeout(timeout_seconds: Any) -> int:
+    """Keep a host inventory command bounded to a small, positive timeout."""
+    if type(timeout_seconds) is not int or not 1 <= timeout_seconds <= 300:
+        raise ValueError("timeout_seconds must be an integer from 1 to 300")
+    return timeout_seconds
+
+
 def list_pnp_devices(timeout_seconds: int = 30) -> list[dict[str, Any]]:
     """Read current PnP instance IDs and hardware/compatible IDs via Windows CIM."""
+    timeout_seconds = validate_inventory_timeout(timeout_seconds)
     if os.name != "nt":
         raise RuntimeError("Hardware inventory is currently available only on Windows")
     command = ("$ErrorActionPreference = 'Stop'; "
@@ -45,7 +53,7 @@ def list_pnp_devices(timeout_seconds: int = 30) -> list[dict[str, Any]]:
       "pnp_id": str(row.get("PNPDeviceID") or ""),
       "hardware_ids": _id_values(row.get("HardwareID")),
       "compatible_ids": _id_values(row.get("CompatibleID")),
-    } for row in payload if isinstance(row, dict)]
+    } for row in payload]
 
 def _driver_records_from_report(report: dict[str, Any]) -> list[dict[str, Any]]:
     """Turn inspected INF model declarations into candidate-only driver records."""

@@ -88,14 +88,37 @@ def _safe_archive_name(name: str) -> None:
     ):
         raise ValueError(f"Unsafe archive path detected: {name}")
 
+def _file_snapshot(path: Path) -> tuple[int, int, int, int, int]:
+    info = path.stat()
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+
+def _reject_symlink_path(path: Path) -> None:
+    absolute = Path(os.path.abspath(os.fspath(path)))
+    current = Path(absolute.anchor)
+    for part in absolute.parts[1:]:
+        current = current / part
+        if current.is_symlink():
+            raise ValueError(f"Symbolic-link package paths are not accepted: {current}")
+
+
+def _assert_source_unchanged(path: Path, initial: tuple[int, int, int, int, int]) -> None:
+    try:
+        current = _file_snapshot(path)
+    except OSError as error:
+        raise ValueError(f"Package source disappeared during inspection: {path}") from error
+    if current != initial:
+        raise ValueError(f"Package source changed during inspection: {path}")
+
+
 def inspect_package(filename: str | Path) -> dict[str, Any]:
     """Inspect INF or ZIP metadata without extracting or executing driver content."""
     path = Path(filename).expanduser()
-    if path.is_symlink():
-        raise ValueError(f"Symbolic-link package paths are not allowed: {path.name}")
+    _reject_symlink_path(path)
     if not path.is_file():
         raise FileNotFoundError(f"Package file not found: {path}")
-    size = path.stat().st_size
+    initial_snapshot = _file_snapshot(path)
+    size = initial_snapshot[2]
     if size > MAX_PACKAGE_BYTES:
         raise ValueError("Package exceeds the 512 MiB inspection limit")
 
@@ -107,6 +130,7 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
         "sha256": _hash_file(path),
         "format": suffix.lstrip(".").upper(),
     }
+    _assert_source_unchanged(path, initial_snapshot)
     if suffix == ".inf":
         if size > MAX_INF_BYTES:
             raise ValueError(f"INF file is too large to inspect: {path.name}")
@@ -120,6 +144,7 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
             current_host_architecture() or "unknown",
             targets,
         )
+        _assert_source_unchanged(path, initial_snapshot)
         return report
 
     if suffix != ".zip":
@@ -225,6 +250,7 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
                 + len(script_candidates)
                 + len(nested_archives)
             )
+            _assert_source_unchanged(path, initial_snapshot)
             report.update(
                 {
                     "entry_count": len(entries),
