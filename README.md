@@ -1,7 +1,7 @@
-# OPlague — Device and Driver Evidence Workbench
+# OPlague
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS engineering portfolio — OPlague" width="100%"></p>
 
-<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS — OPlague" width="100%"></p>
-
+[Ivan-VHS brand standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_BRAND_STANDARD_V1.md)
 
 OPlague is a local workbench for investigating computer devices and driver packages. It collects read-only device information, inspects selected package metadata, compares hardware identifiers and builds source-attributed reports. Its purpose is to help a user understand what a package or device record actually says — not to install a driver or make the decision on the user's behalf.
 
