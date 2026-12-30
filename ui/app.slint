@@ -5,7 +5,7 @@
 component ActionButton inherits Rectangle {
     in property <string> label;
     in property <bool> dark-mode: true;
-    in property <color> action-background: root.dark-mode ? #FFD400 : #5B43B5;
+    in property <color> action-background: root.dark-mode ? #FFD400 : #B89500;
     in property <color> action-foreground: root.dark-mode ? #070707 : #FFFFFF;
     callback activated();
 
@@ -32,7 +32,7 @@ component StatCard inherits Rectangle {
     in property <string> heading;
     in property <string> value;
     in property <string> note;
-    in property <color> accent: root.dark-mode ? #A78BFA : #5B43B5;
+    in property <color> accent: root.dark-mode ? #FFD400 : #B89500;
     in property <bool> dark-mode: false;
 
     height: 112px;
@@ -121,7 +121,7 @@ export component MainWindow inherits Window {
                     width: 34px;
                     height: 34px;
                     border-radius: 17px;
-                    background: root.dark-mode ? #FFD400 : #5B43B5;
+                    background: root.dark-mode ? #FFD400 : #B89500;
                     Text {
                         text: "D";
                         color: root.dark-mode ? #070707 : #FFFFFF;
@@ -445,7 +445,7 @@ export component MainWindow inherits Window {
                                     label: "Добавить папку";
                                     width: 124px;
                                     action-background: root.dark-mode ? #151515 : #FFFFFF;
-                                    action-foreground: root.dark-mode ? #FFD400 : #5B43B5;
+                                    action-foreground: root.dark-mode ? #FFD400 : #B89500;
                                     border-width: 1px;
                                     border-color: root.dark-mode ? #FFD400 : #805D00;
                                     activated => { root.forge-add-folder(); }
@@ -455,7 +455,7 @@ export component MainWindow inherits Window {
                                     label: "Добавить файлы";
                                     width: 124px;
                                     action-background: root.dark-mode ? #151515 : #FFFFFF;
-                                    action-foreground: root.dark-mode ? #FFD400 : #5B43B5;
+                                    action-foreground: root.dark-mode ? #FFD400 : #B89500;
                                     border-width: 1px;
                                     border-color: root.dark-mode ? #FFD400 : #805D00;
                                     activated => { root.forge-add-files(); }
