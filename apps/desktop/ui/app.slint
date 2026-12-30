@@ -7,12 +7,9 @@ component NavButton inherits Rectangle {
 
     height: 48px;
     border-radius: 14px;
-    border-width: 1px;
-    border-color: active ? #FFE600 : #4A4A4A;
-    background: active ? #343638 : #1B2025;
-    drop-shadow-blur: 10px;\n    drop-shadow-color: #00000088;\n    drop-shadow-offset-y: 3px;
-    animate background { duration: 180ms; easing: ease-out; }
-    animate border-color { duration: 180ms; easing: ease-out; }
+    border-width: interaction.pressed ? 2px : 1px;
+    border-color: root.active ? #FFE600 : (interaction.has-hover ? #777777 : #3C3C3C);
+    background: root.active ? #2E2E2E : (interaction.pressed ? #353535 : (interaction.has-hover ? #292929 : #171717));
 
     Text {
         x: 14px;
@@ -20,12 +17,14 @@ component NavButton inherits Rectangle {
         height: parent.height;
         vertical-alignment: center;
         text: root.label;
-        color: root.active ? #59D99E : #CBDAD3;
-        font-size: 15px;
+        color: root.active ? #FFE600 : (interaction.has-hover ? #FFFFFF : #D4D4D4);
+        font-size: 14px;
         font-weight: root.active ? 700 : 500;
     }
 
-    TouchArea { clicked => { root.activated(); } }
+    interaction := TouchArea {
+        clicked => { root.activated(); }
+    }
 }
 
 // The top menu uses the same accessible interaction contract as the sidebar.
@@ -60,12 +59,9 @@ component PrimaryAction inherits Rectangle {
 
     height: 50px;
     border-radius: 14px;
-    border-width: 1px;
+    border-width: interaction.pressed ? 2px : 1px;
     border-color: root.action-enabled ? #FFE600 : #4A4A4A;
-    background: root.action-enabled ? #FFE600 : #1B2025;
-    drop-shadow-blur: 14px;\n    drop-shadow-color: #00000099;\n    drop-shadow-offset-y: 4px;
-    animate background { duration: 160ms; easing: ease-out; }
-    animate border-color { duration: 160ms; easing: ease-out; }
+    background: root.action-enabled ? (interaction.pressed ? #D5BD00 : (interaction.has-hover ? #FFF06A : #FFE600)) : #1F1F1F;
 
     Text {
         width: parent.width;
@@ -78,7 +74,7 @@ component PrimaryAction inherits Rectangle {
         vertical-alignment: center;
     }
 
-    TouchArea {
+    interaction := TouchArea {
         enabled: root.action-enabled;
         clicked => { if (root.action-enabled) { root.activated(); } }
     }
@@ -127,9 +123,8 @@ component MetricCard inherits Rectangle {
 
     background: #101519;
     border-width: 1px;
-    border-color: #46545A;
-    border-radius: 8px;
-    drop-shadow-blur: 18px;\n    drop-shadow-color: #00000077;\n    drop-shadow-offset-y: 5px;
+    border-color: #34373D;
+    border-radius: 12px;
 
     VerticalLayout {
         padding: 17px;
@@ -156,7 +151,7 @@ component MetricCard inherits Rectangle {
 }
 
 export component MainWindow inherits Window {
-    title: "OPlague — Verdant Security";
+    title: "OPlague — Duck Driver Core";
     // 16:9 launch surface; child layouts reflow within the resizable window.
     preferred-width: 1600px;
     preferred-height: 900px;
