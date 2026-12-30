@@ -1,6 +1,6 @@
 # OPlague: Device and Driver Management Workbench
 
-> **Product core:** [Signature feature and unified architecture contract](PRODUCT_CORE_V1.md)
+> **Signature feature:** [Steward Device Lifecycle — inventory → package evidence → exact match → approved plan → verified receipt](PRODUCT_CORE_V1.md)
 
 > **Shared style canon:** [Ivan-VHS / Infernal Systems](IVAN_VHS_STYLE_MANIFESTO.md) · [AI context](SYSTEM_CONTEXT.prompt)
 
