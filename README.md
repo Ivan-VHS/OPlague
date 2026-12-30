@@ -1,6 +1,15 @@
 # OPlague: Device and Driver Management Workbench
 
-> **Product experience:** [IVHS Modern Product System 2027](docs/IVHS_MODERN_PRODUCT_SYSTEM_2027.md)
+<!-- README_LANGUAGE_SWITCHER -->
+**Read this in:** [English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)
+<!-- /README_LANGUAGE_SWITCHER -->
+
+![OPlague — project visual preview](docs/uiux/hero.svg)
+
+![OPlague Workbench desktop screenshot](assets/screenshots/oplague-workbench.png)
+
+> Current inspection Workbench interface preview.
+## Repository map
 
 > **Design system:** [Shared IVHS design system](design-system/README.md) · [Color](design-system/IVHS_COLOR_SYSTEM_V1.md) · [Typography](design-system/TYPOGRAPHY_SYSTEM_V1.md)
 
