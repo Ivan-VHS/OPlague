@@ -11,8 +11,13 @@ component ActionButton inherits Rectangle {
 
     height: 46px;
     background: action-background;
+    opacity: action-area.pressed ? 0.84 : action-area.has-hover ? 0.94 : 1.0;
+    animate opacity { duration: 130ms; }
     border-width: 1px;
-    border-color: root.dark-mode ? #FFE16A : #D9D2E8;
+    border-color: action-area.has-hover
+        ? (root.dark-mode ? #FFF0A6 : #8C6B00)
+        : (root.dark-mode ? #FFE16A : #D9D2E8);
+    animate border-color { duration: 130ms; }
     border-radius: 9px;
 
     Text {
