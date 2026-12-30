@@ -1,6 +1,6 @@
 # Unified Documentation and Semantics Standard
 
-**Canonical specification:** [Ivan-VHS Unified Documentation and Semantics Standard v1.2](https://github.com/Ivan-VHS/DAK/blob/main/docs/UNIFIED_DOCUMENTATION_STANDARD.md).
+**Canonical specification:** [Ivan-VHS Unified Documentation and Semantics Standard v1.3](https://github.com/Ivan-VHS/DAK/blob/main/docs/UNIFIED_DOCUMENTATION_STANDARD.md).
 
 This local page delegates shared terminology, maturity states, evidence, compression, monolithization and unification to the DAK canonical standard. OPlague keeps its own inspection, package, device and security contracts.
 
