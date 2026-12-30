@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "OPlague",
+    "model": "polyglot",
+    "description": "Language-neutral integration layer; original toolchains remain authoritative."
+  },
+  "discovery": {
+    "exclude_dirs": [],
+    "extensions": {
+      ".rpr": "reaper",
+      ".opl": "opl",
+      ".oplag": "oplag"
+    }
+  },
+  "interoperability": {
+    "contracts": [
+      "versioned-json",
+      "stdin-stdout",
+      "local-ipc",
+      "native-ffi"
+    ],
+    "artifact_root": "build/polyglot"
+  },
+  "runtimes": {},
+  "build": {
+    "targets": {
+      "default": {
+        "steps": [
+          {
+            "id": "python-compile",
+            "command": [
+              "python",
+              "-m",
+              "compileall",
+              "-q",
+              "oplague_app.py",
+              "oplage_app.py",
+              "tests"
+            ],
+            "timeout": 180
+          },
+          {
+            "id": "python-unit-tests",
+            "command": [
+              "python",
+              "-m",
+              "unittest",
+              "discover",
+              "-s",
+              "tests",
+              "-v"
+            ],
+            "timeout": 600
+          },
+          {
+            "id": "python-runtime-verify",
+            "command": [
+              "python",
+              "-m",
+              "oplague",
+              "--verify"
+            ],
+            "timeout": 120
+          },
+          {
+            "id": "python-catalog-check",
+            "command": [
+              "python",
+              "-m",
+              "oplague",
+              "--catalog"
+            ],
+            "timeout": 120
+          },
+          {
+            "id": "rust-format",
+            "command": [
+              "cargo",
+              "fmt",
+              "--all",
+              "--",
+              "--check"
+            ],
+            "timeout": 120
+          },
+          {
+            "id": "rust-tests",
+            "command": [
+              "cargo",
+              "test",
+              "--workspace"
+            ],
+            "depends_on": [
+              "rust-format"
+            ],
+            "timeout": 1800
+          },
+          {
+            "id": "rust-clippy",
+            "command": [
+              "cargo",
+              "clippy",
+              "--workspace",
+              "--all-targets",
+              "--",
+              "-D",
+              "warnings"
+            ],
+            "depends_on": [
+              "rust-tests"
+            ],
+            "timeout": 1800
+          },
+          {
+            "id": "rust-desktop-build",
+            "command": [
+              "cargo",
+              "build",
+              "-p",
+              "oplague-desktop"
+            ],
+            "depends_on": [
+              "rust-clippy"
+            ],
+            "timeout": 1800
+          }
+        ]
+      }
+    }
+  },
+  "services": []
+}

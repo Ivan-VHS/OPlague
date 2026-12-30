@@ -1,0 +1,22 @@
+name: VHS Polyglot Fabric
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fabric:
+    uses: Ivan-VHS/Reaper/.github/workflows/polyglot-fabric-reusable.yml@9a88abe5d87ebef4243bf6a9961b0697ecfa3d8a
+    with:
+      manifest_path: polyglot.fabric.json
+      engine_ref: 884d11e8b1010c0e1470146204fb4e7a2ba42b77
+      build_target: default
+      workers: 8
+      system_packages: "pkg-config libfontconfig1-dev libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev"
