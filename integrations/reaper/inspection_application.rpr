@@ -1,6 +1,7 @@
 # Reaper application layer for OPlague's static evidence workbench.
 # All evidence collection is delegated to bounded local inspectors.
 # No driver, DLL, archive payload, device or firmware mutation is permitted.
+import "device_inventory_governor.rpr" as governor
 import "workbench_shell.rpr" as workbench
 
 export craft inspection_report_valid(report) {
@@ -26,4 +27,20 @@ export craft inspection_operation_decision(operation) {
 export craft local_export_decision(report) {
     when not inspection_report_valid(report) { yield "deny-invalid-or-unproven-report" }
     yield workbench["evidence_export_decision"](report[4], report[5], true)
+}
+
+
+# Retry support is restricted to read-only device inventory; driver mutations
+# remain behind the existing explicit approval and recovery preflight.
+export craft inventory_retry_advice(operation, status, attempt, max_attempts) {
+    yield governor["device_inventory_retry_disposition"](
+        operation, status, attempt, max_attempts
+    )
+}
+
+export craft evidence_governor_decision(identity_known, signature_known,
+                                         compatibility_known, recovery_known) {
+    yield governor["device_evidence_disposition"](
+        identity_known, signature_known, compatibility_known, recovery_known
+    )
 }
