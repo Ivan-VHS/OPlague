@@ -1,0 +1,18 @@
+# OPLAG v1 records only native application-owned surfaces.
+oplag 1
+project oplague.native-ui version "1.0.0" target "native-desktop-v1"
+
+surface packaged_workbench source "oplague_app.py" language python renderer tk_native owner oplague status primary
+surface workbench_implementation source "oplage_app.py" language python renderer tk_native owner oplague status primary
+surface theme_adapter source "ui_theme.py" language python renderer tk_native owner oplague status native
+surface motion_adapter source "ui_motion.py" language python renderer tk_native owner oplague status native
+surface budget_window source "budget_planner.py" language python renderer tk_native owner oplague status native
+surface rust_desktop_host source "apps/desktop/src/main.rs" language rust renderer slint_native owner oplague status native
+surface rust_desktop_view source "apps/desktop/ui/app.slint" language slint renderer slint_native owner oplague status native
+surface native_catalog source "control-center/catalog.json" language json renderer native_data owner oplague status native
+
+policy allow_driver_install false
+policy allow_dll_load false
+policy allow_network false
+policy static_inspection_only true
+policy max_file_bytes 536870912
