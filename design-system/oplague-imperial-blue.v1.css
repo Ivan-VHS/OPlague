@@ -1,3 +1,4 @@
+@import url("./product-palette.v2.css");
 /* OPlague Imperial Blue v1 — project-scoped semantic color adapter. */
 :root,
 [data-theme="light"],
@@ -205,4 +206,21 @@ button[aria-label*="danger" i] {
   pointer-events: none;
   border: 1px solid color-mix(in srgb, var(--oplague-cerulean) 28%, transparent);
   border-radius: inherit;
+}
+
+/* Legacy Imperial Blue selectors retained as source-compatible aliases; values now resolve to Verdant Security. */
+:root,[data-theme="dark"],[data-product-theme="dark"]{
+ color-scheme:dark;
+ --oplague-imperial-blue:var(--ivhs-accent,#59D99E);
+ --oplague-strawberry-red:var(--ivhs-danger,#E1736A);
+ --oplague-charcoal:var(--ivhs-text,#F3F8F5);
+ --oplague-cerulean:var(--ivhs-focus,#7AE8B6);
+ --oplague-alabaster-grey:var(--ivhs-page,#0C1110);
+ --bg:var(--ivhs-page,#0C1110);--panel:var(--ivhs-elevated,#202B27);--ink:var(--ivhs-text,#F3F8F5);
+ --muted:var(--ivhs-muted,#91A79C);--dim:var(--ivhs-muted,#91A79C);--line:var(--ivhs-border,#3C5149);--yellow:var(--ivhs-accent,#59D99E);
+}
+[data-theme="light"],[data-product-theme="light"]{
+ color-scheme:light;
+ --oplague-imperial-blue:#236D4E;--oplague-strawberry-red:#A13D38;--oplague-charcoal:#16251F;--oplague-cerulean:#286B57;--oplague-alabaster-grey:#F1F6F3;
+ --bg:#F1F6F3;--panel:#E6EFEB;--ink:#16251F;--muted:#526B60;--dim:#526B60;--line:#C7D6CE;--yellow:#236D4E;
 }
