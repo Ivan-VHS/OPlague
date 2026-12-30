@@ -169,9 +169,7 @@ export component MainWindow inherits Window {
     in-out property <string> usb-count: "0";
     in-out property <string> device-list: "Сканирование ещё не выполнялось.";
     in-out property <string> warnings-text: "Предупреждения не получены.";
-    in-out property <string> previous-page: "";
-    in-out property <string> devices-summary: "0";
-    in-out property <bool> scan-busy: false;
+
 
     callback theme-mode-changed(dark: bool);
     callback scan-requested();
