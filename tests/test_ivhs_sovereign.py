@@ -112,7 +112,7 @@ class BundleTests(unittest.TestCase):
 
             output = Path(directory) / "snapshot.bundle"
             result_path, digest = create_bundle(root, output)
-            self.assertEqual(result_path.resolve(), output.resolve())
+            self.assertEqual(result_path, output)
             self.assertEqual(len(digest), 64)
             self.assertTrue(output.is_file())
             self.assertIn(digest, output.with_name("snapshot.bundle.sha256").read_text(encoding="ascii"))
