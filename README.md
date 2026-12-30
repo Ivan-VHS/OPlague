@@ -8,7 +8,9 @@
 
 ![OPlague — project visual preview](docs/uiux/hero.svg)
 
-![OPlague Workbench desktop screenshot](assets/screenshots/oplague-workbench.png)
+![OPlague visual preview](docs/uiux/hero.svg)
+
+> Visual reference only; this is not a verified screenshot of the running Workbench.
 
 > Current inspection Workbench interface preview.
 ## Repository map
