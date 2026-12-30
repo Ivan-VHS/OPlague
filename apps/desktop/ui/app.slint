@@ -82,18 +82,14 @@ export component MainWindow inherits Window {
     background: #101922;
 
     in-out property <string> current-page: "Обзор и пульс";
-    in-out property <string> devices-summary: "Инвентаризация…";
+    in-out property <string> scan-summary: "Инвентаризация…";
+    in-out property <string> status-text: "Подготовка локального адаптера…";
     in-out property <string> device-count: "0";
     in-out property <string> pci-count: "0";
     in-out property <string> usb-count: "0";
-    in-out property <string> device-list: "Сканирование не выполнялось.";
-    in-out property <string> warnings-text: "Предупреждения ещё не получены.";
-    in-out property <string> status-message: "Подготовка локального адаптера…";
-    in-out property <string> device-count: "0";
-    in-out property <string> pci-count: "0";
-    in-out property <string> usb-count: "0";
-    in-out property <string> device-list: "Инвентаризация ещё не выполнена.";
-    in-out property <string> warnings-text: "";
+    in-out property <string> device-list: "Сканирование ещё не выполнялось.";
+    in-out property <string> warnings-text: "Предупреждения не получены.";
+
     callback scan-requested();
     callback export-requested();
     callback overview-requested();
@@ -182,7 +178,7 @@ export component MainWindow inherits Window {
                 MenuButton {
                     label: "Файл";
                     active: root.current-page == "Журнал";
-                    activated => { root.current-page = "Журнал"; root.export-requested(); }
+                    activated => { root.current-page = "Журнал"; root.warnings-requested(); }
                 }
                 MenuButton {
                     label: "Обзор";
@@ -354,8 +350,8 @@ export component MainWindow inherits Window {
                                     padding: 16px;
                                     spacing: 8px;
                                     Text { text: "ОБОРУДОВАНИЕ"; color: #A6A6A6; font-size: 11px; }
-                                    Text { text: root.devices-summary; color: #FFFFFF; font-size: 18px; }
-                                    Text { text: "PCI " + root.pci-count + " · USB " + root.usb-count + " · всего " + root.device-count; color: #A6A6A6; font-size: 11px; }
+                                    Text { text: root.scan-summary; color: #FFFFFF; font-size: 18px; }
+                                    Text { text: "PCI · USB · локальная инвентаризация"; color: #A6A6A6; font-size: 11px; }
                                 }
                             }
                             MetricCard {
@@ -402,13 +398,7 @@ export component MainWindow inherits Window {
                                 padding: 18px;
                                 spacing: 12px;
                                 Text { text: "ЛОКАЛЬНАЯ ИНВЕНТАРИЗАЦИЯ"; color: #FFD700; font-size: 11px; }
-                                Text { text: root.status-message; color: #FFFFFF; font-size: 13px; }
-                                Text { text: root.device-list; color: #A6A6A6; font-size: 12px; }
-                                if root.warnings-text != "": Text {
-                                    text: root.warnings-text;
-                                    color: #FFB4A8;
-                                    font-size: 11px;
-                                }
+                                Text { text: root.status-text; color: #FFFFFF; font-size: 13px; }
                                 PrimaryAction {
                                     label: root.scan-busy ? "Сканирование…" : "Сканировать оборудование";
                                     action-enabled: !root.scan-busy;
@@ -431,9 +421,177 @@ export component MainWindow inherits Window {
                                 }
                             }
                         }
-                    }
-
-                    if root.current-page != "Обзор и пульс": VerticalLayout {
+                    } if root.current-page == "Настройки": VerticalLayout {
+                        spacing: 14px;
+                        Rectangle {
+                            background: #111315;
+                            border-width: 1px;
+                            border-color: #34373D;
+                            border-radius: 5px;
+                            VerticalLayout {
+                                padding: 20px;
+                                spacing: 10px;
+                                Text { text: "НАСТРОЙКИ БЕЗОПАСНОГО РЕЖИМА"; color: #FFD700; font-size: 11px; }
+                                Text { text: "Локальная инвентаризация · только чтение"; color: #FFFFFF; font-size: 21px; }
+                                Text {
+                                    text: "Изменение драйверов, установка пакетов и перенастройка устройств недоступны в текущей сборке. Интерфейс не имитирует операции, для которых ещё нет проверенного адаптера.";
+                                    color: #A6A6A6;
+                                    font-size: 13px;
+                                }
+                                PrimaryAction {
+                                    label: "Повторить инвентаризацию";
+                                    width: 250px;
+                                    activated => { root.scan-requested(); }
+                                }
+                            }
+                        }
+                    } if root.current-page == "Топология шин": VerticalLayout {
+                        spacing: 14px;
+                        Rectangle {
+                            background: #111315;
+                            border-width: 1px;
+                            border-color: #34373D;
+                            border-radius: 5px;
+                            VerticalLayout {
+                                padding: 20px;
+                                spacing: 10px;
+                                Text { text: "BUS TOPOLOGY EVIDENCE"; color: #FFD700; font-size: 11px; }
+                                Text { text: "PCI devices"; color: #A6A6A6; font-size: 12px; }
+                                Text { text: root.pci-count; color: #FFFFFF; font-size: 24px; }
+                                Text { text: "USB devices"; color: #A6A6A6; font-size: 12px; }
+                                Text { text: root.usb-count; color: #FFFFFF; font-size: 24px; }
+                                Text { text: "All enumerated devices"; color: #A6A6A6; font-size: 12px; }
+                                Text { text: root.device-count; color: #FFFFFF; font-size: 24px; }
+                                PrimaryAction {
+                                    label: "Refresh topology";
+                                    width: 220px;
+                                    activated => { root.topology-requested(); }
+                                }
+                                Text { text: root.status-text; color: #A6A6A6; font-size: 12px; }
+                            }
+                        }
+                    } if root.current-page == "Унификатор UDB": VerticalLayout {
+                        spacing: 14px;
+                        Rectangle {
+                            background: #111315;
+                            border-width: 1px;
+                            border-color: #34373D;
+                            border-radius: 5px;
+                            VerticalLayout {
+                                padding: 20px;
+                                spacing: 10px;
+                                Text { text: "DEVICE REGISTRY · READ ONLY"; color: #FFD700; font-size: 11px; }
+                                Text { text: root.device-list; color: #FFFFFF; font-size: 13px; }
+                                PrimaryAction {
+                                    label: "Refresh device registry";
+                                    width: 250px;
+                                    activated => { root.udb-requested(); }
+                                }
+                            }
+                        }
+                    } if root.current-page == "Пакеты драйверов": VerticalLayout {
+                        spacing: 14px;
+                        Rectangle {
+                            background: #111315;
+                            border-width: 1px;
+                            border-color: #34373D;
+                            border-radius: 5px;
+                            VerticalLayout {
+                                padding: 20px;
+                                spacing: 10px;
+                                Text { text: "DRIVER PACKAGE EVIDENCE"; color: #FFD700; font-size: 11px; }
+                                Text { text: "Пакетная инвентаризация и доказательства совместимости"; color: #FFFFFF; font-size: 18px; }
+                                Text { text: root.status-text; color: #A6A6A6; font-size: 13px; }
+                                PrimaryAction {
+                                    label: "Inspect package evidence";
+                                    width: 250px;
+                                    activated => { root.packages-requested(); }
+                                }
+                            }
+                        }
+                    } if root.current-page == "Лаборатория задержек": VerticalLayout {
+                        spacing: 14px;
+                        Rectangle {
+                            background: #111315;
+                            border-width: 1px;
+                            border-color: #34373D;
+                            border-radius: 5px;
+                            VerticalLayout {
+                                padding: 20px;
+                                spacing: 10px;
+                                Text { text: "LATENCY EVIDENCE"; color: #FFD700; font-size: 11px; }
+                                Text { text: "ETW / DPC / ISR"; color: #FFFFFF; font-size: 20px; }
+                                Text { text: root.status-text; color: #A6A6A6; font-size: 13px; }
+                                PrimaryAction {
+                                    label: "Check provider";
+                                    width: 200px;
+                                    activated => { root.latency-requested(); }
+                                }
+                            }
+                        }
+                    } if root.current-page == "Time DAK": VerticalLayout {
+                        spacing: 14px;
+                        Rectangle {
+                            background: #111315;
+                            border-width: 1px;
+                            border-color: #34373D;
+                            border-radius: 5px;
+                            VerticalLayout {
+                                padding: 20px;
+                                spacing: 10px;
+                                Text { text: "SNAPSHOT & RECOVERY EVIDENCE"; color: #FFD700; font-size: 11px; }
+                                Text { text: root.status-text; color: #A6A6A6; font-size: 13px; }
+                                PrimaryAction {
+                                    label: "Export local snapshot";
+                                    width: 240px;
+                                    activated => { root.export-requested(); }
+                                }
+                                PrimaryAction {
+                                    label: "Check snapshot history";
+                                    width: 240px;
+                                    activated => { root.snapshots-requested(); }
+                                }
+                            }
+                        }
+                    } if root.current-page == "Диагностика": VerticalLayout {
+                        spacing: 14px;
+                        Rectangle {
+                            background: #111315;
+                            border-width: 1px;
+                            border-color: #34373D;
+                            border-radius: 5px;
+                            VerticalLayout {
+                                padding: 20px;
+                                spacing: 10px;
+                                Text { text: "PROVIDER & INVENTORY WARNINGS"; color: #FFD700; font-size: 11px; }
+                                Text { text: root.warnings-text; color: #FFFFFF; font-size: 13px; }
+                                PrimaryAction {
+                                    label: "Refresh warnings";
+                                    width: 220px;
+                                    activated => { root.warnings-requested(); }
+                                }
+                            }
+                        }
+                    } if root.current-page == "Журнал": VerticalLayout {
+                        spacing: 14px;
+                        Rectangle {
+                            background: #111315;
+                            border-width: 1px;
+                            border-color: #34373D;
+                            border-radius: 5px;
+                            VerticalLayout {
+                                padding: 20px;
+                                spacing: 10px;
+                                Text { text: "LOCAL ACTIVITY RECEIPTS"; color: #FFD700; font-size: 11px; }
+                                Text { text: root.status-text; color: #FFFFFF; font-size: 13px; }
+                                Text { text: "Операции установки, удаления и системной перенастройки не выполняются."; color: #A6A6A6; font-size: 12px; }
+                            }
+                        }
+                    } if root.current-page != "Обзор и пульс" && root.current-page != "Настройки"
+                        && root.current-page != "Топология шин" && root.current-page != "Унификатор UDB"
+                        && root.current-page != "Пакеты драйверов" && root.current-page != "Лаборатория задержек"
+                        && root.current-page != "Time DAK" && root.current-page != "Диагностика"
+                        && root.current-page != "Журнал": VerticalLayout {
                         spacing: 12px;
                         Rectangle {
                             height: 130px;

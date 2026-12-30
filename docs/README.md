@@ -17,6 +17,11 @@
 - [Module-boundary registry](../.architecture/module-boundaries.v1.json) — separated inspection/inventory modules and remaining desktop/tooling hotspots.
 - [Inspection language and workbench architecture](INSPECTION_LANGUAGE_AND_WORKBENCH.md) — proposed OPQ plan language, typed effects, OPIR and the existing desktop workbench integration; not yet implemented.
 
+## Device Evidence Workbench
+
+- [Device Evidence Workbench](DEVICE_EVIDENCE_WORKBENCH_V1.md) — eight adapted stages from device inventory to evidence-based recovery.
+- [Machine-readable capability adoption map](../ecosystem/legacy-work-adoption.v1.json) — internal source provenance, canonical owner and evidence maturity.
+
 ## Environmental sensor evidence
 
 - [AETHER-PULSE device evidence boundary v1](AETHER_PULSE_DEVICE_EVIDENCE_BOUNDARY_V1.md) — read-only capability inventory only; no sensor collection, driver control or presence inference.
