@@ -1,0 +1,48 @@
+name: Beelzebul 33-module polyglot scan
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "feat/**", "integration/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beelzebul-polyglot-@${ github.workflow }-@${ github.ref }
+  cancel-in-progress: true
+
+jobs:
+  polyglot-scan:
+    name: Beelzebul 33-module regression and scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out candidate
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Run Beelzebul 33-module regression tests
+        run: python3 -m unittest discover -s tests -p "test_beelzebul_polyglot.py" -v
+      - name: Run bounded read-only polyglot scan
+        run: python3 tools/beelzebul_polyglot.py . --output "$RUNNER_TEMP/beelzebul-polyglot-report.json"
+      - name: Publish scan summary
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          report = json.loads(Path(os.environ["RUNNER_TEMP"] + "/beelzebul-polyglot-report.json").read_text(encoding="utf-8"))
+          lines = [
+              "# Beelzebul Polyglot 33",
+              "",
+              f"- Verdict: **{report['verdict']}**",
+              f"- Modules: **{report['module_count']}**",
+              f"- Files scanned: **{report['files_scanned']}**",
+              f"- Findings: **{report['findings_count']}**",
+              f"- Risk score: **{report['risk_score']}/100**",
+          ]
+          Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY

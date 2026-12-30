@@ -76,6 +76,18 @@ ARTIFACT_FIELDS = {
         "section_count": "int",
         "value_count": "int",
     },
+    "source": {
+        **COMMON_FIELDS,
+        "language": "string",
+        "line_count": "int",
+        "process_execution": "bool",
+        "dynamic_execution": "bool",
+        "unsafe_deserialization": "bool",
+        "tls_validation_disabled": "bool",
+        "weak_digest": "bool",
+        "secret_findings": "int",
+        "security_signals": "string[]",
+    },
 }
 _BINARY_KINDS = {"pe", "driver", "dll"}
 _ARCHITECTURE_KINDS = _BINARY_KINDS | {"inf"}

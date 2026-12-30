@@ -29,6 +29,7 @@ _KEYWORDS = {
     "driver": "DRIVER",
     "dll": "DLL",
     "config": "CONFIG",
+    "source": "SOURCE",
     "as": "AS",
     "require": "REQUIRE",
     "report": "REPORT",
