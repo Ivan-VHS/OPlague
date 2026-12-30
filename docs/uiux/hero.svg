@@ -1,22 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="t d">
-<title id="t">OPLAGUE — STEWARD HARDWARE WORKBENCH</title><desc id="d">A read-only hardware stewardship console with bus topology, package inspection and provenance evidence. No device modifications.</desc>
-<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#050505"/><stop offset=".62" stop-color="#111315"/><stop offset="1" stop-color="#1F1F1F"/></linearGradient><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#FFFFFF" stroke-opacity=".055"/></pattern></defs>
-<rect width="1200" height="320" fill="url(#bg)"/><rect width="1200" height="320" fill="url(#grid)"/><path d="M0 0H1200V6H0Z" fill="#FFE600"/>
-<text x="58" y="58" fill="#FFE600" font-family="IBM Plex Mono,monospace" font-size="13" letter-spacing="3">STEWARD / HARDWARE INSPECTION</text>
-<text x="54" y="143" fill="#FFFFFF" font-family="Inter,Arial,sans-serif" font-size="78" font-weight="900" letter-spacing="-3">OPLAGUE</text>
-<text x="59" y="184" fill="#FFE600" font-family="IBM Plex Mono,monospace" font-size="16" font-weight="700">READ-ONLY DEVICE WORKBENCH</text>
-<text x="59" y="225" fill="#D4D4D4" font-family="Inter,Arial,sans-serif" font-size="16">Inspect topology. Verify package evidence. Preserve device state.</text>
-<path d="M58 253H690" stroke="#4A4A4A" stroke-width="2"/><path d="M58 253H330" stroke="#FFE600" stroke-width="3"/>
-<text x="59" y="281" fill="#737373" font-family="IBM Plex Mono,monospace" font-size="10" letter-spacing="2">INVENTORY / PROVENANCE / READ-ONLY EXPORT</text>
-<g transform="translate(745 34)">
-  <rect width="410" height="252" fill="#0A0A0A" stroke="#4A4A4A" stroke-width="2"/>
-  <text x="18" y="24" fill="#D4D4D4" font-family="IBM Plex Mono,monospace" font-size="9">DEVICE TOPOLOGY / SNAPSHOT 01</text>
-  <path d="M205 60V92M205 92H91V125M205 92H320V125M91 165V190H205V215M320 165V190H205" fill="none" stroke="#FFE600" stroke-width="3"/>
-  <rect x="146" y="38" width="118" height="34" fill="#1F1F1F" stroke="#FFE600" stroke-width="2"/><text x="205" y="59" fill="#FFFFFF" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10">HOST / BUS</text>
-  <rect x="30" y="125" width="122" height="40" fill="#1F1F1F" stroke="#737373"/><text x="91" y="149" fill="#D4D4D4" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10">PCI / PCIE</text>
-  <rect x="259" y="125" width="122" height="40" fill="#1F1F1F" stroke="#737373"/><text x="320" y="149" fill="#D4D4D4" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10">USB TREE</text>
-  <rect x="132" y="215" width="146" height="25" fill="#2E2E2E" stroke="#FFE600"/><text x="205" y="232" fill="#FFE600" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9">EVIDENCE RECORD</text>
-  <g fill="#FFE600"><circle cx="91" cy="145" r="4"/><circle cx="320" cy="145" r="4"/><circle cx="205" cy="55" r="4"/></g>
-  <path d="M18 265H392" stroke="#4A4A4A"/><text x="18" y="278" fill="#737373" font-family="IBM Plex Mono,monospace" font-size="8">READ-ONLY · NO INSTALL / NO FLASH / NO DRIVER MUTATION</text>
+<title id="t">OPlague — Evidence Inspection Bench</title><desc id="d">Read-only hardware and driver-package inspection represented as labeled evidence trays and a provenance magnifier.</desc>
+<rect width="1200" height="320" fill="#0E2024"/><path d="M0 0H1200V320H0Z" fill="#142D31"/>
+<path d="M0 34H1200M0 286H1200" stroke="#6FC1A8" stroke-opacity=".2"/>
+<g transform="translate(735 48)">
+<rect x="0" y="10" width="355" height="72" rx="8" fill="#203F40" stroke="#6FC1A8" stroke-width="2"/><rect x="0" y="98" width="355" height="72" rx="8" fill="#203F40" stroke="#E5B45B" stroke-width="2"/><rect x="0" y="186" width="355" height="44" rx="8" fill="#203F40" stroke="#D85B3D" stroke-width="2"/>
+<g font-family="monospace" font-size="12" fill="#D5E0DC"><text x="20" y="38">DEVICE INVENTORY</text><text x="20" y="58" fill="#6FC1A8">LOCAL METADATA</text><text x="20" y="126">PACKAGE INSPECTION</text><text x="20" y="146" fill="#E5B45B">BOUNDED INPUT</text><text x="20" y="214">EVIDENCE RECORD</text></g>
+<g transform="translate(292 64)" fill="none" stroke="#D5E0DC"><circle r="25" stroke-width="3"/><path d="M18 18l27 27" stroke-width="8" stroke-linecap="round"/></g>
 </g>
+<g transform="translate(58 65)" font-family="Arial,sans-serif"><text fill="#6FC1A8" font-family="monospace" font-size="13" letter-spacing="4">READ-ONLY / HARDWARE INTELLIGENCE</text><text y="83" fill="#D5E0DC" font-size="67" font-weight="700" letter-spacing="-3">OPLAGUE</text><text y="123" fill="#E5B45B" font-size="22">Evidence Inspection Bench</text><text y="164" fill="#B6C9C3" font-size="16">Inspect the device. Bound the package. Preserve provenance.</text>
+<g transform="translate(0 198)" font-family="monospace" font-size="11"><rect width="104" height="28" rx="3" fill="#6FC1A8"/><text x="52" y="18" text-anchor="middle" fill="#0E2024">INVENTORY</text><rect x="114" width="112" height="28" rx="3" fill="#E5B45B"/><text x="170" y="18" text-anchor="middle" fill="#0E2024">INSPECTION</text><rect x="236" width="106" height="28" rx="3" fill="#D85B3D"/><text x="289" y="18" text-anchor="middle" fill="#0E2024">EVIDENCE</text></g></g>
+<g transform="translate(1110 72)" fill="none" stroke="#6FC1A8" stroke-width="2"><path d="M0 0h42v42H0zM8 8h26v26H8z"/><path d="M21 8v26M8 21h26"/></g>
 </svg>
