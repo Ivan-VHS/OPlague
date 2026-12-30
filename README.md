@@ -14,9 +14,9 @@ OPlague collects local device metadata, inspects signed driver packages and prod
 
 [**Windows x64 desktop build workflow**](.github/workflows/desktop-build.yml) · [GitHub Releases](https://github.com/Ivan-VHS/OPlague/releases)
 
-**Hardware inventory and driver-package analysis.** The delivered inspection workflow is read-only; controlled device lifecycle operations remain a separately gated architectural target.
+**OPlague Steward — device inventory, driver intelligence and controlled hardware-lifecycle workbench.**
 
-OPlague collects local device metadata, inspects selected driver-package files, compares normalized hardware identifiers, and produces source-attributed evidence. The current inspection path does not install, load, remove, enable, disable, or modify drivers. Any future host-changing workflow must be implemented behind explicit authorization, a narrow privileged broker, a viable recovery strategy, and independent platform tests. See [Architecture](ARCHITECTURE.md) and [Ecosystem Boundary Contract](ECOSYSTEM_BOUNDARIES.md).
+OPlague brings device discovery, package evidence, compatibility reasoning, change planning and recovery review into one operator station. Inspection remains non-mutating by default. System-changing driver operations are a separate lifecycle path and must not be exposed until the Pytyliki-owned native privilege broker, recovery checks, exact-plan approval and post-operation verification are implemented and qualified.
 
 ## Internal frontend migration
 
@@ -33,6 +33,8 @@ The current HTML/JavaScript/CSS, Slint and Tkinter surfaces are tracked in [Inte
 - Inspect selected Authenticode signature metadata.
 - Preserve ordered inspection evidence in local JSON records.
 - Check and run bounded OPL inspection plans for supported inputs.
+- Prepare reviewable install/update/restore plans with package, device and recovery preconditions.
+- Use the ChatGPT × GitHub Steward Station to review code, create feature-branch patches, open PRs and inspect CI with explicit `/oplage implement` commands.
 
 ## Capabilities and boundaries
 
@@ -50,7 +52,7 @@ The current HTML/JavaScript/CSS, Slint and Tkinter surfaces are tracked in [Inte
 
 Live Plug-and-Play collection is Windows-specific. Offline package and saved-report workflows can run on supported hosts. Imported files are untrusted input and remain subject to parser and resource limits.
 
-Driver/device changes require an elevated operator session and the exact confirmation phrase `APPLY OPLAGUE DRIVER CHANGE`. The executor revalidates the package hash, catalogue signature, exact hardware-ID match and affected-device set before using PnPUtil; it never uses shell interpolation or force flags. Package removal is not yet exposed as an automatic cleanup operation. Firmware flashing, executing package payloads, loading inspected DLLs and automatic compatibility certification are outside the driver workflow. A hash identifies bytes; it is not a publisher signature.
+OPlague inspection and OPL execution do not install, remove, enable, disable or modify drivers; flash firmware; execute package payloads; or load inspected DLLs. A controlled driver transaction may be enabled only through the separate native broker after its security and recovery acceptance gates pass. A hash identifies bytes; it is not a publisher signature.
 
 ## Architecture
 
@@ -176,6 +178,8 @@ See [apps/desktop/COMMAND_DECK.md](apps/desktop/COMMAND_DECK.md) for the app-spe
 - [OPL language](docs/OPL_LANGUAGE_V1.md)
 - [OPLAG Cloud Language v2](docs/OPLAG_CLOUD_LANGUAGE_V2.md) — typed cloud resource declarations, deterministic manifests and strict no-provisioning boundaries.
 - [Evidence Case v1](docs/OPLAGUE_EVIDENCE_CASE_V1.md)
+- [Steward transaction architecture](docs/DRIVER_TRANSACTION_ARCHITECTURE_V1.md)
+- [ChatGPT × GitHub Steward Station](docs/CHATGPT_GITHUB_STATION_V1.md)
 - [Security policy](SECURITY.md)
 - [Contributing](CONTRIBUTING.md)
 
