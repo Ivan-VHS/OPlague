@@ -166,22 +166,16 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
                         )
                     continue
                 if file_type not in (0, stat.S_IFREG):
-                    raise ValueError(
-                        f"Non-regular archive entry is not allowed: {entry.filename}"
-                    )
+                    raise ValueError(f"Non-regular archive entry is not allowed: {entry.filename}")
+                suffix_name = entry.filename.casefold()
+                if suffix_name.endswith((".ps1", ".bat", ".cmd", ".vbs", ".js", ".wsf")):
+                    script_candidates.append(entry.filename)
+                if suffix_name.endswith((".cab", ".zip", ".7z", ".rar", ".msi")):
+                    nested_archives.append(entry.filename)
                 if entry.flag_bits & 0x1:
                     raise ValueError(
                         f"Encrypted archive entry is not supported: {entry.filename}"
                     )
-
-                relative = PurePosixPath(canonical_name)
-                member_suffix = relative.suffix.casefold()
-                if member_suffix in {".ps1", ".psm1", ".bat", ".cmd", ".vbs", ".js", ".wsf", ".sh"}:
-                    script_candidates.append(entry.filename)
-                if member_suffix in {".cab", ".zip", ".7z", ".rar", ".msi"}:
-                    nested_archives.append(entry.filename)
-                if member_suffix == ".cat":
-                    catalog_files.append(entry.filename)
 
                 expanded += entry.file_size
                 if expanded > MAX_EXPANDED_BYTES:
@@ -194,7 +188,7 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
                 ):
                     raise ValueError(f"Suspicious compression ratio: {entry.filename}")
 
-                if member_suffix == ".inf":
+                if suffix_name.endswith(".inf"):
                     if entry.file_size > MAX_INF_BYTES:
                         raise ValueError(f"INF file is too large to inspect: {entry.filename}")
                     # Read only bounded INF metadata into memory. No member is
@@ -222,7 +216,8 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
                 "entry_count": len(entries),
                 "expanded_size_bytes": expanded,
                 "inf_files": inf_files,
-                "catalog_files": catalog_files,
+                "catalog_files": [item.filename for item in entries if not item.is_dir() and item.filename.casefold().endswith(".cat")],
+                "inspection": "Metadata-only; contents were not extracted or executed",
                 "archive_security": {
                     "schema": "oplage.archive-risk.v1",
                     "metadata_only": True,

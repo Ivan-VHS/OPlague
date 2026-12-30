@@ -313,7 +313,7 @@ def _resolve_dependencies(
 
 
 def _parse_source_versioned(source: str) -> dict[str, Any]:
-    """Parse the supported versioned OPLAG declaration subset."""
+    """Parse the supported line-oriented OPLAG v1 declaration subset."""
     if not isinstance(source, str):
         raise TypeError("source must be text")
     encoded = source.encode("utf-8")
