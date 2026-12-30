@@ -1,8 +1,10 @@
 # OPlague: Device and Driver Management Workbench
 
-<!-- README_LANGUAGE_SWITCHER -->
-**Read this in:** [English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)
-<!-- /README_LANGUAGE_SWITCHER -->
+> **Project Atlas:** [Interactive module explorer](PROJECT_ATLAS.html) · [Architecture map](PROJECT_ATLAS.md) · [Control Center](control-center/index.html)
+
+
+<p align="center"><strong>A Windows device, driver, and package inspection workbench.</strong></p>
+<p align="center">[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)</p>
 
 ![OPlague — project visual preview](docs/uiux/hero.svg)
 
