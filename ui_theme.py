@@ -41,18 +41,18 @@ def spacing_px(index: int) -> int:
     return VISUAL_SPACING_SCALE_PX[min(index, len(VISUAL_SPACING_SCALE_PX) - 1)]
 
 _DARK_PALETTE: dict[str, str] = {
-    "bg":"#050505", "surface":"#141414", "elevated":"#1F1F1F",
-    "fg":"#FFFFFF", "secondary":"#E4E4E4", "muted":"#B8B8B8",
-    "heading":"#FFFFFF", "blue":"#FFD600", "blue_hover":"#FFE66E", "on_blue":"#080808",
-    "red":"#9E5048", "red_hover":"#87443D", "on_red":"#FFFFFF",
-    "border":"#3A3A3A", "focus":"#FFD600", "selection":"#514400",
-    "selection_fg":"#FFFFFF", "disabled":"#8D8D8D", "log":"#050505", "log_text":"#FFFFFF",
-    "success":"#8EAA82", "warning":"#E3C36A", "error":"#D1847B", "info":"#9CB6C7",
-    "brand":"#FFD600", "brand_hover":"#FFE66E", "on_brand":"#080808", "on_brand_hover":"#080808",
-    "brand_secondary":"#2E2E2E", "on_brand_secondary":"#FFFFFF",
-    "page":"#050505", "surface_alt":"#1F1F1F", "text":"#FFFFFF",
-    "accent":"#FFD600", "accent_hover":"#FFE66E", "danger":"#9E5048",
-    "editor":"#141414", "editor_text":"#FFFFFF", "mode":"dark",
+    "bg":"#050505", "surface":"#101010", "elevated":"#181818",
+    "fg":"#F7F7F5", "secondary":"#D7D7D2", "muted":"#A2A29C",
+    "heading":"#FFFFFF", "blue":"#FFE600", "blue_hover":"#FFF29A", "on_blue":"#050505",
+    "red":"#B42332", "red_hover":"#8F1D2A", "on_red":"#FFFFFF",
+    "border":"#343434", "focus":"#FFF29A", "selection":"#29250D",
+    "selection_fg":"#FFFFFF", "disabled":"#A2A29C", "log":"#050505", "log_text":"#F7F7F5",
+    "success":"#38C58A", "warning":"#FFE600", "error":"#FF6B72", "info":"#8FB3CF",
+    "brand":"#FFE600", "brand_hover":"#FFF29A", "on_brand":"#050505",
+    "brand_secondary":"#256B4D", "on_brand_secondary":"#FFFFFF",
+    "page":"#050505", "surface_alt":"#181818", "text":"#F7F7F5",
+    "accent":"#FFE600", "accent_hover":"#FFF29A", "danger":"#B42332",
+    "editor":"#101010", "editor_text":"#F7F7F5", "mode":"dark",
 }
 _LIGHT_PALETTE: dict[str, str] = {
     "bg":"#F6F5F2", "surface":"#FFFFFF", "elevated":"#EEEDE9",
@@ -68,29 +68,12 @@ _LIGHT_PALETTE: dict[str, str] = {
     "accent":"#D6A900", "accent_hover":"#F0C900", "danger":"#87433D",
     "editor":"#FFFFFF", "editor_text":"#080808", "mode":"light",
 }
-
-# Legacy theme identifiers remain aliases only; the supported appearance contract is Light/Dark.
+# Canonical Light/Dark modes are backed by the semantic palette definitions above.
+# "dak" remains a source-compatible alias for installations with legacy settings.
 PALETTES: dict[str, dict[str, str]] = {
-    "dark": _DARK_PALETTE,
-    "light": _LIGHT_PALETTE,
-    "dak": {
-        "bg": "#050505", "surface": "#141414", "elevated": "#1F1F1F",
-        "fg": "#FFFFFF", "secondary": "#E4E4E4", "muted": "#B8B8B8",
-        "heading": "#FFFFFF", "blue": "#FFD600", "blue_hover": "#FFE66E", "on_blue": "#080808",
-        "red": "#9E5048", "red_hover": "#87443D", "on_red": "#FFFFFF",
-        "border": "#3A3A3A", "focus": "#FFD600", "selection": "#514400",
-        "selection_fg": "#FFFFFF", "disabled": "#8D8D8D", "log": "#050505",
-        "log_text": "#FFFFFF", "mode": "dak",
-        "success": "#8EAA82", "warning": "#E3C36A", "error": "#D1847B", "info": "#9CB6C7",
-        "brand": "#FFD600", "brand_hover": "#FFE66E", "on_brand": "#080808", "on_brand_hover": "#080808",
-        "brand_secondary": "#2E2E2E", "on_brand_secondary": "#FFFFFF",
-        "page": "#050505", "surface_alt": "#1F1F1F", "text": "#FFFFFF",
-        "accent": "#FFD600", "accent_hover": "#FFE66E", "danger": "#9E5048",
-        "editor": "#141414", "editor_text": "#FFFFFF",
-        "glass": "#141414", "glass_elevated": "#1F1F1F",
-        "glass_border": "#3A3A3A", "gold_glint": "#FFD600",
-        "gold_soft": "#2E2E2E", "progress_track": "#2E2E2E",
-    },
+    "dark": dict(_DARK_PALETTE),
+    "light": dict(_LIGHT_PALETTE),
+    "dak": dict(_DARK_PALETTE),
 }
 
 
@@ -116,17 +99,19 @@ def contrast_ratio(foreground: str, background: str) -> float:
 def _install_semantic_status_tokens() -> None:
     """Keep DAK status colors muted and reserve the brand accent for interaction."""
     PALETTES["dak"].update({
-        "success": "#8EAA82",
-        "warning": "#E3C36A",
-        "error": "#D1847B",
-        "info": "#9CB6C7",
-        "brand": "#FFD600",
-        "brand_hover": "#FFE66E",
-        "on_brand": "#080808",
-        "on_brand_hover": "#080808",
-        "brand_secondary": "#2E2E2E",
-        "on_brand_secondary": "#FFFFFF",
+        "success": "#38C58A",
+        "warning": "#FFE600",
+        "error": "#FF6B72",
+        "info": "#8FB3CF",
+        "brand": "#FFE600",
+        "brand_hover": "#FFF29A",
+        "on_brand": "#050505",
+        "brand_secondary": "#D7D7D2",
+        "on_brand_secondary": "#050505",
     })
+
+_install_semantic_status_tokens()
+
 
 _install_semantic_status_tokens()
 

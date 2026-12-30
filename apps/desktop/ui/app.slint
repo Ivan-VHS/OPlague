@@ -132,7 +132,7 @@ export component MainWindow inherits Window {
     preferred-height: 900px;
     min-width: 1100px;
     min-height: 720px;
-    background: #0A2463;
+    background: #050505;
 
     in-out property <string> current-page: "Обзор и пульс";
     in-out property <string> previous-page: "Обзор и пульс";
@@ -162,7 +162,7 @@ export component MainWindow inherits Window {
         // Persistent product context.
         Rectangle {
             height: 64px;
-            background: #0A2463;
+            background: #101010;
             HorizontalLayout {
                 padding-left: 22px;
                 padding-right: 24px;
@@ -221,11 +221,11 @@ export component MainWindow inherits Window {
             }
         }
 
-        Rectangle { height: 1px; background: #182321; }
+        Rectangle { height: 1px; background: #343434; }
 
         if root.width >= 1180px: Rectangle {
             height: 44px;
-            background: #605F5E;
+            background: #181818;
             HorizontalLayout {
                 padding-left: 18px;
                 padding-right: 20px;
@@ -289,7 +289,7 @@ export component MainWindow inherits Window {
             }
         }
 
-        Rectangle { height: 1px; background: #182321; }
+        Rectangle { height: 1px; background: #343434; }
 
         HorizontalLayout {
             spacing: 0px;
@@ -297,7 +297,7 @@ export component MainWindow inherits Window {
             // Product navigation: high contrast, compact, task-oriented.
             Rectangle {
                 width: root.width < 1180px ? 196px : 220px;
-                background: #171717;
+                background: #181818;
                 VerticalLayout {
                     padding: 14px;
                     spacing: 7px;
@@ -358,7 +358,7 @@ export component MainWindow inherits Window {
 
             Rectangle {
                 horizontal-stretch: 1;
-                background: #253531;
+                background: #101010;
                 ScrollView {
                     VerticalLayout {
                         width: 100%;
@@ -376,71 +376,9 @@ export component MainWindow inherits Window {
 
                         Rectangle {
                             height: 148px;
-                            background: #17191D;
+                            background: #181818;
                             border-width: 1px;
-                            border-color: #72D5A6;
-                            border-radius: 12px;
-                            VerticalLayout {
-                                padding: 16px;
-                                spacing: 12px;
-                                Text {
-                                    text: "INSPECTION ONLY · EVIDENCE BEFORE ACTION";
-                                    color: #72D5A6;
-                                    font-size: 12px;
-                                    font-weight: 800;
-                                }
-                                Text {
-                                    text: "STATIC WORKFLOW MAP · NOT LIVE PROGRESS";
-                                    color: #A2B4AE;
-                                    font-size: 11px;
-                                    font-weight: 700;
-                                }
-                                Text {
-                                    text: "No qualified change broker is connected.";
-                                    color: #A2B4AE;
-                                    font-size: 12px;
-                                    wrap: word-wrap;
-                                }
-                                Text {
-                                    text: "Privileged driver/device changes require a separately qualified broker.";
-                                    color: #DC2626;
-                                    font-size: 12px;
-                                    wrap: word-wrap;
-                                }
-                                Image {
-                                    source: @image-url("../../../assets/ui/oplague-ecosystem-motifs.svg");
-                                    width: 100%;
-                                    height: 54px;
-                                    image-fit: contain;
-                                }
-                                if root.width >= 1180px: HorizontalLayout {
-                                    spacing: 8px;
-                                    EvidenceStage { stage-number: "01"; heading: "Collect"; detail: "Read-only device inventory and adapter identity."; horizontal-stretch: 1; }
-                                    EvidenceStage { stage-number: "02"; heading: "Normalize"; detail: "Typed device records and stable identifiers."; horizontal-stretch: 1; }
-                                    EvidenceStage { stage-number: "03"; heading: "Inspect"; detail: "Bounded INF, ZIP and UDRV package evidence."; horizontal-stretch: 1; }
-                                    EvidenceStage { stage-number: "04"; heading: "Verify"; detail: "Hashes, catalog signatures and provenance."; horizontal-stretch: 1; }
-                                    EvidenceStage { stage-number: "05"; heading: "Match"; detail: "Exact device-to-INF compatibility evidence."; horizontal-stretch: 1; }
-                                    EvidenceStage { stage-number: "06"; heading: "Review"; detail: "Expired plans and explicit human approval."; horizontal-stretch: 1; }
-                                    EvidenceStage { stage-number: "07"; heading: "Record"; detail: "Immutable receipt and recovery evidence."; horizontal-stretch: 1; }
-                                }
-                                if root.width < 1180px: VerticalLayout {
-                                    spacing: 8px;
-                                    EvidenceStage { stage-number: "01"; heading: "Collect"; detail: "Read-only device inventory and adapter identity."; }
-                                    EvidenceStage { stage-number: "02"; heading: "Normalize"; detail: "Typed device records and stable identifiers."; }
-                                    EvidenceStage { stage-number: "03"; heading: "Inspect"; detail: "Bounded INF, ZIP and UDRV package evidence."; }
-                                    EvidenceStage { stage-number: "04"; heading: "Verify"; detail: "Hashes, catalog signatures and provenance."; }
-                                    EvidenceStage { stage-number: "05"; heading: "Match"; detail: "Exact device-to-INF compatibility evidence."; }
-                                    EvidenceStage { stage-number: "06"; heading: "Review"; detail: "Expired plans and explicit human approval."; }
-                                    EvidenceStage { stage-number: "07"; heading: "Record"; detail: "Immutable receipt and recovery evidence."; }
-                                }
-                            }
-                        }
-
-                        Rectangle {
-                            height: 148px;
-                            background: #253531;
-                            border-width: 1px;
-                            border-color: #354A44;
+                            border-color: #343434;
                             border-radius: 12px;
                             VerticalLayout {
                                 padding: root.width < 1180px ? 16px : 20px;
@@ -460,10 +398,10 @@ export component MainWindow inherits Window {
                             spacing: 14px;
                             MetricCard {
                                 horizontal-stretch: 1;
-                                background: #253531;
+                                background: #101010;
                                 border-width: 1px;
-                                border-color: #F1F1F1;
-                                border-radius: 8px;
+                                border-color: #343434;
+                                border-radius: 12px;
                                 VerticalLayout {
                                     padding: 16px;
                                     spacing: 8px;
@@ -508,9 +446,9 @@ export component MainWindow inherits Window {
                         }
 
                         Rectangle {
-                            background: #17191D;
+                            background: #181818;
                             border-width: 1px;
-                            border-color: #354A44;
+                            border-color: #343434;
                             border-radius: 12px;
                             VerticalLayout {
                                 padding: 18px;
@@ -528,8 +466,8 @@ export component MainWindow inherits Window {
 
                         Rectangle {
                             height: 72px;
-                            background: #171717;
-                            border-radius: 10px;
+                            background: #181818;
+                            border-radius: 8px;
                             VerticalLayout {
                                 padding: 12px;
                                 Text {
@@ -542,10 +480,10 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Настройки": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #171717;
+                            background: #181818;
                             border-width: 1px;
-                            border-color: #F1F1F1;
-                            border-radius: 8px;
+                            border-color: #343434;
+                            border-radius: 12px;
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
@@ -566,10 +504,10 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Топология шин": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #171717;
+                            background: #181818;
                             border-width: 1px;
-                            border-color: #F1F1F1;
-                            border-radius: 8px;
+                            border-color: #343434;
+                            border-radius: 12px;
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
@@ -591,10 +529,10 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Унификатор UDB": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #171717;
+                            background: #181818;
                             border-width: 1px;
-                            border-color: #F1F1F1;
-                            border-radius: 8px;
+                            border-color: #343434;
+                            border-radius: 12px;
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
@@ -610,10 +548,10 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Пакеты драйверов": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #171717;
+                            background: #181818;
                             border-width: 1px;
-                            border-color: #F1F1F1;
-                            border-radius: 8px;
+                            border-color: #343434;
+                            border-radius: 12px;
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
@@ -630,10 +568,10 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Лаборатория задержек": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #171717;
+                            background: #181818;
                             border-width: 1px;
-                            border-color: #F1F1F1;
-                            border-radius: 8px;
+                            border-color: #343434;
+                            border-radius: 12px;
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
@@ -650,10 +588,10 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Time DAK": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #171717;
+                            background: #181818;
                             border-width: 1px;
-                            border-color: #F1F1F1;
-                            border-radius: 8px;
+                            border-color: #343434;
+                            border-radius: 12px;
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
@@ -674,10 +612,10 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Диагностика": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #171717;
+                            background: #181818;
                             border-width: 1px;
-                            border-color: #F1F1F1;
-                            border-radius: 8px;
+                            border-color: #343434;
+                            border-radius: 12px;
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
@@ -693,10 +631,10 @@ export component MainWindow inherits Window {
                     } if root.current-page == "Журнал": VerticalLayout {
                         spacing: 14px;
                         Rectangle {
-                            background: #171717;
+                            background: #181818;
                             border-width: 1px;
-                            border-color: #F1F1F1;
-                            border-radius: 8px;
+                            border-color: #343434;
+                            border-radius: 12px;
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
@@ -713,9 +651,9 @@ export component MainWindow inherits Window {
                         spacing: 12px;
                         Rectangle {
                             height: 130px;
-                            background: #17191D;
+                            background: #181818;
                             border-width: 1px;
-                            border-color: #354A44;
+                            border-color: #343434;
                             border-radius: 12px;
                             VerticalLayout {
                                 padding: 20px;
@@ -737,7 +675,7 @@ export component MainWindow inherits Window {
                     }
 
                     Rectangle { vertical-stretch: 1; background: transparent; }
-                    Rectangle { height: 1px; background: #182321; }
+                    Rectangle { height: 1px; background: #343434; }
                     Text {
                         text: "OPlague · Native Desktop Inspection Workbench · Local-first";
                         color: #FFFFFF;
@@ -750,9 +688,9 @@ export component MainWindow inherits Window {
             // Right inspector: values are populated from the latest OS inventory snapshot.
             Rectangle {
                 width: 256px;
-                background: #171717;
+                background: #181818;
                 border-width: 1px;
-                border-color: #354A44;
+                border-color: #343434;
                 VerticalLayout {
                     padding: 16px;
                     spacing: 9px;
@@ -770,8 +708,8 @@ export component MainWindow inherits Window {
                         Rectangle { horizontal-stretch: 1; background: transparent; }
                         Text { text: root.usb-count; color: #FFFFFF; font-size: 12px; }
                     }
-                    Rectangle { height: 1px; background: #182321; }
-                    Text { text: "ПОСЛЕДНЕЕ СКАНИРОВАНИЕ"; color: #FFFFFF; font-size: 10px; }
+                    Rectangle { height: 1px; background: #343434; }
+                    Text { text: "ПОСЛЕДНЕЕ СКАНИРОВАНИЕ"; color: #F1F1F1; font-size: 10px; }
                     Text {
                         text: root.scan-summary;
                         color: #FFFFFF;
@@ -821,7 +759,7 @@ export component MainWindow inherits Window {
 
         Rectangle {
             height: 32px;
-            background: #253531;
+            background: #101010;
             HorizontalLayout {
                 padding-left: 20px;
                 padding-right: 20px;

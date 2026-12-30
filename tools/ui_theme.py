@@ -13,15 +13,15 @@ VISUAL_SPACING_SCALE_PX: tuple[int, ...] = (4, 8, 12, 16, 24, 32, 48)
 
 PALETTES: dict[str, dict[str, str]] = {
     "dark": {
-        "bg":"#070707", "surface":"#151515", "elevated":"#242424",
-        "fg":"#F5F5F5", "secondary":"#D7D7D7", "muted":"#A6A6A6",
-        "blue":"#FFD400", "blue_hover":"#FFE45C", "on_blue":"#070707",
+        "bg":"#050505", "surface":"#101010", "elevated":"#181818",
+        "fg":"#F7F7F5", "secondary":"#D7D7D2", "muted":"#A2A29C",
+        "blue":"#FFE600", "blue_hover":"#FFF29A", "on_blue":"#050505",
         "red":"#B42332", "red_hover":"#8F1D2A", "on_red":"#FFFFFF",
-        "border":"#3A3A3A", "focus":"#FFE45C",
-        "selection":"#3A3100", "selection_fg":"#FFF7D6", "disabled":"#A6A6A6",
-        "success":"#38C58A", "warning":"#FFD400", "error":"#FF6B72", "info":"#6CA8FF",
-        "brand":"#FFD400", "brand_hover":"#FFE45C", "on_brand":"#070707",
-        "heading":"#FFFFFF", "editor":"#151515", "editor_text":"#F5F5F5", "mode":"dark",
+        "border":"#343434", "focus":"#FFF29A",
+        "selection":"#29250D", "selection_fg":"#FFFFFF", "disabled":"#A2A29C",
+        "success":"#38C58A", "warning":"#FFE600", "error":"#FF6B72", "info":"#8FB3CF",
+        "brand":"#FFE600", "brand_hover":"#FFF29A", "on_brand":"#050505",
+        "heading":"#FFFFFF", "editor":"#101010", "editor_text":"#F7F7F5", "mode":"dark",
     },
     "light": {
         "bg":"#FAF8F2", "surface":"#FFFFFF", "elevated":"#F0EEE6",
