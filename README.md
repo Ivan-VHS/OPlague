@@ -172,22 +172,11 @@ This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLO
 
 ## Driver & Shell Manager v1
 
-OPlague now includes a platform-independent policy/planning layer for deterministic
-driver-candidate review, exact hardware-ID matching, version pinning, offline
-catalog metadata, protected cache-retention plans, preflight checks, a transaction
-state machine, explicit-consent aggregate telemetry and quiet shell-notification
-rules.
+- [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
+- [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
 
-This layer is deliberately **plan-only**. It does not install, remove, enable,
-disable, load or roll back drivers. No privileged system service, production cloud
-provider, artifact downloader or native tray/context-menu provider is claimed as
-implemented. A successful preflight is not an execution authorization.
 
-- [Driver & Shell Manager v1 architecture](docs/DRIVER_SHELL_MANAGER_V1.md)
-- [ADR-0003: plan-only driver operation boundary](docs/adr/0003-driver-manager-plan-only-boundary.md)
-- Rust crate: crates/oplague-manager/
+## Application consolidation
 
-Reaper now supplies both the bounded UDRV resource-budget policy and a fail-closed
-operation-preflight contract that can only admit a plan for display;
- Pytyliki processor evidence and MEMENTO local-first records are optional peer
-contracts, not implicit runtime dependencies.
+- [Application consolidation contract](docs/APP_CONSOLIDATION_V1.md)
+- [Machine-readable application manifest](docs/application-consolidation.v1.json)
