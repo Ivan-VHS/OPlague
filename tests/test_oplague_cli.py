@@ -93,9 +93,21 @@ class OPlagueCliTests(unittest.TestCase):
                 code = main(["dry-run", "plan", str(source), "--inf", str(inf)])
             result = json.loads(output.getvalue())
             self.assertEqual(code, 0)
-            self.assertTrue(result["execution_supported"])
+            self.assertFalse(result["execution_supported"])
             self.assertEqual(result["preconditions"]["inf_sha256"],
                              hashlib.sha256(inf.read_bytes()).hexdigest())
+
+    def test_cli_rejects_all_device_and_driver_mutation_commands(self):
+        unsupported = (
+            ["apply", "driver-plan.json"],
+            ["driver", "apply", "driver-plan.json", "--backup-dir", "backups", "--confirm", "phrase"],
+            ["driver", "device", "restart", "PCI\\\\DEVICE", "--confirm", "phrase"],
+        )
+        for arguments in unsupported:
+            with self.subTest(arguments=arguments):
+                with contextlib.redirect_stderr(io.StringIO()):
+                    with self.assertRaises(SystemExit):
+                        main(arguments)
 
     def test_dry_run_plan_returns_blocked_exit_code_for_unknown_signature(self):
         with tempfile.TemporaryDirectory() as directory:

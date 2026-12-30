@@ -4,7 +4,7 @@
     "id": "oplague",
     "name": "OPlague",
     "repository": "Ivan-VHS/OPlague",
-    "summary": "Windows-first device and driver management workbench combining non-mutating evidence inspection with explicitly approved, audited PnP and Driver Store transactions.",
+    "summary": "Read-only Windows-first device and driver evidence workbench for inventory, bounded package inspection, signature metadata, compatibility analysis and non-executable review plans.",
     "documentation": "docs/UNIFIED_PROJECT_CONTRACT.md"
   },
   "implementation": {
@@ -154,30 +154,6 @@
         "examples/early_math_pack.v1.json",
         "docs/EARLY_MATH_PACK_SECURITY.md"
       ]
-    },
-    {
-      "id": "devices.pnp-lifecycle-management",
-      "status": "partial",
-      "summary": "Enables, disables and restarts one exact Windows PnP device instance through an expiring, typed-confirmation transaction with elevated-session and post-state checks; blocks critical device classes.",
-      "evidence": [
-        "oplague/device_management.py",
-        "oplague/device_management_ui.py",
-        "native/oplague_driver_guard.c",
-        "tests/test_device_management.py",
-        "docs/DRIVER_TRANSACTION_ARCHITECTURE_V1.md"
-      ]
-    },
-    {
-      "id": "drivers.driver-store-transactions",
-      "status": "partial",
-      "summary": "Stages signed INF packages, updates one evidence-matched target with an exported previous OEM package, removes only unused non-boot-critical OEM packages, and supports constrained rollback with audit records.",
-      "evidence": [
-        "oplague/device_management.py",
-        "oplague/device_management_ui.py",
-        "native/oplague_driver_guard.c",
-        "tests/test_device_management.py",
-        "docs/DRIVER_MANAGEMENT.md"
-      ]
     }
   ],
   "interfaces": [
@@ -265,13 +241,14 @@
       ]
     },
     {
-      "id": "oplage.device-driver-transaction.v1",
-      "format": "Expiring, typed-confirmation Windows device/driver transaction plan and JSONL result record",
+      "id": "oplage.device-driver-review-plan.v1",
+      "format": "Versioned non-mutating device/driver review plan",
       "direction": "provides",
-      "status": "partial",
+      "status": "implemented",
       "evidence": [
-        "oplague/device_management.py",
-        "docs/DRIVER_TRANSACTION_ARCHITECTURE_V1.md"
+        "tools/dry_run.py",
+        "docs/FEATURES.md",
+        "docs/DRIVER_MANAGEMENT.md"
       ]
     }
   ],
