@@ -156,4 +156,9 @@ Open the [Visual Help Atlas](VISUAL_HELP_ATLAS.md) for a compact project overvie
 
 ## Search visibility and product growth
 
-See the [OPlague growth, SEO, SERM, CRM and ROI playbook](docs/GROWTH_VISIBILITY_PLAYBOOK_2026.md), the [offline HTML visibility audit](growth/search_visibility_audit.py) and the [Google Sheets measurement workbook](growth/google_sheets_dashboard.gs).
+- [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
+- [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
+
+## Human Agency
+
+[Human Agency implementation and verification](docs/HUMAN_AGENCY_V1.md)
