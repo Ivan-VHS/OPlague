@@ -59,3 +59,38 @@ Run `python growth/search_visibility_audit.py` from the repository root; use `--
 5. Review qualified evaluations, adoption and support friction monthly before scaling promotion.
 
 **Primary conversion:** An administrator follows the supported inspection workflow and produces a bounded, reproducible inventory or package report.
+
+
+## 2027 market positioning, enterprise offer and competitive plan
+
+### Market position
+Position OPlague as a **Windows device and driver evidence workbench for controlled hardware-lifecycle decisions**. It is not a full endpoint-management platform and should not compete head-on with broad configuration, patching or remote-management suites. The distinctive workflow is inspect → validate package evidence → match exact hardware identity → prepare a reviewed change → verify the resulting state.
+
+**Primary buyers:** Windows infrastructure leads, managed service providers, OEM support teams, workstation labs and enterprise endpoint engineers. **Daily users:** desktop support, driver-packaging and hardware validation technicians.
+
+### Competitive frame
+The adjacent market includes Microsoft Intune and Action1 for broad endpoint management, plus focused utilities such as DriverStore Explorer for local Driver Store administration. These products establish the baseline for fleet coverage and device operations. OPlague should win a narrower job: transparent package inspection, exact device matching, bounded evidence and reviewable change plans. It should complement—not claim to replace—enterprise endpoint management. References: [Microsoft Intune](https://www.microsoft.com/en-us/security/business/microsoft-intune), [Action1](https://www.action1.com/), [DriverStore Explorer](https://github.com/lostindark/DriverStoreExplorer).
+
+### Enterprise packaging
+- **Technician:** local inventory, package inspection, signature metadata and exportable evidence.
+- **IT Team (future):** reusable inspection policies, approved driver baselines, team report templates, package evidence retention and priority support.
+- **Enterprise (gated):** self-hosted fleet inventory, RBAC, approval chains, audit exports, signed deployment bundles, offline/segmented-network operation, recovery evidence and a support SLA.
+
+The packaged inspection adapters are not a qualified privileged mutation broker. Keep broad deployment, autonomous remediation, fleet orchestration and rollback guarantees out of the offer until the privileged broker, exact-plan authorization, backup, recovery and post-state verification are implemented and certified on supported Windows versions.
+
+### SaaS fit and revenue model
+Prefer **local-first plus self-hosted enterprise management** for the first commercial path. A cloud console is a later option only after the agent has secure identity, signed updates, tenant isolation, RBAC, immutable audit retention, data-minimization controls and a documented threat model. Do not upload device serials, installed-driver inventories or hardware fingerprints by default. Validate demand with MSP and enterprise pilots before choosing per-endpoint pricing. Early revenue can come from team licenses, deployment assistance and support.
+
+### SEO and conversion architecture
+Build a pillar page for Windows driver inventory and package evidence, with task pages for INF package inspection, Driver Store review, PnP hardware-ID matching, driver signature metadata, package integrity manifests and safe driver-change planning. Target phrases: Windows driver inspection tool, INF package analyzer, Windows device inventory, Driver Store audit, hardware ID matching, signed driver package validation. Conversion action: run a local inspection → export a sanitized evidence report → evaluate a controlled team workflow.
+
+### Market activity: first 90 days
+1. **Days 1–30:** publish a driver-audit checklist, a screen-recorded inspection walkthrough and an explicit feature matrix separating read-only inspection from approved device changes.
+2. **Days 31–60:** recruit Windows technicians/MSPs for design-partner interviews; publish a sanitized package-analysis example and a Windows-version compatibility table.
+3. **Days 61–90:** run a small supervised pilot on non-critical test devices, publish verified results and publish a release/security response note. Do not use customer device records as public proof without explicit permission and sanitization.
+
+### Growth scorecard
+Measure time to inventory, valid package parse rate, exact-match evidence rate, report export completion, operator approval completion, post-change verification success (only for qualified paths), issue resolution time and qualified MSP/team evaluations. Keep fleet coverage and false-match rates visible.
+
+### Proof gates
+Use explicit status labels for read-only, planning, approved transaction and verified post-state. Never claim malware detection, driver safety certification, universal compatibility or automatic rollback beyond the exact tested scenario.
