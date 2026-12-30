@@ -12,7 +12,12 @@
 
 ![OPlague visual preview](docs/uiux/hero.svg)
 
-> Visual reference only; this is not a verified screenshot of the running Workbench.
+
+## Repository handbook
+
+Russian-language guide: [start](docs/handbook/index.md) · [learning path](docs/handbook/LEARNING_PATH.md) · [architecture](docs/handbook/ARCHITECTURE_MAP.md) · [verification](docs/handbook/QUALITY_AND_COMPLETION.md).
+
+## Desktop application
 
 > Current inspection Workbench interface preview.
 ## Repository map
