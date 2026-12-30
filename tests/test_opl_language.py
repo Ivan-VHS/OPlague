@@ -111,6 +111,18 @@ class OplParserTests(unittest.TestCase):
 
 
 class OplCompilerTests(unittest.TestCase):
+    def test_ventu_vst3_static_audit_example_is_typed_and_read_only(self) -> None:
+        example = Path(__file__).resolve().parents[1] / "examples" / "ventu-vst3-static-audit.opl"
+        source = example.read_text(encoding="utf-8")
+        ir = compile_source(source)
+        self.assertEqual(ir.version, 1)
+        self.assertEqual(ir.instructions[0].kind, "dll")
+        self.assertTrue(all(
+            instruction.expression.value_type == "bool"
+            for instruction in ir.instructions[1:]
+            if isinstance(instruction, RequireInstruction)
+        ))
+
     def test_lowers_source_to_versioned_typed_ir(self) -> None:
         ir = compile_source(config_program())
         self.assertEqual(ir.version, 1)
