@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "zig/**"
+      - "oplague/inspection.py"
       - ".github/workflows/zig-integration.yml"
   push:
     branches: [main]
@@ -33,3 +34,9 @@ jobs:
       - name: Build static library
         working-directory: zig
         run: zig build --summary all
+      - name: Verify Python ctypes interoperability
+        run: python oplague/zig_abi_smoke.py
+      - name: Verify the archive inspector with Zig bounds checks enabled
+        run: python -m unittest tests.test_package_inspection
+        env:
+          OPLAGUE_USE_ZIG_SCAN_GUARD: "1"
