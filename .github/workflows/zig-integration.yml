@@ -10,7 +10,7 @@ on:
     branches: [main]
     paths:
       - "zig/**"
-      - ".github/workflows/zig-integration.yml"
+      - "oplague/inspection.py"
   workflow_dispatch:
 
 permissions:
