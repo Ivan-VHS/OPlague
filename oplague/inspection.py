@@ -132,6 +132,12 @@ def inspect_package(filename: str | Path) -> dict[str, Any]:
     if not stat.S_ISREG(before.st_mode):
         raise ValueError("Package path must be a regular file")
 
+    try:
+        with zipfile.ZipFile(path, "r") as archive:
+            entries = archive.infolist()
+            if len(entries) > MAX_ARCHIVE_ENTRIES:
+                raise ValueError("Archive contains too many entries")
+
             expanded = 0
             inf_files: list[dict[str, Any]] = []
             seen_paths: set[str] = set()
