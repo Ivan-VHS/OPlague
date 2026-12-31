@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-libdir = root / "zig-out" / "lib"
+libdir = root / "zig" / "zig-out" / "lib"
 if sys.platform == "win32":
     library_path = libdir / "ivhs_oplague_zig.dll"
 elif sys.platform == "darwin":
