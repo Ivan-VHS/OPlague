@@ -37,6 +37,6 @@ jobs:
       - name: Verify Python ctypes interoperability
         run: python oplague/zig_abi_smoke.py
       - name: Verify the archive inspector with Zig bounds checks enabled
-        run: python -m unittest tests.test_package_inspection
+        run: python -m unittest discover -s tests -p test_package_inspection.py
         env:
           OPLAGUE_USE_ZIG_SCAN_GUARD: "1"
