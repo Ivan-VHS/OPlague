@@ -6,7 +6,7 @@ import errno
 import hashlib
 import ctypes
 import os
-import os
+import sys
 import re
 import stat
 import zipfile
