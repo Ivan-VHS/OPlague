@@ -14,7 +14,13 @@
     "full_name": "Ivan-VHS/OPlague",
     "role": "Windows device and driver evidence workbench",
     "focus": "PnP inventory, bounded package inspection, integrity evidence and reviewed compatibility decisions.",
-    "first_work": "OPL-001"
+    "first_work": "OPL-001",
+    "task_ids": [
+      "OPL-001",
+      "OPL-002",
+      "OPL-003",
+      "OPL-004"
+    ]
   },
   "constraints": [
     "Inventory and package inspection remain read-only by default.",
@@ -101,5 +107,11 @@
       ],
       "risk": "medium"
     }
-  ]
+  ],
+  "generated_from": {
+    "repository": "Ivan-VHS/Reaper",
+    "path": "sovereign-roadmap.v1.json",
+    "blob_sha": "cb5c60fa3ab946dc2e64e5469577fb77295b810a",
+    "branch": "governance/sovereign-roadmap-2027-01-01"
+  }
 }
