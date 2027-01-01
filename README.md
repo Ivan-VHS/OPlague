@@ -11,7 +11,7 @@
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
 <img src="https://img.shields.io/badge/Platform-Windows-171717?style=for-the-badge" alt="Windows" />
-<img src="https://img.shields.io/badge/Desktop-Python%20%2B%20Tk-f0c94a?style=for-the-badge" alt="Python and Tk" />
+<img src="https://img.shields.io/badge/Desktop-Rust%20%2B%20Slint-f0c94a?style=for-the-badge" alt="Rust and Slint" />
 <img src="https://img.shields.io/badge/Native-Rust-171717?style=for-the-badge" alt="Rust workspace" />
 <img src="https://img.shields.io/badge/README-4_languages-f0c94a?style=for-the-badge" alt="Four languages" />
 </div>
@@ -37,7 +37,7 @@ OPlague is a Windows-first workbench for device inventory, driver-package inspec
 
 | Area | Details |
 |---|---|
-| Desktop workbench | Python / Tk |
+| Workflow and application policy | Reaper (.rpr) |\n| Native desktop host | Rust / Slint |
 | Native workspace | Rust |
 | Primary target | Windows |
 | Package formats | INF, ZIP and UDRV |
@@ -45,10 +45,10 @@ OPlague is a Windows-first workbench for device inventory, driver-package inspec
 
 ## Quick start
 
-**Launch the Python workbench**
+**Launch the native desktop workbench**
 
 ```powershell
-py -3 oplague_app.py
+cargo run --manifest-path apps/desktop/Cargo.toml
 ```
 
 **Build and test the Rust workspace**
@@ -71,6 +71,13 @@ Inspection does not execute package payloads, load inspected DLLs or change devi
 - [Security policy](SECURITY.md)
 - [Contributing](CONTRIBUTING.md)
 - [License](LICENSE)
+
+
+Device inspection remains read-only by default. Device mutations stay behind explicit, host-owned authorization and confirmation.
+
+## Reaper-first architecture
+
+Reaper (`.rpr`) is the canonical language for this repository's application logic, domain rules, workflow orchestration, validation, tests and developer tools. Native components are retained only for the documented platform, ABI, hardware, rendering, media or real-time boundaries. Python is not an accepted target dependency for shipped runtime or first-party tooling; remaining legacy paths are migration work and must be replaced behavior-first with parity evidence. See [Reaper-first architecture](docs/REAPER_FIRST_ARCHITECTURE_V1.md).
 
 ## Maintainer
 
