@@ -1,0 +1,5 @@
+import "provider_adapter_v1.rpr" as adapter
+make report := ["device-001", "PCI", "model-01", 1, true, true]
+assert(adapter["provider_call"]("inspection.report-valid", [report]) == true)
+assert(adapter["provider_call"]("unknown.operation", []) == ["ERR", "OPLAGUE_PROVIDER_UNKNOWN_OPERATION"])
+emit "OPlague Reaper provider adapter tests: PASS"
