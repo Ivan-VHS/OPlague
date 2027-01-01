@@ -38,3 +38,12 @@ fn right_inspector_keeps_inventory_and_read_only_policy_visible() {
     assert!(UI.contains("root.warnings-text"));
     assert!(UI.contains("LOCAL · READ ONLY · NO DRIVER WRITES"));
 }
+
+#[test]
+fn wide_and_compact_shells_use_one_navigation_rail_each() {
+    assert!(UI.contains("if root.width >= 1180px: Rectangle"));
+    assert!(UI.contains("if root.width < 1180px: Rectangle"));
+    assert!(!UI.contains("#605F5E"));
+    assert!(!UI.contains("#0A2463"));
+    assert!(UI.contains("color: root.action-enabled ? #080808 : #B8B8B8;"));
+}
