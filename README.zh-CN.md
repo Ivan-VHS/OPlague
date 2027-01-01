@@ -4,6 +4,9 @@
 
 [English (US)](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · **简体中文**
 
+<p align="center"><img src="docs/uiux/hero.svg" alt="OPlague device and driver management workbench preview" width="100%"></p>
+<p align="center"><sub>Visual concept preview — not a verified screenshot of the running Workbench.</sub></p>
+
 OPlague 是面向 Windows 的硬件清单与驱动生命周期工作台。它整合了有界驱动包检查、设备证据、兼容性候选关系、本地报告，以及独立受控的管理流程。核心原则是：检查过程不修改系统；任何系统变更都必须指定准确目标、明确批准并验证执行后的状态。
 
 ## 核心能力
