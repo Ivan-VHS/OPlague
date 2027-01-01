@@ -1,6 +1,5 @@
 <!-- OPlague README · 简体中文 · top-tier repository identity v1 -->
 <div align="center">
-<img src="config/assets/screenshots/oplague-workbench.png" alt="OPlague desktop workbench screenshot" width="100%" />
 <img src="docs/uiux/oplague-prism-field-preview.svg" alt="OPlague device and package evidence visual" width="49%" />
 <img src="config/assets/ui/oplague-prism-route.svg" alt="OPlague inspection route visual" width="49%" />
 
