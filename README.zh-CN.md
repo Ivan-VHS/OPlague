@@ -1,17 +1,10 @@
 <!-- OPlague README · 简体中文 · top-tier repository identity v1 -->
+<!-- OPlague / editorial README identity 2027 -->
 <div align="center">
-<img src="docs/uiux/oplague-prism-field-preview.svg" alt="OPlague device and package evidence visual" width="49%" />
-<img src="config/assets/ui/oplague-prism-route.svg" alt="OPlague inspection route visual" width="49%" />
-
-# OPlague — Windows 设备与驱动管理工作台
-
-**检查软件包证据，审查兼容性，只执行经过明确授权和审计的更改。**
-
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
-
-<img src="https://img.shields.io/badge/Platform-Windows-171717?style=for-the-badge" alt="Windows target" />
-<img src="https://img.shields.io/badge/Desktop-Rust%20%2B%20Slint-d4af37?style=for-the-badge" alt="Rust and Slint desktop" />
-<img src="https://img.shields.io/badge/Packages-INF%20%7C%20ZIP%20%7C%20UDRV-171717?style=for-the-badge" alt="INF ZIP and UDRV packages" />
+<img src="docs/brand/readme-cover-2027.svg" alt="OPlague editorial identity cover" width="100%" />
+<h1>OPlague — Windows 设备与驱动管理工作台</h1>
+<p><strong>检查软件包证据，审查兼容性，只执行经过明确授权和审计的更改。</strong></p>
+<p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
 </div>
 
 ## 项目概览
@@ -75,3 +68,11 @@ Contributions should follow [CONTRIBUTING.md](docs/CONTRIBUTING.md). Report vuln
 ---
 
 <sub>Maintained by [Ivan-VHS](https://github.com/Ivan-VHS). Device changes remain explicit, authorized and separate from read-only inspection.</sub>
+
+## 视觉识别与证据
+
+封面是品牌编辑视觉，并非产品截图。现有矢量预览仅作为设计或流程示意，不作为运行证据。真实的 OPlague 界面必须来自明确的 Windows 构建版本，并记录对应提交、构建配置和采集环境。
+
+---
+
+> 先审证据，再动设备。
