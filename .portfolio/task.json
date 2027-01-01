@@ -6,11 +6,12 @@
   "repository": "Ivan-VHS/OPlague",
   "branch": "feat/reaper-portfolio-federation-2027-01-01",
   "role": "windows_device_and_package_evidence",
-  "contribution": "Expose the repository's own versioned gateway profile, bounded operation catalogue, local authority paths, native boundaries and denied effects to Reaper's canonical portfolio ingress.",
+  "contribution": "Expose the repository's own versioned gateway profile, bounded operation catalogue, local authority paths, native boundaries and denied effects to Reaper's canonical portfolio ingress. The branch also repairs the missing .gitmodules URL for the already-pinned Reaper submodule so CI can check out the integration.",
   "deliverables": [
     "src/reaper/portfolio_gateway_v1.rpr",
     "src/reaper/tests/portfolio_gateway_v1_tests.rpr",
-    ".portfolio/task.json"
+    ".portfolio/task.json",
+    ".gitmodules"
   ],
   "verification": {
     "state": "pending",
@@ -25,5 +26,5 @@
     "execution_claim": "No peer operation is claimed as executed by Reaper; native/provider work stays with the local owner."
   },
   "status": "implemented",
-  "evidence": "The reciprocal Reaper gateway module and its focused conformance test are committed on feat/reaper-portfolio-federation-2027-01-01. The local operation catalogue preserves OPlague's domain ownership and explicitly denies unsupported effects. Runtime/CI test execution remains pending."
+  "evidence": "The reciprocal Reaper gateway module and its focused conformance test are committed on feat/reaper-portfolio-federation-2027-01-01. The local operation catalogue preserves OPlague's domain ownership and explicitly denies unsupported effects. Runtime/CI test execution remains pending. The observed checkout failure (gitlink without .gitmodules URL) is fixed in this branch; rerun remains pending."
 }
