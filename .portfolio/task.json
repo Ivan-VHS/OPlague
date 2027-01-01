@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-hyr-zig-native-profile",
+  "task_id": "2027-01-01-hyr-replay-zig-foundation",
   "repository": "Ivan-VHS/OPlague",
-  "contribution": "Add compiler and artifact provenance requirements for pinned Zig releases, authenticated archives and executable digests.",
+  "contribution": "Add a strict evidence schema for the OS/architecture/compiler/driver target and replay integrity/state checks, explicitly separating CRC32 corruption detection from authenticity.",
   "deliverables": [
-    "docs/HYR_ZIG_BINARY_INTEGRITY_POLICY_V1.md"
+    "schemas/hyr-replay-target-evidence.v1.schema.json"
   ],
-  "evidence": "GitHub commit b6853a0f55499e7db47df1e7069d72a20738ce76 adds docs/HYR_ZIG_BINARY_INTEGRITY_POLICY_V1.md on the repository default branch. This repository-specific artifact is in place; cross-repository Zig CI and final package verification remain pending.",
+  "evidence": "Artifact commit dfd73ac1515b9d08251083047965711203a28f5c adds schemas/hyr-replay-target-evidence.v1.schema.json on feat/hyr-replay-foundation-2027-01-01. This repository-specific contribution is implemented; repository-specific validation and the Reaper portfolio gate remain pending.",
   "status": "implemented"
 }
