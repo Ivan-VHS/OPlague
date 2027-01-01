@@ -3,6 +3,9 @@
 > Inspect Windows hardware, examine driver packages, compare device identifiers, and review controlled device-management actions with traceable evidence.
 
 [English (US)](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+<p align="center"><img src="docs/uiux/hero.svg" alt="OPlague device and driver management workbench preview" width="100%"></p>
+<p align="center"><sub>Visual concept preview — not a verified screenshot of the running Workbench.</sub></p>
+
 
 OPlague is a hardware inventory and driver-lifecycle workbench for Windows. It combines bounded package inspection, device evidence, compatibility candidates, local reports, and a separately gated management path. Its central rule is simple: inspection is non-mutating; system changes require an exact target, explicit approval, and post-operation verification.
 
