@@ -1,10 +1,11 @@
 <!-- OPlague README · 简体中文 · top-tier repository identity v1 -->
 <!-- OPlague / editorial README identity 2027 -->
 <div align="center">
-<img src="docs/brand/readme-cover-2027.svg" alt="OPlague editorial identity cover" width="100%" />
 <h1>OPlague — Windows 设备与驱动管理工作台</h1>
 <p><strong>检查软件包证据，审查兼容性，只执行经过明确授权和审计的更改。</strong></p>
 <p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
+
+<img src="docs/readme-assets/identity-hero.svg" alt="OPlague 产品视觉横幅" width="100%" />
 </div>
 
 ## 项目概览
@@ -651,6 +652,9 @@ Contributions should follow [CONTRIBUTING.md](docs/CONTRIBUTING.md). Report vuln
 
 </details>
 
+
 ---
 
-> 先审证据，再动设备。
+> “先验其证，后动其器。”
+
+<sub>项目箴言 · A project-specific maxim.</sub>
