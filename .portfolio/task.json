@@ -1,11 +1,23 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-hyr-reaper-runtime-expansion-v2",
+  "task_id": "2027-01-01-duck-zero-na-portfolio-gate",
   "repository": "Ivan-VHS/OPlague",
-  "contribution": "Define a fail-closed graphics backend admission model for HYR runtime v2, distinguishing Reaper frame-graph policy from discovered devices, created devices, actual presentation and qualified backend evidence.",
+  "contribution": "Add a read-only device-observation contract for portfolio task evidence, distinguishing discovered device metadata from candidate driver matches and expressly prohibiting mutation, installation or firmware actions.",
   "deliverables": [
-    "docs/HYR_RUNTIME_V2_BACKEND_ADMISSION.md"
+    "schemas/readonly-device-observation.v1.schema.json"
   ],
-  "evidence": "GitHub commit 33d7b7d85d26d9fe89e8ac9584be294705c82100 adds the runtime-v2 backend admission boundary. It does not claim a new Vulkan/D3D/Metal/WebGPU backend or hardware qualification.",
+  "evidence": "Artifact commit 8bcd5cdb698b2dd3ffe6ad3d070d14f99d4fddd3 on feat/2027-01-01-duck-zero-na-portfolio-gate; Draft 2020-12 schema validation command executed: python3 -c \"import json; from jsonschema import Draft202012Validator; s=json.load(open('schemas/readonly-device-observation.v1.schema.json', encoding='utf-8')); Draft202012Validator.check_schema(s)\"; local schema structure and declared invariants checked.",
+  "verification": {
+    "source_commit": "8bcd5cdb698b2dd3ffe6ad3d070d14f99d4fddd3",
+    "branch": "feat/2027-01-01-duck-zero-na-portfolio-gate",
+    "checks": [
+      {
+        "name": "JSON Schema Draft 2020-12 validation",
+        "command": "python3 -c \"import json; from jsonschema import Draft202012Validator; s=json.load(open('schemas/readonly-device-observation.v1.schema.json', encoding='utf-8')); Draft202012Validator.check_schema(s)\"",
+        "result": "passed"
+      }
+    ],
+    "portfolio_gate": "pending"
+  },
   "status": "implemented"
 }
