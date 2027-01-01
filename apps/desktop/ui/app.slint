@@ -35,8 +35,8 @@ component PrimaryAction inherits Rectangle {
     height: 48px;
     border-radius: 12px;
     border-width: 1px;
-    border-color: root.action-enabled ? #090C10 : #151B22;
-    background: root.action-enabled ? #090C10 : #151B22;
+    border-color: root.action-enabled ? #FFD600 : #151B22;
+    background: root.action-enabled ? #FFD600 : #151B22;
 
     Text {
         width: parent.width;
@@ -71,7 +71,7 @@ component EvidenceStage inherits Rectangle {
         spacing: 7px;
         Text {
             text: root.stage-number;
-            color: #FFD600;
+            color: #725B00;
             font-size: 11px;
             font-weight: 800;
         }
@@ -84,7 +84,7 @@ component EvidenceStage inherits Rectangle {
         }
         Text {
             text: root.detail;
-            color: #151B22;
+            color: #AAB4BD;
             font-size: 12px;
             wrap: word-wrap;
         }
@@ -107,7 +107,7 @@ component MetricCard inherits Rectangle {
         spacing: 8px;
         if root.eyebrow != "" : Text {
             text: root.eyebrow;
-            color: #151B22;
+            color: #FFD600;
             font-size: 11px;
         }
         if root.value != "" : Text {
