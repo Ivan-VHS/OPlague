@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/OPlague/schemas/readonly-device-observation.v1.schema.json",
+  "title": "OPlague Read-only Device Observation v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "repository",
+    "inspection_mode",
+    "mutation_performed",
+    "snapshot",
+    "observations",
+    "safety_boundary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 80
+    },
+    "repository": {
+      "const": "Ivan-VHS/OPlague"
+    },
+    "inspection_mode": {
+      "const": "read-only"
+    },
+    "mutation_performed": {
+      "const": false
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "captured_at",
+        "source",
+        "fingerprint"
+      ],
+      "properties": {
+        "captured_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "device_id",
+          "discovery_state"
+        ],
+        "properties": {
+          "device_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "discovery_state": {
+            "enum": [
+              "observed",
+              "unavailable",
+              "malformed"
+            ]
+          },
+          "vendor_id": {
+            "type": "string",
+            "pattern": "^[0-9A-Fa-f]{4}$"
+          },
+          "device_id_hex": {
+            "type": "string",
+            "pattern": "^[0-9A-Fa-f]{4}$"
+          },
+          "driver_candidate": {
+            "type": "string"
+          },
+          "candidate_state": {
+            "enum": [
+              "unmatched",
+              "candidate-only",
+              "reviewed"
+            ]
+          }
+        }
+      }
+    },
+    "safety_boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "device_writes_allowed",
+        "driver_install_allowed",
+        "firmware_changes_allowed"
+      ],
+      "properties": {
+        "device_writes_allowed": {
+          "const": false
+        },
+        "driver_install_allowed": {
+          "const": false
+        },
+        "firmware_changes_allowed": {
+          "const": false
+        }
+      }
+    }
+  }
+}
