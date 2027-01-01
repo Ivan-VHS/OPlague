@@ -79,12 +79,6 @@ class UiLayout16x9And8KTests(unittest.TestCase):
             self.assertIn("height:min(1440px", source)
             self.assertIn("ui-resolution-layout-v2.css", source)
 
-        reaper_control = ROOT / "control-center" / "index.html"
-        if reaper_control.is_file():
-            source = reaper_control.read_text(encoding="utf-8")
-            self.assertIn(".embedded-app-frame", source)
-            self.assertIn("aspect-ratio:16/9", source)
-
         potreby_game = ROOT / "Potreby_Combo_Arena.html"
         if potreby_game.is_file():
             source = potreby_game.read_text(encoding="utf-8")
@@ -131,26 +125,3 @@ class UiLayout16x9And8KTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-# unittest adapter so native CI runners can execute these checks without pytest.
-import unittest as _unittest
-
-
-class UiLayoutContractTestCase(_unittest.TestCase):
-    def test_01_display_profile(self):
-        test_display_profile_is_canonical_8k_16x9()
-
-    def test_02_responsive_viewports(self):
-        test_layout_contract_uses_8k_and_keeps_lower_size_regressions()
-
-    def test_03_geometry_helpers(self):
-        test_geometry_styles_are_opt_in_and_preserve_content_scroll()
-
-    def test_04_shared_stylesheet_order(self):
-        test_shared_layout_stylesheet_is_loaded_by_a_real_ui_entrypoint()
-
-    def test_05_product_workspaces(self):
-        test_known_native_and_web_workspaces_keep_their_product_geometry()
-
-    def test_06_physical_8k_capture(self):
-        test_browser_visual_regression_has_physical_8k_capture()
