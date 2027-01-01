@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/OPlague/blob/main/docs/DAK_ANTHEM_DRIVER_EVIDENCE_V1.schema.json",
+  "title": "DAK Anthem Driver Trust Evidence v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "package_id",
+    "target_profile_id",
+    "architecture",
+    "package_sha256",
+    "payloads",
+    "signature",
+    "abi",
+    "capabilities",
+    "verdict"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "package_id": {
+      "type": "string",
+      "minLength": 3
+    },
+    "target_profile_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$"
+    },
+    "architecture": {
+      "enum": [
+        "arm64",
+        "x86_64",
+        "riscv64",
+        "other"
+      ]
+    },
+    "package_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "payloads": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256",
+          "kind"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "kind": {
+            "enum": [
+              "kernel-module",
+              "firmware",
+              "hal-service",
+              "userspace-driver",
+              "configuration"
+            ]
+          }
+        }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "signer_fingerprint",
+        "verified"
+      ],
+      "properties": {
+        "algorithm": {
+          "enum": [
+            "ed25519",
+            "ecdsa-p256",
+            "rsa-pss-sha256"
+          ]
+        },
+        "signer_fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "revocation_checked": {
+          "type": "boolean"
+        }
+      }
+    },
+    "abi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "major",
+        "minor"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "major": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "minor": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "display",
+          "touch",
+          "audio",
+          "camera",
+          "sensor",
+          "storage",
+          "network",
+          "radio",
+          "power",
+          "usb",
+          "gpu"
+        ]
+      }
+    },
+    "verdict": {
+      "enum": [
+        "accepted-for-review",
+        "rejected",
+        "incomplete"
+      ]
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "accepted-for-review"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "signature": {
+            "properties": {
+              "verified": {
+                "const": true
+              },
+              "revocation_checked": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
