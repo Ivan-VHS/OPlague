@@ -1,5 +1,9 @@
 # Reaper native expression integration
 
+## Mandatory Reaper runtime authority
+
+The OPL source language is a Reaper-governed format. Reaper owns source admission, format routing, source identity, diagnostics, resource limits and capability policy. OPlague owns the bounded, read-only artifact inspection adapters. The `python -m oplague.lang` command is a transitional compatibility-host entry point used by the explicit OPL adapter; it is not an alternative language authority. Direct invocation is useful for adapter-level tests, while repository-level format admission must pass through Reaper Polyglot Fabric. OPL v1 must never load DLLs, mutate drivers or write device state. OPL v2 web hosting remains a separately versioned capability profile.
+
 OPlague remains a Python-based, read-only driver workbench. Its Windows device inventory, package inspection, evidence collection and UI are not rewritten into a general-purpose expression language.
 
 The impact-profile module has a narrowly scoped optional integration with Reaper's native C17 runtime. Reaper evaluates the sum of the five validated ordinal dimensions for each profile; OPlague retains ownership of registry loading, validation, presentation and stable tie-breaking.
