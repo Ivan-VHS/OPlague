@@ -1,17 +1,10 @@
 <!-- OPlague README · English · top-tier repository identity v1 -->
+<!-- OPlague / editorial README identity 2027 -->
 <div align="center">
-<img src="docs/uiux/oplague-prism-field-preview.svg" alt="OPlague device and package evidence visual" width="49%" />
-<img src="config/assets/ui/oplague-prism-route.svg" alt="OPlague inspection route visual" width="49%" />
-
-# OPlague — Windows Device & Driver Management Workbench
-
-**Inspect package evidence. Review compatibility. Apply only deliberate, audited changes.**
-
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
-
-<img src="https://img.shields.io/badge/Platform-Windows-171717?style=for-the-badge" alt="Windows target" />
-<img src="https://img.shields.io/badge/Desktop-Rust%20%2B%20Slint-d4af37?style=for-the-badge" alt="Rust and Slint desktop" />
-<img src="https://img.shields.io/badge/Packages-INF%20%7C%20ZIP%20%7C%20UDRV-171717?style=for-the-badge" alt="INF ZIP and UDRV packages" />
+<img src="docs/brand/readme-cover-2027.svg" alt="OPlague editorial identity cover" width="100%" />
+<h1>OPlague — Windows Device &amp; Driver Management Workbench</h1>
+<p><strong>Inspect package evidence. Review compatibility. Apply only deliberate, audited changes.</strong></p>
+<p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
 </div>
 
 ## Overview
@@ -75,3 +68,11 @@ Contributions should follow [CONTRIBUTING.md](docs/CONTRIBUTING.md). Report vuln
 ---
 
 <sub>Maintained by [Ivan-VHS](https://github.com/Ivan-VHS). Device changes remain explicit, authorized and separate from read-only inspection.</sub>
+
+## Visual identity and evidence
+
+The cover is an editorial brand asset, not a product screenshot. Existing vector previews are treated as design or workflow illustrations, not captured runtime evidence. A genuine OPlague screen must come from a named Windows build and carry its commit, build configuration and capture context.
+
+---
+
+> 先审证据，再动设备。
