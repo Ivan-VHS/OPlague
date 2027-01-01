@@ -4,25 +4,25 @@ on:
   push:
     branches: [main, "feat/**"]
     paths:
-      - "catalogs/software_gpu_targets.v1.json"
-      - "tools/softgpu_catalog.rpr"
-      - "tools/softgpu_vram_evidence.rpr"
-      - "schemas/oplage.softgpu-target-catalog.v1.schema.json"
-      - "schemas/oplage.software-gpu-vram-evidence.v1.schema.json"
+      - "config/catalogs/software_gpu_targets.v1.json"
+      - "scripts/tools/softgpu_catalog.rpr"
+      - "scripts/tools/softgpu_vram_evidence.rpr"
+      - "config/schemas/oplage.softgpu-target-catalog.v1.schema.json"
+      - "config/schemas/oplage.software-gpu-vram-evidence.v1.schema.json"
       - "tests/test_softgpu_catalog.rpr"
       - "tests/test_softgpu_vram_evidence.rpr"
-      - "examples/softgpu/**"
+      - "config/examples/softgpu/**"
       - ".github/workflows/software-gpu-vram.yml"
   pull_request:
     paths:
-      - "catalogs/software_gpu_targets.v1.json"
-      - "tools/softgpu_catalog.rpr"
-      - "tools/softgpu_vram_evidence.rpr"
-      - "schemas/oplage.softgpu-target-catalog.v1.schema.json"
-      - "schemas/oplage.software-gpu-vram-evidence.v1.schema.json"
+      - "config/catalogs/software_gpu_targets.v1.json"
+      - "scripts/tools/softgpu_catalog.rpr"
+      - "scripts/tools/softgpu_vram_evidence.rpr"
+      - "config/schemas/oplage.softgpu-target-catalog.v1.schema.json"
+      - "config/schemas/oplage.software-gpu-vram-evidence.v1.schema.json"
       - "tests/test_softgpu_catalog.rpr"
       - "tests/test_softgpu_vram_evidence.rpr"
-      - "examples/softgpu/**"
+      - "config/examples/softgpu/**"
       - ".github/workflows/software-gpu-vram.yml"
   workflow_dispatch:
 
@@ -41,10 +41,10 @@ jobs:
         run: python -m unittest tests.test_softgpu_catalog tests.test_softgpu_vram_evidence -v
       - name: Verify NVIDIA and AMD target windows
         run: |
-          reaper-c tools/softgpu_catalog.rpr --vendor nvidia
-          reaper-c tools/softgpu_catalog.rpr --vendor amd
-          reaper-c tools/softgpu_catalog.rpr --vendor nvidia --profile-id nvidia-geforce-rtx-30-ampere --model "GeForce RTX 3090"
+          reaper-c scripts/tools/softgpu_catalog.rpr --vendor nvidia
+          reaper-c scripts/tools/softgpu_catalog.rpr --vendor amd
+          reaper-c scripts/tools/softgpu_catalog.rpr --vendor nvidia --profile-id nvidia-geforce-rtx-30-ampere --model "GeForce RTX 3090"
       - name: Validate and run the read-only OPL report inspector
         run: |
-          python -m oplague.lang check examples/softgpu/inspect_vram_report.opl
-          python -m oplague.lang run examples/softgpu/inspect_vram_report.opl --output /tmp/softgpu-vram-opl-report.json
+          python -m oplague.lang check config/examples/softgpu/inspect_vram_report.opl
+          python -m oplague.lang run config/examples/softgpu/inspect_vram_report.opl --output /tmp/softgpu-vram-opl-report.json

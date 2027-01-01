@@ -1,4 +1,4 @@
-name: Beelzebul 33-module polyglot scan
+name: Beelzebul 33-module src/polyglot scan
 
 on:
   pull_request:
@@ -26,8 +26,8 @@ jobs:
           persist-credentials: false
       - name: Run Beelzebul 33-module regression tests
         run: python3 -m unittest discover -s tests -p "test_beelzebul_polyglot.rpr" -v
-      - name: Run bounded read-only polyglot scan
-        run: reaper-c tools/beelzebul_polyglot.rpr . --output "$RUNNER_TEMP/beelzebul-polyglot-report.json"
+      - name: Run bounded read-only src/polyglot scan
+        run: reaper-c scripts/tools/beelzebul_polyglot.rpr . --output "$RUNNER_TEMP/beelzebul-polyglot-report.json"
       - name: Publish scan summary
         run: |
           python3 - <<'PY'

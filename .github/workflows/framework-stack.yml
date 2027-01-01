@@ -11,30 +11,30 @@ permissions:
 
 jobs:
   dotnet:
-    name: C# reference frameworks
+    name: C# reference src/frameworks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Validate shared JSON Schema syntax
-        run: python -m json.tool schemas/oplague.frameworks.v1.schema.json > /dev/null
+        run: python -m json.tool config/schemas/oplague.frameworks.v1.schema.json > /dev/null
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
-      - run: dotnet run --project frameworks/dotnet.tests/OPlague.Frameworks.Smoke.csproj
+      - run: dotnet run --project src/frameworks/dotnet.tests/OPlague.Frameworks.Smoke.csproj
 
-  native:
+  src/native:
     name: Pytyliki C11 and C++20
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Build and test Pytyliki C11 ABI
         run: |
-          cmake -S frameworks/pytyliki -B build/pytyliki
+          cmake -S src/frameworks/pytyliki -B build/pytyliki
           cmake --build build/pytyliki --parallel
           ctest --test-dir build/pytyliki --output-on-failure
       - name: Build and test C++20 helpers
         run: |
-          cmake -S frameworks/cpp -B build/cpp
+          cmake -S src/frameworks/cpp -B build/cpp
           cmake --build build/cpp --parallel
           ctest --test-dir build/cpp --output-on-failure
 
@@ -46,8 +46,8 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.2"
-      - run: php -l frameworks/php/src/OplagueFrameworks.php
-      - run: php frameworks/php/tests/smoke.php
+      - run: php -l src/frameworks/php/src/OplagueFrameworks.php
+      - run: php src/frameworks/php/tests/smoke.php
 
   postgres:
     name: PostgreSQL GFAR ledger
@@ -56,13 +56,13 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_PASSWORD: oplague
-          POSTGRES_USER: oplague
+          POSTGRES_PASSWORD: src/oplague
+          POSTGRES_USER: src/oplague
           POSTGRES_DB: oplague_test
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U oplague -d oplague_test"
+          --health-cmd "pg_isready -U src/oplague -d oplague_test"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -70,9 +70,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Apply schema
         env:
-          PGPASSWORD: oplague
-        run: psql -h localhost -U oplague -d oplague_test -v ON_ERROR_STOP=1 -f frameworks/sql/001_frameworks.sql
+          PGPASSWORD: src/oplague
+        run: psql -h localhost -U src/oplague -d oplague_test -v ON_ERROR_STOP=1 -f src/frameworks/sql/001_frameworks.sql
       - name: Run append-chain smoke test
         env:
-          PGPASSWORD: oplague
-        run: psql -h localhost -U oplague -d oplague_test -v ON_ERROR_STOP=1 -f frameworks/sql/tests/smoke.sql
+          PGPASSWORD: src/oplague
+        run: psql -h localhost -U src/oplague -d oplague_test -v ON_ERROR_STOP=1 -f src/frameworks/sql/tests/smoke.sql

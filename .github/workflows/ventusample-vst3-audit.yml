@@ -1,17 +1,17 @@
-name: OPlague VentuSample VST3 static audit policy
+name: OPlague VentuSample VST3 static tests/audit policy
 
 on:
   pull_request:
     paths:
-      - "federation/audio/**"
-      - "schemas/ventusample-vst3-audit-profile.v1.schema.json"
+      - "config/federation/audio/**"
+      - "config/schemas/ventusample-vst3-audit-profile.v1.schema.json"
       - "docs/VENTUSAMPLE_VST3_INSPECTION_BOUNDARY.md"
       - ".github/workflows/ventusample-vst3-audit.yml"
   push:
     branches: [main, "feat/**"]
     paths:
-      - "federation/audio/**"
-      - "schemas/ventusample-vst3-audit-profile.v1.schema.json"
+      - "config/federation/audio/**"
+      - "config/schemas/ventusample-vst3-audit-profile.v1.schema.json"
       - "docs/VENTUSAMPLE_VST3_INSPECTION_BOUNDARY.md"
       - ".github/workflows/ventusample-vst3-audit.yml"
   workflow_dispatch:
@@ -26,14 +26,14 @@ jobs:
       - uses: actions/checkout@v7
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
-      - name: Parse audit profile and schema
+      - name: Parse tests/audit profile and schema
         run: |
-          python -m json.tool federation/audio/ventusample-vst3-audit.v1.json > /dev/null
-          python -m json.tool schemas/ventusample-vst3-audit-profile.v1.schema.json > /dev/null
+          python -m json.tool config/federation/audio/ventusample-vst3-audit.v1.json > /dev/null
+          python -m json.tool config/schemas/ventusample-vst3-audit-profile.v1.schema.json > /dev/null
       - name: Enforce no-load, no-network, read-only OPLAG policy
         run: |
-          grep -F 'policy allow_driver_install false' federation/audio/ventusample-vst3-audit.oplag
-          grep -F 'policy allow_dll_load false' federation/audio/ventusample-vst3-audit.oplag
-          grep -F 'policy allow_network false' federation/audio/ventusample-vst3-audit.oplag
-          grep -F 'policy static_inspection_only true' federation/audio/ventusample-vst3-audit.oplag
-          python -c "import json; p=json.load(open('federation/audio/ventusample-vst3-audit.v1.json')); assert p['policy']=={'allow_driver_install':False,'allow_dll_load':False,'allow_network':False,'static_inspection_only':True}; assert p['host_boundary']['operating_system_sandbox_claimed'] is False"
+          grep -F 'policy allow_driver_install false' config/federation/audio/ventusample-vst3-audit.oplag
+          grep -F 'policy allow_dll_load false' config/federation/audio/ventusample-vst3-audit.oplag
+          grep -F 'policy allow_network false' config/federation/audio/ventusample-vst3-audit.oplag
+          grep -F 'policy static_inspection_only true' config/federation/audio/ventusample-vst3-audit.oplag
+          python -c "import json; p=json.load(open('config/federation/audio/ventusample-vst3-audit.v1.json')); assert p['policy']=={'allow_driver_install':False,'allow_dll_load':False,'allow_network':False,'static_inspection_only':True}; assert p['host_boundary']['operating_system_sandbox_claimed'] is False"
