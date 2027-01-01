@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ivanhvs.dev/schemas/hyr-replay-target-evidence.v1.schema.json",
+  "title": "HYR Replay Target Evidence v1",
+  "description": "Evidence record for a host or graphics target that consumed a HYR replay. A CRC result is corruption detection only, never identity or trust evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "source_commit",
+    "replay_format",
+    "replay_sha256",
+    "target",
+    "renderer",
+    "verification"
+  ],
+  "properties": {
+    "schema": {
+      "const": "hyr.replay-target-evidence/v1"
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40,64}$"
+    },
+    "replay_format": {
+      "const": "HYRRP1"
+    },
+    "replay_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "os",
+        "arch",
+        "abi",
+        "compiler",
+        "compiler_version"
+      ],
+      "properties": {
+        "os": {
+          "type": "string",
+          "minLength": 1
+        },
+        "arch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "abi": {
+          "type": "string",
+          "minLength": 1
+        },
+        "compiler": {
+          "type": "string",
+          "minLength": 1
+        },
+        "compiler_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "device_id": {
+          "type": "string"
+        }
+      }
+    },
+    "renderer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "backend",
+        "driver_version"
+      ],
+      "properties": {
+        "backend": {
+          "enum": [
+            "cpu-reference",
+            "vulkan",
+            "direct3d12",
+            "metal",
+            "webgpu",
+            "other"
+          ]
+        },
+        "driver_version": {
+          "type": "string"
+        },
+        "adapter_id": {
+          "type": "string"
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decode",
+        "crc32",
+        "state_checkpoints",
+        "authenticity"
+      ],
+      "properties": {
+        "decode": {
+          "enum": [
+            "not-run",
+            "pass",
+            "fail"
+          ]
+        },
+        "crc32": {
+          "enum": [
+            "not-run",
+            "pass",
+            "fail"
+          ]
+        },
+        "state_checkpoints": {
+          "enum": [
+            "not-run",
+            "pass",
+            "diverged",
+            "fail"
+          ]
+        },
+        "authenticity": {
+          "const": "not-provided-by-hyr-crc32"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
