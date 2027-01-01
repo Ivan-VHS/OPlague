@@ -27,7 +27,5 @@ pub fn save(tag: &str) -> io::Result<()> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
     }
-    let temporary = path.with_extension("tmp");
-    fs::write(&temporary, format!("{tag}\n"))?;
-    fs::rename(temporary, path)
+    fs::write(path, format!("{tag}\n"))
 }
