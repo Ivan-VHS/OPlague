@@ -1,0 +1,158 @@
+{
+  "schema": "ivhs.system-core.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/OPlague",
+  "product": "OPlague",
+  "domain": "read-only archive and driver-package inspection, compatibility evidence, authorization and preservation",
+  "runtime": "Rust core with bounded native inspection adapters and desktop shell",
+  "architecture": {
+    "entrypoint": "composition",
+    "modules": [
+      {
+        "id": "archive-inspection",
+        "kind": "domain-core",
+        "maturity": "implemented",
+        "sources": [
+          "crates/oplague-core/src/assembly.rs",
+          "crates/oplague-core/src/pe_image.rs"
+        ],
+        "tests": [
+          "tests/test_iron_core_evidence.py"
+        ],
+        "depends": [],
+        "owns": "Bounded source, PE and archive inspection without payload execution."
+      },
+      {
+        "id": "driver-evidence",
+        "kind": "evidence-core",
+        "maturity": "partial",
+        "sources": [
+          "crates/oplague-core/src/driver_catalog.rs",
+          "crates/oplague-core/src/facility_evidence.rs"
+        ],
+        "tests": [
+          "tests/test_iron_core_evidence.py"
+        ],
+        "depends": [
+          "archive-inspection"
+        ],
+        "owns": "Driver identity, device matching candidates and evidence provenance."
+      },
+      {
+        "id": "authorization-assessment",
+        "kind": "policy-core",
+        "maturity": "implemented",
+        "sources": [
+          "crates/oplague-core/src/authorization.rs",
+          "crates/oplague-core/src/install_assessment.rs"
+        ],
+        "tests": [
+          "apps/desktop/tests/shell_contract.rs"
+        ],
+        "depends": [
+          "driver-evidence"
+        ],
+        "owns": "Non-executing admission assessment and explicit deny decisions."
+      },
+      {
+        "id": "preservation",
+        "kind": "integrity-core",
+        "maturity": "partial",
+        "sources": [
+          "crates/oplague-core/src/preservation.rs",
+          "crates/oplague-core/src/driver_transaction.rs"
+        ],
+        "tests": [
+          "tests/test_iron_core_evidence.py"
+        ],
+        "depends": [
+          "archive-inspection",
+          "driver-evidence"
+        ],
+        "owns": "Content identity, transaction evidence and preservation records."
+      },
+      {
+        "id": "composition",
+        "kind": "composition",
+        "maturity": "implemented",
+        "sources": [
+          "crates/oplague-core/src/facade.rs",
+          "crates/oplague-core/src/lib.rs"
+        ],
+        "tests": [
+          "apps/desktop/tests/shell_contract.rs"
+        ],
+        "depends": [
+          "authorization-assessment",
+          "preservation"
+        ],
+        "owns": "Single typed read-only command boundary for OPlague."
+      }
+    ],
+    "lifecycle": {
+      "initial": "cold",
+      "states": [
+        "cold",
+        "validating",
+        "ready",
+        "degraded",
+        "stopping",
+        "stopped",
+        "failed"
+      ],
+      "transitions": {
+        "cold": [
+          "validating",
+          "failed"
+        ],
+        "validating": [
+          "ready",
+          "degraded",
+          "failed"
+        ],
+        "ready": [
+          "degraded",
+          "stopping",
+          "failed"
+        ],
+        "degraded": [
+          "ready",
+          "stopping",
+          "failed"
+        ],
+        "failed": [
+          "validating",
+          "stopping"
+        ],
+        "stopping": [
+          "stopped"
+        ],
+        "stopped": []
+      },
+      "readiness_rule": "ready is emitted only after every required dependency has completed its own initialization and verification"
+    }
+  },
+  "invariants": [
+    "Inspection never installs, enables, unloads, mutates or executes a driver payload.",
+    "A hardware identifier match is a candidate relation, not a compatibility or safety certification.",
+    "Archive identity, provenance, parse result and preservation state remain distinguishable.",
+    "The public facade composes read-only domain services and fails closed on incomplete evidence."
+  ],
+  "boundaries": [
+    "The composition root orchestrates owned modules; it does not duplicate their domain algorithms.",
+    "Cross-repository capabilities are consumed through versioned contracts and explicit adapters, never shared mutable state.",
+    "A declared capability is not evidence of execution, hardware access, safety, or production readiness."
+  ],
+  "migration": {
+    "supersedes": [
+      "docs/ARCHITECTURAL_CONSOLIDATION_100_V1.md",
+      ".vhs/architecture-consolidation-100.v1.json"
+    ],
+    "policy": "The architecture graph is the active source of subsystem ownership and dependency truth. Legacy numeric registers remain historical evidence only; they are not runtime backlogs, completion scores, or independent authorities."
+  },
+  "verification": {
+    "validator": "tools/validate_system_core.py",
+    "command": "python tools/validate_system_core.py",
+    "ci_status": "pending"
+  }
+}
