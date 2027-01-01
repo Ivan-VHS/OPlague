@@ -45,5 +45,8 @@ fn wide_and_compact_shells_use_one_navigation_rail_each() {
     assert!(UI.contains("if root.width < 1180px: Rectangle"));
     assert!(!UI.contains("#605F5E"));
     assert!(!UI.contains("#0A2463"));
+    assert!(UI.contains("background: root.action-enabled ? #FFD600 : #151B22;"));
     assert!(UI.contains("color: root.action-enabled ? #080808 : #B8B8B8;"));
+    assert!(UI.contains("color: #725B00;"));
+    assert!(UI.contains("color: #AAB4BD;"));
 }
