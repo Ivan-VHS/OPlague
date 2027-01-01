@@ -11,7 +11,7 @@
 4. **Presented:** the provider submits a frame and reports an actual presentation receipt.
 5. **Qualified:** conformance, device-loss, resize, resource lifetime and target-specific tests pass.
 
-A frame-graph descriptor is not proof of a physical GPU or hardware acceleration.
+A frame-graph descriptor is not proof of a physical GPU or hardware acceleration. A HopeYouRise runtime revision is not admitted as a qualified backend merely because its headers or descriptors parse.
 
 ## Required provider receipt
 
@@ -33,3 +33,8 @@ No compiler or engine process receives driver-administration or kernel privilege
 ## Current maturity
 
 The Reaper frame-graph validator is a CPU-side contract. No new Vulkan, Direct3D 12, Metal or WebGPU device provider is claimed by this task.
+
+
+## Engine revision evidence
+
+The canonical reusable runtime is `Ivan-VHS/HopeYouRise` (`engine/hyr`). For a backend admission review, identify that exact source SHA and keep its engine receipts separate from this repository's device/driver evidence. A green C17 build or minimal consumer smoke test proves API/build integration only; it does not prove device creation, presentation, hardware acceleration or GPU qualification.
