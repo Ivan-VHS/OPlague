@@ -1,0 +1,35 @@
+# Reaper native provider for OPlague's evidence and read-only action framework.
+# Build: cmake -S src/frameworks/pytyliki -B build/oplage-reaper-provider
+# Device Inventory remains Windows-only; this provider only exposes portable policy.
+
+export craft provider_open(library_path) {
+    make library := ffi_open(library_path)
+    make abi_check := ffi_bind(library, "oplage_reaper_provider_abi_compatible_v1", "u32", "u32")
+    make evidence_validate := ffi_bind(library, "oplage_reaper_validate_evidence_v1", "i32", "cstr,cstr,cstr,cstr,u32,u32")
+    make action_allowed := ffi_bind(library, "oplage_reaper_read_only_action_v1", "i32", "cstr")
+    when abi_check(1) != 1 {
+        ffi_close(library)
+        yield ["ERR", "OPLAGE-REAPER-ABI-0001", "OPlague provider ABI v1 is unavailable"]
+    }
+    yield ["OK", library, evidence_validate, action_allowed]
+}
+
+export craft provider_call(provider, operation, arguments) {
+    when kind(arguments) != "list" { yield ["ERR", "OPLAGE-REAPER-ABI-0002", "arguments must be a list"] }
+    when operation == "evidence.validate" {
+        when size(arguments) != 6 { yield ["ERR", "OPLAGE-REAPER-ABI-0003", "evidence.validate expects 6 arguments"] }
+        yield ["OK", provider[2](
+            arguments[0], arguments[1], arguments[2], arguments[3], arguments[4], arguments[5]
+        )]
+    }
+    when operation == "action.read_only_allowed" {
+        when size(arguments) != 1 { yield ["ERR", "OPLAGE-REAPER-ABI-0004", "action.read_only_allowed expects 1 argument"] }
+        yield ["OK", provider[3](arguments[0])]
+    }
+    yield ["ERR", "OPLAGE-REAPER-ABI-0005", "unknown OPlague provider operation"]
+}
+
+export craft provider_close(provider) {
+    ffi_close(provider[1])
+    yield ["OK"]
+}
