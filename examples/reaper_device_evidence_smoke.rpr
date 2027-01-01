@@ -1,0 +1,20 @@
+import "../reaper-migration/device_evidence.v1.rpr" as device
+
+make d := device["device_evidence"](
+    "device:0001", ["PCI\\VEN_1234&DEV_5678"], "present", "2027-01-01T12:00:00Z"
+)
+assert(d[0], "read-only device evidence validates")
+make p := device["package_evidence"]("package:001", 12, 4096, true, true, "valid")
+assert(p[0], "bounded driver-package evidence validates")
+assert(not device["package_evidence"]("package:huge", 10001, 4096, true, true, "valid")[0], "oversized package file count is rejected")
+assert(not device["package_evidence"]("package:bad", 12, 4096, false, false, "unknown")[0], "missing integrity evidence cannot pass the change gate")
+
+assert(not device["change_plan"](d[1], p[1], "install-anything", true, true)[0], "unsupported driver actions are rejected")
+assert(not device["change_plan"](d[1], p[1], "stage-driver-update", false, true)[0], "human approval is required")
+assert(not device["change_plan"](d[1], p[1], "stage-driver-update", true, false)[0], "privileged host capability is required")
+make plan := device["change_plan"](d[1], p[1], "stage-driver-update", true, true)
+assert(plan[0] and plan[1][0] == "oplague.device-change-plan.v1", "reviewed driver plan is typed")
+assert(device["dispatch_decision"](plan[1], true, true) == "dispatch-to-privileged-host-for-final-review", "final device operation remains host-owned")
+assert(device["dispatch_decision"](plan[1], true, false) == "deny-stale-device-or-package-evidence", "stale device evidence blocks dispatch")
+
+emit "OPlague Reaper evidence checks passed"
