@@ -1,3 +1,5 @@
+mod theme_mode;
+
 slint::include_modules!();
 
 use oplague_core::{BusType, DeviceStatus, InventorySnapshot, SignatureState};
@@ -288,6 +290,20 @@ mod tests {
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let window = MainWindow::new()?;
+    let initial_theme = theme_mode::load();
+    window.set_dark_mode(initial_theme.is_dark());
+
+    let theme_window = window.as_weak();
+    window.on_theme_mode_changed(move |dark| {
+        let mode = if dark { theme_mode::ThemeMode::Dark } else { theme_mode::ThemeMode::Light };
+        if let Err(error) = theme_mode::save(mode) {
+            if let Some(window) = theme_window.upgrade() {
+                window.set_status_text(
+                    format!("Theme changed for this session but could not be saved: {error}").into()
+                );
+            }
+        }
+    });
     let initial = oplague_hardware::discover();
     let latest_snapshot = Rc::new(RefCell::new(initial.clone()));
     apply_snapshot(&window, &initial);

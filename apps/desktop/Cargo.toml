@@ -8,6 +8,7 @@ build = "build.rs"
 
 [dependencies]
 slint = "1.19.0"
+serde_json = "1.0"
 oplague-core = { path = "../../crates/oplague-core" }
 oplague-hardware = { path = "../../crates/oplague-hardware" }
 oplague-manager = { path = "../../crates/oplague-manager" }

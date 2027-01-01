@@ -3,6 +3,7 @@ import { ScrollView } from "std-widgets.slint";
 component NavButton inherits Rectangle {
     in property <string> label;
     in property <bool> active: false;
+    in property <bool> dark-mode: true;
     callback activated();
 
     height: 46px;
@@ -28,6 +29,7 @@ component NavButton inherits Rectangle {
 component PrimaryAction inherits Rectangle {
     in property <string> label;
     in property <bool> action-enabled: true;
+    in property <bool> dark-mode: true;
     callback activated();
 
     height: 48px;
@@ -93,6 +95,7 @@ component MetricCard inherits Rectangle {
     in property <string> eyebrow: "";
     in property <string> value: "";
     in property <string> detail: "";
+    in property <bool> dark-mode: true;
 
     background: #090C10;
     border-width: 1px;
@@ -130,6 +133,7 @@ export component MainWindow inherits Window {
     min-height: 540px;
     background: #090C10;
 
+    in-out property <bool> dark-mode: true;
     in-out property <string> current-page: "Обзор и пульс";
     in-out property <string> previous-page: "Обзор и пульс";
     in-out property <string> devices-summary: root.device-count;
@@ -142,6 +146,8 @@ export component MainWindow inherits Window {
     in-out property <string> device-list: "Сканирование ещё не выполнялось.";
     in-out property <string> warnings-text: "Предупреждения не получены.";
 
+
+    callback theme-mode-changed(dark: bool);
     callback scan-requested();
     callback export-requested();
     callback overview-requested();
@@ -204,9 +210,19 @@ export component MainWindow inherits Window {
                     vertical-alignment: center;
                 }
                 PrimaryAction {
+                    dark-mode: root.dark-mode;
                     label: "Экспорт";
                     width: 104px;
                     activated => { root.export-requested(); }
+                }
+                PrimaryAction {
+                    dark-mode: root.dark-mode;
+                    label: root.dark-mode ? "MORA Dark" : "MORA Light";
+                    width: 132px;
+                    activated => {
+                        root.dark-mode = !root.dark-mode;
+                        root.theme-mode-changed(root.dark-mode);
+                    }
                 }
                 Rectangle {
                     width: 7px;
@@ -228,21 +244,25 @@ export component MainWindow inherits Window {
                 spacing: 6px;
 
                 NavButton {
+                    dark-mode: root.dark-mode;
                     label: "Файл";
                     active: root.current-page == "Журнал";
                     activated => { root.current-page = "Журнал"; root.warnings-requested(); }
                 }
                 NavButton {
+                    dark-mode: root.dark-mode;
                     label: "Обзор";
                     active: root.current-page == "Обзор и пульс";
                     activated => { root.current-page = "Обзор и пульс"; root.overview-requested(); }
                 }
                 NavButton {
+                    dark-mode: root.dark-mode;
                     label: "Топология";
                     active: root.current-page == "Топология шин";
                     activated => { root.current-page = "Топология шин"; root.topology-requested(); }
                 }
                 NavButton {
+                    dark-mode: root.dark-mode;
                     label: "Выполнение";
                     active: false;
                     activated => {
@@ -251,26 +271,31 @@ export component MainWindow inherits Window {
                     }
                 }
                 NavButton {
+                    dark-mode: root.dark-mode;
                     label: "Диагностика";
                     active: root.current-page == "Диагностика" || root.current-page == "Лаборатория задержек";
                     activated => { root.current-page = "Диагностика"; root.warnings-requested(); }
                 }
                 NavButton {
+                    dark-mode: root.dark-mode;
                     label: "Устройства";
                     active: root.current-page == "Унификатор UDB" || root.current-page == "Пакеты драйверов";
                     activated => { root.current-page = "Унификатор UDB"; root.udb-requested(); }
                 }
                 NavButton {
+                    dark-mode: root.dark-mode;
                     label: "Профили";
                     active: root.current-page == "Профили";
                     activated => { root.current-page = "Профили"; root.overview-requested(); }
                 }
                 NavButton {
+                    dark-mode: root.dark-mode;
                     label: "Настройки";
                     active: root.current-page == "Настройки";
                     activated => { root.current-page = "Настройки"; }
                 }
                 NavButton {
+                    dark-mode: root.dark-mode;
                     label: "Система";
                     active: root.current-page == "Time DAK";
                     activated => { root.current-page = "Time DAK"; root.snapshots-requested(); }
@@ -301,46 +326,55 @@ export component MainWindow inherits Window {
                     Text { text: "WORKSPACE"; color: #FFFFFF; font-size: 10px; }
 
                     NavButton {
+                    dark-mode: root.dark-mode;
                         label: "01  Обзор и пульс";
                         active: root.current-page == "Обзор и пульс";
                         activated => { root.current-page = "Обзор и пульс"; root.overview-requested(); }
                     }
                     NavButton {
+                    dark-mode: root.dark-mode;
                         label: "02  Топология шин";
                         active: root.current-page == "Топология шин";
                         activated => { root.current-page = "Топология шин"; root.topology-requested(); }
                     }
                     NavButton {
+                    dark-mode: root.dark-mode;
                         label: "03  Унификатор UDB";
                         active: root.current-page == "Унификатор UDB";
                         activated => { root.current-page = "Унификатор UDB"; root.udb-requested(); }
                     }
                     NavButton {
+                    dark-mode: root.dark-mode;
                         label: "04  Пакеты драйверов";
                         active: root.current-page == "Пакеты драйверов";
                         activated => { root.current-page = "Пакеты драйверов"; root.packages-requested(); }
                     }
                     NavButton {
+                    dark-mode: root.dark-mode;
                         label: "05  Лаборатория задержек";
                         active: root.current-page == "Лаборатория задержек";
                         activated => { root.current-page = "Лаборатория задержек"; root.latency-requested(); }
                     }
                     NavButton {
+                    dark-mode: root.dark-mode;
                         label: "06  Time DAK";
                         active: root.current-page == "Time DAK";
                         activated => { root.current-page = "Time DAK"; root.snapshots-requested(); }
                     }
                     NavButton {
+                    dark-mode: root.dark-mode;
                         label: "07  Диагностика";
                         active: root.current-page == "Диагностика";
                         activated => { root.current-page = "Диагностика"; root.warnings-requested(); }
                     }
                     NavButton {
+                    dark-mode: root.dark-mode;
                         label: "08  Профили";
                         active: root.current-page == "Профили";
                         activated => { root.previous-page = root.current-page; root.current-page = "Профили"; }
                     }
                     NavButton {
+                    dark-mode: root.dark-mode;
                         label: "09  Журнал";
                         active: root.current-page == "Журнал";
                         activated => { root.current-page = "Журнал"; root.snapshots-requested(); }
@@ -454,6 +488,7 @@ export component MainWindow inherits Window {
                             height: 126px;
                             spacing: 14px;
                             MetricCard {
+                                dark-mode: root.dark-mode;
                                 horizontal-stretch: 1;
                                 background: #151B22;
                                 border-width: 1px;
@@ -468,12 +503,14 @@ export component MainWindow inherits Window {
                                 }
                             }
                             MetricCard {
+                                dark-mode: root.dark-mode;
                                 horizontal-stretch: 1;
                                 eyebrow: "DRIVER VAULT";
                                 value: "Не подключён";
                                 detail: "Каталог пакетов — следующий этап";
                             }
                             MetricCard {
+                                dark-mode: root.dark-mode;
                                 horizontal-stretch: 1;
                                 eyebrow: "LATENCY LAB";
                                 value: "Не подключена";
@@ -483,18 +520,21 @@ export component MainWindow inherits Window {
                         if root.width < 1180px: VerticalLayout {
                             spacing: 10px;
                             MetricCard {
+                                dark-mode: root.dark-mode;
                                 horizontal-stretch: 1;
                                 eyebrow: "ОБОРУДОВАНИЕ";
                                 value: root.devices-summary;
                                 detail: "PCI · USB · локальная инвентаризация";
                             }
                             MetricCard {
+                                dark-mode: root.dark-mode;
                                 horizontal-stretch: 1;
                                 eyebrow: "DRIVER VAULT";
                                 value: "Не подключён";
                                 detail: "Каталог пакетов — следующий этап";
                             }
                             MetricCard {
+                                dark-mode: root.dark-mode;
                                 horizontal-stretch: 1;
                                 eyebrow: "LATENCY LAB";
                                 value: "Не подключена";
@@ -513,6 +553,8 @@ export component MainWindow inherits Window {
                                 Text { text: "ЛОКАЛЬНАЯ ИНВЕНТАРИЗАЦИЯ"; color: #FFFFFF; font-size: 11px; }
                                 Text { text: root.status-text; color: #FFFFFF; font-size: 13px; }
                                 PrimaryAction {
+                                    dark-mode: root.dark-mode;
+
                                     label: root.scan-busy ? "Сканирование…" : "Сканировать оборудование";
                                     action-enabled: !root.scan-busy;
                                     width: 230px;
@@ -552,6 +594,8 @@ export component MainWindow inherits Window {
                                     font-size: 13px;
                                 }
                                 PrimaryAction {
+                                    dark-mode: root.dark-mode;
+
                                     label: "Повторить инвентаризацию";
                                     width: 250px;
                                     activated => { root.scan-requested(); }
@@ -576,6 +620,8 @@ export component MainWindow inherits Window {
                                 Text { text: "All enumerated devices"; color: #FFFFFF; font-size: 12px; }
                                 Text { text: root.device-count; color: #FFFFFF; font-size: 24px; }
                                 PrimaryAction {
+                                    dark-mode: root.dark-mode;
+
                                     label: "Refresh topology";
                                     width: 220px;
                                     activated => { root.topology-requested(); }
@@ -596,6 +642,8 @@ export component MainWindow inherits Window {
                                 Text { text: "DEVICE REGISTRY · READ ONLY"; color: #FFFFFF; font-size: 11px; }
                                 Text { text: root.device-list; color: #FFFFFF; font-size: 13px; }
                                 PrimaryAction {
+                                    dark-mode: root.dark-mode;
+
                                     label: "Refresh device registry";
                                     width: 250px;
                                     activated => { root.udb-requested(); }
@@ -616,6 +664,8 @@ export component MainWindow inherits Window {
                                 Text { text: "Пакетная инвентаризация и доказательства совместимости"; color: #FFFFFF; font-size: 18px; }
                                 Text { text: root.status-text; color: #FFFFFF; font-size: 13px; }
                                 PrimaryAction {
+                                    dark-mode: root.dark-mode;
+
                                     label: "Inspect package evidence";
                                     width: 250px;
                                     activated => { root.packages-requested(); }
@@ -636,6 +686,8 @@ export component MainWindow inherits Window {
                                 Text { text: "ETW / DPC / ISR"; color: #FFFFFF; font-size: 20px; }
                                 Text { text: root.status-text; color: #FFFFFF; font-size: 13px; }
                                 PrimaryAction {
+                                    dark-mode: root.dark-mode;
+
                                     label: "Check provider";
                                     width: 200px;
                                     activated => { root.latency-requested(); }
@@ -655,11 +707,15 @@ export component MainWindow inherits Window {
                                 Text { text: "SNAPSHOT & RECOVERY EVIDENCE"; color: #FFFFFF; font-size: 11px; }
                                 Text { text: root.status-text; color: #FFFFFF; font-size: 13px; }
                                 PrimaryAction {
+                                    dark-mode: root.dark-mode;
+
                                     label: "Export local snapshot";
                                     width: 240px;
                                     activated => { root.export-requested(); }
                                 }
                                 PrimaryAction {
+                                    dark-mode: root.dark-mode;
+
                                     label: "Check snapshot history";
                                     width: 240px;
                                     activated => { root.snapshots-requested(); }
@@ -679,6 +735,8 @@ export component MainWindow inherits Window {
                                 Text { text: "PROVIDER & INVENTORY WARNINGS"; color: #FFFFFF; font-size: 11px; }
                                 Text { text: root.warnings-text; color: #FFFFFF; font-size: 13px; }
                                 PrimaryAction {
+                                    dark-mode: root.dark-mode;
+
                                     label: "Refresh warnings";
                                     width: 220px;
                                     activated => { root.warnings-requested(); }
@@ -796,11 +854,13 @@ export component MainWindow inherits Window {
                     }
                     Rectangle { vertical-stretch: 1; background: transparent; }
                     PrimaryAction {
+                    dark-mode: root.dark-mode;
                         label: "Сканировать";
                         width: 220px;
                         activated => { root.scan-requested(); }
                     }
                     PrimaryAction {
+                    dark-mode: root.dark-mode;
                         label: "Экспорт снимка";
                         width: 220px;
                         activated => { root.export-requested(); }
