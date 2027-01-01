@@ -1,4 +1,4 @@
-<!-- OPlague README · en · project maintainer: Ivan-VHS -->
+<!-- OPlague README · English · top-tier repository identity v1 -->
 <div align="center">
 <img src="assets/screenshots/oplague-workbench.png" alt="OPlague desktop workbench screenshot" width="100%" />
 <img src="docs/uiux/oplague-prism-field-preview.svg" alt="OPlague device and package evidence visual" width="49%" />
@@ -10,57 +10,47 @@
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-<img src="https://img.shields.io/badge/Platform-Windows-171717?style=for-the-badge" alt="Windows" />
-<img src="https://img.shields.io/badge/Desktop-Rust%20%2B%20Slint-f0c94a?style=for-the-badge" alt="Rust and Slint" />
-<img src="https://img.shields.io/badge/Native-Rust-171717?style=for-the-badge" alt="Rust workspace" />
-<img src="https://img.shields.io/badge/README-4_languages-f0c94a?style=for-the-badge" alt="Four languages" />
+<img src="https://img.shields.io/badge/Platform-Windows-171717?style=for-the-badge" alt="Windows target" />
+<img src="https://img.shields.io/badge/Desktop-Rust%20%2B%20Slint-d4af37?style=for-the-badge" alt="Rust and Slint desktop" />
+<img src="https://img.shields.io/badge/Packages-INF%20%7C%20ZIP%20%7C%20UDRV-171717?style=for-the-badge" alt="INF ZIP and UDRV packages" />
 </div>
 
-## About
+## Overview
 
-OPlague is a Windows-first workbench for device inventory, driver-package inspection, compatibility review and carefully guarded management actions. The project separates read-only evidence collection from operations that can change device state.
+OPlague is a Windows-first workbench for device inventory, driver-package inspection, compatibility review and carefully guarded management actions. It keeps read-only evidence collection separate from operations that can change device state.
 
 ## Core capabilities
 
 - Collect Plug-and-Play device identity, status and manufacturer metadata.
 - Inspect INF, ZIP and UDRV packages with path, entry-count, size and decompression limits.
 - Validate manifests, file inventories, declared sizes, hashes and selected Authenticode metadata.
-- Compare normalized hardware IDs and produce candidate compatibility relations for human review.
+- Compare normalized hardware IDs and present candidate compatibility relations for human review.
 - Keep ordered local evidence records and summary fingerprints.
-- Support selected PnP actions and signed-INF workflows through the Windows management path.
+- Perform selected PnP actions and signed-INF workflows only through the Windows management path.
 
-## Inspection path
+## Inspection and authorization flow
 
-`Inventory → parse within limits → validate integrity evidence → compare hardware identifiers → review → explicitly authorize any management action.`
-
-## Technology
-
-| Area | Details |
-|---|---|
-| Workflow and application policy | Reaper (.rpr) |\n| Native desktop host | Rust / Slint |
-| Native workspace | Rust |
-| Primary target | Windows |
-| Package formats | INF, ZIP and UDRV |
-| Evidence | Manifests, hashes and selected signature metadata |
+```text
+Inventory → parse within limits → validate integrity evidence → compare hardware identifiers → human review → explicitly authorize any management action.
+```
 
 ## Quick start
 
-**Launch the native desktop workbench**
+Windows is the primary target. The desktop workbench uses the Rust/Slint application; a Rust toolchain is required for workspace builds.
+
+Launch the desktop workbench:
 
 ```powershell
 cargo run --manifest-path apps/desktop/Cargo.toml
 ```
 
-**Build and test the Rust workspace**
+## Safety and trust boundaries
 
-```bash
-cargo build --workspace
-cargo test --workspace
-```
+Inspection does not execute package payloads, load inspected DLLs or change device state. A matching hardware ID is a review signal, not a compatibility certification. A hash identifies bytes; it is not proof of publisher identity. Management actions must remain explicit and authorized.
 
-## Safety model
+## Architecture ownership
 
-Inspection does not execute package payloads, load inspected DLLs or change device state. A matching hardware ID is a review signal, not a compatibility certification. A hash identifies bytes; it is not a publisher signature. Management actions must remain explicit and authorized.
+Reaper owns application policy, workflow decisions and validation. Rust/Slint provides the native Windows desktop host and its authorized device-management boundary.
 
 ## Documentation
 
@@ -72,28 +62,17 @@ Inspection does not execute package payloads, load inspected DLLs or change devi
 - [Contributing](CONTRIBUTING.md)
 - [License](LICENSE)
 
+## Build and verify
 
-Device inspection remains read-only by default. Device mutations stay behind explicit, host-owned authorization and confirmation.
+```bash
+cargo build --workspace
+cargo test --workspace
+```
 
-## Reaper-first architecture
+## Contributing and license
 
-Reaper (`.rpr`) is the canonical language for this repository's application logic, domain rules, workflow orchestration, validation, tests and developer tools. Native components are retained only for the documented platform, ABI, hardware, rendering, media or real-time boundaries. Python is not an accepted target dependency for shipped runtime or first-party tooling; remaining legacy paths are migration work and must be replaced behavior-first with parity evidence. See [Reaper-first architecture](docs/REAPER_FIRST_ARCHITECTURE_V1.md).
+Contributions should follow [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities using [SECURITY.md](SECURITY.md). Licensing terms are in [LICENSE](LICENSE).
 
-## Maintainer
+---
 
-[ Ivan-VHS ](https://github.com/Ivan-VHS)
-
-<!-- REPO_LAYOUT_START -->
-## Repository Structure
-
-| Path | Description |
-| :--- | :--- |
-| `src/` | Source code, core runtime, modules, apps, and platform components (27 moved) |
-| `tests/` | Tests, conformance suites, benchmarks, audits, and verification evidence (1 moved) |
-| `docs/` | Documentation, translations, architecture specs, sites, and licenses (50 moved) |
-| `scripts/` | Build manifests, automation scripts, packaging, deploy, and release tooling (19 moved) |
-| `config/` | Configuration files, dotfiles, contracts, schemas, policies, assets, and layout map (`config/LAYOUT_MAP.json`) (69 moved) |
-| `.github/` | GitHub Actions workflows and repository automation |
-
-> Full path mapping from the previous layout is recorded in [`config/LAYOUT_MAP.json`](config/LAYOUT_MAP.json).
-<!-- REPO_LAYOUT_END -->
+<sub>Maintained by [Ivan-VHS](https://github.com/Ivan-VHS). Device changes remain explicit, authorized and separate from read-only inspection.</sub>
