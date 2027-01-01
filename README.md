@@ -1,10 +1,11 @@
 <!-- OPlague README · English · top-tier repository identity v1 -->
 <!-- OPlague / editorial README identity 2027 -->
 <div align="center">
-<img src="docs/brand/readme-cover-2027.svg" alt="OPlague editorial identity cover" width="100%" />
 <h1>OPlague — Windows Device &amp; Driver Management Workbench</h1>
 <p><strong>Inspect package evidence. Review compatibility. Apply only deliberate, audited changes.</strong></p>
 <p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
+
+<img src="docs/readme-assets/identity-hero.svg" alt="OPlague product identity banner" width="100%" />
 </div>
 
 ## Overview
@@ -303,6 +304,9 @@ Validate untrusted input before side effects. Apply size, time, path and permiss
 
 </details>
 
+
 ---
 
-> 先审证据，再动设备。
+> “先验其证，后动其器。”
+
+<sub>项目箴言 · A project-specific maxim.</sub>
