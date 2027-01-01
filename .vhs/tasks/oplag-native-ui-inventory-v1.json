@@ -1,0 +1,17 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "oplag-native-ui-inventory-v1",
+  "repository": "Ivan-VHS/OPlague",
+  "task_kind": "code",
+  "primary_workstream": "application-native-ui",
+  "primary_language": "python",
+  "selected_languages": [
+    "python",
+    "rust",
+    "slint",
+    "oplag",
+    "json",
+    "markdown"
+  ],
+  "rationale": "Keep product interfaces inside the packaged Python/Tk and compiled Rust/Slint application cores; record native ownership in OPLAG without browser UI or WebView runtime."
+}

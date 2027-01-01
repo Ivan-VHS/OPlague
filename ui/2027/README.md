@@ -1,39 +1,47 @@
-# OPlague Control — UI 2027 Preview
+# OPlague Native Workbench UI
 
-**Path:** `ui/2027/index.html`  
-**Branch:** `ui/2027-visual-shell`  
-**Status:** Standalone visual shell / interactive preview — not a native-backend integration.
+The standalone browser preview has been retired. The supported application
+interfaces are compiled or interpreted by native desktop runtimes.
 
-## Scope
+## Packaged workbench
 
-A device and driver evidence workspace with read-only inventory, signer metadata and operator-reviewed change-plan presentation.
+- Entry point: `oplague_app.py`
+- Main window and workflow integration: `oplage_app.py`
+- Theme: `ui_theme.py` and `tools/ui_theme.py`
+- Motion/accessibility helpers: `ui_motion.py`
+- Budget planner: `budget_planner.py`
 
-## Design direction
+The Tk/ttk component tree owns navigation, device inventory, package inspection,
+evidence, transaction review and local utility windows. No browser or WebView
+is involved.
 
-Black, white and yellow safety-state accents; no privileged host action.
+## Compiled desktop
 
-The shell uses a responsive 16:9 desktop composition, with a compact stacked layout when the available viewport is too narrow or short. It is self-contained HTML/CSS/JavaScript and does not add third-party runtime dependencies.
+- Cargo package: `apps/desktop/Cargo.toml`
+- Host/event integration: `apps/desktop/src/main.rs`
+- Compiled UI: `apps/desktop/ui/app.slint`
 
-## Run locally
+The Slint UI is compiled into the Rust desktop application; it is not loaded
+from a web document.
 
-Open `index.html` in a current desktop browser, or serve this directory:
+## Native UI rules
+
+- Keep device/driver operations behind the existing typed transaction
+  boundary. Presentation code never grants privilege or bypasses approval.
+- Keep hardware and package semantics in the domain modules.
+- Maintain accessible labels, keyboard focus, resizable layouts and explicit
+  unavailable/error states.
+- Preserve read-only inspection as the default. Do not invent adapter data to
+  fill a native panel.
+- Do not add HTML, CSS, JavaScript, WebView or browser presentation layers.
+
+## Build and verification
 
 ```sh
-python -m http.server 8080 --directory ui/2027
+python -m compileall -q oplague_app.py oplage_app.py tests
+python -m unittest discover -s tests -v
+cargo fmt --all -- --check
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+cargo build -p oplague-desktop
 ```
-
-Then open `http://127.0.0.1:8080`.
-
-## Interaction and integration boundary
-
-Navigation, search/filter controls and labelled preview actions demonstrate the proposed interaction model. Product operations requiring a native service, database, device API, game engine, audio engine or GitHub adapter are intentionally not faked or invoked.
-
-This increment does not replace existing native application windows, change backend permissions, or claim native feature parity. Integrate the view into the owning product host only after the corresponding application contracts, accessibility, error states and native interaction tests are connected.
-
-## Visual contract
-
-- No neon lighting or decorative glow effects.
-- Strong contrast, restrained accent colour and compact information hierarchy.
-- Keyboard-visible controls and clear active states.
-- No important content cropped to preserve an aspect ratio.
-- Long work areas remain scrollable; narrow work areas reflow.

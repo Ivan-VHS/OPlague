@@ -15,7 +15,13 @@ NATIVE_ENTRYPOINTS = (
     "apps/desktop/Cargo.toml",
     "apps/desktop/build.rs",
     "apps/desktop/src/main.rs",
+    "apps/desktop/ui/app.slint",
     "ui/app.slint",
+    "oplage_app.py",
+    "oplague_app.py",
+    "ui_theme.py",
+    "ui_motion.py",
+    "budget_planner.py",
 )
 
 
@@ -96,12 +102,10 @@ def main() -> int:
             print(f"ERROR: {error}", file=sys.stderr)
         return 1
 
-    preview = CATALOG_PATH.parent / "index.html"
-    preview_label = "available" if preview.is_file() else "not installed"
     print(
         f"Control Center OK: {catalog['repo']} · "
         f"{len(groups)} layers · {entry_count} entries · "
-        f"native Rust/Slint desktop verified · HTML preview {preview_label}."
+        "native Python/Tk and Rust/Slint entry points verified; no browser UI."
     )
     return 0
 

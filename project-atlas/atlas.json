@@ -134,5 +134,32 @@
       "full_name": "Ivan-VHS/Reaper",
       "role": "Separate language/toolchain owner; OPlague maintains its own OPL language surface."
     }
+  ],
+  "native_surfaces": [
+    {
+      "title": "Packaged Python/Tk entry point",
+      "path": "oplague_app.py",
+      "description": "Windows package entry point; delegates to the main Tk workbench."
+    },
+    {
+      "title": "Main Python/Tk application core",
+      "path": "oplage_app.py",
+      "description": "Native operator workflows, inventory, inspection, evidence and transaction review."
+    },
+    {
+      "title": "Compiled Rust desktop host",
+      "path": "apps/desktop/src/main.rs",
+      "description": "Native Slint application host and event integration."
+    },
+    {
+      "title": "Compiled Slint interface",
+      "path": "apps/desktop/ui/app.slint",
+      "description": "Native declarative desktop UI compiled into the Rust application."
+    },
+    {
+      "title": "Native UI contract",
+      "path": "docs/NATIVE_UI_CONTRACT.md",
+      "description": "Ownership, runtime boundaries, safety and verification rules."
+    }
   ]
 }

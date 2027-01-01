@@ -1,68 +1,83 @@
-# Project Atlas — OPlague
+# OPlague — Project Atlas
 
-> A source-linked map of device inventory, topology, driver-package inspection and compatibility analysis.
+> Inspect · validate · plan · authorize · verify
 
-**Mission.** Read-only hardware inventory and driver-package analysis with source-attributed inspection evidence. The product separates observation and compatibility analysis from any privileged system-changing operation.
+**Repository:** [Ivan-VHS/OPlague](https://github.com/Ivan-VHS/OPlague)  
+**Type:** Windows device and driver workbench  
+**Mission:** OPlague joins device inventory, bounded driver-package inspection and evidence-led transaction planning while keeping read-only inspection separate from explicit, elevated host changes.
 
-## Start here
+## System flow
 
-[README](README.md) · [Architecture](ARCHITECTURE.md) · [Getting Started](GETTING_STARTED.md) · [Control Center](control-center/index.html) · [Component catalogue](control-center/catalog.json) · [CI](https://github.com/Ivan-VHS/OPlague/actions)
+01. **Inventory** — Collect device identity, current state and driver binding.
+02. **Inspect** — Parse bounded INF, ZIP and UDRV metadata without launching payloads.
+03. **Validate and match** — Check paths, sizes, architecture, hashes, signatures and device-ID evidence.
+04. **Plan** — Prepare an expiring transaction with baseline and affected-object preview.
+05. **Authorize** — Require typed confirmation, elevation and a native request allowlist.
+06. **Apply and verify** — Use supported Windows actions, re-query state and retain recovery evidence.
 
-## Inspection and decision path
+## Native application interfaces
 
-This flow is intentionally read-only through inspection and planning. The existence of a change planner or a privileged-operation contract does not mean that arbitrary driver installation, kernel mutation or device configuration is enabled.
-
-```mermaid
-flowchart LR
-    N0["Workbench / CLI"]
-    N1["Device inventory"]
-    N2["Topology graph"]
-    N3["UDRV package contract"]
-    N4["Package inspection"]
-    N5["Compatibility analysis"]
-    N6["Change planning"]
-    N7["Evidence and verification"]
-    N0 --> N1
-    N1 --> N2
-    N2 --> N3
-    N3 --> N4
-    N4 --> N5
-    N5 --> N6
-    N6 --> N7
-```
-
-| Stage | Source | Responsibility |
+| Surface | Source | Responsibility |
 |---|---|---|
-| Workbench / CLI | [`apps/desktop/src/main.rs`](apps/desktop/src/main.rs) | Operator surface for inventory and inspection workflows. |
-| Device inventory | [`src/inventory/mod.rs`](src/inventory/mod.rs) | Collect and normalize device facts with source provenance. |
-| Topology graph | [`src/inventory`](src/inventory) | Connect devices, parent-child relationships and resource views. |
-| UDRV package contract | [`src/udrv.rs`](src/udrv.rs) | Typed package metadata, versioning and validation boundary. |
-| Package inspection | [`tools/udrv_inspector.py`](tools/udrv_inspector.py) | Inspect package layout and integrity without installing it. |
-| Compatibility analysis | [`tools/driver_compatibility.py`](tools/driver_compatibility.py) | Compare device identifiers, package metadata and target platform. |
-| Change planning | [`src`](src) | Prepare a typed, reviewable plan before any privileged action. |
-| Evidence and verification | [`tests`](tests) | Keep parser fixtures, negative cases and inspection evidence reproducible. |
+| **Packaged Python/Tk entry point** | [oplague_app.py](oplague_app.py) | Windows package entry point; delegates to the main Tk workbench. |
+| **Main Python/Tk application core** | [oplage_app.py](oplage_app.py) | Native operator workflows, inventory, inspection, evidence and transaction review. |
+| **Compiled Rust desktop host** | [apps/desktop/src/main.rs](apps/desktop/src/main.rs) | Native Slint application host and event integration. |
+| **Compiled Slint interface** | [apps/desktop/ui/app.slint](apps/desktop/ui/app.slint) | Native declarative desktop UI compiled into the Rust application. |
+| **Native UI contract** | [docs/NATIVE_UI_CONTRACT.md](docs/NATIVE_UI_CONTRACT.md) | Ownership, runtime boundaries, safety and verification rules. |
 
-## System boundaries
+## Product modules
 
-- **Facts before inference:** preserve the source and collection time for every device property; unknown values remain unknown.
-- **Topology is evidence:** parent/child and resource relationships must be traceable to collected facts, not guessed from display names.
-- **Package inspection is not installation:** parsing, signature inspection and compatibility matching do not change the host.
-- **Compatibility is graded:** separate exact identifier matches, heuristics, unsupported cases and verified compatibility.
-- **Privileged operations stay narrow:** any future mutation must use an allow-listed typed request, explicit approval, authorization checks and an auditable result. No arbitrary shell execution.
-- **Fail closed:** malformed manifests, invalid paths, missing provenance and unknown signatures must not be treated as safe.
+| Module | Source |
+|---|---|
+| **Device inventory** | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| **Package inspector** | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| **Validation and matching** | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| **Transaction planner** | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| **OPL language path** | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| **Windows Workbench** | [README.md](README.md) |
 
-## Component constellation
+## Source of truth
 
-The [Control Center catalogue](control-center/catalog.json) is the authoritative inventory for the Rust/Slint Workbench, CLI, inventory core, topology graph, UDRV contract, package inspector, compatibility tools, change planning, security boundary, build and quality layers. Its maturity labels remain authoritative.
+| Source | Kind | Purpose | Path |
+|---|---|---|---|
+| **Product overview** | overview | Purpose, supported behavior and safety posture. | [README.md](README.md) |
+| **Architecture map** | architecture | Inspection and management paths, stage ownership and package limits. | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| **Security policy** | policy | Security reporting and project-specific security boundaries. | [SECURITY.md](SECURITY.md) |
 
-## Verification route
+## Verification
 
-- [Control Center catalogue validator](control-center/validate.py)
-- [Repository completeness verifier](tools/verify_repository_completeness.py)
-- [Rust workspace and crate tests](Cargo.toml) and [test fixtures](tests)
-- [CI and recorded check results](https://github.com/Ivan-VHS/OPlague/actions)
+### Project check
 
-The dashboard is a navigation map, not a live hardware scan. Device state and package evidence must be collected by the real inspection tools and bound to a specific host snapshot.
+> make check
+
+Runs the repository's documented check target.
+
+## Boundaries
+
+### Read-only by default
+
+Inventory and package inspection do not mutate devices or execute imported driver payloads.
+
+### Explicit management authority
+
+Supported device changes require an elevated Windows session, selected target, typed confirmation and post-change verification.
+
+### No compatibility guarantee from a match
+
+A hardware-ID or metadata match is candidate evidence, not a compatibility certification.
+
+### Platform split
+
+Saved-data inspection is cross-platform; live Plug and Play management is Windows-only.
+
+## Ecosystem links
+
+| Repository | Responsibility |
+|---|---|
+| [DAK](https://github.com/Ivan-VHS/DAK) | Related OS platform; OPlague retains the supported host device/driver lifecycle boundary. |
+| [Reaper](https://github.com/Ivan-VHS/Reaper) | Separate language/toolchain owner; OPlague maintains its own OPL language surface. |
 
 ---
-*Atlas schema: v1 · Repository: `Ivan-VHS/OPlague` · Updated: 2026-12-27*
+
+Generated from project-atlas/atlas.json by tools/project_atlas.py.
+This is a Markdown architecture map. Application interfaces are native Python/Tk and compiled Rust/Slint surfaces.
