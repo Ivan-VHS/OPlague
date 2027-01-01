@@ -1,0 +1,22 @@
+{
+  "schema": "oplague.dak-deployment-policy.v1",
+  "platform": "Windows",
+  "default_action": "inspect-only",
+  "allow_execution_only_when": [
+    "container_verification_passes",
+    "Wasmtime_is_installed_and_version_is_approved",
+    "WASI_capabilities_are_explicitly_configured",
+    "publisher_signature_is_verified_by_an_external_trust_policy"
+  ],
+  "deny_when": [
+    "unknown_format_major",
+    "unsupported_payload_kind",
+    "invalid_offsets",
+    "hash_mismatch",
+    "native_payload_embedded",
+    "publisher_identity_assumed_from_hash"
+  ],
+  "driver_installation_from_dak": false,
+  "publisher_signature_required_by_enterprise_policy": true,
+  "note": "DAKEXE v1 SHA-256 is integrity-only and is not a publisher signature."
+}
