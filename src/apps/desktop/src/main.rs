@@ -378,9 +378,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let available = localization::supported_languages();
     let locale_names = available.iter().map(|(_, name)| slint::SharedString::from(name.as_str())).collect::<Vec<_>>();
     window.set_language_options(slint::ModelRc::new(slint::VecModel::from(locale_names)));
-    let initial_locale = localization::normalize_tag(
-        language_mode::load().as_deref().unwrap_or(&localization::system_tag())
-    );
+    let preferred_locale = language_mode::load().unwrap_or_else(localization::system_tag);
+    let initial_locale = localization::normalize_tag(&preferred_locale);
     apply_locale(&window, &initial_locale);
 
     let selected_locale = Rc::new(RefCell::new(initial_locale.clone()));
