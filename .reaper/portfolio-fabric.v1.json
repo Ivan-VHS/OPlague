@@ -1,0 +1,40 @@
+{
+  "schema": "ivan-vhs.reaper-portfolio-peer.v1",
+  "version": "1.0.0",
+  "repository": {
+    "id": "oplague",
+    "full_name": "Ivan-VHS/OPlague"
+  },
+  "reaper": {
+    "repository": "Ivan-VHS/Reaper",
+    "fabric_schema": "ivan-vhs.reaper-portfolio-fabric.v1",
+    "registry_revision": "81f9a3b8688e337fe5cdfa9fec817692ab048cd4"
+  },
+  "role": "Device and driver-package inspection, evidence normalization, compatibility review and explicitly authorized management workflows.",
+  "authority": "OPlague owns inspection and Windows device-management behavior; Reaper owns workflow policy and validation contracts, not device mutation.",
+  "exports": [
+    "oplage.device-evidence.v1"
+  ],
+  "imports": [
+    "reaper.project-context.v1",
+    "dak.service-contract.v1"
+  ],
+  "routes": [
+    "hub-context-oplague",
+    "hub-export-oplague-device-evidence",
+    "peer-dak-oplague-service-contract",
+    "peer-oplague-dak-device-evidence"
+  ],
+  "guardrails": [
+    "Inspection does not execute package payloads or change device state.",
+    "A hash is integrity evidence, not publisher identity or a compatibility verdict.",
+    "Management actions remain explicit, authorized and owned by OPlague."
+  ],
+  "verification": {
+    "files": [
+      "README.md"
+    ],
+    "validator": "scripts/validate_portfolio_fabric.py",
+    "mode": "contract-only"
+  }
+}
