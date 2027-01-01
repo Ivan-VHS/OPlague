@@ -364,7 +364,17 @@ fn apply_locale(window: &MainWindow, locale: &str) {
     window.set_language_index(localization::supported_languages().iter().position(|(tag, _)| tag == locale).unwrap_or(0) as i32);
 }
 
+
+fn format_localized(locale: &str, key: &str, fallback: &str, values: &[(&str, String)]) -> slint::SharedString {
+    let mut text = localization::translate(locale, key, fallback);
+    for (name, value) in values {
+        text = text.replace(&format!("{{{name}}}"), value);
+    }
+    text.into()
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let window = MainWindow::new()?;
     let available = localization::supported_languages();
     let locale_names = available.iter().map(|(_, name)| slint::SharedString::from(name.as_str())).collect::<Vec<_>>();
     window.set_language_options(slint::ModelRc::new(slint::VecModel::from(locale_names)));
@@ -373,7 +383,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     apply_locale(&window, &initial_locale);
 
+    let selected_locale = Rc::new(RefCell::new(initial_locale.clone()));
     let locale_window = window.as_weak();
+    let locale_for_callback = Rc::clone(&selected_locale);
     window.on_language_selected(move |display_name| {
         if let Some(tag) = localization::tag_for_display_name(display_name.as_str()) {
             if let Err(error) = language_mode::save(&tag) {
@@ -384,6 +396,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     );
                 }
             }
+            *locale_for_callback.borrow_mut() = tag.clone();
             if let Some(window) = locale_window.upgrade() {
                 apply_locale(&window, &tag);
             }
@@ -391,18 +404,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
 
 
-    let window = MainWindow::new()?;
+
     let initial_theme = theme_mode::load();
     window.set_dark_mode(initial_theme.is_dark());
 
     let theme_window = window.as_weak();
+    let theme_locale = Rc::clone(&selected_locale);
     window.on_theme_mode_changed(move |dark| {
         let mode = if dark { theme_mode::ThemeMode::Dark } else { theme_mode::ThemeMode::Light };
         if let Err(error) = theme_mode::save(mode) {
             if let Some(window) = theme_window.upgrade() {
-                window.set_status_text(
-                    format!("Theme changed for this session but could not be saved: {error}").into()
-                );
+                let locale = theme_locale.borrow().clone();
+                window.set_status_text(format_localized(
+                    &locale,
+                    "oplague.status.themeSaveError",
+                    "Theme changed for this session but could not be saved: {error}",
+                    &[("error", error.to_string())],
+                ));
             }
         }
     });
@@ -421,13 +439,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
 
     let export_window = window.as_weak();
+    let export_locale = Rc::clone(&selected_locale);
     window.on_export_requested(move || {
+        let locale = export_locale.borrow().clone();
         let message = match export_snapshot() {
-            Ok(path) => format!("Снимок сохранён: {}", path),
-            Err(error) => format!("Экспорт снимка не выполнен: {}", error),
+            Ok(path) => format_localized(&locale, "oplague.status.snapshotSaved", "Snapshot saved: {path}", &[("path", path)]),
+            Err(error) => format_localized(&locale, "oplague.status.snapshotExportFailed", "Snapshot export failed: {error}", &[("error", error.to_string())]),
         };
         if let Some(window) = export_window.upgrade() {
-            window.set_status_text(message.into());
+            window.set_status_text(message);
         }
     });
 
@@ -450,6 +470,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
 
     let udb_window = window.as_weak();
+    let udb_locale = Rc::clone(&selected_locale);
     let udb_snapshot = Rc::clone(&latest_snapshot);
     window.on_udb_requested(move || {
         if let Some(window) = udb_window.upgrade() {
@@ -460,40 +481,51 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 snapshot.devices.len(), snapshot.supported, snapshot.coverage_complete, details
             );
             window.set_device_list(heading.into());
-            window.set_status_text(
+            let locale = udb_locale.borrow().clone();
+            window.set_status_text(localization::translate(
+                &locale,
+                "oplague.status.udbLoaded",
                 "UDB detail view loaded from the last normalized hardware snapshot. No device changes were requested."
-                    .into(),
-            );
+            ).into());
         }
     });
 
     let packages_window = window.as_weak();
+    let packages_locale = Rc::clone(&selected_locale);
     window.on_packages_requested(move || {
         if let Some(window) = packages_window.upgrade() {
-            window.set_status_text(
-                "Пакеты и обновления · API проверки и установки пакетов не подключён. Системных изменений не выполнялось."
-                    .into(),
-            );
+            let locale = packages_locale.borrow().clone();
+            window.set_status_text(localization::translate(
+                &locale,
+                "oplague.status.packagesUnavailable",
+                "Packages and updates · package inspection and installation APIs are not connected. No system changes were performed."
+            ).into());
         }
     });
 
     let latency_window = window.as_weak();
+    let latency_locale = Rc::clone(&selected_locale);
     window.on_latency_requested(move || {
         if let Some(window) = latency_window.upgrade() {
-            window.set_status_text(
-                "Лаборатория задержек · ETW/DPC/ISR провайдер ещё не подключён; значения не подменяются."
-                    .into(),
-            );
+            let locale = latency_locale.borrow().clone();
+            window.set_status_text(localization::translate(
+                &locale,
+                "oplague.status.latencyUnavailable",
+                "Latency lab · ETW/DPC/ISR provider is not connected; values are not fabricated."
+            ).into());
         }
     });
 
     let snapshots_window = window.as_weak();
+    let snapshots_locale = Rc::clone(&selected_locale);
     window.on_snapshots_requested(move || {
         if let Some(window) = snapshots_window.upgrade() {
-            window.set_status_text(
-                "Snapshot & Recovery · история сохранённых снимков ещё не подключена. Используйте Export snapshot для создания локального файла."
-                    .into(),
-            );
+            let locale = snapshots_locale.borrow().clone();
+            window.set_status_text(localization::translate(
+                &locale,
+                "oplague.status.snapshotsUnavailable",
+                "Snapshot & Recovery · saved snapshot history is not connected yet. Use Export snapshot to create a local file."
+            ).into());
         }
     });
 
