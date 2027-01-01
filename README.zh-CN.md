@@ -11,7 +11,7 @@
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
 <img src="https://img.shields.io/badge/Platform-Windows-171717?style=for-the-badge" alt="Windows" />
-<img src="https://img.shields.io/badge/Desktop-Python%20%2B%20Tk-f0c94a?style=for-the-badge" alt="Python and Tk" />
+<img src="https://img.shields.io/badge/Desktop-Rust%20%2B%20Slint-f0c94a?style=for-the-badge" alt="Rust and Slint" />
 <img src="https://img.shields.io/badge/Native-Rust-171717?style=for-the-badge" alt="Rust workspace" />
 <img src="https://img.shields.io/badge/README-4_languages-f0c94a?style=for-the-badge" alt="Four languages" />
 </div>
@@ -37,7 +37,8 @@ OPlague 是一款以 Windows 为主要目标的平台工作台，用于设备清
 
 | Area | Details |
 |---|---|
-| 桌面工作台 | Python / Tk |
+| 工作流与业务策略 | Reaper (.rpr) |
+| 原生桌面外壳 | Rust / Slint |
 | 原生工作区 | Rust |
 | 主要目标平台 | Windows |
 | 驱动包格式 | INF、ZIP 与 UDRV |
@@ -45,10 +46,10 @@ OPlague 是一款以 Windows 为主要目标的平台工作台，用于设备清
 
 ## 快速开始
 
-**启动 Python 工作台**
+**启动原生工作台**
 
 ```powershell
-py -3 oplague_app.py
+cargo run --manifest-path apps/desktop/Cargo.toml
 ```
 
 **构建并测试 Rust 工作区**
