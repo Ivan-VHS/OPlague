@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import errno
 import hashlib
+import ctypes
 import os
+import sys
 import re
 import stat
 import zipfile
@@ -51,6 +53,47 @@ def _decode_inf(data: bytes) -> str:
         return data.decode("utf-8-sig")
     except UnicodeDecodeError:
         return data.decode("cp1252", errors="replace")
+
+
+
+
+_ZIG_SCAN_LIBRARY: ctypes.CDLL | None = None
+
+
+def _validate_archive_scan_window(offset: int, length: int, file_size: int) -> int:
+    """Validate an archive member byte window through the optional Zig native guard."""
+    if os.environ.get("OPLAGUE_USE_ZIG_SCAN_GUARD") != "1":
+        return offset + length
+
+    global _ZIG_SCAN_LIBRARY
+    if _ZIG_SCAN_LIBRARY is None:
+        root = Path(__file__).resolve().parents[1]
+        libdir = root / "zig" / "zig-out" / "lib"
+        if os.name == "nt":
+            library_path = libdir / "ivhs_oplague_zig.dll"
+        elif sys.platform == "darwin":
+            library_path = libdir / "libivhs_oplague_zig.dylib"
+        else:
+            library_path = libdir / "libivhs_oplague_zig.so"
+        if not library_path.is_file():
+            raise RuntimeError(f"Zig scan guard was enabled but its library is missing: {library_path}")
+        _ZIG_SCAN_LIBRARY = ctypes.CDLL(str(library_path))
+        _ZIG_SCAN_LIBRARY.ivhs_oplague_zig_abi_version.argtypes = []
+        _ZIG_SCAN_LIBRARY.ivhs_oplague_zig_abi_version.restype = ctypes.c_uint32
+        _ZIG_SCAN_LIBRARY.ivhs_oplague_validate_scan_window.argtypes = [
+            ctypes.c_uint64, ctypes.c_uint64, ctypes.c_uint64, ctypes.POINTER(ctypes.c_uint64)
+        ]
+        _ZIG_SCAN_LIBRARY.ivhs_oplague_validate_scan_window.restype = ctypes.c_uint8
+        if _ZIG_SCAN_LIBRARY.ivhs_oplague_zig_abi_version() != 1:
+            raise RuntimeError("Unsupported OPlague Zig scan-guard ABI version")
+
+    end = ctypes.c_uint64()
+    status = _ZIG_SCAN_LIBRARY.ivhs_oplague_validate_scan_window(
+        offset, length, file_size, ctypes.byref(end)
+    )
+    if status != 0:
+        raise ValueError("Archive member byte range is outside the package file")
+    return int(end.value)
 
 
 def _hash_open_file(stream: BinaryIO, maximum: int) -> tuple[str, int]:
