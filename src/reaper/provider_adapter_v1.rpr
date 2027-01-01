@@ -1,0 +1,46 @@
+# Reaper local provider adapter v1: OPlague read-only inspection and evidence adapter
+# This facade dispatches only to existing OPlague functions; it does not copy their logic.
+import "../integrations/reaper/inspection_application.rpr" as native
+
+export craft provider_descriptor() {
+    yield {
+        "schema": "vhs.local-provider.v1",
+        "provider_id": "oplague",
+        "repository": "Ivan-VHS/OPlague",
+        "adapter_abi": "reaper-polyglot-adapter.v1",
+        "transport": "reaper-provider-framed-json.v1",
+        "qualification_status": "pending_native_execution",
+        "operations": [{"id":"inspection.report-valid","function_id":"inspection_report_valid","argument_count":1,"effect":"evidence.validate","capability":"evidence.read"},{"id":"inspection.report-decision","function_id":"inspection_report_decision","argument_count":1,"effect":"evidence.inspect","capability":"evidence.read"},{"id":"inspection.operation-decision","function_id":"inspection_operation_decision","argument_count":1,"effect":"operation.preflight","capability":"operation.policy"},{"id":"inspection.local-export-decision","function_id":"local_export_decision","argument_count":1,"effect":"evidence.export.preflight","capability":"evidence.read"},{"id":"inventory.retry-advice","function_id":"inventory_retry_advice","argument_count":4,"effect":"inventory.retry.inspect","capability":"inventory.read"},{"id":"evidence.governor-decision","function_id":"evidence_governor_decision","argument_count":4,"effect":"evidence.govern","capability":"evidence.read"}]
+    }
+}
+
+export craft provider_call(operation, args) {
+    when kind(operation) != "text" or kind(args) != "list" {
+        yield ["ERR", "OPLAGUE_PROVIDER_INVALID_ARGUMENTS"]
+    }
+    when operation == "inspection.report-valid" {
+        when size(args) != 1 { yield ["ERR", "OPLAGUE_PROVIDER_ARGUMENT_COUNT"] }
+        yield native["inspection_report_valid"](args[0])
+    }
+    when operation == "inspection.report-decision" {
+        when size(args) != 1 { yield ["ERR", "OPLAGUE_PROVIDER_ARGUMENT_COUNT"] }
+        yield native["inspection_report_decision"](args[0])
+    }
+    when operation == "inspection.operation-decision" {
+        when size(args) != 1 { yield ["ERR", "OPLAGUE_PROVIDER_ARGUMENT_COUNT"] }
+        yield native["inspection_operation_decision"](args[0])
+    }
+    when operation == "inspection.local-export-decision" {
+        when size(args) != 1 { yield ["ERR", "OPLAGUE_PROVIDER_ARGUMENT_COUNT"] }
+        yield native["local_export_decision"](args[0])
+    }
+    when operation == "inventory.retry-advice" {
+        when size(args) != 4 { yield ["ERR", "OPLAGUE_PROVIDER_ARGUMENT_COUNT"] }
+        yield native["inventory_retry_advice"](args[0], args[1], args[2], args[3])
+    }
+    when operation == "evidence.governor-decision" {
+        when size(args) != 4 { yield ["ERR", "OPLAGUE_PROVIDER_ARGUMENT_COUNT"] }
+        yield native["evidence_governor_decision"](args[0], args[1], args[2], args[3])
+    }
+    yield ["ERR", "OPLAGUE_PROVIDER_UNKNOWN_OPERATION"]
+}
