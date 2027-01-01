@@ -2,12 +2,13 @@
   "schema_version": 1,
   "task_id": "2027-01-01-hyr-cinematic-render-graph-v1",
   "repository": "Ivan-VHS/OPlague",
-  "contribution": "Define strict GPU adapter qualification evidence for vendor/device/driver/API versions, shader compiler identity, capability bits, device-loss state and test receipts; do not treat an advertised feature as hardware-certified.",
+  "contribution": "Define strict GPU adapter qualification evidence for vendor/device/driver/API versions, shader compiler identity, capability bits, device-loss state and test receipts; repair the missing Reaper submodule mapping so qualification CI can run.",
   "deliverables": [
     "schemas/hyr-render-backend-evidence.v1.schema.json",
     "docs/HYR_RENDER_BACKEND_QUALIFICATION_V1.md",
+    ".gitmodules",
     ".portfolio/task.json"
   ],
-  "status": "implemented",
-  "evidence": "Added a versioned qualification schema and protocol on the task branch. No physical GPU/driver qualification was performed; schema validation and target hardware tests remain pending."
+  "evidence": "Added versioned qualification schema/protocol and mapped the existing Reaper gitlink to its verified upstream URL. The previous CI checkout failed on the missing .gitmodules mapping; no physical GPU certification is claimed and the rerun remains pending.",
+  "status": "implemented"
 }
