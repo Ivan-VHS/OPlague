@@ -310,3 +310,12 @@ Validate untrusted input before side effects. Apply size, time, path and permiss
 > “先验其证，后动其器。”
 
 <sub>项目箴言 · A project-specific maxim.</sub>
+
+---
+
+## Repository motto
+
+- **Русский:** «Безопасность начинается там, где границы проверяемы, а полномочия ограничены.»
+- **Українська:** «Безпека починається там, де межі можна перевірити, а повноваження обмежені.»
+- **English:** “Security begins where boundaries are verifiable and authority is limited.”
+- **中文：**「安全始于边界可验证、权限有约束。」
