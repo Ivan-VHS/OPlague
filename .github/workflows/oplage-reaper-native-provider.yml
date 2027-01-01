@@ -1,0 +1,28 @@
+name: OPlague Reaper Native Provider
+on:
+  pull_request:
+    paths:
+      - "src/frameworks/pytyliki/**"
+      - ".github/workflows/oplage-reaper-native-provider.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/frameworks/pytyliki/**"
+      - ".github/workflows/oplage-reaper-native-provider.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  provider:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix: { os: [ubuntu-latest, windows-latest] }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S src/frameworks/pytyliki -B build/oplage-provider -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build/oplage-provider --config Release --parallel 2
+      - name: Test native ABI and evidence policy
+        run: ctest --test-dir build/oplage-provider --build-config Release --output-on-failure
