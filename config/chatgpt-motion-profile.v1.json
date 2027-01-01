@@ -1,0 +1,51 @@
+{
+  "schema": "ivhs.chatgpt-motion-profile.v1",
+  "profile_version": "1.0.0",
+  "repository": "Ivan-VHS/OPlague",
+  "product_role": "device_driver_workbench_explainer",
+  "purpose": "Generate safe, evidence-backed animations for device inventory, driver package inspection and compatibility review.",
+  "handoff": {
+    "generation_surface": "ChatGPT user interface",
+    "invocation": "manual_copy_paste_and_manual_download",
+    "direct_api_assumed": false,
+    "credentials": "never stored in repository"
+  },
+  "motion_outputs": {
+    "gif": "read-only inspection and validation loops (4–8 seconds)",
+    "video": "device/package lifecycle explainers (20–45 seconds)"
+  },
+  "visual_direction": {
+    "style": "measured Windows device-management UI, technical package diagrams, subdued high-contrast motion",
+    "palette": [
+      "graphite",
+      "white",
+      "signal yellow"
+    ],
+    "continuity_invariants": [
+      "Keep read-only inspection visually separate from authorized device-management actions.",
+      "Use only anonymized or synthetic device identifiers in public demos.",
+      "A compatibility match is a review signal, not proof of compatibility or certification."
+    ],
+    "exclusions": [
+      "fake device inventory",
+      "unverified driver signature claims",
+      "automatic driver installation",
+      "invented device IDs",
+      "claims of guaranteed compatibility",
+      "unapproved destructive actions"
+    ]
+  },
+  "quality_gates": [
+    "source_reference_attached",
+    "factual_claims_verified",
+    "text_and_numbers_legible",
+    "identity_and_layout_stable",
+    "no_flicker_or_unintended_motion",
+    "rights_and_provenance_recorded"
+  ],
+  "integration": {
+    "canonical_prompt_pack": "prompts/CHATGPT_GIF_VIDEO_PROMPTS.md",
+    "workflow_doc": "docs/CHATGPT_GIF_VIDEO_WORKFLOW.md",
+    "evidence_owner": "OPlague"
+  }
+}
