@@ -22,7 +22,7 @@ jobs:
           dotnet-version: "8.0.x"
       - run: dotnet run --project src/frameworks/dotnet.tests/OPlague.Frameworks.Smoke.csproj
 
-  src/native:
+  native_core:
     name: Pytyliki C11 and C++20
     runs-on: ubuntu-latest
     steps:
