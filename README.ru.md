@@ -1,17 +1,10 @@
 <!-- OPlague README · Русский · top-tier repository identity v1 -->
+<!-- OPlague / editorial README identity 2027 -->
 <div align="center">
-<img src="docs/uiux/oplague-prism-field-preview.svg" alt="OPlague device and package evidence visual" width="49%" />
-<img src="config/assets/ui/oplague-prism-route.svg" alt="OPlague inspection route visual" width="49%" />
-
-# OPlague — среда управления устройствами и драйверами Windows
-
-**Проверяйте пакеты и совместимость. Применяйте только осознанно разрешённые и проверенные изменения.**
-
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
-
-<img src="https://img.shields.io/badge/Platform-Windows-171717?style=for-the-badge" alt="Windows target" />
-<img src="https://img.shields.io/badge/Desktop-Rust%20%2B%20Slint-d4af37?style=for-the-badge" alt="Rust and Slint desktop" />
-<img src="https://img.shields.io/badge/Packages-INF%20%7C%20ZIP%20%7C%20UDRV-171717?style=for-the-badge" alt="INF ZIP and UDRV packages" />
+<img src="docs/brand/readme-cover-2027.svg" alt="OPlague editorial identity cover" width="100%" />
+<h1>OPlague — среда управления устройствами и драйверами Windows</h1>
+<p><strong>Проверяйте пакеты и совместимость. Применяйте только осознанно разрешённые и проверенные изменения.</strong></p>
+<p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
 </div>
 
 ## Обзор
@@ -75,3 +68,11 @@ Contributions should follow [CONTRIBUTING.md](docs/CONTRIBUTING.md). Report vuln
 ---
 
 <sub>Maintained by [Ivan-VHS](https://github.com/Ivan-VHS). Device changes remain explicit, authorized and separate from read-only inspection.</sub>
+
+## Визуальная айдентика и доказательства
+
+Обложка — редакционный бренд-материал, а не скриншот продукта. Существующие векторные превью рассматриваются как иллюстрации дизайна или процесса, а не как доказательство работы программы. Настоящий экран OPlague должен быть снят с конкретной сборки Windows и сопровождаться коммитом, конфигурацией сборки и условиями захвата.
+
+---
+
+> 先审证据，再动设备。
