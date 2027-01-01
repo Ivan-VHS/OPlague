@@ -1,0 +1,71 @@
+# OPlague — Reaper-owned read-only evidence and reviewed change contract.
+export make DEVICE_SCHEMA := "oplague.device-evidence.v1"
+export make PACKAGE_SCHEMA := "oplague.driver-package-evidence.v1"
+export make CHANGE_SCHEMA := "oplague.device-change-plan.v1"
+
+export craft device_evidence(device_id, hardware_ids, status, observed_at) {
+    when kind(device_id) != "text" or size(trim(device_id)) == 0 or size(device_id) > 256 {
+        yield [false, [], "device-id-invalid"]
+    }
+    when kind(hardware_ids) != "list" or size(hardware_ids) < 1 or size(hardware_ids) > 64 {
+        yield [false, [], "hardware-id-list-invalid"]
+    }
+    each hardware_id in hardware_ids {
+        when kind(hardware_id) != "text" or size(trim(hardware_id)) == 0 or size(hardware_id) > 256 {
+            yield [false, [], "hardware-id-invalid"]
+        }
+    }
+    when kind(status) != "text" or size(status) > 128 or kind(observed_at) != "text" {
+        yield [false, [], "device-status-invalid"]
+    }
+    yield [true, [DEVICE_SCHEMA, device_id, hardware_ids, status, observed_at, "read-only"], "ok"]
+}
+
+export craft package_evidence(package_id, file_count, total_bytes, manifest_valid, hash_verified, signature_state) {
+    when kind(package_id) != "text" or size(trim(package_id)) == 0 { yield [false, [], "package-id-required"] }
+    when kind(file_count) != "number" or file_count < 0 or file_count > 10000 or file_count % 1 != 0 {
+        yield [false, [], "package-file-count"]
+    }
+    when kind(total_bytes) != "number" or total_bytes < 0 or total_bytes > 2147483648 {
+        yield [false, [], "package-size-limit"]
+    }
+    when (manifest_valid != true and manifest_valid != false) or
+         (hash_verified != true and hash_verified != false) or
+         kind(signature_state) != "text" {
+        yield [false, [], "package-evidence-fields"]
+    }
+    yield [true, [
+        PACKAGE_SCHEMA, package_id, file_count, total_bytes,
+        manifest_valid, hash_verified, signature_state, "inspection-only"
+    ], "ok"]
+}
+
+export craft change_plan(device, package, requested_operation, approval, host_capability) {
+    when kind(device) != "list" or size(device) != 6 or device[0] != DEVICE_SCHEMA {
+        yield [false, [], "device-evidence-required"]
+    }
+    when kind(package) != "list" or size(package) != 8 or package[0] != PACKAGE_SCHEMA {
+        yield [false, [], "package-evidence-required"]
+    }
+    when requested_operation != "stage-driver-update" and requested_operation != "remove-driver" {
+        yield [false, [], "operation-not-supported"]
+    }
+    when approval != true { yield [false, [], "human-review-required"] }
+    when host_capability != true { yield [false, [], "privileged-host-capability-required"] }
+    when package[4] != true or package[5] != true {
+        yield [false, [], "package-integrity-evidence-incomplete"]
+    }
+    yield [true, [
+        CHANGE_SCHEMA, device[1], package[1], requested_operation,
+        true, true, "host-revalidates-device-and-package-before-commit"
+    ], "reviewed-plan-only"]
+}
+
+export craft dispatch_decision(plan, same_session, current_evidence) {
+    when kind(plan) != "list" or size(plan) != 7 or plan[0] != CHANGE_SCHEMA {
+        yield "deny-invalid-plan"
+    }
+    when same_session != true { yield "deny-session-mismatch" }
+    when current_evidence != true { yield "deny-stale-device-or-package-evidence" }
+    yield "dispatch-to-privileged-host-for-final-review"
+}

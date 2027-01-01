@@ -1,0 +1,195 @@
+{
+  "schema": "reaper.web.source-inventory.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/OPlague",
+  "default_branch": "main",
+  "repository_role": "Windows device and driver inspection workbench",
+  "canonical_language": "Reaper",
+  "canonical_source_extension": ".rpr",
+  "source_extensions": [
+    ".html",
+    ".htm",
+    ".css",
+    ".js",
+    ".mjs",
+    ".webmanifest"
+  ],
+  "source_counts": {
+    "html": 6,
+    "htm": 0,
+    "css": 1,
+    "js": 0,
+    "mjs": 9,
+    "webmanifest": 0,
+    "total": 16
+  },
+  "sources": [
+    {
+      "path": ".github/scripts/pno-independent-review.mjs",
+      "kind": "javascript",
+      "blob_sha": "c97c7c9ccc6f819e3f22c9590c63350338e43ed8",
+      "target_path": "reaper-migration/sources/.github/scripts/pno-independent-review.mjs.rpr",
+      "status": "inventory",
+      "scope": "tooling",
+      "legacy_retained": true
+    },
+    {
+      "path": ".github/scripts/pno-independent-review.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "2bcf863bc0ed3a8a90bcc74b93d1f864366bc9f2",
+      "target_path": "reaper-migration/sources/.github/scripts/pno-independent-review.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "tooling",
+      "legacy_retained": true
+    },
+    {
+      "path": "mini-apps/index.html",
+      "kind": "html",
+      "blob_sha": "04cce4b909f76d2f8ec4a2c8090b25ea6fb4678b",
+      "target_path": "reaper-migration/sources/mini-apps/index.html.rpr",
+      "status": "inventory",
+      "scope": "site",
+      "legacy_retained": true
+    },
+    {
+      "path": "product-site/guides/alternatives.html",
+      "kind": "html",
+      "blob_sha": "6ecd7acd20ac6dbde73103897239e7e9dc482cf7",
+      "target_path": "reaper-migration/sources/product-site/guides/alternatives.html.rpr",
+      "status": "inventory",
+      "scope": "site",
+      "legacy_retained": true
+    },
+    {
+      "path": "product-site/guides/enterprise-evaluation.html",
+      "kind": "html",
+      "blob_sha": "eaaefd50033eecde477bac4a4369008718ff4254",
+      "target_path": "reaper-migration/sources/product-site/guides/enterprise-evaluation.html.rpr",
+      "status": "inventory",
+      "scope": "site",
+      "legacy_retained": true
+    },
+    {
+      "path": "product-site/guides/quick-start.html",
+      "kind": "html",
+      "blob_sha": "de090f993b282b5bbf71b2aa7005c10cf29f2259",
+      "target_path": "reaper-migration/sources/product-site/guides/quick-start.html.rpr",
+      "status": "inventory",
+      "scope": "site",
+      "legacy_retained": true
+    },
+    {
+      "path": "product-site/index.html",
+      "kind": "html",
+      "blob_sha": "f66408d4b086cffa9bf40a9a1befa10ed5a8ff45",
+      "target_path": "reaper-migration/sources/product-site/index.html.rpr",
+      "status": "inventory",
+      "scope": "site",
+      "legacy_retained": true
+    },
+    {
+      "path": "product-site/site.css",
+      "kind": "css",
+      "blob_sha": "35198bdca1763b49fb8c62690e657b570a0c48e3",
+      "target_path": "reaper-migration/sources/product-site/site.css.rpr",
+      "status": "inventory",
+      "scope": "site",
+      "legacy_retained": true
+    },
+    {
+      "path": "site/index.html",
+      "kind": "html",
+      "blob_sha": "7cece59a4705db94a033a4c0ee5111fb53ed3ea5",
+      "target_path": "reaper-migration/sources/site/index.html.rpr",
+      "status": "inventory",
+      "scope": "site",
+      "legacy_retained": true
+    },
+    {
+      "path": "tests/ivan-vhs-ecosystem-mesh-peer.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "660ce1ed762985c426a6e123d8e73f75bc3f5a9a",
+      "target_path": "reaper-migration/sources/tests/ivan-vhs-ecosystem-mesh-peer.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "test",
+      "legacy_retained": true
+    },
+    {
+      "path": "tests/project-ladder.test.mjs",
+      "kind": "javascript",
+      "blob_sha": "3671d8fe2bb701dc375be0df4fe8812371bc7bc4",
+      "target_path": "reaper-migration/sources/tests/project-ladder.test.mjs.rpr",
+      "status": "inventory",
+      "scope": "test",
+      "legacy_retained": true
+    },
+    {
+      "path": "tools/check_i18n.mjs",
+      "kind": "javascript",
+      "blob_sha": "f96d41462eba45db5bce17c3a1e6fc14538679a5",
+      "target_path": "reaper-migration/sources/tools/check_i18n.mjs.rpr",
+      "status": "inventory",
+      "scope": "tooling",
+      "legacy_retained": true
+    },
+    {
+      "path": "tools/validate_continuity_doctrine.mjs",
+      "kind": "javascript",
+      "blob_sha": "1f9f1c813539cbd5dec5b08da0e4de1026572fc9",
+      "target_path": "reaper-migration/sources/tools/validate_continuity_doctrine.mjs.rpr",
+      "status": "inventory",
+      "scope": "tooling",
+      "legacy_retained": true
+    },
+    {
+      "path": "tools/validate_gui_neuro_profile.mjs",
+      "kind": "javascript",
+      "blob_sha": "482f4057286fc7a1fb25efc32d3d8f3efd118d0c",
+      "target_path": "reaper-migration/sources/tools/validate_gui_neuro_profile.mjs.rpr",
+      "status": "inventory",
+      "scope": "tooling",
+      "legacy_retained": true
+    },
+    {
+      "path": "tools/validate_ivan_vhs_mesh_peer.mjs",
+      "kind": "javascript",
+      "blob_sha": "1af88eec30fa7d4399788ccb19f82c5ce7cc9358",
+      "target_path": "reaper-migration/sources/tools/validate_ivan_vhs_mesh_peer.mjs.rpr",
+      "status": "inventory",
+      "scope": "tooling",
+      "legacy_retained": true
+    },
+    {
+      "path": "tools/validate_project_ladder.mjs",
+      "kind": "javascript",
+      "blob_sha": "e06d211693b9f912ecdeeacf61e0808b3cb637b9",
+      "target_path": "reaper-migration/sources/tools/validate_project_ladder.mjs.rpr",
+      "status": "inventory",
+      "scope": "tooling",
+      "legacy_retained": true
+    }
+  ],
+  "policy": {
+    "status": "inventory_only",
+    "old_sources_must_remain_until_parity_verified": true,
+    "target_paths_are_reserved_not_yet_materialized": true,
+    "required_retirement_evidence": [
+      "source_inventory",
+      "parse",
+      "typed_ui_ir",
+      "behavior_parity",
+      "renderer_parity",
+      "interaction_parity",
+      "accessibility_parity",
+      "capability_audit",
+      "differential_tests",
+      "target_build",
+      "rollback"
+    ]
+  },
+  "audit": {
+    "method": "GitHub recursive git tree",
+    "tree_sha": "1a9fba9021d9ff7698796cb0b50eab05d201a088",
+    "interpretation": "Includes screens, styles, JS/MJS, tests, tools, archives and vendored integrations; not a count of active UI screens."
+  }
+}
