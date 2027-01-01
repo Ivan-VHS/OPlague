@@ -1,0 +1,64 @@
+{
+  "schema": "ivhs.reaper.runtime-consumer.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/OPlague",
+  "runtime_authority": {
+    "name": "Reaper",
+    "mandatory": true,
+    "entrypoint": "Reaper Polyglot Fabric",
+    "source_of_truth": "https://github.com/Ivan-VHS/Reaper/blob/main/language/reaper-required-runtime-formats.v1.json",
+    "fallback": "forbidden"
+  },
+  "project_role": {
+    "id": "bounded-declarative-language-host",
+    "responsibility": "Owns the OPL v1 read-only inspection language, its parser/compiler and evidence adapters. Reaper is the mandatory source-policy and runtime coordinator; OPlague remains the constrained platform inspection host and must not turn OPL into general-purpose driver or DLL execution."
+  },
+  "format_routes": {
+    ".ptl": {
+      "adapter": "pytyliki",
+      "profile": "pytyliki-c11",
+      "purpose": "Bounded native evidence and numeric worker source.",
+      "execution_boundary": "C11 provider only; Reaper admits source and capabilities before native integration."
+    },
+    ".opl": {
+      "adapter": "opl",
+      "profile": "opl-v1-readonly",
+      "purpose": "Primary OPlague declarative inspection language for PE/INF/UDRV/config evidence, typed require expressions and JSON reports.",
+      "execution_boundary": "Read-only file inspection; no DLL loading, driver mutation, arbitrary shell or device writes. Python compatibility host is transitional."
+    },
+    ".ka": {
+      "adapter": "reaper",
+      "profile": "ka",
+      "purpose": "Ukrainian Reaper policy and workflow surface for OPlague automation.",
+      "execution_boundary": "Reaper interpreter/VM; the OPL grammar remains separate and versioned."
+    },
+    ".gdr": {
+      "adapter": "godra",
+      "profile": "godra-0.1",
+      "purpose": "Mathematical model and explicit proof-obligation notes for inspection algorithms.",
+      "execution_boundary": "Syntax-only until canonical IR lowering and semantic checking exist."
+    },
+    ".most": {
+      "adapter": "reaper",
+      "profile": "most-ru",
+      "purpose": "Russian Reaper policy and workflow surface.",
+      "execution_boundary": "Reaper interpreter/VM; no separate MOST runtime."
+    }
+  },
+  "host_boundary": {
+    "native_provider_is_not_semantic_authority": true,
+    "explicit_capability_grants": true,
+    "source_digest_binding_required": true,
+    "unsupported_constructs": "stable-diagnostic",
+    "unknown_formats": "reject",
+    "runtime_fallback": "none",
+    "driver_mutation_from_opl": false,
+    "dll_loading_from_opl": false
+  },
+  "release_gates": [
+    "OPL v1 remains read-only and bounded under Reaper-owned admission.",
+    "OPL v2 web execution remains a separate versioned profile with explicit NETWORK capability.",
+    "Retire the Python compatibility host only after Reaper-native OPL parser/runtime parity and failure-recovery tests pass.",
+    "Run the shared five-format conformance corpus in CI."
+  ]
+}
