@@ -1,0 +1,39 @@
+{
+  "schema": "hope-you-rise.ecosystem-adapter.v1",
+  "version": 1,
+  "product": "HopeYouRise",
+  "repository": "Ivan-VHS/OPlague",
+  "role": "read-only-runtime-observability-and-static-audit",
+  "status": "contract-only",
+  "capabilities": [
+    "read-only-subsystem-manifest-audit",
+    "bounded-runtime-metric-review",
+    "maturity-evidence-separation"
+  ],
+  "consumes": [
+    "HYR build and test receipts",
+    "Read-only frame-time and memory counters",
+    "Versioned game-engine subsystem manifests"
+  ],
+  "produces": [
+    "Read-only audit findings",
+    "Evidence-qualified subsystem maturity report"
+  ],
+  "authority_boundary": {
+    "world_authority": "none",
+    "can_mutate_hyr_world": false,
+    "can_execute_model_output": false,
+    "device_access": "none",
+    "network_access": false
+  },
+  "implementation": [
+    "contracts/game-engine/subsystems.v1.json",
+    "game-engine-audit.opl",
+    "docs/GAME_ENGINE_MANIFEST_AUDIT_V1.md",
+    "tests/test_game_engine_manifest_audit.py"
+  ],
+  "verification": [
+    "python -m oplague.lang check game-engine-audit.opl",
+    "python -m unittest tests.test_game_engine_manifest_audit -v"
+  ]
+}
