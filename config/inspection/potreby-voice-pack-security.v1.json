@@ -1,0 +1,35 @@
+{
+  "schema": "ivhs.oplague.media-archive-policy.v1",
+  "archive": "potreby_voice_pack_install.zip",
+  "limits": {
+    "max_compressed_bytes": 8388608,
+    "max_uncompressed_bytes": 16777216,
+    "max_entries": 256,
+    "max_single_file_bytes": 1048576
+  },
+  "allow_members": [
+    "**/assets/audio/voices/lines/male/*.ogg",
+    "**/assets/audio/voices/lines/female/*.ogg",
+    "**/assets/audio/voices/voice_manifest.json",
+    "**/assets/audio/voices/SHA256SUMS.txt",
+    "**/assets/audio/voices/README.md"
+  ],
+  "reject": {
+    "absolute_paths": true,
+    "parent_traversal": true,
+    "symlinks": true,
+    "duplicate_normalized_paths": true,
+    "executables": true,
+    "unexpected_extensions": true
+  },
+  "integrity": {
+    "hash": "SHA-256",
+    "require_manifest": true,
+    "require_every_file_listed": true
+  },
+  "post_extract": {
+    "destination_scope": "application-resource-directory-only",
+    "overwrite_executables": false,
+    "overwrite_system_configuration": false
+  }
+}
