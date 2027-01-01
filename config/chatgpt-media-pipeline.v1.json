@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "project": "OPlague",
+  "role": "Trust-boundary and device-workflow explainer visualizer",
+  "asset_domains": [
+    "Windows device inventory and Plug-and-Play metadata",
+    "INF/ZIP/UDRV package inspection, manifest and hash evidence",
+    "Compatibility review, human authorization and guarded management workflows"
+  ],
+  "visual_identity": "clean forensic workbench visuals; restrained dark interface; clear trust-boundary overlays",
+  "continuity_locks": [
+    "Separate read-only inspection from state-changing device management actions.",
+    "A matching hardware ID is a review signal, not proof of compatibility.",
+    "Never expose real serial numbers, user paths, tokens or device identifiers from private captures."
+  ],
+  "quality_gates": [
+    "The inspection-to-authorization sequence is shown in the correct order.",
+    "Hash evidence is not described as publisher identity or trust certification.",
+    "Use synthetic identifiers for illustrative footage and label them as synthetic."
+  ],
+  "generation": {
+    "gif": {
+      "default_duration_seconds": 4,
+      "max_duration_seconds": 8,
+      "default_fps": 12,
+      "default_aspect_ratio": "1:1",
+      "aspect_ratios": [
+        "1:1",
+        "4:5",
+        "9:16",
+        "16:9"
+      ]
+    },
+    "video": {
+      "default_duration_seconds": 30,
+      "max_duration_seconds": 180,
+      "default_fps": 24,
+      "default_aspect_ratio": "16:9",
+      "aspect_ratios": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:5",
+        "21:9"
+      ]
+    }
+  },
+  "limits": {
+    "max_frames": 2400,
+    "max_dimension": 4096,
+    "max_output_bytes": 1073741824
+  }
+}
