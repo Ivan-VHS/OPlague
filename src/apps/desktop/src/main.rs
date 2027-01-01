@@ -1,4 +1,6 @@
 mod theme_mode;
+mod localization;
+mod language_mode;
 
 slint::include_modules!();
 
@@ -288,19 +290,136 @@ mod tests {
     }
 }
 
+
+fn tr(locale: &str, key: &str, fallback: &str) -> slint::SharedString {
+    localization::translate(locale, key, fallback).into()
+}
+
+fn apply_locale(window: &MainWindow, locale: &str) {
+    window.set_header_local(tr(locale, "oplague.header.local", "LOCAL · INVENTORY"));
+    window.set_header_inspection(tr(locale, "oplague.header.inspection", "INSPECTION"));
+    window.set_header_export(tr(locale, "oplague.header.export", "Export"));
+    window.set_nav_file(tr(locale, "oplague.nav.file", "File"));
+    window.set_nav_overview(tr(locale, "oplague.nav.overview", "Overview"));
+    window.set_nav_topology(tr(locale, "oplague.nav.topology", "Topology"));
+    window.set_nav_execution(tr(locale, "oplague.nav.execution", "Execution"));
+    window.set_nav_diagnostics(tr(locale, "oplague.nav.diagnostics", "Diagnostics"));
+    window.set_nav_devices(tr(locale, "oplague.nav.devices", "Devices"));
+    window.set_nav_profiles(tr(locale, "oplague.nav.profiles", "Profiles"));
+    window.set_nav_settings(tr(locale, "oplague.nav.settings", "Settings"));
+    window.set_nav_system(tr(locale, "oplague.nav.system", "System"));
+    window.set_nav_change_plans(tr(locale, "oplague.nav.changePlans", "CHANGE PLANS · APPROVAL REQUIRED"));
+    window.set_nav_workspace(tr(locale, "oplague.nav.workspace", "WORKSPACE"));
+    window.set_nav_evidence_first(tr(locale, "oplague.nav.evidenceFirst", "EVIDENCE-FIRST WORKBENCH"));
+    window.set_card_inspection_only(tr(locale, "oplague.card.inspectionOnly", "INSPECTION ONLY · EVIDENCE BEFORE ACTION"));
+    window.set_card_static_workflow(tr(locale, "oplague.card.staticWorkflow", "STATIC WORKFLOW MAP · NOT LIVE PROGRESS"));
+    window.set_card_broker_missing(tr(locale, "oplague.card.brokerMissing", "No qualified change broker is connected."));
+    window.set_card_privileged_notice(tr(locale, "oplague.card.privilegedNotice", "Privileged driver/device changes require a separately qualified broker."));
+    window.set_health_title(tr(locale, "oplague.health.title", "HEALTH RADAR"));
+    window.set_health_not_calculated(tr(locale, "oplague.health.notCalculated", "Health index has not been calculated"));
+    window.set_health_awaiting_evidence(tr(locale, "oplague.health.awaitingEvidence", "The assessment will appear only after a complete set of verifiable data is available."));
+    window.set_equipment_title(tr(locale, "oplague.equipment.title", "EQUIPMENT"));
+    window.set_equipment_subtitle(tr(locale, "oplague.equipment.subtitle", "PCI · USB · local inventory"));
+    window.set_inventory_title(tr(locale, "oplague.inventory.title", "LOCAL INVENTORY"));
+    window.set_inventory_description(tr(locale, "oplague.inventory.description", "Safe mode: the application only reads hardware information. Driver installation, removal and reconfiguration are not performed."));
+    window.set_safe_settings_title(tr(locale, "oplague.safe.title", "SAFE-MODE SETTINGS"));
+    window.set_safe_settings_subtitle(tr(locale, "oplague.safe.subtitle", "Local inventory · read only"));
+    window.set_safe_settings_description(tr(locale, "oplague.safe.description", "Driver changes, package installation and device reconfiguration are unavailable in this build. The interface does not simulate operations without a verified adapter."));
+    window.set_action_rescan(tr(locale, "oplague.action.rescan", "Rescan inventory"));
+    window.set_stage_bus_topology(tr(locale, "oplague.stage.busTopology", "BUS TOPOLOGY EVIDENCE"));
+    window.set_stage_pci(tr(locale, "oplague.stage.pci", "PCI devices"));
+    window.set_stage_usb(tr(locale, "oplague.stage.usb", "USB devices"));
+    window.set_stage_all_devices(tr(locale, "oplague.stage.allDevices", "All enumerated devices"));
+    window.set_action_refresh_topology(tr(locale, "oplague.action.refreshTopology", "Refresh topology"));
+    window.set_stage_device_registry(tr(locale, "oplague.stage.deviceRegistry", "DEVICE REGISTRY · READ ONLY"));
+    window.set_action_refresh_registry(tr(locale, "oplague.action.refreshRegistry", "Refresh device registry"));
+    window.set_stage_driver_evidence(tr(locale, "oplague.stage.driverEvidence", "DRIVER PACKAGE EVIDENCE"));
+    window.set_stage_driver_subtitle(tr(locale, "oplague.stage.driverSubtitle", "Package inventory and compatibility evidence"));
+    window.set_action_inspect_packages(tr(locale, "oplague.action.inspectPackages", "Inspect package evidence"));
+    window.set_stage_latency(tr(locale, "oplague.stage.latency", "LATENCY EVIDENCE"));
+    window.set_stage_latency_subtitle(tr(locale, "oplague.stage.latencySubtitle", "ETW / DPC / ISR"));
+    window.set_action_check_provider(tr(locale, "oplague.action.checkProvider", "Check provider"));
+    window.set_stage_snapshot(tr(locale, "oplague.stage.snapshot", "SNAPSHOT & RECOVERY EVIDENCE"));
+    window.set_action_export_snapshot(tr(locale, "oplague.action.exportSnapshot", "Export local snapshot"));
+    window.set_action_snapshot_history(tr(locale, "oplague.action.snapshotHistory", "Check snapshot history"));
+    window.set_stage_warnings(tr(locale, "oplague.stage.warnings", "PROVIDER & INVENTORY WARNINGS"));
+    window.set_action_refresh_warnings(tr(locale, "oplague.action.refreshWarnings", "Refresh warnings"));
+    window.set_stage_activity(tr(locale, "oplague.stage.activity", "LOCAL ACTIVITY RECEIPTS"));
+    window.set_activity_no_writes(tr(locale, "oplague.activity.noWrites", "Installation, removal and system reconfiguration operations are not performed."));
+    window.set_adapter_unavailable(tr(locale, "oplague.adapter.unavailable", "ADAPTER NOT CONNECTED"));
+    window.set_adapter_unavailable_description(tr(locale, "oplague.adapter.unavailableDescription", "This section has no active system provider in the current Rust/Slint application. The interface does not substitute demo data for missing operations."));
+    window.set_unavailable_actions(tr(locale, "oplague.adapter.unavailableActions", "Unavailable actions remain disabled. Driver installation, removal and changes are not performed."));
+    window.set_inspector_title(tr(locale, "oplague.inspector.title", "INSPECTOR"));
+    window.set_inspector_equipment(tr(locale, "oplague.inspector.equipment", "EQUIPMENT"));
+    window.set_inspector_pci(tr(locale, "oplague.inspector.pci", "PCI / PCIe"));
+    window.set_inspector_usb(tr(locale, "oplague.inspector.usb", "USB"));
+    window.set_inspector_last_scan(tr(locale, "oplague.inspector.lastScan", "LAST SCAN"));
+    window.set_inspector_devices(tr(locale, "oplague.inspector.deviceList", "DEVICE LIST"));
+    window.set_inspector_adapter(tr(locale, "oplague.inspector.adapterState", "ADAPTER STATE"));
+    window.set_inspector_warnings(tr(locale, "oplague.inspector.warnings", "WARNINGS"));
+    window.set_inspector_scan(tr(locale, "oplague.inspector.scan", "Scan"));
+    window.set_inspector_export(tr(locale, "oplague.inspector.export", "Export snapshot"));
+    window.set_footer_read_only(tr(locale, "oplague.footer.readOnly", "LOCAL · READ ONLY · NO DRIVER WRITES"));
+    window.set_footer_product(tr(locale, "oplague.footer.product", "DAK · OPlague · READ ONLY"));
+    window.set_language_index(localization::supported_languages().iter().position(|(tag, _)| tag == locale).unwrap_or(0) as i32);
+}
+
+
+fn format_localized(locale: &str, key: &str, fallback: &str, values: &[(&str, String)]) -> slint::SharedString {
+    let mut text = localization::translate(locale, key, fallback);
+    for (name, value) in values {
+        text = text.replace(&format!("{{{name}}}"), value);
+    }
+    text.into()
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let window = MainWindow::new()?;
+    let available = localization::supported_languages();
+    let locale_names = available.iter().map(|(_, name)| slint::SharedString::from(name.as_str())).collect::<Vec<_>>();
+    window.set_language_options(slint::ModelRc::new(slint::VecModel::from(locale_names)));
+    let preferred_locale = language_mode::load().unwrap_or_else(localization::system_tag);
+    let initial_locale = localization::normalize_tag(&preferred_locale);
+    apply_locale(&window, &initial_locale);
+
+    let selected_locale = Rc::new(RefCell::new(initial_locale.clone()));
+    let locale_window = window.as_weak();
+    let locale_for_callback = Rc::clone(&selected_locale);
+    window.on_language_selected(move |display_name| {
+        if let Some(tag) = localization::tag_for_display_name(display_name.as_str()) {
+            if let Err(error) = language_mode::save(&tag) {
+                if let Some(window) = locale_window.upgrade() {
+                    window.set_status_text(
+                        localization::translate(&tag, "oplague.status.localeSaveError", "Could not save language preference.")
+                            .replace("{error}", &error.to_string()).into()
+                    );
+                }
+            }
+            *locale_for_callback.borrow_mut() = tag.clone();
+            if let Some(window) = locale_window.upgrade() {
+                apply_locale(&window, &tag);
+            }
+        }
+    });
+
+
+
     let initial_theme = theme_mode::load();
     window.set_dark_mode(initial_theme.is_dark());
 
     let theme_window = window.as_weak();
+    let theme_locale = Rc::clone(&selected_locale);
     window.on_theme_mode_changed(move |dark| {
         let mode = if dark { theme_mode::ThemeMode::Dark } else { theme_mode::ThemeMode::Light };
         if let Err(error) = theme_mode::save(mode) {
             if let Some(window) = theme_window.upgrade() {
-                window.set_status_text(
-                    format!("Theme changed for this session but could not be saved: {error}").into()
-                );
+                let locale = theme_locale.borrow().clone();
+                window.set_status_text(format_localized(
+                    &locale,
+                    "oplague.status.themeSaveError",
+                    "Theme changed for this session but could not be saved: {error}",
+                    &[("error", error.to_string())],
+                ));
             }
         }
     });
@@ -319,13 +438,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
 
     let export_window = window.as_weak();
+    let export_locale = Rc::clone(&selected_locale);
     window.on_export_requested(move || {
+        let locale = export_locale.borrow().clone();
         let message = match export_snapshot() {
-            Ok(path) => format!("Снимок сохранён: {}", path),
-            Err(error) => format!("Экспорт снимка не выполнен: {}", error),
+            Ok(path) => format_localized(&locale, "oplague.status.snapshotSaved", "Snapshot saved: {path}", &[("path", path)]),
+            Err(error) => format_localized(&locale, "oplague.status.snapshotExportFailed", "Snapshot export failed: {error}", &[("error", error.to_string())]),
         };
         if let Some(window) = export_window.upgrade() {
-            window.set_status_text(message.into());
+            window.set_status_text(message);
         }
     });
 
@@ -348,6 +469,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
 
     let udb_window = window.as_weak();
+    let udb_locale = Rc::clone(&selected_locale);
     let udb_snapshot = Rc::clone(&latest_snapshot);
     window.on_udb_requested(move || {
         if let Some(window) = udb_window.upgrade() {
@@ -358,40 +480,51 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 snapshot.devices.len(), snapshot.supported, snapshot.coverage_complete, details
             );
             window.set_device_list(heading.into());
-            window.set_status_text(
+            let locale = udb_locale.borrow().clone();
+            window.set_status_text(localization::translate(
+                &locale,
+                "oplague.status.udbLoaded",
                 "UDB detail view loaded from the last normalized hardware snapshot. No device changes were requested."
-                    .into(),
-            );
+            ).into());
         }
     });
 
     let packages_window = window.as_weak();
+    let packages_locale = Rc::clone(&selected_locale);
     window.on_packages_requested(move || {
         if let Some(window) = packages_window.upgrade() {
-            window.set_status_text(
-                "Пакеты и обновления · API проверки и установки пакетов не подключён. Системных изменений не выполнялось."
-                    .into(),
-            );
+            let locale = packages_locale.borrow().clone();
+            window.set_status_text(localization::translate(
+                &locale,
+                "oplague.status.packagesUnavailable",
+                "Packages and updates · package inspection and installation APIs are not connected. No system changes were performed."
+            ).into());
         }
     });
 
     let latency_window = window.as_weak();
+    let latency_locale = Rc::clone(&selected_locale);
     window.on_latency_requested(move || {
         if let Some(window) = latency_window.upgrade() {
-            window.set_status_text(
-                "Лаборатория задержек · ETW/DPC/ISR провайдер ещё не подключён; значения не подменяются."
-                    .into(),
-            );
+            let locale = latency_locale.borrow().clone();
+            window.set_status_text(localization::translate(
+                &locale,
+                "oplague.status.latencyUnavailable",
+                "Latency lab · ETW/DPC/ISR provider is not connected; values are not fabricated."
+            ).into());
         }
     });
 
     let snapshots_window = window.as_weak();
+    let snapshots_locale = Rc::clone(&selected_locale);
     window.on_snapshots_requested(move || {
         if let Some(window) = snapshots_window.upgrade() {
-            window.set_status_text(
-                "Snapshot & Recovery · история сохранённых снимков ещё не подключена. Используйте Export snapshot для создания локального файла."
-                    .into(),
-            );
+            let locale = snapshots_locale.borrow().clone();
+            window.set_status_text(localization::translate(
+                &locale,
+                "oplague.status.snapshotsUnavailable",
+                "Snapshot & Recovery · saved snapshot history is not connected yet. Use Export snapshot to create a local file."
+            ).into());
         }
     });
 
