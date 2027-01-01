@@ -1,8 +1,8 @@
 <!-- OPlague README · en · project maintainer: Ivan-VHS -->
 <div align="center">
 <img src="assets/screenshots/oplague-workbench.png" alt="OPlague desktop workbench screenshot" width="100%" />
-<img src="docs/uiux/oplague-prism-field-preview.svg" alt="OPlague device and package evidence visual" width="32%" />
-<img src="assets/ui/oplague-prism-route.svg" alt="OPlague inspection route visual" width="32%" />
+<img src="docs/uiux/oplague-prism-field-preview.svg" alt="OPlague device and package evidence visual" width="49%" />
+<img src="assets/ui/oplague-prism-route.svg" alt="OPlague inspection route visual" width="49%" />
 
 # OPlague — Windows Device & Driver Management Workbench
 
