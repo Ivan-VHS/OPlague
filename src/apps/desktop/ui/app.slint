@@ -1,4 +1,4 @@
-import { ScrollView } from "std-widgets.slint";
+import { ScrollView, ComboBox } from "std-widgets.slint";
 
 component NavButton inherits Rectangle {
     in property <string> label;
@@ -146,6 +146,76 @@ export component MainWindow inherits Window {
     in-out property <string> device-list: "Сканирование ещё не выполнялось.";
     in-out property <string> warnings-text: "Предупреждения не получены.";
 
+    in-out property <[string]> language-options: ["English"];
+    in-out property <int> language-index: 0;
+    in-out property <string> header-local: "LOCAL · INVENTORY";
+    in-out property <string> header-inspection: "INSPECTION";
+    in-out property <string> header-export: "Export";
+    in-out property <string> nav-file: "File";
+    in-out property <string> nav-overview: "Overview";
+    in-out property <string> nav-topology: "Topology";
+    in-out property <string> nav-execution: "Execution";
+    in-out property <string> nav-diagnostics: "Diagnostics";
+    in-out property <string> nav-devices: "Devices";
+    in-out property <string> nav-profiles: "Profiles";
+    in-out property <string> nav-settings: "Settings";
+    in-out property <string> nav-system: "System";
+    in-out property <string> nav-change-plans: "CHANGE PLANS · APPROVAL REQUIRED";
+    in-out property <string> nav-workspace: "WORKSPACE";
+    in-out property <string> nav-evidence-first: "EVIDENCE-FIRST WORKBENCH";
+    in-out property <string> page-title: "Overview";
+    in-out property <string> card-inspection-only: "INSPECTION ONLY · EVIDENCE BEFORE ACTION";
+    in-out property <string> card-static-workflow: "STATIC WORKFLOW MAP · NOT LIVE PROGRESS";
+    in-out property <string> card-broker-missing: "No qualified change broker is connected.";
+    in-out property <string> card-privileged-notice: "Privileged driver/device changes require a separately qualified broker.";
+    in-out property <string> health-title: "HEALTH RADAR";
+    in-out property <string> health-not-calculated: "Health index has not been calculated";
+    in-out property <string> health-awaiting-evidence: "The assessment will appear only after a complete set of verifiable data is available.";
+    in-out property <string> equipment-title: "EQUIPMENT";
+    in-out property <string> equipment-subtitle: "PCI · USB · local inventory";
+    in-out property <string> inventory-title: "LOCAL INVENTORY";
+    in-out property <string> inventory-description: "Safe mode: the application only reads hardware information. Driver installation, removal and reconfiguration are not performed.";
+    in-out property <string> safe-settings-title: "SAFE-MODE SETTINGS";
+    in-out property <string> safe-settings-subtitle: "Local inventory · read only";
+    in-out property <string> safe-settings-description: "Driver changes, package installation and device reconfiguration are unavailable in this build. The interface does not simulate operations without a verified adapter.";
+    in-out property <string> action-rescan: "Rescan inventory";
+    in-out property <string> stage-bus-topology: "BUS TOPOLOGY EVIDENCE";
+    in-out property <string> stage-pci: "PCI devices";
+    in-out property <string> stage-usb: "USB devices";
+    in-out property <string> stage-all-devices: "All enumerated devices";
+    in-out property <string> action-refresh-topology: "Refresh topology";
+    in-out property <string> stage-device-registry: "DEVICE REGISTRY · READ ONLY";
+    in-out property <string> action-refresh-registry: "Refresh device registry";
+    in-out property <string> stage-driver-evidence: "DRIVER PACKAGE EVIDENCE";
+    in-out property <string> stage-driver-subtitle: "Package inventory and compatibility evidence";
+    in-out property <string> action-inspect-packages: "Inspect package evidence";
+    in-out property <string> stage-latency: "LATENCY EVIDENCE";
+    in-out property <string> stage-latency-subtitle: "ETW / DPC / ISR";
+    in-out property <string> action-check-provider: "Check provider";
+    in-out property <string> stage-snapshot: "SNAPSHOT & RECOVERY EVIDENCE";
+    in-out property <string> action-export-snapshot: "Export local snapshot";
+    in-out property <string> action-snapshot-history: "Check snapshot history";
+    in-out property <string> stage-warnings: "PROVIDER & INVENTORY WARNINGS";
+    in-out property <string> action-refresh-warnings: "Refresh warnings";
+    in-out property <string> stage-activity: "LOCAL ACTIVITY RECEIPTS";
+    in-out property <string> activity-no-writes: "Installation, removal and system reconfiguration operations are not performed.";
+    in-out property <string> adapter-unavailable: "ADAPTER NOT CONNECTED";
+    in-out property <string> adapter-unavailable-description: "This section has no active system provider in the current Rust/Slint application. The interface does not substitute demo data for missing operations.";
+    in-out property <string> unavailable-actions: "Unavailable actions remain disabled. Driver installation, removal and changes are not performed.";
+    in-out property <string> inspector-title: "INSPECTOR";
+    in-out property <string> inspector-equipment: "EQUIPMENT";
+    in-out property <string> inspector-pci: "PCI / PCIe";
+    in-out property <string> inspector-usb: "USB";
+    in-out property <string> inspector-last-scan: "LAST SCAN";
+    in-out property <string> inspector-devices: "DEVICE LIST";
+    in-out property <string> inspector-adapter: "ADAPTER STATE";
+    in-out property <string> inspector-warnings: "WARNINGS";
+    in-out property <string> inspector-scan: "Scan";
+    in-out property <string> inspector-export: "Export snapshot";
+    in-out property <string> footer-read-only: "LOCAL · READ ONLY · NO DRIVER WRITES";
+    in-out property <string> footer-product: "DAK · OPlague · READ ONLY";
+    callback language-selected(language: string);
+
 
     callback theme-mode-changed(dark: bool);
     callback scan-requested();
@@ -192,7 +262,7 @@ export component MainWindow inherits Window {
                 Rectangle { horizontal-stretch: 1; background: transparent; }
 
                 Text {
-                    text: "LOCAL · INVENTORY";
+                    text: root.header-local;
                     color: #FFFFFF;
                     font-size: 11px;
                     vertical-alignment: center;
@@ -203,7 +273,7 @@ export component MainWindow inherits Window {
                     background: #FFFFFF;
                 }
                 Text {
-                    text: "INSPECTION";
+                    text: root.header-inspection;
                     color: #FFFFFF;
                     font-size: 10px;
                     font-weight: 800;
@@ -211,9 +281,16 @@ export component MainWindow inherits Window {
                 }
                 PrimaryAction {
                     dark-mode: root.dark-mode;
-                    label: "Экспорт";
+                    label: root.header-export;
                     width: 104px;
                     activated => { root.export-requested(); }
+                }
+                ComboBox {
+                    width: 138px;
+                    height: 34px;
+                    model: root.language-options;
+                    current-index: root.language-index;
+                    selected(language) => { root.language-selected(language); }
                 }
                 PrimaryAction {
                     dark-mode: root.dark-mode;
@@ -245,25 +322,25 @@ export component MainWindow inherits Window {
 
                 NavButton {
                     dark-mode: root.dark-mode;
-                    label: "Файл";
+                    label: root.nav-file;
                     active: root.current-page == "Журнал";
                     activated => { root.current-page = "Журнал"; root.warnings-requested(); }
                 }
                 NavButton {
                     dark-mode: root.dark-mode;
-                    label: "Обзор";
+                    label: root.nav-overview;
                     active: root.current-page == "Обзор и пульс";
                     activated => { root.current-page = "Обзор и пульс"; root.overview-requested(); }
                 }
                 NavButton {
                     dark-mode: root.dark-mode;
-                    label: "Топология";
+                    label: root.nav-topology;
                     active: root.current-page == "Топология шин";
                     activated => { root.current-page = "Топология шин"; root.topology-requested(); }
                 }
                 NavButton {
                     dark-mode: root.dark-mode;
-                    label: "Выполнение";
+                    label: root.nav-execution;
                     active: false;
                     activated => {
                         root.status-text = "Запрошено сканирование оборудования.";
@@ -272,37 +349,37 @@ export component MainWindow inherits Window {
                 }
                 NavButton {
                     dark-mode: root.dark-mode;
-                    label: "Диагностика";
+                    label: root.nav-diagnostics;
                     active: root.current-page == "Диагностика" || root.current-page == "Лаборатория задержек";
                     activated => { root.current-page = "Диагностика"; root.warnings-requested(); }
                 }
                 NavButton {
                     dark-mode: root.dark-mode;
-                    label: "Устройства";
+                    label: root.nav-devices;
                     active: root.current-page == "Унификатор UDB" || root.current-page == "Пакеты драйверов";
                     activated => { root.current-page = "Унификатор UDB"; root.udb-requested(); }
                 }
                 NavButton {
                     dark-mode: root.dark-mode;
-                    label: "Профили";
+                    label: root.nav-profiles;
                     active: root.current-page == "Профили";
                     activated => { root.current-page = "Профили"; root.overview-requested(); }
                 }
                 NavButton {
                     dark-mode: root.dark-mode;
-                    label: "Настройки";
+                    label: root.nav-settings;
                     active: root.current-page == "Настройки";
                     activated => { root.current-page = "Настройки"; }
                 }
                 NavButton {
                     dark-mode: root.dark-mode;
-                    label: "Система";
+                    label: root.nav-system;
                     active: root.current-page == "Time DAK";
                     activated => { root.current-page = "Time DAK"; root.snapshots-requested(); }
                 }
                 Rectangle { horizontal-stretch: 1; background: transparent; }
                 Text {
-                    text: "CHANGE PLANS · APPROVAL REQUIRED";
+                    text: root.nav-change-plans;
                     color: #FFFFFF;
                     font-size: 10px;
                     vertical-alignment: center;
@@ -323,65 +400,65 @@ export component MainWindow inherits Window {
                     padding: 14px;
                     spacing: 7px;
 
-                    Text { text: "WORKSPACE"; color: #FFFFFF; font-size: 10px; }
+                    Text { text: root.nav-workspace; color: #FFFFFF; font-size: 10px; }
 
                     NavButton {
                     dark-mode: root.dark-mode;
-                        label: "01  Обзор и пульс";
+                        label: "01  " + root.nav-overview;
                         active: root.current-page == "Обзор и пульс";
                         activated => { root.current-page = "Обзор и пульс"; root.overview-requested(); }
                     }
                     NavButton {
                     dark-mode: root.dark-mode;
-                        label: "02  Топология шин";
+                        label: "02  " + root.nav-topology;
                         active: root.current-page == "Топология шин";
                         activated => { root.current-page = "Топология шин"; root.topology-requested(); }
                     }
                     NavButton {
                     dark-mode: root.dark-mode;
-                        label: "03  Унификатор UDB";
+                        label: "03  " + root.nav-devices;
                         active: root.current-page == "Унификатор UDB";
                         activated => { root.current-page = "Унификатор UDB"; root.udb-requested(); }
                     }
                     NavButton {
                     dark-mode: root.dark-mode;
-                        label: "04  Пакеты драйверов";
+                        label: "04  " + root.stage-driver-evidence;
                         active: root.current-page == "Пакеты драйверов";
                         activated => { root.current-page = "Пакеты драйверов"; root.packages-requested(); }
                     }
                     NavButton {
                     dark-mode: root.dark-mode;
-                        label: "05  Лаборатория задержек";
+                        label: "05  " + root.stage-latency;
                         active: root.current-page == "Лаборатория задержек";
                         activated => { root.current-page = "Лаборатория задержек"; root.latency-requested(); }
                     }
                     NavButton {
                     dark-mode: root.dark-mode;
-                        label: "06  Time DAK";
+                        label: "06  " + root.nav-system;
                         active: root.current-page == "Time DAK";
                         activated => { root.current-page = "Time DAK"; root.snapshots-requested(); }
                     }
                     NavButton {
                     dark-mode: root.dark-mode;
-                        label: "07  Диагностика";
+                        label: "07  " + root.nav-diagnostics;
                         active: root.current-page == "Диагностика";
                         activated => { root.current-page = "Диагностика"; root.warnings-requested(); }
                     }
                     NavButton {
                     dark-mode: root.dark-mode;
-                        label: "08  Профили";
+                        label: "08  " + root.nav-profiles;
                         active: root.current-page == "Профили";
                         activated => { root.previous-page = root.current-page; root.current-page = "Профили"; }
                     }
                     NavButton {
                     dark-mode: root.dark-mode;
-                        label: "09  Журнал";
+                        label: "09  " + root.nav-file;
                         active: root.current-page == "Журнал";
                         activated => { root.current-page = "Журнал"; root.snapshots-requested(); }
                     }
 
                     Rectangle { vertical-stretch: 1; background: transparent; }
-                    Text { text: "EVIDENCE-FIRST WORKBENCH"; color: #FFFFFF; font-size: 10px; }
+                    Text { text: root.nav-evidence-first; color: #FFFFFF; font-size: 10px; }
                     Text { text: "Preview 0.1.0"; color: #FFFFFF; font-size: 11px; }
                 }
             }
@@ -396,7 +473,7 @@ export component MainWindow inherits Window {
                         spacing: root.width < 1180px ? 12px : 18px;
 
                     Text {
-                        text: root.current-page;
+                        text: root.page-title;
                         color: #FFFFFF;
                         font-size: root.width < 1180px ? 23px : 28px;
                     }
@@ -413,25 +490,25 @@ export component MainWindow inherits Window {
                                 padding: 16px;
                                 spacing: 12px;
                                 Text {
-                                    text: "INSPECTION ONLY · EVIDENCE BEFORE ACTION";
+                                    text: root.card-inspection-only;
                                     color: #090C10;
                                     font-size: 12px;
                                     font-weight: 800;
                                 }
                                 Text {
-                                    text: "STATIC WORKFLOW MAP · NOT LIVE PROGRESS";
+                                    text: root.card-static-workflow;
                                     color: #151B22;
                                     font-size: 11px;
                                     font-weight: 700;
                                 }
                                 Text {
-                                    text: "No qualified change broker is connected.";
+                                    text: root.card-broker-missing;
                                     color: #151B22;
                                     font-size: 12px;
                                     wrap: word-wrap;
                                 }
                                 Text {
-                                    text: "Privileged driver/device changes require a separately qualified broker.";
+                                    text: root.card-privileged-notice;
                                     color: #FB3640;
                                     font-size: 12px;
                                     wrap: word-wrap;
@@ -474,10 +551,10 @@ export component MainWindow inherits Window {
                             VerticalLayout {
                                 padding: root.width < 1180px ? 16px : 20px;
                                 spacing: 8px;
-                                Text { text: "УТИНЫЙ РАДАР ЗДОРОВЬЯ"; color: #FFFFFF; font-size: 11px; }
-                                Text { text: "Индекс здоровья пока не рассчитан"; color: #FFFFFF; font-size: 23px; }
+                                Text { text: root.health-title; color: #FFFFFF; font-size: 11px; }
+                                Text { text: root.health-not-calculated; color: #FFFFFF; font-size: 23px; }
                                 Text {
-                                    text: "Оценка появится только после получения полного набора проверяемых данных.";
+                                    text: root.health-awaiting-evidence;
                                     color: #FFFFFF;
                                     font-size: 13px;
                                 }
@@ -497,9 +574,9 @@ export component MainWindow inherits Window {
                                 VerticalLayout {
                                     padding: 16px;
                                     spacing: 8px;
-                                    Text { text: "ОБОРУДОВАНИЕ"; color: #FFFFFF; font-size: 11px; }
+                                    Text { text: root.inspector-equipment; color: #FFFFFF; font-size: 11px; }
                                     Text { text: root.scan-summary; color: #FFFFFF; font-size: 18px; }
-                                    Text { text: "PCI · USB · локальная инвентаризация"; color: #FFFFFF; font-size: 11px; }
+                                    Text { text: root.equipment-subtitle; color: #FFFFFF; font-size: 11px; }
                                 }
                             }
                             MetricCard {
@@ -550,7 +627,7 @@ export component MainWindow inherits Window {
                             VerticalLayout {
                                 padding: 18px;
                                 spacing: 12px;
-                                Text { text: "ЛОКАЛЬНАЯ ИНВЕНТАРИЗАЦИЯ"; color: #FFFFFF; font-size: 11px; }
+                                Text { text: root.inventory-title; color: #FFFFFF; font-size: 11px; }
                                 Text { text: root.status-text; color: #FFFFFF; font-size: 13px; }
                                 PrimaryAction {
                                     dark-mode: root.dark-mode;
@@ -570,7 +647,7 @@ export component MainWindow inherits Window {
                             VerticalLayout {
                                 padding: 12px;
                                 Text {
-                                    text: "Безопасный режим: приложение только читает сведения об оборудовании. Установка, удаление и перенастройка драйверов пока не выполняются.";
+                                    text: root.inventory-description;
                                     color: #FFFFFF;
                                     font-size: 12px;
                                 }
@@ -586,10 +663,10 @@ export component MainWindow inherits Window {
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
-                                Text { text: "НАСТРОЙКИ БЕЗОПАСНОГО РЕЖИМА"; color: #FFFFFF; font-size: 11px; }
-                                Text { text: "Локальная инвентаризация · только чтение"; color: #FFFFFF; font-size: 21px; }
+                                Text { text: root.safe-settings-title; color: #FFFFFF; font-size: 11px; }
+                                Text { text: root.safe-settings-subtitle; color: #FFFFFF; font-size: 21px; }
                                 Text {
-                                    text: "Изменение драйверов, установка пакетов и перенастройка устройств недоступны в текущей сборке. Интерфейс не имитирует операции, для которых ещё нет проверенного адаптера.";
+                                    text: root.safe-settings-description;
                                     color: #FFFFFF;
                                     font-size: 13px;
                                 }
@@ -612,12 +689,12 @@ export component MainWindow inherits Window {
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
-                                Text { text: "BUS TOPOLOGY EVIDENCE"; color: #FFFFFF; font-size: 11px; }
-                                Text { text: "PCI devices"; color: #FFFFFF; font-size: 12px; }
+                                Text { text: root.stage-bus-topology; color: #FFFFFF; font-size: 11px; }
+                                Text { text: root.stage-pci; color: #FFFFFF; font-size: 12px; }
                                 Text { text: root.pci-count; color: #FFFFFF; font-size: 24px; }
-                                Text { text: "USB devices"; color: #FFFFFF; font-size: 12px; }
+                                Text { text: root.stage-usb; color: #FFFFFF; font-size: 12px; }
                                 Text { text: root.usb-count; color: #FFFFFF; font-size: 24px; }
-                                Text { text: "All enumerated devices"; color: #FFFFFF; font-size: 12px; }
+                                Text { text: root.stage-all-devices; color: #FFFFFF; font-size: 12px; }
                                 Text { text: root.device-count; color: #FFFFFF; font-size: 24px; }
                                 PrimaryAction {
                                     dark-mode: root.dark-mode;
@@ -639,7 +716,7 @@ export component MainWindow inherits Window {
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
-                                Text { text: "DEVICE REGISTRY · READ ONLY"; color: #FFFFFF; font-size: 11px; }
+                                Text { text: root.stage-device-registry; color: #FFFFFF; font-size: 11px; }
                                 Text { text: root.device-list; color: #FFFFFF; font-size: 13px; }
                                 PrimaryAction {
                                     dark-mode: root.dark-mode;
@@ -660,8 +737,8 @@ export component MainWindow inherits Window {
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
-                                Text { text: "DRIVER PACKAGE EVIDENCE"; color: #FFFFFF; font-size: 11px; }
-                                Text { text: "Пакетная инвентаризация и доказательства совместимости"; color: #FFFFFF; font-size: 18px; }
+                                Text { text: root.stage-driver-evidence; color: #FFFFFF; font-size: 11px; }
+                                Text { text: root.stage-driver-subtitle; color: #FFFFFF; font-size: 18px; }
                                 Text { text: root.status-text; color: #FFFFFF; font-size: 13px; }
                                 PrimaryAction {
                                     dark-mode: root.dark-mode;
@@ -682,8 +759,8 @@ export component MainWindow inherits Window {
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
-                                Text { text: "LATENCY EVIDENCE"; color: #FFFFFF; font-size: 11px; }
-                                Text { text: "ETW / DPC / ISR"; color: #FFFFFF; font-size: 20px; }
+                                Text { text: root.stage-latency; color: #FFFFFF; font-size: 11px; }
+                                Text { text: root.stage-latency-subtitle; color: #FFFFFF; font-size: 20px; }
                                 Text { text: root.status-text; color: #FFFFFF; font-size: 13px; }
                                 PrimaryAction {
                                     dark-mode: root.dark-mode;
@@ -704,7 +781,7 @@ export component MainWindow inherits Window {
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
-                                Text { text: "SNAPSHOT & RECOVERY EVIDENCE"; color: #FFFFFF; font-size: 11px; }
+                                Text { text: root.stage-snapshot; color: #FFFFFF; font-size: 11px; }
                                 Text { text: root.status-text; color: #FFFFFF; font-size: 13px; }
                                 PrimaryAction {
                                     dark-mode: root.dark-mode;
@@ -732,7 +809,7 @@ export component MainWindow inherits Window {
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
-                                Text { text: "PROVIDER & INVENTORY WARNINGS"; color: #FFFFFF; font-size: 11px; }
+                                Text { text: root.stage-warnings; color: #FFFFFF; font-size: 11px; }
                                 Text { text: root.warnings-text; color: #FFFFFF; font-size: 13px; }
                                 PrimaryAction {
                                     dark-mode: root.dark-mode;
@@ -753,9 +830,9 @@ export component MainWindow inherits Window {
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 10px;
-                                Text { text: "LOCAL ACTIVITY RECEIPTS"; color: #FFFFFF; font-size: 11px; }
+                                Text { text: root.stage-activity; color: #FFFFFF; font-size: 11px; }
                                 Text { text: root.status-text; color: #FFFFFF; font-size: 13px; }
-                                Text { text: "Операции установки, удаления и системной перенастройки не выполняются."; color: #FFFFFF; font-size: 12px; }
+                                Text { text: root.activity-no-writes; color: #FFFFFF; font-size: 12px; }
                             }
                         }
                     } if root.current-page != "Обзор и пульс" && root.current-page != "Настройки"
@@ -773,17 +850,17 @@ export component MainWindow inherits Window {
                             VerticalLayout {
                                 padding: 20px;
                                 spacing: 8px;
-                                Text { text: "АДАПТЕР НЕ ПОДКЛЮЧЁН"; color: #FFFFFF; font-size: 11px; }
+                                Text { text: root.adapter-unavailable; color: #FFFFFF; font-size: 11px; }
                                 Text { text: root.current-page; color: #FFFFFF; font-size: 22px; }
                                 Text {
-                                    text: "У этого раздела пока нет активного системного провайдера в текущем Rust/Slint приложении. Интерфейс не подменяет отсутствующую операцию демонстрационными данными.";
+                                    text: root.adapter-unavailable-description;
                                     color: #FFFFFF;
                                     font-size: 13px;
                                 }
                             }
                         }
                         Text {
-                            text: "Недоступные действия остаются выключенными. Установка, удаление и изменение драйверов не выполняются.";
+                            text: root.unavailable-actions;
                             color: #FFFFFF;
                             font-size: 13px;
                         }
@@ -810,42 +887,42 @@ export component MainWindow inherits Window {
                     padding: 16px;
                     spacing: 9px;
 
-                    Text { text: "ИНСПЕКТОР"; color: #FFFFFF; font-size: 13px; font-weight: 700; }
-                    Text { text: "ОБОРУДОВАНИЕ"; color: #FFFFFF; font-size: 10px; }
+                    Text { text: root.inspector-title; color: #FFFFFF; font-size: 13px; font-weight: 700; }
+                    Text { text: root.inspector-equipment; color: #FFFFFF; font-size: 10px; }
                     Text { text: root.device-count; color: #FFFFFF; font-size: 25px; font-weight: 700; }
                     HorizontalLayout {
-                        Text { text: "PCI / PCIe"; color: #FFFFFF; font-size: 11px; }
+                        Text { text: root.inspector-pci; color: #FFFFFF; font-size: 11px; }
                         Rectangle { horizontal-stretch: 1; background: transparent; }
                         Text { text: root.pci-count; color: #FFFFFF; font-size: 12px; }
                     }
                     HorizontalLayout {
-                        Text { text: "USB"; color: #FFFFFF; font-size: 11px; }
+                        Text { text: root.inspector-usb; color: #FFFFFF; font-size: 11px; }
                         Rectangle { horizontal-stretch: 1; background: transparent; }
                         Text { text: root.usb-count; color: #FFFFFF; font-size: 12px; }
                     }
                     Rectangle { height: 1px; background: #FFFFFF; }
-                    Text { text: "ПОСЛЕДНЕЕ СКАНИРОВАНИЕ"; color: #FFFFFF; font-size: 10px; }
+                    Text { text: root.inspector-last-scan; color: #FFFFFF; font-size: 10px; }
                     Text {
                         text: root.scan-summary;
                         color: #FFFFFF;
                         font-size: 12px;
                         wrap: word-wrap;
                     }
-                    Text { text: "СПИСОК УСТРОЙСТВ"; color: #FFFFFF; font-size: 10px; }
+                    Text { text: root.inspector-devices; color: #FFFFFF; font-size: 10px; }
                     Text {
                         text: root.device-list;
                         color: #FFFFFF;
                         font-size: 10px;
                         wrap: word-wrap;
                     }
-                    Text { text: "СОСТОЯНИЕ АДАПТЕРА"; color: #FFFFFF; font-size: 10px; }
+                    Text { text: root.inspector-adapter; color: #FFFFFF; font-size: 10px; }
                     Text {
                         text: root.status-text;
                         color: #FFFFFF;
                         font-size: 11px;
                         wrap: word-wrap;
                     }
-                    Text { text: "ПРЕДУПРЕЖДЕНИЯ"; color: #FFFFFF; font-size: 10px; }
+                    Text { text: root.inspector-warnings; color: #FFFFFF; font-size: 10px; }
                     Text {
                         text: root.warnings-text;
                         color: #FFFFFF;
@@ -855,18 +932,18 @@ export component MainWindow inherits Window {
                     Rectangle { vertical-stretch: 1; background: transparent; }
                     PrimaryAction {
                     dark-mode: root.dark-mode;
-                        label: "Сканировать";
+                        label: root.inspector-scan;
                         width: 220px;
                         activated => { root.scan-requested(); }
                     }
                     PrimaryAction {
                     dark-mode: root.dark-mode;
-                        label: "Экспорт снимка";
+                        label: root.inspector-export;
                         width: 220px;
                         activated => { root.export-requested(); }
                     }
                     Text {
-                        text: "LOCAL · READ ONLY · NO DRIVER WRITES";
+                        text: root.footer-read-only;
                         color: #FFFFFF;
                         font-size: 9px;
                     }
@@ -888,7 +965,7 @@ export component MainWindow inherits Window {
                 }
                 Rectangle { horizontal-stretch: 1; background: transparent; }
                 Text {
-                    text: "DAK · OPlague · READ ONLY";
+                    text: root.footer-product;
                     color: #FFFFFF;
                     font-size: 10px;
                     vertical-alignment: center;
