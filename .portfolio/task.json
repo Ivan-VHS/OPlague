@@ -1,13 +1,14 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-dak-anthem-mobile-os-platform",
+  "task_id": "2027-01-01-rift-warden-reaper-dak",
   "repository": "Ivan-VHS/OPlague",
-  "contribution": "Define signed driver and device-package inventory evidence for DAK Anthem, binding payload hashes, publisher trust, ABI, capabilities and exact target profile without authorizing installation or firmware writes.",
+  "contribution": "Define fail-closed Rift Warden asset-package evidence admission bound to package digest, publisher, signature state, read-only policy and exact target profile.",
   "deliverables": [
-    "docs/DAK_ANTHEM_DRIVER_TRUST_V1.md",
-    "docs/DAK_ANTHEM_DRIVER_EVIDENCE_V1.schema.json",
+    "policy/rift_warden/package_trust.rpr",
+    "tests/rift_warden_package_trust.rpr",
+    "docs/RIFT_WARDEN_ASSET_TRUST_V1.md",
     ".portfolio/task.json"
   ],
-  "evidence": "Driver trust contract committed to main: document 33a26cc11217957cda25147b702482af198e39c9 and schema 5a6baa6efb92481e6f3f51f424b41df706fea0c4. No driver package was signed or installed.",
+  "evidence": "Reaper asset trust policy, conformance fixture and ownership documentation are committed on feat/rift-warden-reaper-2027-01-01. Signature verification, scanning, signing and installation remain external trusted-provider responsibilities; no package was signed or installed. Reaper VM execution is pending.",
   "status": "implemented"
 }
