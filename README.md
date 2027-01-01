@@ -1,4 +1,4 @@
-# OPlague: Device and Driver Management Workbench
+# OPlague — Windows Device & Driver Management Workbench
 
 > A Windows-first workbench for inspecting device, driver and package evidence, with explicitly approved and audited management actions.
 
@@ -6,16 +6,16 @@
 
 ## What it does
 
-- Collects present Windows Plug and Play device records through a fixed, read-only query.
-- Inspects INF metadata and ZIP package structure with bounded file, path, entry and decompression limits.
-- Validates UDRV manifests, payload inventories, declared sizes and hashes without executing package payloads.
-- Produces ordered inspection reports and reproducible summary fingerprints.
-- Compares normalized device profiles and creates candidate compatibility links only from exact hardware-ID matches.
-- Offers an opt-in native metric cross-check through the Pytyliki ABI.
+- **Device inventory:** collect Windows Plug-and-Play identity, status, and manufacturer metadata.
+- **Driver-package inspection:** parse INF, ZIP, and UDRV inputs with limits on paths, entries, sizes, and decompression.
+- **Integrity evidence:** validate manifests, file inventories, declared sizes, hashes, and selected Authenticode metadata.
+- **Compatibility review:** compare normalized hardware IDs and create candidate relations for manual review.
+- **Local evidence:** preserve ordered inspection results and summary fingerprints in local records.
+- **Controlled management:** support selected PnP device actions and signed INF workflows through the Windows management path.
 
 ## Safety model
 
-Inspection is non-mutating by default. Candidate compatibility is evidence for review, not a driver recommendation or certification. PnP and Driver Store changes are separate transactions that require explicit approval and an auditable record. A package present on disk is not automatically trusted or installed.
+Inspection does not execute package payloads, load inspected DLLs, or change device state. A matching hardware ID is evidence for review, not a complete compatibility certification. A hash identifies bytes; it is not a publisher signature, and a valid signature does not prove that a driver is safe.
 
 ## Quick start
 
