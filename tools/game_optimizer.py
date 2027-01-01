@@ -273,6 +273,159 @@ def collect_nvidia_telemetry(
     }
 
 
+def _nested_value(record: dict[str, Any], *paths: str) -> Any:
+    """Return the first present value from a dotted, case-insensitive path."""
+    for path in paths:
+        current: Any = record
+        for part in path.split("."):
+            if not isinstance(current, dict):
+                current = None
+                break
+            key = next((item for item in current if str(item).casefold() == part.casefold()), None)
+            current = current.get(key) if key is not None else None
+        if current is not None:
+            return current
+    return None
+
+
+def _amd_metric_number(value: Any) -> tuple[int | float | None, str]:
+    """Read an AMD-SMI scalar while retaining its reported unit."""
+    unit = ""
+    if isinstance(value, dict):
+        unit = str(value.get("unit") or "")
+        value = value.get("value")
+    return _number_or_none(value, integer=False), unit.strip().casefold()
+
+
+def _amd_memory_mib(value: Any) -> int | None:
+    number, unit = _amd_metric_number(value)
+    if number is None:
+        return None
+    if unit in {"b", "byte", "bytes"}:
+        number /= 1024.0 * 1024.0
+    elif unit in {"gb", "gib"}:
+        number *= 1024.0
+    elif unit in {"mb", "mib"}:
+        pass
+    else:
+        # Do not guess whether an unlabelled AMD counter is bytes or MiB.
+        return None
+    if not math.isfinite(number) or number < 0:
+        return None
+    return int(number)
+
+
+def _amd_rows(payload: Any) -> list[dict[str, Any]]:
+    if isinstance(payload, dict):
+        for key in ("gpus", "GPU", "gpu"):
+            value = payload.get(key)
+            if isinstance(value, list):
+                payload = value
+                break
+        else:
+            payload = [payload] if any(str(key).casefold() == "gpu" for key in payload) else []
+    if not isinstance(payload, list):
+        return []
+    return [
+        row for row in payload
+        if isinstance(row, dict) and _nested_value(row, "gpu", "gpu_id") is not None
+    ][:16]
+
+
+def collect_amd_telemetry(
+    runner: PowerRunner | None = None,
+) -> dict[str, Any]:
+    """Read AMD GPU sensors through the read-only AMD SMI JSON interface."""
+    command = shutil.which("amd-smi")
+    if not command:
+        return {
+            "provider": "amd-smi",
+            "captured_at": utc_now(),
+            "available": False,
+            "reason": "amd-smi was not found on PATH",
+            "gpus": [],
+        }
+
+    static_result = _run([command, "static", "--json"], runner)
+    metric_result = _run([command, "metric", "--json"], runner)
+    if static_result.returncode or metric_result.returncode:
+        return {
+            "provider": "amd-smi",
+            "captured_at": utc_now(),
+            "available": False,
+            "reason": (
+                (static_result.stderr or metric_result.stderr or "AMD SMI query failed").strip()
+            ),
+            "gpus": [],
+        }
+    try:
+        static_rows = _amd_rows(json.loads(static_result.stdout or "[]"))
+        metric_rows = _amd_rows(json.loads(metric_result.stdout or "[]"))
+    except json.JSONDecodeError as exc:
+        return {
+            "provider": "amd-smi",
+            "captured_at": utc_now(),
+            "available": False,
+            "reason": f"AMD SMI returned invalid JSON: {exc}",
+            "gpus": [],
+        }
+
+    metrics_by_id = {
+        str(_nested_value(row, "gpu", "gpu_id")): row for row in metric_rows
+    }
+    gpus: list[dict[str, Any]] = []
+    for index, static in enumerate(static_rows):
+        gpu_id = str(_nested_value(static, "gpu", "gpu_id"))
+        metric = metrics_by_id.get(gpu_id, {})
+        name = _nested_value(static, "asic.market_name", "asic.name", "name")
+        driver = _nested_value(static, "driver.version", "driver.driver_version",
+                                "driver.version_string")
+        temperature, _ = _amd_metric_number(_nested_value(
+            metric, "temperature.edge", "temperature.hotspot"))
+        utilization, _ = _amd_metric_number(_nested_value(
+            metric, "usage.gfx_activity", "usage.gpu_activity"))
+        power, _ = _amd_metric_number(_nested_value(
+            metric, "power.socket_power", "power.current_power"))
+        graphics_clock, _ = _amd_metric_number(_nested_value(
+            metric, "clock.gfx_0.clk", "clock.gfx.clk",
+            "clock.apu_average_gfxclk_frequency"))
+        memory_clock, _ = _amd_metric_number(_nested_value(
+            metric, "clock.mem_0.clk", "clock.mem.clk"))
+        memory_used = _amd_memory_mib(_nested_value(
+            metric, "mem_usage.used_vram", "vram.used_vram", "memory.used"))
+        memory_total = _amd_memory_mib(_nested_value(
+            metric, "mem_usage.total_vram", "vram.total_vram", "memory.total"))
+
+        gpus.append({
+            "name": str(name or f"AMD GPU {gpu_id or index}").strip(),
+            "driver_version": str(driver or "unknown").strip(),
+            "temperature_c": _number_or_none(temperature, integer=True),
+            "utilization_pct": _number_or_none(utilization, integer=True),
+            "memory_used_mib": memory_used,
+            "memory_total_mib": memory_total,
+            "power_w": _number_or_none(power),
+            "graphics_clock_mhz": _number_or_none(graphics_clock, integer=True),
+            "memory_clock_mhz": _number_or_none(memory_clock, integer=True),
+        })
+
+    return {
+        "provider": "amd-smi",
+        "captured_at": utc_now(),
+        "available": bool(gpus),
+        "reason": None if gpus else "AMD SMI returned no GPU records",
+        "gpus": gpus,
+    }
+
+
+def collect_gpu_telemetry(
+    runner: PowerRunner | None = None,
+) -> dict[str, Any]:
+    """Prefer NVIDIA on mixed workstations, then fall back to AMD SMI."""
+    if shutil.which("nvidia-smi"):
+        return collect_nvidia_telemetry(runner)
+    return collect_amd_telemetry(runner)
+
+
 def create_gpu_telemetry_snapshot(
     *,
     telemetry: dict[str, Any] | None = None,
@@ -281,16 +434,17 @@ def create_gpu_telemetry_snapshot(
 ) -> dict[str, Any]:
     """Export one bounded, read-only GPU sensor snapshot for DAK/Reaper.
 
-    The exporter preserves unsupported sensors as null. It never reads or writes
-    GPU registers and never applies clocks, voltage, fan or power changes.
+    Unsupported sensors stay null. No GPU register reads/writes or device
+    tuning commands are issued by this adapter.
     """
     if output_path is not None and directory is not None:
         raise ValueError("Pass output_path or directory, not both")
 
-    source = telemetry if telemetry is not None else collect_nvidia_telemetry()
-    if not isinstance(source, dict) or source.get("provider") != "nvidia-smi":
-        raise ValueError("GPU telemetry must come from the read-only nvidia-smi provider")
+    source = telemetry if telemetry is not None else collect_gpu_telemetry()
+    if not isinstance(source, dict) or source.get("provider") not in {"nvidia-smi", "amd-smi"}:
+        raise ValueError("GPU telemetry must come from a supported read-only vendor provider")
 
+    provider = str(source["provider"])
     captured_at = source.get("captured_at")
     if not isinstance(captured_at, str) or not captured_at.strip():
         captured_at = utc_now()
@@ -352,7 +506,7 @@ def create_gpu_telemetry_snapshot(
         "schema": "oplage.gpu-telemetry.v1",
         "snapshot_id": str(uuid.uuid4()),
         "captured_at": captured_at,
-        "source": {"provider": "nvidia-smi", "mode": "read_only"},
+        "source": {"provider": provider, "mode": "read_only"},
         "available": available,
         "reason": reason if not available else None,
         "controls_performed": False,
@@ -369,7 +523,6 @@ def create_gpu_telemetry_snapshot(
     _atomic_write_json(path, payload)
     payload["snapshot_path"] = str(path)
     return payload
-
 
 
 def collect_windows_reliability_events(

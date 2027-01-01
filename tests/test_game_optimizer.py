@@ -78,6 +78,50 @@ class GameOptimizerTests(unittest.TestCase):
         self.assertEqual(gpu["memory_used_mib"], 4096)
         self.assertEqual(gpu["power_w"], 93.5)
 
+    def test_amd_smi_json_telemetry_maps_supported_metrics_without_guessing(self):
+        static_payload = [{
+            "gpu": 0,
+            "asic": {"market_name": "AMD Radeon RX 7900 XTX"},
+            "driver": {"version": "6.10.5"},
+        }]
+        metric_payload = [{
+            "gpu": 0,
+            "temperature": {"edge": {"value": 51, "unit": "C"}},
+            "usage": {"gfx_activity": {"value": 38, "unit": "%"}},
+            "mem_usage": {
+                "used_vram": {"value": 2048, "unit": "MiB"},
+                "total_vram": {"value": 24576, "unit": "MiB"},
+            },
+            "power": {"socket_power": {"value": 220, "unit": "W"}},
+            "clock": {"gfx_0": {"clk": {"value": 2100, "unit": "MHz"}}},
+        }]
+        class Completed:
+            returncode = 0
+            stderr = ""
+            def __init__(self, stdout):
+                self.stdout = stdout
+        def runner(command, **kwargs):
+            if command[1] == "static":
+                return Completed(json.dumps(static_payload))
+            return Completed(json.dumps(metric_payload))
+        with patch.object(gaming.shutil, "which", side_effect=lambda name: "amd-smi" if name == "amd-smi" else None):
+            result = gaming.collect_amd_telemetry(runner)
+        gpu = result["gpus"][0]
+        self.assertTrue(result["available"])
+        self.assertEqual(result["provider"], "amd-smi")
+        self.assertEqual(gpu["name"], "AMD Radeon RX 7900 XTX")
+        self.assertEqual(gpu["driver_version"], "6.10.5")
+        self.assertEqual(gpu["temperature_c"], 51)
+        self.assertEqual(gpu["utilization_pct"], 38)
+        self.assertEqual(gpu["memory_used_mib"], 2048)
+        self.assertEqual(gpu["memory_total_mib"], 24576)
+        self.assertEqual(gpu["power_w"], 220)
+        self.assertEqual(gpu["graphics_clock_mhz"], 2100)
+        self.assertIsNone(gpu["memory_clock_mhz"])
+
+    def test_amd_memory_without_a_unit_remains_unknown(self):
+        self.assertIsNone(gaming._amd_memory_mib({"value": 4096}))
+
     def test_nvidia_telemetry_keeps_missing_values_unknown(self):
         class Completed:
             returncode = 0
@@ -313,6 +357,32 @@ class GpuTelemetryExportTests(unittest.TestCase):
         self.assertFalse(result["available"])
         self.assertEqual(result["gpus"], [])
         self.assertEqual(result["reason"], "nvidia-smi was not found")
+
+    def test_amd_provider_is_preserved_in_exported_snapshot(self):
+        sample = {
+            "provider": "amd-smi",
+            "captured_at": "2026-12-30T10:00:00+00:00",
+            "available": True,
+            "reason": None,
+            "gpus": [{
+                "name": "AMD Radeon RX 7900 XTX",
+                "driver_version": "6.10.5",
+                "temperature_c": 51,
+                "utilization_pct": 38,
+                "memory_used_mib": 2048,
+                "memory_total_mib": 24576,
+                "power_w": 220,
+                "graphics_clock_mhz": 2100,
+                "memory_clock_mhz": None,
+            }],
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            result = gaming.create_gpu_telemetry_snapshot(
+                telemetry=sample, output_path=Path(folder) / "amd.json"
+            )
+        self.assertEqual(result["source"]["provider"], "amd-smi")
+        self.assertFalse(result["controls_performed"])
+        self.assertEqual(result["gpus"][0]["name"], "AMD Radeon RX 7900 XTX")
 
     def test_rejects_ambiguous_destination_arguments(self):
         with tempfile.TemporaryDirectory() as folder:
