@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "project": "OPlague",
+  "creative_focus": "Trustworthy explanatory media for Windows device inventory, driver-package inspection, compatibility review and user education. Synthetic pictures must never be presented as real hardware evidence.",
+  "modalities": {
+    "image": {
+      "min_long_edge_px": 1280,
+      "preferred_formats": [
+        "png",
+        "webp"
+      ],
+      "preferred_quality": "high for manuals; max for hero imagery",
+      "alpha_policy": "preserve transparent callouts"
+    },
+    "gif": {
+      "min_frames": 8,
+      "max_frames": 16,
+      "min_short_edge_px": 480,
+      "frame_duration_ms": 100,
+      "loop_policy": "short loop for UI demonstrations only"
+    },
+    "video": {
+      "min_width_px": 1920,
+      "min_height_px": 1080,
+      "min_fps": 30,
+      "preferred_video_codecs": [
+        "h264",
+        "prores"
+      ],
+      "require_audio": false,
+      "inspect_with": "ffprobe"
+    },
+    "audio": {
+      "min_sample_rate_hz": 48000,
+      "min_channels": 2,
+      "min_bit_depth": 24,
+      "preferred_format": "wav",
+      "peak_ceiling_dbfs": -1,
+      "inspect_with": "ffprobe or Python wave"
+    }
+  },
+  "provider_capabilities": {
+    "image": "GPT Image 2.6 is suitable for conceptual diagrams, documentation illustrations and non-evidentiary mockups.",
+    "gif": "GPT Image 2.6 supports animated GIF output up to 16 frames; keep UI labels and device shapes stable.",
+    "video": "Sora Web/App and API were discontinued in 2026. Use a configured local or external video renderer for product demonstrations.",
+    "audio": "ChatGPT Work sound generation is interactive and not a public API; supports instrumental music, effects, ambience and speech."
+  },
+  "modality_directions": {
+    "image": "Use generic, clearly labeled conceptual device and driver-package illustrations. Never invent serial numbers, hardware IDs, certificates, signatures or device status.",
+    "gif": "Animate inspection steps without implying that the generated UI is a live device scan. Keep all labels clearly marked as illustrative.",
+    "video": "Use screen captures from a known test environment for real product behavior; mark simulated screens and sample devices as synthetic.",
+    "audio": "Use concise narration and subtle interface sounds; keep speech intelligible and avoid exaggerated alarms."
+  },
+  "project_guardrails": [
+    "Generated media is never a device inventory, signed package, Authenticode result or compatibility certification.",
+    "Never generate realistic fake serials, hardware IDs, digital signatures, security warnings or Windows trust dialogs as evidence.",
+    "Device-changing operations remain separate, explicit and authorized; media generation is not an administrative action."
+  ],
+  "privacy": {
+    "default": "local-first",
+    "upload": "only explicit and authorized",
+    "secrets": "never store provider credentials in source or media manifests"
+  }
+}
