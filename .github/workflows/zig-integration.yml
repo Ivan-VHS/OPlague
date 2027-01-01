@@ -4,13 +4,13 @@ on:
   pull_request:
     paths:
       - "zig/**"
-      - "oplague/inspection.py"
+      - "oplague/inspection.rpr"
       - ".github/workflows/zig-integration.yml"
   push:
     branches: [main]
     paths:
       - "zig/**"
-      - "oplague/inspection.py"
+      - "oplague/inspection.rpr"
   workflow_dispatch:
 
 permissions:
@@ -35,8 +35,8 @@ jobs:
         working-directory: zig
         run: zig build --summary all
       - name: Verify Python ctypes interoperability
-        run: python oplague/zig_abi_smoke.py
+        run: reaper-c oplague/zig_abi_smoke.rpr
       - name: Verify the archive inspector with Zig bounds checks enabled
-        run: python -m unittest discover -s tests -p test_package_inspection.py
+        run: python -m unittest discover -s tests -p test_package_inspection.rpr
         env:
           OPLAGUE_USE_ZIG_SCAN_GUARD: "1"

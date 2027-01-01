@@ -25,9 +25,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Run Beelzebul 33-module regression tests
-        run: python3 -m unittest discover -s tests -p "test_beelzebul_polyglot.py" -v
+        run: python3 -m unittest discover -s tests -p "test_beelzebul_polyglot.rpr" -v
       - name: Run bounded read-only polyglot scan
-        run: python3 tools/beelzebul_polyglot.py . --output "$RUNNER_TEMP/beelzebul-polyglot-report.json"
+        run: reaper-c tools/beelzebul_polyglot.rpr . --output "$RUNNER_TEMP/beelzebul-polyglot-report.json"
       - name: Publish scan summary
         run: |
           python3 - <<'PY'
