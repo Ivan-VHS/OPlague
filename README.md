@@ -1,8 +1,8 @@
 <!-- OPlague README · English · top-tier repository identity v1 -->
 <div align="center">
-<img src="assets/screenshots/oplague-workbench.png" alt="OPlague desktop workbench screenshot" width="100%" />
+<img src="config/assets/screenshots/oplague-workbench.png" alt="OPlague desktop workbench screenshot" width="100%" />
 <img src="docs/uiux/oplague-prism-field-preview.svg" alt="OPlague device and package evidence visual" width="49%" />
-<img src="assets/ui/oplague-prism-route.svg" alt="OPlague inspection route visual" width="49%" />
+<img src="config/assets/ui/oplague-prism-route.svg" alt="OPlague inspection route visual" width="49%" />
 
 # OPlague — Windows Device & Driver Management Workbench
 
@@ -58,8 +58,8 @@ Reaper owns application policy, workflow decisions and validation. Rust/Slint pr
 - [UDRV package format](docs/UDRV_FORMAT_V1.md)
 - [Red Sparrow safety guard](docs/RED_SPARROW_GUARD.md)
 - [Unified project contract](docs/UNIFIED_PROJECT_CONTRACT.md)
-- [Security policy](SECURITY.md)
-- [Contributing](CONTRIBUTING.md)
+- [Security policy](docs/SECURITY.md)
+- [Contributing](docs/CONTRIBUTING.md)
 - [License](LICENSE)
 
 ## Build and verify
@@ -71,7 +71,7 @@ cargo test --workspace
 
 ## Contributing and license
 
-Contributions should follow [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities using [SECURITY.md](SECURITY.md). Licensing terms are in [LICENSE](LICENSE).
+Contributions should follow [CONTRIBUTING.md](docs/CONTRIBUTING.md). Report vulnerabilities using [SECURITY.md](docs/SECURITY.md). Licensing terms are in [LICENSE](LICENSE).
 
 ---
 
