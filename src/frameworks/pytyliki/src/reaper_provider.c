@@ -55,6 +55,7 @@ int32_t oplage_reaper_read_only_action_v1(const char *action) {
 
 
 #include "reaper/provider_sdk_v1.h"
+#include <string.h>
 
 static ReaperTypedStatus oplage_action_allowed_handler(
     void *context, const ReaperTypedValue *arguments, size_t count, ReaperTypedValue *result
@@ -65,8 +66,15 @@ static ReaperTypedStatus oplage_action_allowed_handler(
         arguments[0].as.text.data == NULL ||
         arguments[0].as.text.length > UINT32_MAX)
         return REAPER_TYPED_INVALID_ARGUMENT;
-    const int32_t allowed = oplage_fw_read_only_action_v1(
-        arguments[0].as.text.data, (uint32_t)arguments[0].as.text.length);
+    char action[129];
+    if (arguments[0].as.text.data == NULL ||
+        arguments[0].as.text.length == 0U ||
+        arguments[0].as.text.length >= sizeof(action) ||
+        memchr(arguments[0].as.text.data, '\\0', arguments[0].as.text.length) != NULL)
+        return REAPER_TYPED_INVALID_ARGUMENT;
+    memcpy(action, arguments[0].as.text.data, arguments[0].as.text.length);
+    action[arguments[0].as.text.length] = '\\0';
+    const int32_t allowed = oplage_reaper_read_only_action_v1(action);
     result->kind = REAPER_TYPED_BOOL;
     result->flags = 0U;
     result->as.boolean = allowed != 0 ? 1U : 0U;
