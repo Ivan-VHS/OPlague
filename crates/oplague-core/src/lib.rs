@@ -4,6 +4,8 @@
 
 pub mod assembly;
 pub mod preservation;
+/// Read-only PE/DLL metadata inspection for driver-package evidence.
+pub mod pe_image;
 pub mod sensors;
 /// Guarded install, update and rollback planning for platform driver adapters.
 pub mod driver_transaction;
