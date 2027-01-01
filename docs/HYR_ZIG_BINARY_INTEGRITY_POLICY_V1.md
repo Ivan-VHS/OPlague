@@ -22,3 +22,9 @@ Compiler installation and compilation occur in the ordinary CI job context. No i
 ## Acceptance
 
 Reject an unpinned compiler, unsigned/unverifiable archive, mismatched digest, unknown target or release receipt missing the source commit.
+
+## Runtime expansion and hardware evidence
+
+The newer HYR C17 modules add input normalization, fighting-game geometry, utility AI, particles, camera framing and deterministic system ordering. These are CPU/runtime capabilities, not graphics-driver evidence. A particle draw list or camera projection does not prove Vulkan, Direct3D, OpenGL or WebGPU capability.
+
+Any later GPU backend must be admitted only after a target-specific provider creates a device/resource set, submits a bounded frame, handles device/surface loss and passes its own conformance suite. Keep compiler/archive provenance separate from device-driver qualification.
