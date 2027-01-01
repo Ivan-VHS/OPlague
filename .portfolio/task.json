@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-dak-anthem-mobile-os-platform",
+  "task_id": "2027-01-01-hyr-cinematic-render-graph-v1",
   "repository": "Ivan-VHS/OPlague",
-  "contribution": "Define signed driver and device-package inventory evidence for DAK Anthem, binding payload hashes, publisher trust, ABI, capabilities and exact target profile without authorizing installation or firmware writes.",
+  "contribution": "Define strict GPU adapter qualification evidence for vendor/device/driver/API versions, shader compiler identity, capability bits, device-loss state and test receipts; do not treat an advertised feature as hardware-certified.",
   "deliverables": [
-    "docs/DAK_ANTHEM_DRIVER_TRUST_V1.md",
-    "docs/DAK_ANTHEM_DRIVER_EVIDENCE_V1.schema.json",
+    "schemas/hyr-render-backend-evidence.v1.schema.json",
+    "docs/HYR_RENDER_BACKEND_QUALIFICATION_V1.md",
     ".portfolio/task.json"
   ],
-  "evidence": "Driver trust contract committed to main: document 33a26cc11217957cda25147b702482af198e39c9 and schema 5a6baa6efb92481e6f3f51f424b41df706fea0c4. No driver package was signed or installed.",
-  "status": "implemented"
+  "status": "implemented",
+  "evidence": "Added a versioned qualification schema and protocol on the task branch. No physical GPU/driver qualification was performed; schema validation and target hardware tests remain pending."
 }
