@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-hyr-replay-zig-foundation",
+  "task_id": "2027-01-01-hyr-zig-native-profile",
   "repository": "Ivan-VHS/OPlague",
   "contribution": "Define the read-only device and driver evidence boundary for future HopeYouRise editor GPU providers; capability inventory cannot authorize device access or claim a qualified renderer.",
   "deliverables": [
     "docs/HYR_ZIG_BINARY_INTEGRITY_POLICY_V1.md",
     "docs/HYR_EDITOR_GPU_QUALIFICATION_BOUNDARY_V1.md"
   ],
-  "evidence": "Artifact commit dfd73ac1515b9d08251083047965711203a28f5c adds schemas/hyr-replay-target-evidence.v1.schema.json on feat/hyr-replay-foundation-2027-01-01. This repository-specific contribution is implemented; repository-specific validation and the Reaper portfolio gate remain pending.",
+  "evidence": "The two repository-specific GPU/device evidence deliverables are present on the default branch. This record is aligned to Reaper's canonical 2027-01-01-hyr-zig-native-profile task; no hardware qualification is asserted.",
   "status": "implemented"
 }
