@@ -1,0 +1,16 @@
+# Reciprocal Reaper portfolio gateway tests for Ivan-VHS/OPlague.
+import "../portfolio_gateway_v1.rpr" as gateway
+
+make profile := gateway["portfolio_gateway_profile_v1"]()
+assert(profile["schema"] == "reaper.peer-portfolio-gateway/v1", "peer gateway schema")
+assert(profile["repository_id"] == "oplague", "stable peer identity")
+assert(profile["repository"] == "Ivan-VHS/OPlague", "full repository identity")
+assert(profile["reaper_ingress"] == "reaper.portfolio-gateway/v1", "central Reaper ingress")
+assert(profile["domain_owner"] == "Ivan-VHS/OPlague", "domain ownership stays local")
+assert(gateway["validate_portfolio_gateway_v1"]()[0], "peer operation catalogue validates")
+assert(gateway["operation_is_registered_v1"]("device.snapshot.validate"), "registered operation device.snapshot.validate")
+assert(gateway["operation_is_registered_v1"]("package.inspect.plan"), "registered operation package.inspect.plan")
+assert(not gateway["operation_is_registered_v1"]("host.shell.execute"), "unknown host effects are not exposed")
+assert(size(profile["native_boundaries"]) > 0, "native and domain boundaries remain explicit")
+assert(size(profile["denied_operations"]) > 0, "unsafe or provider-owned effects are explicitly denied")
+emit "REAPER_PEER_GATEWAY_OPLAGUE_V1:PASS"
