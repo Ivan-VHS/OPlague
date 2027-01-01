@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "policy_id": "oplag-hyr-vfx-provider-package-inspection.v1",
+  "purpose": "Read-only inspection profile for optional HopeYouRise VFX draw-provider artifacts.",
+  "applies_to": "user-mode presentation libraries and their distribution packages",
+  "package_limits": {
+    "max_file_count": 64,
+    "max_single_file_bytes": 67108864,
+    "max_total_unpacked_bytes": 134217728,
+    "reject_path_traversal": true,
+    "reject_duplicate_normalized_paths": true,
+    "reject_symlink_escape": true
+  },
+  "integrity": {
+    "require_sha256_inventory": true,
+    "require_manifest_signature_for_release": true,
+    "unknown_signer": "manual-review",
+    "hash_mismatch": "reject",
+    "manifest_file_inventory_must_match": true
+  },
+  "runtime_policy": {
+    "required_provider_abi": 1,
+    "automatic_loading": false,
+    "automatic_enable": false,
+    "network_capability": false,
+    "kernel_driver_capability": false,
+    "privilege_escalation": false,
+    "provider_input": "immutable particle draw snapshot",
+    "provider_world_write_access": false
+  },
+  "evidence": {
+    "record_package_hashes": true,
+    "record_signature_result": true,
+    "record_abi_version": true,
+    "record_limit_violations": true,
+    "record_review_decision": true
+  },
+  "note": "This is a package-inspection and trust policy. It does not install drivers, execute the provider, or claim runtime sandbox enforcement."
+}
