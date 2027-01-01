@@ -652,9 +652,8 @@ Contributions should follow [CONTRIBUTING.md](docs/CONTRIBUTING.md). Report vuln
 
 </details>
 
-
 ---
 
 > “先验其证，后动其器。”
-
-<sub>项目箴言 · A project-specific maxim.</sub>
+>
+> 先验证据，再操作设备。
