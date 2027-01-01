@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "task_id": "2027-01-01-hyr-reaper-runtime-expansion-v2",
+  "repository": "Ivan-VHS/OPlague",
+  "contribution": "Define a fail-closed graphics backend admission model for HYR runtime v2, distinguishing Reaper frame-graph policy from discovered devices, created devices, actual presentation and qualified backend evidence.",
+  "deliverables": [
+    "docs/HYR_RUNTIME_V2_BACKEND_ADMISSION.md"
+  ],
+  "evidence": "GitHub commit 33d7b7d85d26d9fe89e8ac9584be294705c82100 adds the runtime-v2 backend admission boundary. It does not claim a new Vulkan/D3D/Metal/WebGPU backend or hardware qualification.",
+  "status": "implemented"
+}
