@@ -79,12 +79,23 @@ def _safe_archive_name(name: str) -> None:
     trimmed = normalized[:-1] if normalized.endswith("/") else normalized
     parts = trimmed.split("/")
     parsed = PurePosixPath(trimmed)
+    invalid_windows_name = any(
+        any(ord(character) < 32 or character in '<>:"|?*' for character in part)
+        or part.endswith((".", " "))
+        or part.split(".", 1)[0].rstrip(" ").upper() in {
+            "CON", "PRN", "AUX", "NUL",
+            *(f"COM{index}" for index in range(1, 10)),
+            *(f"LPT{index}" for index in range(1, 10)),
+        }
+        for part in parts
+    )
     if (
         not trimmed
         or any(part in {"", ".", ".."} for part in parts)
         or parsed.is_absolute()
         or "\x00" in normalized
         or re.match(r"^[A-Za-z]:", normalized)
+        or invalid_windows_name
     ):
         raise ValueError(f"Unsafe archive path detected: {name}")
 

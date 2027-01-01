@@ -60,6 +60,23 @@ class PackageInspectionTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Unsafe archive path"):
                     inspect_package(path)
 
+    def test_windows_device_names_and_stream_paths_are_rejected(self) -> None:
+        unsafe_names = (
+            "NUL.txt",
+            "folder/CON.inf",
+            "folder/COM1.cat",
+            "folder/LPT9.sys",
+            "folder/payload:stream.inf",
+            "folder/trailing./driver.inf",
+            "folder/trailing /driver.inf",
+            "folder/bad?.inf",
+        )
+        for name in unsafe_names:
+            with self.subTest(name=name):
+                path = self.make_zip("unportable.zip", [(name, b"payload")])
+                with self.assertRaisesRegex(ValueError, "Unsafe archive path"):
+                    inspect_package(path)
+
     def test_symlink_members_are_flagged_but_never_read(self) -> None:
         path = self.root / "symlink.zip"
         info = zipfile.ZipInfo("linked.inf")
