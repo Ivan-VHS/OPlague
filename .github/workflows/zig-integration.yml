@@ -17,23 +17,25 @@ permissions:
   contents: read
 
 jobs:
-  src/zig:
+  zig_integration:
     name: Zig 0.17.1 / format, tests, archive
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Set up native Reaper compiler
+        uses: Ivan-VHS/Reaper/.github/actions/setup-reaper@fix/native-reaper-ci-bootstrap-20270101
       - uses: mlugg/setup-zig@v2.2.1
         with:
           version: 0.17.1
       - name: Format
         working-directory: src/zig
-        run: src/zig fmt --check build.zig src/root.zig
+        run: zig fmt --check build.zig src/root.zig
       - name: Unit tests
         working-directory: src/zig
-        run: src/zig build test --summary all
+        run: zig build test --summary all
       - name: Build static library
         working-directory: src/zig
-        run: src/zig build --summary all
+        run: zig build --summary all
       - name: Verify Python ctypes interoperability
         run: reaper-c src/oplague/zig_abi_smoke.rpr
       - name: Verify the archive inspector with Zig bounds checks enabled
