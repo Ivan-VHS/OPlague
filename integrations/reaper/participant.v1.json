@@ -1,0 +1,53 @@
+{
+  "schema": "ivan-vhs.reaper-participant.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/OPlague",
+  "repository_id": "oplague",
+  "coordinator": "Ivan-VHS/Reaper",
+  "coordinator_entrypoint": "reaper/portfolio_gateway.rpr",
+  "portfolio_registry": "ecosystem/portfolio.v1.json",
+  "protocol": "ivan-vhs.reaper-peer.v1",
+  "adapter_entrypoint": "integrations/reaper/adapter.rpr",
+  "conformance_entrypoint": "integrations/reaper/tests/adapter_conformance.rpr",
+  "role": "Windows device, driver-package and compatibility workbench",
+  "domain_authority": "This repository remains the authoritative owner of its domain implementation and data.",
+  "state": "contract-only",
+  "discovery_mode": "metadata-only",
+  "execution_enabled": false,
+  "default_effects": "deny",
+  "capabilities": [
+    {
+      "operation": "device.inventory.read",
+      "summary": "Read Plug-and-Play device identity and status.",
+      "provider": "rust-windows",
+      "required_effects": [
+        "device.read"
+      ]
+    },
+    {
+      "operation": "driver.package.inspect",
+      "summary": "Inspect INF, ZIP and UDRV packages with bounded parsing.",
+      "provider": "rust-windows",
+      "required_effects": [
+        "filesystem.read"
+      ]
+    },
+    {
+      "operation": "device.compatibility.compare",
+      "summary": "Compare hardware identifiers and package evidence.",
+      "provider": "rust-windows",
+      "required_effects": [
+        "filesystem.read"
+      ]
+    },
+    {
+      "operation": "device.management.apply",
+      "summary": "Apply an explicitly approved Windows device action.",
+      "provider": "rust-windows",
+      "required_effects": [
+        "device.write",
+        "operator.approval"
+      ]
+    }
+  ]
+}
