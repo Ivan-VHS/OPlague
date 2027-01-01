@@ -1,12 +1,11 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-hyr-zig-native-profile",
+  "task_id": "2027-01-01-hyr-reaper-runtime-expansion-v2",
   "repository": "Ivan-VHS/OPlague",
-  "contribution": "Define the read-only device and driver evidence boundary for future HopeYouRise editor GPU providers; capability inventory cannot authorize device access or claim a qualified renderer.",
+  "contribution": "Define a fail-closed graphics backend admission model for HYR runtime v2, distinguishing Reaper frame-graph policy from discovered devices, created devices, actual presentation and qualified backend evidence.",
   "deliverables": [
-    "docs/HYR_ZIG_BINARY_INTEGRITY_POLICY_V1.md",
-    "docs/HYR_EDITOR_GPU_QUALIFICATION_BOUNDARY_V1.md"
+    "docs/HYR_RUNTIME_V2_BACKEND_ADMISSION.md"
   ],
-  "evidence": "The two repository-specific GPU/device evidence deliverables are present on the default branch. This record is aligned to Reaper's canonical 2027-01-01-hyr-zig-native-profile task; no hardware qualification is asserted.",
+  "evidence": "GitHub commit 33d7b7d85d26d9fe89e8ac9584be294705c82100 adds the runtime-v2 backend admission boundary. It does not claim a new Vulkan/D3D/Metal/WebGPU backend or hardware qualification.",
   "status": "implemented"
 }
