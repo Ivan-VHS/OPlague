@@ -1,0 +1,76 @@
+{
+  "schema": "ivhs.unified-application.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/OPlague",
+  "application": {
+    "id": "oplague.workbench",
+    "name": "OPlague Device Workbench",
+    "kind": "native-operator-workbench",
+    "primary_entrypoint": "src/apps/desktop/src/main.rs",
+    "surface": "native-desktop"
+  },
+  "architecture": {
+    "style": "modular-monolith",
+    "one_application_per_repository": true,
+    "composition_rule": "The primary application is the only product composition root. CLI, GUI, editor, automation and compatibility surfaces must delegate into its domain modules; they must not fork product state or duplicate capability ownership.",
+    "orchestration": [
+      "resolve",
+      "plan",
+      "execute",
+      "commit"
+    ],
+    "dependency_rule": "Acyclic dependencies: domain modules do not depend on desktop/CLI adapters; adapters depend inward on the application contracts."
+  },
+  "modules": [
+    {
+      "id": "desktop-shell",
+      "path": "src/apps/desktop",
+      "responsibility": "Single native operator-facing application shell.",
+      "integration_state": "registered-not-yet-verified"
+    },
+    {
+      "id": "device-domain",
+      "path": "src/crates/oplague-core",
+      "responsibility": "Device inventory, inspection and authorization domain.",
+      "integration_state": "registered-not-yet-verified"
+    },
+    {
+      "id": "device-hardware",
+      "path": "src/crates/oplague-hardware",
+      "responsibility": "Platform hardware adapters and discovery providers.",
+      "integration_state": "registered-not-yet-verified"
+    },
+    {
+      "id": "operator-workflows",
+      "path": "src/crates/oplague-manager",
+      "responsibility": "Plans, approvals, recovery and lifecycle workflows.",
+      "integration_state": "registered-not-yet-verified"
+    },
+    {
+      "id": "native-adapters",
+      "path": "src/native",
+      "responsibility": "Native capability and system integration bridges.",
+      "integration_state": "registered-not-yet-verified"
+    },
+    {
+      "id": "agency",
+      "path": "src/agency",
+      "responsibility": "Agent-facing orchestration adapters.",
+      "integration_state": "registered-not-yet-verified"
+    }
+  ],
+  "capability_ownership": {
+    "rule": "Every capability has exactly one canonical module owner; cross-repository consumers use versioned contracts and adapters.",
+    "duplicates_allowed": false
+  },
+  "readiness": {
+    "stage": "composition-root-and-module-inventory-baseline",
+    "production_ready": false,
+    "blocking_gaps": [
+      "Wire every registered module into the primary composition root through explicit contracts.",
+      "Convert remaining standalone launchers and duplicated workflows into adapters of the same application state.",
+      "Run clean native builds, end-to-end workflows, failure-path tests and release packaging on supported targets."
+    ],
+    "release_evidence": []
+  }
+}
