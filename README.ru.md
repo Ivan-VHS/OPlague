@@ -1,8 +1,8 @@
 <!-- OPlague README · ru · project maintainer: Ivan-VHS -->
 <div align="center">
 <img src="assets/screenshots/oplague-workbench.png" alt="Скриншот настольной среды OPlague" width="100%" />
-<img src="docs/uiux/oplague-prism-field-preview.svg" alt="Визуализация проверки устройства и пакета OPlague" width="32%" />
-<img src="assets/ui/oplague-prism-route.svg" alt="Схема маршрута проверки OPlague" width="32%" />
+<img src="docs/uiux/oplague-prism-field-preview.svg" alt="Визуализация проверки устройства и пакета OPlague" width="49%" />
+<img src="assets/ui/oplague-prism-route.svg" alt="Схема маршрута проверки OPlague" width="49%" />
 
 # OPlague — среда управления устройствами и драйверами Windows
 
