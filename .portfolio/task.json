@@ -1,13 +1,15 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-dak-anthem-mobile-os-platform",
+  "task_id": "2027-01-01-rift-warden-reaper-dak",
   "repository": "Ivan-VHS/OPlague",
-  "contribution": "Define signed driver and device-package inventory evidence for DAK Anthem, binding payload hashes, publisher trust, ABI, capabilities and exact target profile without authorizing installation or firmware writes.",
+  "contribution": "Define fail-closed Rift Warden asset-package evidence admission bound to package digest, publisher, signature state, read-only policy and exact target profile.",
   "deliverables": [
-    "docs/DAK_ANTHEM_DRIVER_TRUST_V1.md",
-    "docs/DAK_ANTHEM_DRIVER_EVIDENCE_V1.schema.json",
-    ".portfolio/task.json"
+    "policy/rift_warden/package_trust.rpr",
+    "tests/rift_warden_package_trust.rpr",
+    "docs/RIFT_WARDEN_ASSET_TRUST_V1.md",
+    ".portfolio/task.json",
+    ".gitmodules"
   ],
-  "evidence": "Driver trust contract committed to main: document 33a26cc11217957cda25147b702482af198e39c9 and schema 5a6baa6efb92481e6f3f51f424b41df706fea0c4. No driver package was signed or installed.",
+  "evidence": "Reaper asset trust policy, conformance fixture and ownership documentation are committed on feat/rift-warden-reaper-2027-01-01. Signature verification, scanning, signing and installation remain external trusted-provider responsibilities; no package was signed or installed. Reaper VM execution is pending. Restored the canonical src/ecosystem/Reaper gitlink mapping to https://github.com/Ivan-VHS/Reaper.git, pointing at the existing pinned commit feb5293fcedcd3c987ce2ec32b7ffb8259902f6e. This addresses the workflow checkout error; the security regression scan result remains pending. After restoring .gitmodules, checkout succeeds. The Beelzebul polyglot workflow then fails because Python unittest discovery is pointed at a .rpr file and reports zero tests (exit code 5); this stale runner/test integration is explicitly left unresolved rather than being masked as a passing Reaper test. Native Reaper CLI integration and a true Reaper-native test fixture remain pending.",
   "status": "implemented"
 }

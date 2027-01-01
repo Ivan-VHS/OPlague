@@ -1,0 +1,31 @@
+# Evidence admission for Rift Warden asset packages.
+# Hash/signature verification is performed by a trusted package provider, never here.
+
+export craft rift_asset_text(value, maximum) {
+    yield kind(value) == "text" and size(value) > 0 and size(value) <= maximum
+}
+
+export craft rift_asset_package_valid(package_record) {
+    # [schema, game_id, package_id, format, byte_count, digest, publisher,
+    #  signature_state, profile_id, read_only]
+    when kind(package_record) != "list" or size(package_record) != 10 { yield false }
+    when package_record[0] != "dak.rift-warden.asset-package.v1" or
+         package_record[1] != "rift-warden" or
+         not rift_asset_text(package_record[2], 96) or
+         not contains(["pak", "zip", "directory-index"], package_record[3]) or
+         kind(package_record[4]) != "number" or package_record[4] < 1 or
+         package_record[4] > 1073741824 or
+         not rift_asset_text(package_record[5], 64) or size(package_record[5]) != 64 or
+         not rift_asset_text(package_record[6], 128) or
+         not contains(["verified", "unverified", "revoked", "unknown"], package_record[7]) or
+         not rift_asset_text(package_record[8], 96) or
+         kind(package_record[9]) != "boolean" { yield false }
+    when not package_record[9] or package_record[7] != "verified" { yield false }
+    yield true
+}
+
+export craft rift_asset_admission(package_record, expected_profile) {
+    when not rift_asset_package_valid(package_record) { yield "deny-invalid-or-untrusted-package" }
+    when package_record[8] != expected_profile { yield "deny-target-profile-mismatch" }
+    yield "admit-evidence-only"
+}

@@ -1,0 +1,20 @@
+import "../policy/rift_warden/package_trust.rpr" as trust
+
+make valid_package := [
+    "dak.rift-warden.asset-package.v1", "rift-warden", "base-assets-1",
+    "pak", 1048576, "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "publisher.example", "verified", "dak-x86_64-desktop-v1", true
+]
+assert(trust["rift_asset_package_valid"](valid_package), "complete verified package metadata is valid")
+assert(trust["rift_asset_admission"](valid_package, "dak-x86_64-desktop-v1") == "admit-evidence-only",
+    "matching trusted package metadata is admitted as evidence only")
+assert(trust["rift_asset_admission"](valid_package, "other-profile") == "deny-target-profile-mismatch",
+    "package for a different target is rejected")
+make unsigned_package := [
+    "dak.rift-warden.asset-package.v1", "rift-warden", "base-assets-1",
+    "pak", 1048576, "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "publisher.example", "unverified", "dak-x86_64-desktop-v1", true
+]
+assert(not trust["rift_asset_package_valid"](unsigned_package),
+    "unverified packages fail closed")
+emit "RIFT_WARDEN_OPLAGUE_ASSET_TRUST:PASS"
