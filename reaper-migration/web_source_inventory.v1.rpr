@@ -1,0 +1,31 @@
+# Reaper source inventory for OPlague. Inventory only; no conversion or parity is claimed.
+make REAPER_WEB_SOURCE_INVENTORY_SCHEMA := "reaper.web.source-inventory.v1"
+make REAPER_WEB_SOURCE_RECORD_SCHEMA := "reaper.web.source-record.v1"
+make REPOSITORY_FULL_NAME := "Ivan-VHS/OPlague"
+make REPOSITORY_ROLE := "Windows device and driver inspection workbench"
+make SOURCE_RECORDS := [
+    ["reaper.web.source-record.v1", ".github/scripts/pno-independent-review.mjs", "javascript", "c97c7c9ccc6f819e3f22c9590c63350338e43ed8", "reaper-migration/sources/.github/scripts/pno-independent-review.mjs.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", ".github/scripts/pno-independent-review.test.mjs", "javascript", "2bcf863bc0ed3a8a90bcc74b93d1f864366bc9f2", "reaper-migration/sources/.github/scripts/pno-independent-review.test.mjs.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "mini-apps/index.html", "html", "04cce4b909f76d2f8ec4a2c8090b25ea6fb4678b", "reaper-migration/sources/mini-apps/index.html.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "product-site/guides/alternatives.html", "html", "6ecd7acd20ac6dbde73103897239e7e9dc482cf7", "reaper-migration/sources/product-site/guides/alternatives.html.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "product-site/guides/enterprise-evaluation.html", "html", "eaaefd50033eecde477bac4a4369008718ff4254", "reaper-migration/sources/product-site/guides/enterprise-evaluation.html.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "product-site/guides/quick-start.html", "html", "de090f993b282b5bbf71b2aa7005c10cf29f2259", "reaper-migration/sources/product-site/guides/quick-start.html.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "product-site/index.html", "html", "f66408d4b086cffa9bf40a9a1befa10ed5a8ff45", "reaper-migration/sources/product-site/index.html.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "product-site/site.css", "css", "35198bdca1763b49fb8c62690e657b570a0c48e3", "reaper-migration/sources/product-site/site.css.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "site/index.html", "html", "7cece59a4705db94a033a4c0ee5111fb53ed3ea5", "reaper-migration/sources/site/index.html.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "tests/ivan-vhs-ecosystem-mesh-peer.test.mjs", "javascript", "660ce1ed762985c426a6e123d8e73f75bc3f5a9a", "reaper-migration/sources/tests/ivan-vhs-ecosystem-mesh-peer.test.mjs.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "tests/project-ladder.test.mjs", "javascript", "3671d8fe2bb701dc375be0df4fe8812371bc7bc4", "reaper-migration/sources/tests/project-ladder.test.mjs.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "tools/check_i18n.mjs", "javascript", "f96d41462eba45db5bce17c3a1e6fc14538679a5", "reaper-migration/sources/tools/check_i18n.mjs.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "tools/validate_continuity_doctrine.mjs", "javascript", "1f9f1c813539cbd5dec5b08da0e4de1026572fc9", "reaper-migration/sources/tools/validate_continuity_doctrine.mjs.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "tools/validate_gui_neuro_profile.mjs", "javascript", "482f4057286fc7a1fb25efc32d3d8f3efd118d0c", "reaper-migration/sources/tools/validate_gui_neuro_profile.mjs.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "tools/validate_ivan_vhs_mesh_peer.mjs", "javascript", "1af88eec30fa7d4399788ccb19f82c5ce7cc9358", "reaper-migration/sources/tools/validate_ivan_vhs_mesh_peer.mjs.rpr", "inventory", []],
+    ["reaper.web.source-record.v1", "tools/validate_project_ladder.mjs", "javascript", "e06d211693b9f912ecdeeacf61e0808b3cb637b9", "reaper-migration/sources/tools/validate_project_ladder.mjs.rpr", "inventory", []]
+]
+
+export craft inspect_web_source_inventory() {
+    yield [REAPER_WEB_SOURCE_INVENTORY_SCHEMA, REPOSITORY_FULL_NAME, REPOSITORY_ROLE, SOURCE_RECORDS]
+}
+
+export craft web_source_count() {
+    yield size(SOURCE_RECORDS)
+}
