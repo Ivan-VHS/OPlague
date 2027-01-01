@@ -1,8 +1,8 @@
 <!-- OPlague README · zh · project maintainer: Ivan-VHS -->
 <div align="center">
 <img src="assets/screenshots/oplague-workbench.png" alt="OPlague 桌面工作台截图" width="100%" />
-<img src="docs/uiux/oplague-prism-field-preview.svg" alt="OPlague 设备与驱动包证据视觉图" width="32%" />
-<img src="assets/ui/oplague-prism-route.svg" alt="OPlague 检查路径视觉图" width="32%" />
+<img src="docs/uiux/oplague-prism-field-preview.svg" alt="OPlague 设备与驱动包证据视觉图" width="49%" />
+<img src="assets/ui/oplague-prism-route.svg" alt="OPlague 检查路径视觉图" width="49%" />
 
 # OPlague — Windows 设备与驱动管理工作台
 
