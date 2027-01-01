@@ -304,9 +304,8 @@ Validate untrusted input before side effects. Apply size, time, path and permiss
 
 </details>
 
-
 ---
 
 > “先验其证，后动其器。”
-
-<sub>项目箴言 · A project-specific maxim.</sub>
+>
+> Verify the evidence before acting on the machine.
