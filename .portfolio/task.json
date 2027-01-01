@@ -1,14 +1,11 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-all-repositories-zero-na-rollout",
+  "task_id": "2027-01-01-hyr-engine-consolidation",
   "repository": "Ivan-VHS/OPlague",
-  "contribution": "Translate each portfolio task into device/driver trust-boundary checks, inventory evidence, package compatibility contracts or safe lifecycle tests; keep inspection and mutation permissions explicit.",
+  "contribution": "Define a non-mutating graphics-device and driver evidence boundary for HYR backend admission, distinguishing inventory metadata from verified runtime GPU capability.",
   "deliverables": [
-    "ALL_REPOSITORIES_EXECUTION_STANDARD.md",
-    "SYSTEM_CONTEXT.prompt",
-    ".portfolio/task.json",
-    ".github/workflows/portfolio-task.yml"
+    "docs/HYR_GRAPHICS_DEVICE_EVIDENCE_BOUNDARY_V1.md"
   ],
-  "evidence": "GitHub Contents API write/read verification; the local GitHub Action validates the task record, role-fit contribution and referenced deliverable paths on every pull request and push.",
+  "evidence": "GitHub artifact commit 8c66953d4ad3b14f27a54a44729f17e5002ddb63 created docs/HYR_GRAPHICS_DEVICE_EVIDENCE_BOUNDARY_V1.md on the repository default branch; task manifest is updated separately. Local task CI and the global portfolio gate have not yet been observed.",
   "status": "implemented"
 }
