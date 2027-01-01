@@ -11,7 +11,7 @@
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
 <img src="https://img.shields.io/badge/Platform-Windows-171717?style=for-the-badge" alt="Windows" />
-<img src="https://img.shields.io/badge/Desktop-Python%20%2B%20Tk-f0c94a?style=for-the-badge" alt="Python and Tk" />
+<img src="https://img.shields.io/badge/Desktop-Rust%20%2B%20Slint-f0c94a?style=for-the-badge" alt="Rust and Slint" />
 <img src="https://img.shields.io/badge/Native-Rust-171717?style=for-the-badge" alt="Rust workspace" />
 <img src="https://img.shields.io/badge/README-4_languages-f0c94a?style=for-the-badge" alt="Four languages" />
 </div>
@@ -37,7 +37,8 @@ OPlague — ориентированная на Windows среда для инв
 
 | Area | Details |
 |---|---|
-| Графическая среда | Python / Tk |
+| Логика и сценарии | Reaper (.rpr) |
+| Нативная оболочка | Rust / Slint |
 | Нативная часть | Rust |
 | Основная платформа | Windows |
 | Форматы пакетов | INF, ZIP и UDRV |
@@ -45,10 +46,10 @@ OPlague — ориентированная на Windows среда для инв
 
 ## Быстрый старт
 
-**Запуск среды Python**
+**Запуск нативной рабочей среды**
 
 ```powershell
-py -3 oplague_app.py
+cargo run --manifest-path apps/desktop/Cargo.toml
 ```
 
 **Сборка и тестирование рабочего пространства Rust**
