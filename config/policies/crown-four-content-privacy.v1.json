@@ -1,0 +1,57 @@
+{
+  "schema": "oplague.crown-four-content-privacy.v1",
+  "game_id": "crown-four",
+  "version": "1.0.0",
+  "classification": "public-game-content",
+  "identity": {
+    "player_character_id": "kairo",
+    "player_character_name": "Kairo",
+    "synthetic_character_required": true,
+    "derivation_from_identifiable_person": false,
+    "source_person_name_allowed": false,
+    "personal_likeness_targeted": false
+  },
+  "source_data": {
+    "personal_photographs_allowed": false,
+    "face_embeddings_allowed": false,
+    "biometric_templates_allowed": false,
+    "personal_social_media_content_allowed": false,
+    "private_conversation_content_allowed": false
+  },
+  "asset_metadata": {
+    "exif_policy": "strip",
+    "xmp_policy": "strip",
+    "personal_author_tags_allowed": false,
+    "filesystem_absolute_paths_allowed": false,
+    "source_photo_hashes_allowed": false
+  },
+  "runtime": {
+    "network_required": false,
+    "telemetry_enabled": false,
+    "remote_asset_loading": false,
+    "dynamic_code_loading": false,
+    "user_home_directory_access": false,
+    "executable_game_assets": false
+  },
+  "allowed_asset_types": [
+    "image/png",
+    "audio/wav",
+    "application/json",
+    "text/plain"
+  ],
+  "prohibitions": [
+    "No source photographs or face crops may be packaged.",
+    "No personal name, handle, contact detail, tattoo or jewelry identity marker may be embedded.",
+    "No EXIF/XMP or private source metadata may be shipped.",
+    "No network, telemetry, remote asset fetch or executable asset is required at runtime.",
+    "Kairo must remain an original synthetic character rather than a lightly edited portrait."
+  ],
+  "enforcement": {
+    "fail_closed": true,
+    "verify_asset_hashes": true,
+    "verify_all_asset_paths_are_relative": true,
+    "reject_symlinks": true,
+    "reject_unlisted_media_types": true,
+    "audit_log_contains_personal_data": false
+  }
+}

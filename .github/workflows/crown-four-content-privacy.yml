@@ -1,0 +1,32 @@
+name: CROWN FOUR privacy policy
+
+on:
+  push:
+    branches:
+      - feat/crown-four-mini-game-2027-01
+    paths:
+      - 'config/policies/crown-four-content-privacy.v1.json'
+      - 'config/schemas/crown-four-content-privacy.v1.schema.json'
+      - 'tests/test_crown_four_content_privacy.py'
+      - '.github/workflows/crown-four-content-privacy.yml'
+  pull_request:
+    paths:
+      - 'config/policies/crown-four-content-privacy.v1.json'
+      - 'config/schemas/crown-four-content-privacy.v1.schema.json'
+      - 'tests/test_crown_four_content_privacy.py'
+      - '.github/workflows/crown-four-content-privacy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  privacy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Enforce content privacy defaults
+        run: python -m unittest discover -s tests -p 'test_crown_four_content_privacy.py' -v

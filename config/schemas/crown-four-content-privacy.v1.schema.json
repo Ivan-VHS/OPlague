@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oplague.crown-four-content-privacy.v1.schema",
+  "title": "OPlague CROWN FOUR content privacy policy v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "game_id",
+    "version",
+    "classification",
+    "identity",
+    "source_data",
+    "asset_metadata",
+    "runtime",
+    "allowed_asset_types",
+    "prohibitions",
+    "enforcement"
+  ],
+  "properties": {
+    "schema": {
+      "const": "oplague.crown-four-content-privacy.v1"
+    },
+    "game_id": {
+      "const": "crown-four"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "classification": {
+      "const": "public-game-content"
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "player_character_id",
+        "player_character_name",
+        "synthetic_character_required",
+        "derivation_from_identifiable_person",
+        "source_person_name_allowed",
+        "personal_likeness_targeted"
+      ],
+      "properties": {
+        "player_character_id": {
+          "const": "kairo"
+        },
+        "player_character_name": {
+          "const": "Kairo"
+        },
+        "synthetic_character_required": {
+          "const": true
+        },
+        "derivation_from_identifiable_person": {
+          "const": false
+        },
+        "source_person_name_allowed": {
+          "const": false
+        },
+        "personal_likeness_targeted": {
+          "const": false
+        }
+      }
+    },
+    "source_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "personal_photographs_allowed",
+        "face_embeddings_allowed",
+        "biometric_templates_allowed",
+        "personal_social_media_content_allowed",
+        "private_conversation_content_allowed"
+      ],
+      "properties": {
+        "personal_photographs_allowed": {
+          "const": false
+        },
+        "face_embeddings_allowed": {
+          "const": false
+        },
+        "biometric_templates_allowed": {
+          "const": false
+        },
+        "personal_social_media_content_allowed": {
+          "const": false
+        },
+        "private_conversation_content_allowed": {
+          "const": false
+        }
+      }
+    },
+    "asset_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exif_policy",
+        "xmp_policy",
+        "personal_author_tags_allowed",
+        "filesystem_absolute_paths_allowed",
+        "source_photo_hashes_allowed"
+      ],
+      "properties": {
+        "exif_policy": {
+          "const": "strip"
+        },
+        "xmp_policy": {
+          "const": "strip"
+        },
+        "personal_author_tags_allowed": {
+          "const": false
+        },
+        "filesystem_absolute_paths_allowed": {
+          "const": false
+        },
+        "source_photo_hashes_allowed": {
+          "const": false
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "network_required",
+        "telemetry_enabled",
+        "remote_asset_loading",
+        "dynamic_code_loading",
+        "user_home_directory_access",
+        "executable_game_assets"
+      ],
+      "properties": {
+        "network_required": {
+          "const": false
+        },
+        "telemetry_enabled": {
+          "const": false
+        },
+        "remote_asset_loading": {
+          "const": false
+        },
+        "dynamic_code_loading": {
+          "const": false
+        },
+        "user_home_directory_access": {
+          "const": false
+        },
+        "executable_game_assets": {
+          "const": false
+        }
+      }
+    },
+    "allowed_asset_types": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "image/png",
+          "audio/wav",
+          "application/json",
+          "text/plain"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "prohibitions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "enforcement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fail_closed",
+        "verify_asset_hashes",
+        "verify_all_asset_paths_are_relative",
+        "reject_symlinks",
+        "reject_unlisted_media_types",
+        "audit_log_contains_personal_data"
+      ],
+      "properties": {
+        "fail_closed": {
+          "const": true
+        },
+        "verify_asset_hashes": {
+          "const": true
+        },
+        "verify_all_asset_paths_are_relative": {
+          "const": true
+        },
+        "reject_symlinks": {
+          "const": true
+        },
+        "reject_unlisted_media_types": {
+          "const": true
+        },
+        "audit_log_contains_personal_data": {
+          "const": false
+        }
+      }
+    }
+  }
+}
