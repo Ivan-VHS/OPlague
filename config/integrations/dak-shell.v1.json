@@ -1,0 +1,33 @@
+{
+  "schema": "dak.shell.peer-integration.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/OPlague",
+  "owner": "Ivan-VHS/OPlague",
+  "role": "device-and-driver-evidence",
+  "surface": "Windows driver/package review panel",
+  "status": "contract-prepared-adapter-verification-required",
+  "platforms": [
+    "Windows 10/11",
+    "Linux read-only",
+    "macOS read-only"
+  ],
+  "capabilities": [
+    "Read-only PnP and driver package evidence",
+    "INF/UDRV compatibility summaries"
+  ],
+  "authority": "read-only off Windows; writes only in existing authorized Windows workflow",
+  "verification": [
+    "cargo build --workspace",
+    "cargo test --workspace"
+  ],
+  "non_goals": [
+    "No device write from DAK Shell",
+    "No unsupported Linux/macOS device management"
+  ],
+  "contract_rules": [
+    "Expose only versioned public APIs and bounded outputs.",
+    "Catalogue presence is not proof of executable capability.",
+    "Do not mark runtime adapters verified until named tests pass.",
+    "Preserve the repository product identity and single-owner boundaries."
+  ]
+}
