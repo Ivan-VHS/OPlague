@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/OPlague/blob/main/schemas/hyr-render-backend-evidence.v1.schema.json",
+  "title": "HYR Render Backend Qualification Evidence v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "source_revision",
+    "backend",
+    "target",
+    "capabilities",
+    "shader_toolchain",
+    "verification"
+  ],
+  "properties": {
+    "schema": {
+      "const": "hyr.render-backend-evidence.v1"
+    },
+    "source_revision": {
+      "type": "string",
+      "minLength": 7
+    },
+    "backend": {
+      "type": "string",
+      "enum": [
+        "vulkan",
+        "direct3d12",
+        "metal",
+        "webgpu",
+        "cpu-reference"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vendor_id",
+        "device_id",
+        "device_name",
+        "driver_version",
+        "os_build"
+      ],
+      "properties": {
+        "vendor_id": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{4}$"
+        },
+        "device_id": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{4}$"
+        },
+        "device_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "driver_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "os_build": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "graphics",
+        "compute",
+        "async_compute",
+        "hdr",
+        "ray_tracing",
+        "mesh_shaders"
+      ],
+      "properties": {
+        "graphics": {
+          "type": "boolean"
+        },
+        "compute": {
+          "type": "boolean"
+        },
+        "async_compute": {
+          "type": "boolean"
+        },
+        "hdr": {
+          "type": "boolean"
+        },
+        "ray_tracing": {
+          "type": "boolean"
+        },
+        "mesh_shaders": {
+          "type": "boolean"
+        }
+      }
+    },
+    "shader_toolchain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "compiler",
+        "compiler_version",
+        "target_profile"
+      ],
+      "properties": {
+        "compiler": {
+          "type": "string",
+          "minLength": 1
+        },
+        "compiler_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact_digest": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "test_receipts",
+        "device_loss_tested"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "unqualified",
+            "partial",
+            "qualified",
+            "failed"
+          ]
+        },
+        "device_loss_tested": {
+          "type": "boolean"
+        },
+        "test_receipts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "capability",
+              "result",
+              "evidence"
+            ],
+            "properties": {
+              "capability": {
+                "type": "string",
+                "minLength": 1
+              },
+              "result": {
+                "type": "string",
+                "enum": [
+                  "passed",
+                  "failed",
+                  "not-run"
+                ]
+              },
+              "evidence": {
+                "type": "string",
+                "minLength": 1
+              },
+              "duration_ms": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
