@@ -7,8 +7,9 @@
     "policy/rift_warden/package_trust.rpr",
     "tests/rift_warden_package_trust.rpr",
     "docs/RIFT_WARDEN_ASSET_TRUST_V1.md",
-    ".portfolio/task.json"
+    ".portfolio/task.json",
+    ".gitmodules"
   ],
-  "evidence": "Reaper asset trust policy, conformance fixture and ownership documentation are committed on feat/rift-warden-reaper-2027-01-01. Signature verification, scanning, signing and installation remain external trusted-provider responsibilities; no package was signed or installed. Reaper VM execution is pending.",
+  "evidence": "Reaper asset trust policy, conformance fixture and ownership documentation are committed on feat/rift-warden-reaper-2027-01-01. Signature verification, scanning, signing and installation remain external trusted-provider responsibilities; no package was signed or installed. Reaper VM execution is pending. Restored the canonical src/ecosystem/Reaper gitlink mapping to https://github.com/Ivan-VHS/Reaper.git, pointing at the existing pinned commit feb5293fcedcd3c987ce2ec32b7ffb8259902f6e. This addresses the workflow checkout error; the security regression scan result remains pending.",
   "status": "implemented"
 }
