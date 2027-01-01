@@ -1,0 +1,91 @@
+{
+  "schema": "reaper.repository-provider.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/OPlague",
+  "repository_id": "oplague",
+  "owner_role": "device-and-driver-safety",
+  "authoritative_runtime": "OPlague Rust/Python/Slint workbench and Windows management adapters",
+  "native_authority_boundary": "OPlague owns device inventory and driver/package lifecycle. Inspection is read-only; install/remove/repair operations require exact target, fresh evidence, approval and recovery.",
+  "provider_abi": {
+    "name": "ReaperRepositoryProviderV1",
+    "abi_version": 1,
+    "contract_version": 1
+  },
+  "dispatch": {
+    "register": "reaper_repository_provider_register_v1",
+    "call": "reaper_repository_call_v1",
+    "unregister": "reaper_repository_provider_unregister_v1"
+  },
+  "capabilities": [
+    "pnp-inventory",
+    "inf-zip-udrv-inspection",
+    "manifest-and-hash-validation",
+    "authenticode-evidence",
+    "hardware-compatibility-graph",
+    "driver-install",
+    "driver-recovery"
+  ],
+  "operations": [
+    {
+      "id": "device.inventory.read",
+      "required_effects": [
+        "hardware.read"
+      ],
+      "max_payload_bytes": 32768
+    },
+    {
+      "id": "device.snapshot.read",
+      "required_effects": [
+        "state.read"
+      ],
+      "max_payload_bytes": 32768
+    },
+    {
+      "id": "driver.package.inspect",
+      "required_effects": [
+        "state.read"
+      ],
+      "max_payload_bytes": 65536
+    },
+    {
+      "id": "driver.package.verify",
+      "required_effects": [
+        "state.read"
+      ],
+      "max_payload_bytes": 32768
+    },
+    {
+      "id": "driver.compatibility.assess",
+      "required_effects": [
+        "hardware.read",
+        "research.compute"
+      ],
+      "max_payload_bytes": 32768
+    },
+    {
+      "id": "driver.install",
+      "required_effects": [
+        "state.write",
+        "hardware.write"
+      ],
+      "max_payload_bytes": 32768
+    },
+    {
+      "id": "driver.recover",
+      "required_effects": [
+        "state.write",
+        "hardware.write"
+      ],
+      "max_payload_bytes": 32768
+    }
+  ],
+  "provider_state": "contract_only",
+  "runtime_registration": "not_registered",
+  "safety": {
+    "effects_are_allowlists_not_grants": true,
+    "explicit_grant_required": true,
+    "imported_source_is_never_auto_executed": true,
+    "provider_callback_is_trusted_native_code": true,
+    "owner_approval_required_for_mutation": true
+  }
+}
