@@ -1,0 +1,149 @@
+{
+  "schema": "ivhs.sovereign-roadmap.binding.v1",
+  "roadmap_id": "ivhs.sovereign-roadmap",
+  "roadmap_version": "2027.1",
+  "canonical": {
+    "repository": "Ivan-VHS/Reaper",
+    "markdown": "SOVEREIGN-ROADMAP.md",
+    "machine_contract": "sovereign-roadmap.v1.json",
+    "url": "https://github.com/Ivan-VHS/Reaper/blob/main/sovereign-roadmap.v1.json"
+  },
+  "repository": {
+    "id": "oplague",
+    "name": "OPlague",
+    "full_name": "Ivan-VHS/OPlague",
+    "role": "Windows device and driver evidence workbench",
+    "focus": "PnP inventory, bounded package inspection, integrity evidence and reviewed compatibility decisions.",
+    "first_work": "OPL-001",
+    "task_ids": [
+      "OPL-001",
+      "OPL-002",
+      "OPL-003",
+      "OPL-004",
+      "OPL-005"
+    ]
+  },
+  "constraints": [
+    "Inventory and package inspection remain read-only by default.",
+    "Bound archive entry count, unpacked size, path traversal and decompression.",
+    "A candidate driver is not an installable driver; signature and target evidence are required.",
+    "Driver install/remove and firmware/device mutation require explicit authorization and recovery."
+  ],
+  "phase_order": [
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6"
+  ],
+  "task_source": "canonical.tasks filtered by owner == repository.id",
+  "tasks": [
+    {
+      "id": "OPL-001",
+      "owner": "oplague",
+      "phase": "S3",
+      "title": "Verify read-only PnP device inventory and stable identifiers",
+      "dependencies": [],
+      "acceptance": "Windows integration fixtures, permissions and missing-device negative cases",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "OPL-002",
+      "owner": "oplague",
+      "phase": "S3",
+      "title": "Bound INF/ZIP/UDRV package inspection and integrity verification",
+      "dependencies": [
+        "OPL-001"
+      ],
+      "acceptance": "entry/size/decompression/path limits, hash/signature and malformed archive tests",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "OPL-003",
+      "owner": "oplague",
+      "phase": "S3",
+      "title": "Produce traceable hardware/package compatibility evidence",
+      "dependencies": [
+        "PYT-004",
+        "OPL-002"
+      ],
+      "acceptance": "candidate evidence never becomes installable without signature and target checks",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "OPL-004",
+      "owner": "oplague",
+      "phase": "S3",
+      "title": "Gate driver/device mutation behind explicit approval and recovery",
+      "dependencies": [
+        "OPL-003",
+        "RPR-005"
+      ],
+      "acceptance": "negative authorization, rollback and audit tests",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "OPL-005",
+      "owner": "oplague",
+      "phase": "S2",
+      "title": "Enforce and complete the portfolio SVG asset floor in OPlague",
+      "dependencies": [
+        "RPR-014"
+      ],
+      "acceptance": "Baseline audit: 28 SVG files, 28 below 209920 bytes as of 2027-01-01. all 28 baseline SVG files reach 209920 bytes by meaningful content/metadata; XML, visual output and accessibility remain unchanged. No meaningless padding, invalid XML or visual/functional regressions.",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "high"
+    }
+  ],
+  "generated_from": {
+    "repository": "Ivan-VHS/Reaper",
+    "path": "sovereign-roadmap.v1.json",
+    "blob_sha": "fd95fe6060b0b294b42e82d220b257b1d670580a",
+    "branch": "governance/sovereign-roadmap-2027-01-01"
+  },
+  "portfolio_policies": {
+    "svg": {
+      "minimum_bytes": 209920,
+      "minimum_kib": 205,
+      "all_repositories": true,
+      "require_well_formed_xml": true,
+      "preserve_rendering_and_accessibility": true,
+      "forbid_meaningless_padding": true,
+      "baseline": {
+        "total_svg": 28,
+        "below_floor": 28
+      }
+    }
+  }
+}
