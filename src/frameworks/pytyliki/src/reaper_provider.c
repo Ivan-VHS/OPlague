@@ -52,3 +52,48 @@ int32_t oplage_reaper_read_only_action_v1(const char *action) {
     if (length > UINT32_MAX) return 0;
     return oplage_fw_read_only_action_v1(action, (uint32_t)length);
 }
+
+
+#include "reaper/provider_sdk_v1.h"
+
+static ReaperTypedStatus oplage_action_allowed_handler(
+    void *context, const ReaperTypedValue *arguments, size_t count, ReaperTypedValue *result
+) {
+    (void)context;
+    if (arguments == NULL || result == NULL || count != 1U ||
+        arguments[0].kind != REAPER_TYPED_UTF8 ||
+        arguments[0].as.text.data == NULL ||
+        arguments[0].as.text.length > UINT32_MAX)
+        return REAPER_TYPED_INVALID_ARGUMENT;
+    const int32_t allowed = oplage_fw_read_only_action_v1(
+        arguments[0].as.text.data, (uint32_t)arguments[0].as.text.length);
+    result->kind = REAPER_TYPED_BOOL;
+    result->flags = 0U;
+    result->as.boolean = allowed != 0 ? 1U : 0U;
+    return REAPER_TYPED_OK;
+}
+
+int32_t reaper_provider_register_v1(const ReaperProviderHostV1 *host) {
+    static const ReaperTypedArgumentSpec args[] = {
+        {.kind = REAPER_TYPED_UTF8, .max_length = 128U}
+    };
+    static const ReaperTypedOperationSpec operation = {
+        .domain = "policy", .name = "read_only_action_allowed",
+        .abi_major = 1U, .abi_minor = 0U, .required_capabilities = 0U,
+        .arguments = args, .argument_count = 1U,
+        .result = {.kind = REAPER_TYPED_BOOL},
+        .handler = oplage_action_allowed_handler, .context = NULL
+    };
+    static const ReaperProviderExportV1 provider_export = {
+        .struct_size = (uint32_t)sizeof(ReaperProviderExportV1),
+        .contract_suffix = "policy.read_only_action_allowed",
+        .domain = "policy", .name = "read_only_action_allowed",
+        .abi_major = 1U, .abi_minor = 0U, .effects = 0U,
+        .operation = &operation
+    };
+    if (host == NULL || host->struct_size < (uint32_t)sizeof(*host) ||
+        host->abi_version != REAPER_PROVIDER_SDK_ABI_VERSION ||
+        host->identity == NULL || host->register_export == NULL)
+        return REAPER_PROVIDER_SDK_ABI_MISMATCH;
+    return host->register_export(host->context, &provider_export);
+}
