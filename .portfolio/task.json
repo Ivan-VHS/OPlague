@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-hyr-engine-consolidation",
+  "task_id": "2027-01-01-hyr-zig-native-profile",
   "repository": "Ivan-VHS/OPlague",
-  "contribution": "Define a non-mutating graphics-device and driver evidence boundary for HYR backend admission, distinguishing inventory metadata from verified runtime GPU capability.",
+  "contribution": "Add compiler and artifact provenance requirements for pinned Zig releases, authenticated archives and executable digests.",
   "deliverables": [
-    "docs/HYR_GRAPHICS_DEVICE_EVIDENCE_BOUNDARY_V1.md"
+    "docs/HYR_ZIG_BINARY_INTEGRITY_POLICY_V1.md"
   ],
-  "evidence": "GitHub artifact commit 8c66953d4ad3b14f27a54a44729f17e5002ddb63 created docs/HYR_GRAPHICS_DEVICE_EVIDENCE_BOUNDARY_V1.md on the repository default branch; task manifest is updated separately. Local task CI and the global portfolio gate have not yet been observed.",
+  "evidence": "GitHub commit b6853a0f55499e7db47df1e7069d72a20738ce76 adds docs/HYR_ZIG_BINARY_INTEGRITY_POLICY_V1.md on the repository default branch. This repository-specific artifact is in place; cross-repository Zig CI and final package verification remain pending.",
   "status": "implemented"
 }
