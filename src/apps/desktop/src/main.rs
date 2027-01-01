@@ -390,7 +390,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if let Err(error) = language_mode::save(&tag) {
                 if let Some(window) = locale_window.upgrade() {
                     window.set_status_text(
-                        localization::translate(&tag, "oplague.locale.saveError", "Could not save language preference.")
+                        localization::translate(&tag, "oplague.status.localeSaveError", "Could not save language preference.")
                             .replace("{error}", &error.to_string()).into()
                     );
                 }
