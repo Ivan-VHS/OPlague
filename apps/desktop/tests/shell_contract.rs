@@ -48,5 +48,6 @@ fn wide_and_compact_shells_use_one_navigation_rail_each() {
     assert!(UI.contains("background: root.action-enabled ? #FFD600 : #151B22;"));
     assert!(UI.contains("color: root.action-enabled ? #080808 : #B8B8B8;"));
     assert!(UI.contains("color: #725B00;"));
+    assert!(UI.contains("color: #303A43;"));
     assert!(UI.contains("color: #AAB4BD;"));
 }
